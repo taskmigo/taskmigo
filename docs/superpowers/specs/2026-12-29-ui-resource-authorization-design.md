@@ -1,7 +1,7 @@
 ---
 type: Architecture
 title: "UI resource authorization design"
-description: "Proposed design for controlling UI resources through ACL Statements, awaiting approval."
+description: "Approved design for controlling UI resources through ACL Statements."
 tags:
   - architecture
   - authorization
@@ -9,7 +9,7 @@ tags:
 
 # UI resource authorization through ACL Statements
 
-Design for [#764](https://github.com/taskmigo/taskmigo/issues/764). Items marked **(review)** are the author's calls that change what users get; confirm or change them before planning.
+Design for [#764](https://github.com/taskmigo/taskmigo/issues/764). Approved by the requester on 2026-12-29.
 
 ## Intent
 
@@ -28,7 +28,7 @@ An access administrator controls which pages, sections, fields and actions a Use
 
 - Replacing React, server-driven layouts, third-party Mini Apps or a second authorization engine.
 - Replacing API path targets with operation IDs ([#728](https://github.com/taskmigo/taskmigo/issues/728)).
-- Record-level UI conditions, such as "show Delete only on Tickets I created" **(review)**. Per-record buttons stay driven by the object authorization and permission flags that exist today.
+- Record-level UI conditions, such as "show Delete only on Tickets I created". Per-record buttons stay driven by the object authorization and permission flags that exist today.
 - Protecting field values in the API: no redaction of responses, no refused writes and no restriction on filtering or sorting. This issue only hides fields in the UI; API protection is later work (decided by the requester). Existing Request and Object Statements still decide what is delivered.
 - Sign-in, sign-out, Overview, the User's own account settings, language and the Organization switcher are not protected, so nobody can be locked out of them.
 
@@ -89,7 +89,7 @@ Administrator-defined Fields do not exist at build time, so each screen that use
 - A member target needs a registered Field with that key where the Statement applies.
 - A key is unique in its Organization and never freed, so a stored rule cannot later apply to another Field.
 - A Field hidden on the edit form keeps its value, because an edit sends only changed values. A filter or sort on a Field hidden there is dropped from the view.
-- **A required Field hidden on the create form blocks creation (review):** the form says why and cannot be submitted.
+- **A required Field hidden on the create form blocks creation :** the form says why and cannot be submitted.
 - A custom Role needs Allows for these resources, or it sees no custom Field.
 
 ### Coverage
@@ -138,7 +138,7 @@ Removed, with their tests:
 - The page discovery that calls one API per destination to decide what to show (`WorkspaceAccess`, `workspace.canRead`, its protocol contract and Kernel module). Navigation, Settings, Overview, the Organization switcher and People with access use UI decisions instead.
 - Sections that hide themselves because an API call answered 403, such as effective Statements on a person.
 
-Kept, because they concern one record and UI resources cannot express that (see Non-goals) **(review)**: the check whether the User may set a given person's password, and the edit, delete and restore flags of a comment. Messages for a refused API call stay.
+Kept, because they concern one record and UI resources cannot express that (see Non-goals): the check whether the User may set a given person's password, and the edit, delete and restore flags of a comment. Messages for a refused API call stay.
 
 `AUTHORIZATION-UI-0006` in the product specification changes with this: UI Statements, not API access, decide which pages appear.
 
@@ -153,7 +153,7 @@ Kept, because they concern one record and UI resources cannot express that (see 
 - System Operator gets UI Allow `*`.
 - Administrator and the Organization and Project administrator Roles get UI Allow `*` with the same applicability as their API Allow, plus a UI Deny for each surface whose API they are denied: the ACL log, the Statement playground and, for Administrator, comment retention and effective Statements. A test checks that these Roles see no surface that the API refuses them.
 - Basic User gets an Allow for each resource that a User with only that Role can use today. A test fixes that list before screens are migrated.
-- **Custom Roles get nothing automatically (review).** A custom Role needs UI Allows for what is shown and API Allows for what works; the two are managed separately and can disagree.
+- **Custom Roles get nothing automatically .** A custom Role needs UI Allows for what is shown and API Allows for what works; the two are managed separately and can disagree.
 
 A Deny on the management screens can lock administrators out of the UI, as an API Deny can today. The API stays available to fix it; no special protection is added.
 
