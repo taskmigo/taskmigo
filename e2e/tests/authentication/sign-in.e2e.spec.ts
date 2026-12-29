@@ -37,11 +37,13 @@ test.describe("Sign-in", () => {
       });
 
       await test.step("When the visitor signs in to the requested Ticket destination", async () => {
-        await taskmigo.web.signIn({ to: "/work/tickets?source=deep-link" });
+        await taskmigo.web.signIn({ to: "/org/default/tickets?source=deep-link" });
       });
 
       await test.step("Then the authenticated visitor reaches the requested destination", async () => {
-        await expect(taskmigo.page).toHaveURL((url) => url.pathname + url.search === "/work/tickets?source=deep-link");
+        await expect(taskmigo.page).toHaveURL(
+          (url) => url.pathname + url.search === "/org/default/tickets?source=deep-link",
+        );
         await expect(taskmigo.page.getByRole("heading", { name: "Tickets", exact: true })).toBeVisible();
         expect((await taskmigo.web.account.session()).authenticated).toBe(true);
       });
@@ -190,7 +192,7 @@ test.describe("Protected documents", () => {
       ],
     },
     async ({ page }) => {
-      const destination = "/work/tickets?source=direct";
+      const destination = "/org/default/tickets?source=direct";
       await test.step("Given a visitor without a session", async () => {
         const first = await page.request.get(destination, { maxRedirects: 0 });
         expect(first.status()).toBe(303);

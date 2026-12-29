@@ -16,14 +16,16 @@ import { AccountDialogProvider } from "./AccountDialogProvider.tsx";
 import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { TimeZoneNotice } from "#/features/account/time-zone/TimeZoneNotice.tsx";
+import { routeOf } from "#/internal/runtime/organization/work-organization.ts";
 import { matchesRoute, routes } from "#/routes.ts";
 import { DisplayPreferences } from "./DisplayPreferences";
 import { restoreDisplayPreferences, toggleAppearance } from "./display-preferences";
 import { OrganizationProvider } from "./OrganizationProvider.tsx";
 import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { BreadcrumbSlot } from "./PageTitle";
-import { isSettingsRoute, overview, settings, type Destination } from "./navigation";
-import { useDestinations } from "./use-destinations.ts";
+import { ScopeNameProvider } from "./ScopeNameProvider.tsx";
+import { isSettingsRoute, overview, settings, teamRoutes, type Destination } from "./navigation";
+import { useWorkspaceScope } from "./use-destinations.ts";
 import { WorkspaceUIAccess } from "./WorkspaceUiAccess.tsx";
 import { SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
@@ -114,13 +116,17 @@ const AccountMenu = memo(function AccountMenu({
 function Navigation({ close }: { close?: () => void }) {
   const t = useTranslations("shell");
   const pathname = usePathname();
-  const { items } = useDestinations();
+  const { scope, items } = useWorkspaceScope();
   const access = items ?? [];
-  const settingsAvailable = access.some((item) => "group" in item);
+  const settingsItem = settings[scope];
+  const sidebar = access.filter((item) => !("group" in item));
+  const team = sidebar.filter((item) => teamRoutes.includes(item.href));
 
-  const link = (item: typeof overview | typeof settings | Destination) => {
+  const link = (item: typeof overview | (typeof settings)[keyof typeof settings] | Destination) => {
     const title = t(`nav.${item.label}`);
-    const selected = item.href === routes.settings ? isSettingsRoute(pathname) : matchesRoute(pathname, item.href);
+
+    const selected =
+      item.href === settingsItem.href ? isSettingsRoute(pathname) : matchesRoute(routeOf(pathname), item.href);
 
     return (
       <WorkLink
@@ -148,14 +154,15 @@ function Navigation({ close }: { close?: () => void }) {
         {t("workspace")}
       </p>
       {items ? link(overview) : <Skeleton aria-hidden="true" className="h-11 w-full" />}
-      {access.filter((item) => item.href === routes.tickets).map((item) => link(item))}
-      {access.some((item) => item.href === routes.people || item.href === routes.groups) && (
+      {sidebar.filter((item) => item.href === routes.tickets).map((item) => link(item))}
+      {team.length > 0 && (
         <p className="mt-4 px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
           {t("team")}
         </p>
       )}
-      {access.filter((item) => item.href === routes.people || item.href === routes.groups).map((item) => link(item))}
-      {settingsAvailable && <div className="mt-4 border-t pt-3">{link(settings)}</div>}
+      {team.map((item) => link(item))}
+      {sidebar.filter((item) => item.href === routes.organizations).map((item) => link(item))}
+      {access.some((item) => "group" in item) && <div className="mt-4 border-t pt-3">{link(settingsItem)}</div>}
     </nav>
   );
 }
@@ -289,13 +296,15 @@ function ShellFrame({
           </Button>
         </header>
         <main className="w-full p-2 sm:p-4 lg:p-6">
-          <BreadcrumbSlot value={titleSlot}>
-            <SdkReady fallback={<PagePlaceholder />}>
-              <UIAccessNotice />
-              <TimeZoneNotice />
-              {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
-            </SdkReady>
-          </BreadcrumbSlot>
+          <ScopeNameProvider>
+            <BreadcrumbSlot value={titleSlot}>
+              <SdkReady fallback={<PagePlaceholder />}>
+                <UIAccessNotice />
+                <TimeZoneNotice />
+                {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
+              </SdkReady>
+            </BreadcrumbSlot>
+          </ScopeNameProvider>
         </main>
       </div>
     </div>

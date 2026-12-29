@@ -21,7 +21,7 @@ test.describe("UI access", () => {
       const title = "UI access " + unique;
 
       const setPassword = async (id: string) => {
-        await page.goto("/team/people/" + id);
+        await page.goto("/instance/users/" + id);
         await page.getByRole("button", { name: "Set password" }).click();
         await page.getByLabel("New password", { exact: true }).fill(password);
         await page.getByLabel("Confirm new password").fill(password);
@@ -61,12 +61,12 @@ test.describe("UI access", () => {
             params,
           );
 
-          return { params, ticketId: ticket.id, first: ben, second: clara };
+          return { params, key: "ui-" + unique, ticketId: ticket.id, first: ben, second: clara };
         });
 
-        const { params, ticketId, first, second } = given;
+        const { params, key, ticketId, first, second } = given;
         const path = "tickets/" + ticketId;
-        const address = `/work/${path}?organization=${params.organizationId}`;
+        const address = `/org/${key}/${path}`;
 
         const statement = async (code: string, rest: object) =>
           (
@@ -183,7 +183,7 @@ test.describe("UI access", () => {
           await taskmigo.signIn();
           const { administrator } = (await data.create(organizationPeople)).users;
           const { colleague_ben: ben } = (await data.create(colleagues)).users;
-          await page.goto("/team/people/" + ben.id);
+          await page.goto("/instance/users/" + ben.id);
           await page.getByRole("button", { name: "Set password" }).click();
           await page.getByLabel("New password", { exact: true }).fill(password);
           await page.getByLabel("Confirm new password").fill(password);
@@ -232,7 +232,7 @@ test.describe("UI access", () => {
           await personTab.web.signIn({ credentials: { username: ben.username, password } });
 
           return {
-            address: `/work/tickets/${ticket.id}?organization=${organization.id}`,
+            address: `/org/revoke-${unique}/tickets/${ticket.id}`,
             allow,
             edit,
             history,
@@ -283,7 +283,7 @@ test.describe("UI access", () => {
         await test.step("When editing is revoked and the person opens another page in the second tab", async () => {
           await given.allow([]);
           await second.getByRole("navigation", { name: "breadcrumb" }).getByRole("link", { name: "Tickets" }).click();
-          await expect(second).toHaveURL(/\/work\/tickets\?organization=/);
+          await expect(second).toHaveURL(/\/org\/revoke-[^/]+\/tickets$/);
           await second.getByRole("link", { name: changed, exact: true }).click();
         });
 

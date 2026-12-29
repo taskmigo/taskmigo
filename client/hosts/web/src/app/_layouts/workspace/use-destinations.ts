@@ -1,9 +1,12 @@
 "use client";
 
 import { useUIAccessState } from "#/internal/shared/ui-access/ui-access-context.ts";
+import type { WorkspaceScope } from "#/internal/runtime/organization/work-organization.ts";
 import { destinations, type Destination } from "./navigation";
+import { useOrganizationSelection } from "./OrganizationProvider.tsx";
 
 const every: readonly Destination[] = [...destinations.organization, ...destinations.instance];
+const ofInstance = new Set<string>(destinations.instance.map(({ href }) => href));
 
 /** The pages that are shown to the User: those of the Instance and those of the selected Organization. */
 export function useDestinations(): { items: Destination[] | undefined; incomplete: boolean } {
@@ -14,5 +17,22 @@ export function useDestinations(): { items: Destination[] | undefined; incomplet
     items: decisions.includes("loading") ? undefined : every.filter((_, index) => decisions[index] === "allowed"),
     // Some decisions could not be read, so a page may be missing.
     incomplete: failed,
+  };
+}
+
+/** The scope that the workspace shows, and the pages of that scope which are shown to the User. */
+export function useWorkspaceScope() {
+  const { items, incomplete } = useDestinations();
+  const { scope: current, available } = useOrganizationSelection();
+  const instanceItems = items?.filter(({ href }) => ofInstance.has(href));
+  const wanted: WorkspaceScope = current ?? (available?.length === 0 ? "instance" : "organization");
+  // Somebody without any page of the Instance is not in Instance administration, whatever the address says.
+  const scope: WorkspaceScope = wanted === "instance" && instanceItems?.length === 0 ? "organization" : wanted;
+
+  return {
+    scope,
+    items: scope === "instance" ? instanceItems : items?.filter(({ href }) => !ofInstance.has(href)),
+    hasInstance: !!instanceItems?.length,
+    incomplete,
   };
 }

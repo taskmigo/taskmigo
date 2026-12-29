@@ -6,20 +6,24 @@ import { useTranslations } from "next-intl";
 import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import type { SettingsDestination } from "#/app/_layouts/workspace/navigation.ts";
 import { useOrganizationSelection } from "#/app/_layouts/workspace/OrganizationProvider.tsx";
-import { useDestinations } from "#/app/_layouts/workspace/use-destinations.ts";
+import { useWorkspaceScope } from "#/app/_layouts/workspace/use-destinations.ts";
 
 export function WorkspaceSettings() {
   const t = useTranslations("settings");
   const nav = useTranslations("shell.nav");
-  const { items: access, incomplete } = useDestinations();
+  const { scope, items: access, incomplete } = useWorkspaceScope();
   const { selected } = useOrganizationSelection();
   const groups = ["ticketManagement", "organizationAccess", "peopleAccess", "system"] as const;
 
   return (
     <section className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("heading")}</h1>
-        <p className="text-sm text-muted-foreground">{t("subheading")}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t(`${scope}.heading`)}</h1>
+        <p className="text-sm text-muted-foreground">
+          {scope === "instance"
+            ? t("instance.subheading")
+            : t("organization.subheading", { name: selected?.name ?? "" })}
+        </p>
       </div>
       {!access && <p role="status">{t("loading")}</p>}
       {!incomplete && access?.every((item) => !("group" in item)) && (

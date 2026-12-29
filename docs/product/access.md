@@ -196,10 +196,10 @@ A message about a failed request ends with its Request ID, whatever the cause. I
 
 ### AUTHORIZATION-UI-0006 — Access of an Organization
 
-Settings groups the pages about the access of the selected Organization under **Access in {name}**. Each appears only when UI Statements show it to the User there ([AUTHORIZATION-BR-0039](#screen-visibility)). They name the Organization in their address like the pages for work ([WORKSPACE-UI-0010](workspace.md#workspace-ui-0010--switch-the-organization)) and never show anything of the Instance or another Organization.
+The pages about the access of the selected Organization are Members, Groups and Roles in the navigation and Access rules in Organization settings under **Access in {name}**. Each appears only when UI Statements show it to the User there ([AUTHORIZATION-BR-0039](#screen-visibility)). They name the Organization in their address like the pages for work ([WORKSPACE-UI-0010](workspace.md#workspace-ui-0010--switch-the-organization)) and never show anything of the Instance or another Organization.
 
-- **People with access** lists the people who have something there, with their Groups and Roles, and searches them. A person opens their direct and inherited Groups and Roles; changes are confirmed like those of a person in [People](people.md). Nobody can edit their own access. **Add person** appears for Users who may list People: it picks one active person and opens the same page.
-- **Organization groups** and **Organization roles** work like Groups and [Roles](#authorization-ui-0002--roles). The managed Role is marked **Built-in**.
+- **Members** lists the people who have something there, with their Groups and Roles, and searches them. A person opens their direct and inherited Groups and Roles; changes are confirmed like those of a person in [People](people.md). Nobody can edit their own access. **Add member** appears for Users who may list People: it picks one active person and opens the same page.
+- **Groups** and **Roles** of the Organization work like the Global groups and [Global roles](#authorization-ui-0002--roles) of the Instance. The managed Role is marked **Built-in**.
 - **Organization access rules** lists the Statements of the Organization. **Add access rule** asks for a code, a description, the effect, the scope, the target and the condition. For the UI scope, the target is a typed name or pattern, or a part picked by its label or name. Its administrators cannot use the playground, so the server checks the rule when it is added and the form keeps every entered value when it is refused.
 
 In an archived Organization all of this can be read, and no action that changes it is offered.

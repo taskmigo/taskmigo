@@ -18,9 +18,9 @@ test.describe("Edit person", () => {
       await test.step("Given a person and their edit page", async () => {
         await taskmigo.signIn();
         const { id, username } = (await data.load(ana)).users.ana;
-        await page.goto("/team/people/" + id);
+        await page.goto("/instance/users/" + id);
         await page.getByRole("link", { name: "Edit", exact: true }).click();
-        await expect(page).toHaveURL(new RegExp("/team/people/" + id + "/edit$"));
+        await expect(page).toHaveURL(new RegExp("/instance/users/" + id + "/edit$"));
         await expect(page.getByLabel("Username")).toHaveValue(username);
         await expect(page.getByLabel("Username")).not.toBeEditable();
       });
@@ -42,7 +42,7 @@ test.describe("Edit person", () => {
 
       await test.step("And confirming saves and shows the details page with the new name", async () => {
         await page.getByRole("dialog").getByRole("button", { name: "Confirm and save" }).click();
-        await expect(page).toHaveURL(/\/team\/people\/[0-9a-f-]{36}$/);
+        await expect(page).toHaveURL(/\/instance\/users\/[0-9a-f-]{36}$/);
         await expect(page.getByRole("heading", { level: 1, name: "Ana Renamed" })).toBeVisible();
         await expect(page.getByRole("link", { name: "Edit", exact: true })).toBeVisible();
       });

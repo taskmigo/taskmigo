@@ -77,7 +77,7 @@ Every operation of these screens that changes data has a row. Pages are listed b
 
 | Screen                        | Control or section                | ID                                                |
 | ----------------------------- | --------------------------------- | ------------------------------------------------- |
-| People                        | Add person                        | `people.actions.create`                           |
+| People                        | Add user                          | `people.actions.create`                           |
 | People, Person                | Delete and the selection boxes    | `people.actions.delete`                           |
 | Person                        | Edit                              | `people.actions.edit`                             |
 | Person                        | Set password                      | `people.actions.set-password`                     |
@@ -97,7 +97,7 @@ Every operation of these screens that changes data has a row. Pages are listed b
 | Group, Role                   | Details card                      | `groups.detail.details`, `roles.detail.details`   |
 | Group, Role                   | Access card                       | `groups.detail.access`, `roles.detail.access`     |
 | Organization groups and roles | The same five                     | `organization-groups.*`, `organization-roles.*`   |
-| People with access            | Add person, with the People page  | `organization-people.actions.edit`, `people.page` |
+| People with access            | Add member, with the Users page   | `organization-people.actions.edit`, `people.page` |
 | Access of a person            | Access card                       | `organization-people.detail.access`               |
 | Access of a person            | Save and the assignment controls  | `organization-people.actions.edit`                |
 | Organization access rules     | Add access rule                   | `organization-rules.actions.create`               |

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { defineUIResource } from "#/internal/shared/ui-access/define.ts";
+import { routeOf } from "#/internal/runtime/organization/work-organization.ts";
 import { matchesRoute, routes } from "#/routes.ts";
 
 /** What must be shown to a User to open each page of the navigation. */
@@ -57,7 +58,7 @@ export const pageResources = {
   }),
 } as const;
 
-/** Pages about the Instance, or about all Organizations. */
+/** Pages about the Instance, or about all Organizations. A page with a group is listed in the Settings of its scope. */
 const instanceDestinations = [
   {
     label: "people",
@@ -76,7 +77,6 @@ const instanceDestinations = [
     href: routes.roles,
     resource: pageResources.roles,
     icon: ShieldCheck,
-    group: "peopleAccess",
   },
   {
     label: "accessRules",
@@ -97,7 +97,6 @@ const instanceDestinations = [
     href: routes.organizations,
     resource: pageResources.organizations,
     icon: Building2,
-    group: "system",
   },
   {
     label: "configuration",
@@ -142,21 +141,18 @@ const organizationDestinations = [
     href: routes.organizationPeople,
     resource: pageResources.organizationPeople,
     icon: UserRoundCheck,
-    group: "organizationAccess",
   },
   {
     label: "organizationGroups",
     href: routes.organizationGroups,
     resource: pageResources.organizationGroups,
     icon: UsersRound,
-    group: "organizationAccess",
   },
   {
     label: "organizationRoles",
     href: routes.organizationRoles,
     resource: pageResources.organizationRoles,
     icon: ShieldCheck,
-    group: "organizationAccess",
   },
   {
     label: "organizationRules",
@@ -170,13 +166,33 @@ const organizationDestinations = [
 export const destinations = { instance: instanceDestinations, organization: organizationDestinations };
 
 export const overview = { label: "overview", href: routes.overview, icon: House } as const;
-export const settings = { label: "settings", href: routes.settings, icon: Settings } as const;
 
+/** The Settings of each scope. */
+export const settings = {
+  instance: { label: "instanceSettings", href: routes.instanceSettings, icon: Settings },
+  organization: { label: "organizationSettings", href: routes.organizationSettings, icon: Settings },
+} as const;
+
+/** The pages of the sidebar that stand under Team. */
+export const teamRoutes: readonly string[] = [
+  routes.people,
+  routes.groups,
+  routes.roles,
+  routes.organizationPeople,
+  routes.organizationGroups,
+  routes.organizationRoles,
+];
+
+/** Whether an address belongs to Settings. */
 export function isSettingsRoute(pathname: string) {
+  const route = routeOf(pathname);
+
   return (
-    pathname === settings.href ||
+    route === routes.settings ||
+    route === settings.instance.href ||
+    route === settings.organization.href ||
     [...instanceDestinations, ...organizationDestinations].some(
-      (item) => "group" in item && matchesRoute(pathname, item.href),
+      (item) => "group" in item && matchesRoute(route, item.href),
     )
   );
 }

@@ -34,9 +34,9 @@ export class TaskmigoWeb {
     this.account = new Account(page, context);
     this.authorization = new AuthorizationPage(page, config.authorizationOrigin);
     this.newTicket = new NewTicketPage(page);
-    this.people = new ListPage(page, "/team/people", "Username");
+    this.people = new ListPage(page, "/instance/users", "Username");
     this.ticket = new TicketPage(page);
-    this.tickets = new ListPage(page, "/work/tickets", "Search by title");
+    this.tickets = new ListPage(page, "/org/default/tickets", "Search by title");
     this.ticketType = new TicketTypePage(page);
   }
 

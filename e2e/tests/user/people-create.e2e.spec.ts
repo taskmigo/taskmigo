@@ -17,7 +17,7 @@ test.describe("Add person", () => {
 
       await test.step("Given the Add person form", async () => {
         await taskmigo.signIn();
-        await page.goto("/team/people/new");
+        await page.goto("/instance/users/new");
         await expect(page.getByText("does not create sign-in credentials")).toBeVisible();
       });
 
@@ -25,21 +25,21 @@ test.describe("Add person", () => {
         await page.getByLabel("First name").fill(firstName);
         await page.getByLabel("Last name").fill(lastName);
         await page.getByLabel("Username").fill(username);
-        await page.getByRole("button", { name: "Add person" }).click();
+        await page.getByRole("button", { name: "Add user" }).click();
       });
 
       await test.step("Then the list shows the person", async () => {
-        await expect(page).toHaveURL(/\/team\/people$/);
+        await expect(page).toHaveURL(/\/instance\/users$/);
         await web.people.search(username);
         await expect(page.getByRole("cell", { name: username })).toBeVisible();
       });
 
       await test.step("And registering the same username again keeps every field", async () => {
-        await page.goto("/team/people/new");
+        await page.goto("/instance/users/new");
         await page.getByLabel("First name").fill("Again");
         await page.getByLabel("Last name").fill(lastName);
         await page.getByLabel("Username").fill(username);
-        await page.getByRole("button", { name: "Add person" }).click();
+        await page.getByRole("button", { name: "Add user" }).click();
         await expect(page.getByText("Unable to add person")).toBeVisible();
         await expect(page.getByLabel("First name")).toHaveValue("Again");
         await expect(page.getByLabel("Username")).toHaveValue(username);

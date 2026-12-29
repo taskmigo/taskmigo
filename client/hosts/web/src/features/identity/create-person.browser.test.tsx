@@ -36,7 +36,7 @@ test(
     await userEvent.fill(page.getByRole("textbox", { name: /^First name/ }), "Ada");
     await userEvent.fill(page.getByRole("textbox", { name: /^Last name/ }), "Lovelace");
     await userEvent.fill(page.getByRole("textbox", { name: /^Username/ }), "ada");
-    await userEvent.click(page.getByRole("button", { name: "Add person", exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Add user", exact: true }));
 
     await expect
       .element(page.getByRole("alert"))
@@ -75,7 +75,7 @@ test(
     await userEvent.fill(page.getByRole("textbox", { name: /^First name/ }), "Ada");
     await userEvent.fill(page.getByRole("textbox", { name: /^Last name/ }), "Lovelace");
     await userEvent.fill(page.getByRole("textbox", { name: /^Username/ }), "ada");
-    await userEvent.click(page.getByRole("button", { name: "Add person", exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Add user", exact: true }));
 
     await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
 

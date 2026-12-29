@@ -34,15 +34,15 @@ test.describe("Separate work", () => {
         await test.step("Given an authenticated manager in the settings, and a person to administer", async () => {
           await taskmigo.signIn();
           const { users } = await data.load(organizer);
-          await page.goto("/settings");
+          await page.goto("/instance/settings");
 
           return users.organizer.username;
         });
 
       const organization = await test.step("When the manager creates an Organization", async () => {
         await page
-          .getByRole("main")
-          .getByRole("link", { name: /^Organizations/ })
+          .getByRole("navigation", { name: "Workspace navigation" })
+          .getByRole("link", { name: "Organizations", exact: true })
           .click();
         await page.getByRole("button", { name: "New organization" }).click();
         const dialog = page.getByRole("dialog", { name: "New organization" });
@@ -64,7 +64,7 @@ test.describe("Separate work", () => {
       await test.step("Then it starts without any work", async () => {
         await page.getByRole("button", { name: "Organization: Default Organization" }).click();
         await page.getByRole("link", { name: new RegExp("^" + name) }).click();
-        await expect(page).toHaveURL(new RegExp("/work/tickets\\?organization=" + organization + "$"));
+        await expect(page).toHaveURL(new RegExp("/org/separate-" + unique + "/tickets$"));
         await expect(page.getByRole("button", { name: "Organization: " + name })).toBeVisible();
         expect(await api.get("ticket-types", { organizationId: organization })).toEqual([]);
       });
@@ -90,8 +90,9 @@ test.describe("Separate work", () => {
         return accepted(created, 201).id;
       });
 
-      const list = "/work/tickets?organization=" + organization;
-      const detail = `/work/tickets/${id}?organization=${organization}`;
+      const work = "/org/separate-" + unique;
+      const list = work + "/tickets";
+      const detail = `${list}/${id}`;
       const switcher = page.getByRole("button", { name: "Organization: " + name });
 
       // The breadcrumb of the Ticket is a link with its title too, so the address tells the two pages apart.
@@ -132,7 +133,7 @@ test.describe("Separate work", () => {
         await second.web.newTicket.title.fill(title + " in the default Organization");
         await second.web.newTicket.status.fill("Open");
         await second.web.newTicket.create.click();
-        await expect(second.page).toHaveURL(/\/work\/tickets$/);
+        await expect(second.page).toHaveURL(/\/org\/default\/tickets$/);
         await second.page.close();
 
         const tickets = await api.get<Ticket[]>("tickets", { organizationId: organization });
@@ -143,8 +144,8 @@ test.describe("Separate work", () => {
       });
 
       await test.step("When the manager opens the ticket types from the settings", async () => {
-        await page.goto("/work/tickets?organization=" + organization);
-        await page.getByRole("link", { name: "Settings", exact: true }).click();
+        await page.goto(list);
+        await page.getByRole("link", { name: "Organization settings", exact: true }).click();
         await page
           .getByRole("main")
           .getByRole("link", { name: /^Ticket types/ })
@@ -152,25 +153,25 @@ test.describe("Separate work", () => {
       });
 
       await test.step("Then the pages of types and fields stay in the Organization", async () => {
-        const address = (path: string) => new RegExp(path + "[?]organization=" + organization + "$");
-        await expect(page).toHaveURL(address("/work/ticket-types"));
+        const address = (path: string) => new RegExp(work + path + "$");
+        await expect(page).toHaveURL(address("/ticket-types"));
         await page.getByRole("link", { name: typeName, exact: true }).click();
-        await expect(page).toHaveURL(address("/work/ticket-types/[^/]+"));
+        await expect(page).toHaveURL(address("/ticket-types/[^/]+"));
         await page.goBack();
-        await expect(page).toHaveURL(address("/work/ticket-types"));
+        await expect(page).toHaveURL(address("/ticket-types"));
         await page.goForward();
         await page.reload();
-        await expect(page).toHaveURL(address("/work/ticket-types/[^/]+"));
+        await expect(page).toHaveURL(address("/ticket-types/[^/]+"));
         await expect(ticket.breadcrumb).toContainText(typeName);
         await expect(switcher).toBeVisible();
         await ticket.breadcrumb.getByRole("link", { name: "Ticket types" }).click();
-        await expect(page).toHaveURL(address("/work/ticket-types"));
-        await page.getByRole("link", { name: "Settings", exact: true }).click();
+        await expect(page).toHaveURL(address("/ticket-types"));
+        await page.getByRole("link", { name: "Organization settings", exact: true }).click();
         await page
           .getByRole("main")
           .getByRole("link", { name: /^Ticket fields/ })
           .click();
-        await expect(page).toHaveURL(address("/work/ticket-fields"));
+        await expect(page).toHaveURL(address("/ticket-fields"));
       });
 
       await test.step("When the manager switches with an unsaved title", async () => {
@@ -205,9 +206,9 @@ test.describe("Separate work", () => {
         await expect(page.getByRole("link", { name: title + " saved", exact: true })).toBeVisible();
         await switcher.click();
         await page.getByRole("link", { name: /^Default Organization/ }).click();
-        await expect(page).toHaveURL(/\/work\/tickets$/);
+        await expect(page).toHaveURL(/\/org\/default\/tickets$/);
         await page.getByRole("link", { name: "Create ticket" }).click();
-        await expect(page).toHaveURL(/\/work\/tickets\/new$/);
+        await expect(page).toHaveURL(/\/org\/default\/tickets\/new$/);
       });
 
       await test.step("Then neither the form nor the list shows anything of the other Organization", async () => {

@@ -35,7 +35,7 @@ const sdk = vi.hoisted(() => ({
   uiAccess: { get: vi.fn<(input: { organizationId?: string }) => Promise<Answer>>() },
 }));
 
-const location = vi.hoisted(() => ({ pathname: "/work/tickets" }));
+const location = vi.hoisted(() => ({ pathname: "/org/default/tickets" }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => location.pathname }));
 
@@ -69,7 +69,7 @@ beforeEach(() => {
   server.status = 200;
   server.refused = new Set();
   server.version = UI_MANIFEST_VERSION;
-  location.pathname = "/work/tickets";
+  location.pathname = "/org/default/tickets";
 
   sdk.uiAccess.get.mockImplementation(async ({ organizationId }) => {
     const scope = organizationId ?? "instance";
@@ -291,13 +291,13 @@ test(
     const navigate = vi.fn();
 
     const client = createAppQueryClient((error, queries) => {
-      recoverExpiredSession(error, queries, "/work/tickets", navigate);
+      recoverExpiredSession(error, queries, "/org/default/tickets", navigate);
     });
 
     render(tree(client, first));
 
     await expect.poll(() => navigate.mock.calls.length).toBe(1);
-    expect(navigate).toHaveBeenCalledWith("/api/auth/login?returnTo=%2Fwork%2Ftickets");
+    expect(navigate).toHaveBeenCalledWith("/api/auth/login?returnTo=%2Forg%2Fdefault%2Ftickets");
     await expect.element(denied()).not.toBeInTheDocument();
   },
 );

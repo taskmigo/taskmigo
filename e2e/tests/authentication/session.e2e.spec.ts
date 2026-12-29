@@ -30,7 +30,7 @@ test.describe("Browser session", () => {
       try {
         await test.step("Given two tabs sharing an authenticated browser session", async () => {
           await taskmigo.web.signIn();
-          await other.goto("/work/ticket-fields");
+          await other.goto("/org/default/ticket-fields");
           await expect(other.getByRole("heading", { name: "Ticket fields", exact: true })).toBeVisible();
           // A page read that is answered after the sign-out sends the tab to sign in, so let the page finish loading.
           await other.waitForLoadState("networkidle");

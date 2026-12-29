@@ -18,22 +18,23 @@
     "toggleAppearance": "Toggle appearance",
     "nav": {
       "overview": "Overview",
-      "settings": "Settings",
       "tickets": "Tickets",
-      "people": "People",
-      "groups": "Groups",
+      "people": "Users",
+      "groups": "Global groups",
       "ticketTypes": "Ticket types",
       "ticketFields": "Ticket fields",
-      "roles": "Roles",
+      "roles": "Global roles",
       "accessRules": "Access rules",
       "configuration": "Configuration",
       "auditHistory": "Audit history",
       "aclLog": "ACL log",
       "organizations": "Organizations",
-      "organizationPeople": "People with access",
-      "organizationGroups": "Organization groups",
-      "organizationRoles": "Organization roles",
-      "organizationRules": "Organization access rules"
+      "organizationPeople": "Members",
+      "organizationGroups": "Groups",
+      "organizationRoles": "Roles",
+      "organizationRules": "Organization access rules",
+      "instanceSettings": "System settings",
+      "organizationSettings": "Organization settings"
     },
     "breadcrumb": "breadcrumb"
   },
@@ -46,12 +47,12 @@
   "pages": {
     "workspace": "Workspace",
     "overview": "Overview",
-    "groups": "Groups",
-    "people": "People",
+    "groups": "Global groups",
+    "people": "Users",
     "accessRules": "Access rules",
-    "addPerson": "Add person",
+    "addPerson": "Add user",
     "settings": "Settings",
-    "roles": "Roles",
+    "roles": "Global roles",
     "ticketType": "Ticket type",
     "ticketField": "Ticket field",
     "ticketTypes": "Ticket types",
@@ -70,11 +71,13 @@
     "role": "Role",
     "addRole": "Add role",
     "organizations": "Organizations",
-    "organizationPeople": "People with access",
-    "organizationGroups": "Organization groups",
-    "organizationRoles": "Organization roles",
+    "organizationPeople": "Members",
+    "organizationGroups": "Groups",
+    "organizationRoles": "Roles",
     "organizationRules": "Organization access rules",
-    "addRule": "Add access rule"
+    "addRule": "Add access rule",
+    "instanceSettings": "System settings",
+    "organizationSettings": "Organization settings"
   },
   "account": {
     "title": "Account",
@@ -149,8 +152,6 @@
     }
   },
   "settings": {
-    "heading": "Settings",
-    "subheading": "Configure Taskmigo to fit the way your team works.",
     "loading": "Loading settings…",
     "empty": "No settings are available to your account.",
     "groups": {
@@ -173,7 +174,15 @@
       "organizationRoles": "Combine access rules of the organization into roles.",
       "organizationRules": "Define what roles of the organization allow or refuse."
     },
-    "accessIn": "Access in {name}"
+    "accessIn": "Access in {name}",
+    "instance": {
+      "heading": "System settings",
+      "subheading": "Administer this Taskmigo installation."
+    },
+    "organization": {
+      "heading": "Organization settings",
+      "subheading": "Configure {name}."
+    }
   },
   "home": {
     "signIn": "Sign in",
@@ -245,9 +254,9 @@
       "delete": "Delete"
     },
     "list": {
-      "title": "People",
-      "description": "People in your workspace.",
-      "add": "Add person",
+      "title": "Users",
+      "description": "User accounts of this Taskmigo instance.",
+      "add": "Add user",
       "selectedGroup": "Selected people",
       "selected": "{count} selected",
       "clear": "Clear",
@@ -283,7 +292,7 @@
       "failed": "Unable to add person",
       "remove": "Remove {name}",
       "requiredMissing": "Required fields are missing.",
-      "title": "Add person",
+      "title": "Add user",
       "mandatoryUnavailableTitle": "Groups could not be loaded",
       "mandatoryUnavailable": "The Groups that everyone belongs to could not be loaded. They are still added when the person is saved.",
       "retry": "Retry",
@@ -406,7 +415,7 @@
     "saveRefused": "You are not allowed to save this. Nothing was saved.",
     "saveFailed": "Unable to save the changes. Nothing was saved.",
     "groups": {
-      "title": "Groups",
+      "title": "Global groups",
       "subtitle": "How people are organized.",
       "subject": "groups",
       "selectedList": "Selected groups",
@@ -447,11 +456,11 @@
         "deleting": "Deleting…",
         "delete": "Delete"
       },
-      "organizationTitle": "Organization groups",
+      "organizationTitle": "Groups",
       "organizationSubtitle": "Groups that give access in this organization only."
     },
     "roles": {
-      "title": "Roles",
+      "title": "Global roles",
       "subtitle": "Access roles in this workspace.",
       "subject": "roles",
       "selectedList": "Selected roles",
@@ -492,7 +501,7 @@
         "deleting": "Deleting…",
         "delete": "Delete"
       },
-      "organizationTitle": "Organization roles",
+      "organizationTitle": "Roles",
       "organizationSubtitle": "Roles that give access in this organization only."
     },
     "readOnlyNote": "The organization is archived, so its access rules cannot be changed."
@@ -899,7 +908,9 @@
       },
       "none": "None",
       "changedTo": "changed to"
-    }
+    },
+    "instance": "Instance administration",
+    "unavailable": "Unable to load your organizations"
   },
   "tickets": {
     "columns": {
@@ -1684,14 +1695,14 @@
     "retry": "Try again"
   },
   "organizationAccess": {
-    "title": "People with access",
+    "title": "Members",
     "subtitle": "Everyone with groups or roles assigned to them in this organization.",
     "subject": "people",
     "search": "Search people",
     "empty": "Nobody has access in this organization yet.",
     "emptySearch": "No matching people.",
     "emptyPage": "This page has no people.",
-    "add": "Add person",
+    "add": "Add member",
     "pick": "Choose who gets access. You assign groups and roles next.",
     "person": "Person",
     "groups": "Groups",

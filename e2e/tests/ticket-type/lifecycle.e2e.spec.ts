@@ -42,7 +42,7 @@ test.describe("Lifecycle", () => {
           fields: [{ key: "description", labels: { en: "Description" }, dataType: "STRING", required: false }],
         });
         expect(type.currentTemplate.fields).toHaveLength(1);
-        await expect(page).toHaveURL(new RegExp(`/work/ticket-types/${type.id}$`));
+        await expect(page).toHaveURL(new RegExp(`/org/default/ticket-types/${type.id}$`));
         await expect(ticketType.key).toHaveValue(key);
         await expect(ticketType.key).toHaveAttribute("readonly", "");
 
@@ -91,7 +91,7 @@ test.describe("Lifecycle", () => {
           status: "Open",
           customFields: { description: "Historical description" },
         });
-        await expect(page).toHaveURL(/\/work\/tickets$/);
+        await expect(page).toHaveURL(/\/org\/default\/tickets$/);
 
         return ticket;
       });
@@ -152,7 +152,7 @@ test.describe("Lifecycle", () => {
         await newTicket.open();
         await newTicket.type.click();
         await expect(page.getByRole("option", { name: renamed, exact: true })).toBeVisible();
-        await page.goto("/work/ticket-types");
+        await page.goto("/org/default/ticket-types");
         await expect(page.getByRole("link", { name: renamed, exact: true }).filter({ visible: true })).toBeVisible();
       });
     },

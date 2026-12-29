@@ -18,7 +18,7 @@ import { OrganizationProvider } from "./OrganizationProvider.tsx";
 import { OrganizationScope } from "./OrganizationScope.tsx";
 import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.generated.ts";
-import { useDestinations } from "./use-destinations.ts";
+import { useWorkspaceScope } from "./use-destinations.ts";
 import { WorkspaceUIAccess } from "./WorkspaceUiAccess.tsx";
 
 /** Stands in for the address bar, because a component test has no Next.js router. */
@@ -28,7 +28,7 @@ const address = vi.hoisted(() => {
   const listeners = new Set<() => void>();
 
   return {
-    current: "/work/ticket-fields",
+    current: "/org/default/ticket-fields",
     go(next: string) {
       this.current = next;
       for (const listener of listeners) {
@@ -128,13 +128,19 @@ const partsOf = (organizationId: string | undefined) =>
     .map(({ id }) => id);
 
 beforeEach(() => {
-  address.go("/work/ticket-fields");
+  address.go("/org/default/ticket-fields");
   sdk.uiAccess.get.mockReset().mockImplementation(async ({ organizationId }) => decisions(partsOf(organizationId)));
   sdk.ticketFields.list.mockImplementation(async ({ organizationId }) => fieldsOf(organizationId));
   sdk.organizations.available.mockReset().mockImplementation(async () => ok([vietnam, old, standard, acme]));
 });
 
 afterEach(cleanup);
+
+/** Somebody who only works in Organizations, so that there is no Instance to switch to. */
+const withoutInstancePages = () =>
+  sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+    decisions(organizationId ? partsOf(organizationId) : []),
+  );
 
 /** Reads Ticket Fields as every work page does. */
 function Work() {
@@ -162,7 +168,7 @@ function Work() {
 
 /** Shows the pages that the User can open. */
 function Menu() {
-  const { items = [] } = useDestinations();
+  const { items = [] } = useWorkspaceScope();
 
   return (
     <nav>
@@ -233,7 +239,7 @@ test(
     await expect.element(work("Default")).not.toBeInTheDocument();
     await expect.element(switcher("Vietnam")).toBeVisible();
     await expect.element(choices).not.toBeInTheDocument();
-    expect(address.current).toBe(`/work/tickets?organization=${vietnam.id}`);
+    expect(address.current).toBe("/org/vietnam/tickets");
     expect(sdk.ticketFields.list.mock.lastCall?.[0]).toEqual({ organizationId: vietnam.id });
   },
 );
@@ -248,7 +254,7 @@ test(
     open();
     await expect.element(page.getByText("Loading work")).toBeVisible();
 
-    act(() => address.go(`/work/ticket-fields?organization=${acme.id}`));
+    act(() => address.go("/org/acme/ticket-fields"));
     late.resolve(fieldsOf());
     await expect.poll(() => sdk.ticketFields.list.mock.lastCall?.[0]).toEqual({ organizationId: acme.id });
     await expect.element(page.getByText("Loading work")).toBeVisible();
@@ -266,12 +272,12 @@ test(
   async () => {
     const answer = Promise.withResolvers<unknown>();
     sdk.ticketFields.create.mockReturnValue(answer.promise);
-    address.go(`/work/ticket-fields?organization=${acme.id}`);
+    address.go("/org/acme/ticket-fields");
     open();
     await expect.element(work("Acme")).toBeVisible();
     await userEvent.click(page.getByRole("button", { name: "Create" }));
 
-    act(() => address.go(`/work/ticket-fields?organization=${vietnam.id}`));
+    act(() => address.go("/org/vietnam/ticket-fields"));
     await expect.element(work("Vietnam")).toBeVisible();
     answer.resolve(fieldsOf(acme.id));
 
@@ -281,7 +287,7 @@ test(
       [expect.objectContaining({ organizationId: acme.id }), undefined],
     ]);
 
-    expect(address.current).toContain(vietnam.id);
+    expect(address.current).toContain("/org/vietnam/");
   },
 );
 
@@ -306,7 +312,7 @@ test(
   "an archived organization is read-only and stays in the list while selected",
   { meta: { ...meta, testcase: ["WORKSPACE-TC-0160:z-WaPtpl"] } },
   async () => {
-    address.go(`/work/ticket-fields?organization=${old.id}`);
+    address.go("/org/old/ticket-fields");
     open();
 
     await expect.element(page.getByText("This organization is archived. Its work is read-only.")).toBeVisible();
@@ -318,14 +324,13 @@ test(
 );
 
 test.each([
-  ["unknown", "44444444-4444-4444-8444-444444444444"],
-  ["malformed", "acme"],
-  ["repeated", `${acme.id}&organization=${acme.id}`],
+  ["unknown", "nobody"],
+  ["malformed", "not%20a%20key"],
 ])(
   "an address with an %s organization shows no work",
   { meta: { ...meta, testcase: ["WORKSPACE-TC-0163:zzNpa8dS"] } },
-  async (_, selection) => {
-    address.go(`/work/ticket-fields?organization=${selection}`);
+  async (_, key) => {
+    address.go(`/org/${key}/ticket-fields`);
     open();
 
     await expect.element(page.getByRole("alert")).toHaveTextContent("You do not have access to this resource.");
@@ -343,19 +348,19 @@ test("a work page checks its pages without waiting for the list of organizations
 });
 
 test("pages of the whole installation keep the last selection", { meta }, async () => {
-  address.go(`/work/ticket-fields?organization=${acme.id}`);
+  address.go("/org/acme/ticket-fields");
   open();
   await expect.element(switcher("Acme")).toBeVisible();
 
   act(() => address.go("/settings"));
   await expect.element(switcher("Acme")).toBeVisible();
 
-  act(() => address.go("/work/ticket-fields"));
+  act(() => address.go("/org/default/ticket-fields"));
   await expect.element(switcher("Default")).toBeVisible();
 });
 
 test(
-  "the menu offers the pages of the selected organization beside those of the installation",
+  "the menu offers the pages of the selected scope only",
   {
     meta: {
       testcase: ["WORKSPACE-TC-0146:zdpx19kB"],
@@ -381,18 +386,31 @@ test(
         .elements()
         .map((link) => link.textContent);
 
-    await expect.poll(pages).toEqual(["tickets", "groups"]);
+    await expect.poll(pages).toEqual(["tickets"]);
     await userEvent.click(switcher("Default"));
     await expect.element(page.getByRole("link", { name: "Manage organizations" })).not.toBeInTheDocument();
     await userEvent.click(choices.getByRole("link", { name: "Acme", exact: true }));
 
-    await expect.poll(pages).toEqual(["organizationPeople", "groups"]);
+    await expect.poll(pages).toEqual(["organizationPeople"]);
 
     await expect
       .element(menu.getByRole("link", { name: "organizationPeople" }))
-      .toHaveAttribute("href", `/work/access/people?organization=${acme.id}`);
+      .toHaveAttribute("href", "/org/acme/members");
 
-    await expect.element(menu.getByRole("link", { name: "groups" })).toHaveAttribute("href", "/team/groups");
+    await userEvent.click(switcher("Acme"));
+    await userEvent.click(page.getByRole("link", { name: "Instance administration" }));
+
+    await expect.poll(pages).toEqual(["groups"]);
+    await expect.element(menu.getByRole("link", { name: "groups" })).toHaveAttribute("href", "/instance/groups");
+
+    const instance = page.getByRole("button", { name: "Instance administration", exact: true });
+    await userEvent.click(instance);
+
+    await expect
+      .element(page.getByRole("link", { name: "Instance administration" }))
+      .toHaveAttribute("aria-current", "true");
+
+    await expect.element(choices.getByRole("link", { name: "Acme", exact: true })).not.toHaveAttribute("aria-current");
   },
 );
 
@@ -405,19 +423,18 @@ test(
     },
   },
   async () => {
+    withoutInstancePages();
     sdk.organizations.available.mockImplementation(async () => ok([old, acme]));
     address.go("/overview");
     open();
 
-    await expect
-      .element(page.getByRole("link", { name: "tickets" }))
-      .toHaveAttribute("href", `/work/tickets?organization=${acme.id}`);
+    await expect.element(page.getByRole("link", { name: "tickets" })).toHaveAttribute("href", "/org/acme/tickets");
 
     await expect.element(page.getByRole("button", { name: /^Organization:/ })).not.toBeInTheDocument();
     const probed = sdk.uiAccess.get.mock.calls.map(([{ organizationId }]) => organizationId);
     expect(new Set(probed)).toEqual(new Set([undefined, acme.id]));
 
-    act(() => address.go("/work/ticket-fields"));
+    act(() => address.go("/org/default/ticket-fields"));
     await expect.element(switcher("Unknown organization")).toBeVisible();
   },
 );
@@ -426,6 +443,7 @@ test(
   "the switcher is hidden while there is only one organization, and appears with a second one",
   { meta: { ...meta, testcase: ["WORKSPACE-TC-0148:orYQBdCG"] } },
   async () => {
+    withoutInstancePages();
     sdk.organizations.available.mockImplementation(async () => ok([standard, old]));
     const client = open();
 
@@ -440,14 +458,15 @@ test(
 );
 
 test.each([
-  ["an archived", old.id, "Old"],
-  ["an unknown", "44444444-4444-4444-8444-444444444444", "Unknown organization"],
+  ["an archived", "old", "Old"],
+  ["an unknown", "nobody", "Unknown organization"],
 ])(
   "the switcher leads back from %s organization, also when it is the only choice",
   { meta: { ...meta, testcase: ["WORKSPACE-TC-0149:2H_FLFXe"] } },
-  async (_, id, name) => {
+  async (_, key, name) => {
+    withoutInstancePages();
     sdk.organizations.available.mockImplementation(async () => ok([standard, old]));
-    address.go(`/work/ticket-fields?organization=${id}`);
+    address.go(`/org/${key}/ticket-fields`);
     open();
 
     await userEvent.click(switcher(name));
@@ -482,6 +501,11 @@ test(
   "the switcher shows a change of an organization without a reload",
   { meta: { ...meta, testcase: ["WORKSPACE-TC-0172:gSHCutbN"] } },
   async () => {
+    // May change Organizations here, and has no page of the Instance to switch to.
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(partsOf(organizationId).filter((id) => organizationId ?? !id.endsWith(".page"))),
+    );
+
     let all = [standard, acme];
 
     const change = (next: Partial<Organization>) => {
@@ -590,3 +614,95 @@ test(
     await expect.poll(listed).toEqual(expect.arrayContaining(["Old"]));
   },
 );
+
+const instanceEntry = () => page.getByRole("link", { name: "Instance administration" });
+const instanceSwitcher = () => page.getByRole("button", { name: "Instance administration", exact: true });
+
+const menuLabels = () =>
+  page
+    .getByRole("navigation")
+    .getByRole("link")
+    .elements()
+    .map((link) => link.textContent);
+
+/** Shown the Users and Organizations of the Instance, and the Tickets of each Organization. */
+const showSomeOfBothScopes = () =>
+  sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+    decisions(organizationId ? ["tickets.page"] : ["people.page", "organizations.page"]),
+  );
+
+test(
+  "Instance administration stands above the organizations and shows its own pages only",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0215:CZ3asK-5"] } },
+  async () => {
+    showSomeOfBothScopes();
+    open();
+    await expect.poll(menuLabels).toEqual(["tickets"]);
+
+    await userEvent.click(switcher("Default"));
+    const entry = instanceEntry().element();
+    const list = choices.element();
+    expect(entry.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(list.contains(entry)).toBe(false);
+    await userEvent.click(instanceEntry());
+
+    await expect.element(instanceSwitcher()).toBeVisible();
+    await expect.poll(menuLabels).toEqual(["people", "organizations"]);
+    expect(address.current).toBe("/instance/users");
+  },
+);
+
+test(
+  "with one organization, Instance administration can be entered and left again",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0218:21NP6pHk"] } },
+  async () => {
+    showSomeOfBothScopes();
+    sdk.organizations.available.mockImplementation(async () => ok([standard]));
+    open();
+
+    await userEvent.click(switcher("Default"));
+    await userEvent.click(instanceEntry());
+    await userEvent.click(instanceSwitcher());
+    await userEvent.click(choices.getByRole("link", { name: "Default" }));
+
+    await expect.element(switcher("Default")).toBeVisible();
+    expect(address.current).toBe("/org/default/tickets");
+  },
+);
+
+test(
+  "somebody who can open no organization is shown the pages of the Instance and no organization",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0219:AgLg4GEI"] } },
+  async () => {
+    showSomeOfBothScopes();
+    sdk.organizations.available.mockImplementation(async () => ok([]));
+    address.go("/overview");
+    open(<span />);
+
+    await expect.poll(menuLabels).toEqual(["people", "organizations"]);
+    await expect.element(page.getByRole("button", { name: /^Organization:/ })).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "Manage organizations opens the Organizations page of the Instance, and only for those who are shown it",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0230:8wNW5i1A"] } },
+  async () => {
+    showSomeOfBothScopes();
+    open();
+    await userEvent.click(switcher("Default"));
+    await userEvent.click(page.getByRole("link", { name: "Manage organizations" }));
+    expect(address.current).toBe("/instance/organizations");
+    await expect.element(instanceSwitcher()).toBeVisible();
+  },
+);
+
+test("an address of the Instance offers no way in to somebody without a page of it", { meta }, async () => {
+  withoutInstancePages();
+  address.go("/instance/users");
+  open(<span />);
+
+  await expect.element(switcher("Default")).toBeVisible();
+  await userEvent.click(switcher("Default"));
+  await expect.element(instanceEntry()).not.toBeInTheDocument();
+});

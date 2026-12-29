@@ -6,11 +6,14 @@ import { ArrowRight, ClipboardList, Settings, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { routes } from "#/routes.ts";
-import { useDestinations } from "#/app/_layouts/workspace/use-destinations.ts";
+import { useWorkspaceScope } from "#/app/_layouts/workspace/use-destinations.ts";
 
 export function WorkspaceOverview() {
   const t = useTranslations("overview");
-  const { items: access, incomplete } = useDestinations();
+  const { scope, items: access, incomplete } = useWorkspaceScope();
+
+  const [people, groups] =
+    scope === "instance" ? [routes.people, routes.groups] : [routes.organizationPeople, routes.organizationGroups];
 
   const cards = [
     {
@@ -24,15 +27,15 @@ export function WorkspaceOverview() {
     {
       title: t("team.title"),
       description: t("team.description"),
-      href: access?.some((item) => item.href === routes.people) ? routes.people : routes.groups,
+      href: access?.some((item) => item.href === people) ? people : groups,
       action: t("team.action"),
       icon: Users,
-      available: access?.some((item) => item.href === routes.people || item.href === routes.groups),
+      available: access?.some((item) => item.href === people || item.href === groups),
     },
     {
       title: t("settings.title"),
       description: t("settings.description"),
-      href: routes.settings,
+      href: scope === "instance" ? routes.instanceSettings : routes.organizationSettings,
       action: t("settings.action"),
       icon: Settings,
       available: access?.some((item) => "group" in item),

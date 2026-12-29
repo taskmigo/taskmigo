@@ -68,7 +68,7 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
     await expect
       .element(row.getByRole("link", { name: requestId }))
-      .toHaveAttribute("href", `/access/logs/${requestId}`);
+      .toHaveAttribute("href", `/instance/access-logs/${requestId}`);
   });
 
   test("shows the Statement that refused the request, where it comes from and what it compared", async () => {

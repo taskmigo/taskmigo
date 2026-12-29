@@ -11,6 +11,9 @@ import { routes } from "#/routes.ts";
 /** The header breadcrumb list the workspace shell provides for the current page. */
 export const BreadcrumbSlot = createContext<HTMLOListElement | undefined>(undefined);
 
+/** The name of the current scope, when there is more than one to be in; the breadcrumb starts with it. */
+export const ScopeName = createContext<string | undefined>(undefined);
+
 /** Keys of the `pages` messages that name a page in the breadcrumb. */
 export type PageName =
   | "overview"
@@ -42,7 +45,9 @@ export type PageName =
   | "organizationGroups"
   | "organizationRoles"
   | "organizationRules"
-  | "addRule";
+  | "addRule"
+  | "instanceSettings"
+  | "organizationSettings";
 
 export interface BreadcrumbParent {
   page: PageName;
@@ -66,6 +71,7 @@ export function PageTitle({
 }) {
   const t = useTranslations("pages");
   const slot = useContext(BreadcrumbSlot);
+  const scopeName = useContext(ScopeName);
 
   if (!slot) {
     return;
@@ -74,7 +80,7 @@ export function PageTitle({
   return createPortal(
     <>
       <BreadcrumbItem className="hidden sm:inline-flex">
-        <BreadcrumbLink render={<WorkLink href={routes.overview} />}>{t("workspace")}</BreadcrumbLink>
+        <BreadcrumbLink render={<WorkLink href={routes.overview} />}>{scopeName ?? t("workspace")}</BreadcrumbLink>
       </BreadcrumbItem>
       <BreadcrumbSeparator className="hidden sm:block" />
       {parents.map((parent) => (

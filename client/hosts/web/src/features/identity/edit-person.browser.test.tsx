@@ -51,7 +51,7 @@ test(
     await userEvent.fill(name, "Ada");
     await userEvent.click(page.getByRole("button", { name: "Save changes" }));
 
-    await vi.waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith("/team/people/p1"));
+    await vi.waitFor(() => expect(push).toHaveBeenCalledExactlyOnceWith("/instance/users/p1"));
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
     expect(update).not.toHaveBeenCalled();
   },

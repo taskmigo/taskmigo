@@ -14,7 +14,7 @@ export class NewTicketPage extends TicketForm {
   }
 
   async open(): Promise<void> {
-    await this.page.goto("/work/tickets/new");
+    await this.page.goto("/org/default/tickets/new");
   }
 
   /** Opens the page and enters the values that every Ticket needs. */

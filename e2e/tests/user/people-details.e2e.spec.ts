@@ -27,7 +27,7 @@ test.describe("People details", () => {
 
       await test.step("When toggling the row checkbox", async () => {
         await row.getByRole("checkbox").check();
-        await expect(page).toHaveURL(/\/team\/people$/);
+        await expect(page).toHaveURL(/\/instance\/users$/);
       });
 
       await test.step("And opening the person by name", async () => {
@@ -35,16 +35,16 @@ test.describe("People details", () => {
       });
 
       await test.step("Then the details page shows the person under the People breadcrumb", async () => {
-        await expect(page).toHaveURL(/\/team\/people\/[0-9a-f-]{36}$/);
+        await expect(page).toHaveURL(/\/instance\/users\/[0-9a-f-]{36}$/);
         await expect(page.getByRole("heading", { level: 1, name: "Ana Silva" })).toBeVisible();
         await expect(
-          page.getByRole("navigation", { name: "breadcrumb" }).getByRole("link", { name: "People" }),
+          page.getByRole("navigation", { name: "breadcrumb" }).getByRole("link", { name: "Users" }),
         ).toBeVisible();
         await expect(page.getByText(person.emails[0]!)).toBeVisible();
       });
 
       await test.step("And an unknown person gives a non-disclosing unavailable state", async () => {
-        await page.goto("/team/people/" + unknownId);
+        await page.goto("/instance/users/" + unknownId);
         await expect(page.getByText("This person is not available")).toBeVisible();
       });
     },

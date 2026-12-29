@@ -15,6 +15,8 @@ import { destinations } from "./navigation.ts";
 import { useDestinations } from "./use-destinations.ts";
 import { WorkspaceShell } from "./WorkspaceShell.tsx";
 
+const address = vi.hoisted(() => ({ pathname: "/org/default/tickets" }));
+
 // Navigation styles every link each time it renders.
 const linkStyled = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -37,7 +39,7 @@ vi.mock("@taskmigo/ui/Button", async (importOriginal) => {
 });
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/work/tickets",
+  usePathname: () => address.pathname,
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -86,6 +88,7 @@ const sidebarLinks = () => [...document.querySelectorAll("aside nav a")].map((li
 const organizationChoice = () => document.querySelector<HTMLButtonElement>('button[aria-label^="Organization:"]');
 
 beforeEach(() => {
+  address.pathname = "/org/default/tickets";
   sdk.organizations.available.mockResolvedValue({ ok: true, value: { success: true, data: [] } });
   sdk.uiAccess.get.mockImplementation(async ({ organizationId }) => decisions(pagesOf(organizationId)));
 });
@@ -155,10 +158,10 @@ test(
       decisions(pagesOf(organizationId).filter((id) => id !== "organizations.page")),
     );
 
+    address.pathname = "/instance/settings";
     renderShell(<WorkspaceSettings />);
 
     await expect.element(page.getByRole("link", { name: /^Configuration/ })).toBeVisible();
-    await expect.element(page.getByRole("link", { name: /^People with access/ })).toBeVisible();
     await expect.element(page.getByRole("link", { name: /^Organizations/ })).not.toBeInTheDocument();
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     expect(document.querySelector('button[aria-label^="Organization:"]')).toBeNull();
@@ -208,16 +211,17 @@ test(
       decisions(pagesOf(organizationId).filter((id) => id === "configuration.page")),
     );
 
+    address.pathname = "/instance/settings";
     renderShell(<WorkspaceSettings />);
 
     await expect.element(page.getByRole("link", { name: /^Configuration/ })).toBeVisible();
     expect(document.querySelectorAll("main h2")).toHaveLength(1);
 
     expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual([
-      "/system/configuration",
+      "/instance/configuration",
     ]);
 
-    expect(sidebarLinks()).toEqual(["Overview", "Settings"]);
+    expect(sidebarLinks()).toEqual(["Overview", "System settings"]);
   },
 );
 
@@ -234,11 +238,16 @@ test(
       decisions(pagesOf(organizationId).filter((id) => id === "groups.page")),
     );
 
+    address.pathname = "/overview";
     renderShell(<WorkspaceOverview />);
 
-    await expect.element(page.getByRole("link", { name: "Explore team" })).toHaveAttribute("href", "/team/groups");
-    expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual(["/team/groups"]);
-    expect(sidebarLinks()).toEqual(["Overview", "Groups"]);
+    await expect.element(page.getByRole("link", { name: "Explore team" })).toHaveAttribute("href", "/instance/groups");
+
+    expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual([
+      "/instance/groups",
+    ]);
+
+    expect(sidebarLinks()).toEqual(["Overview", "Global groups"]);
   },
 );
 

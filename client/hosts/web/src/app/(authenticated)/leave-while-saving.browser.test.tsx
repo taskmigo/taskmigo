@@ -185,7 +185,7 @@ describe.for([
   {
     name: "person",
     screen: <CreatePerson />,
-    submit: "Add person",
+    submit: "Add user",
     locked: ["Remove Support", "Add roles"],
     enter: async () => {
       await fill(/^First name/, "Ada");

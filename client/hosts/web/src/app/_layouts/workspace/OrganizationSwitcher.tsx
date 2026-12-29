@@ -1,44 +1,50 @@
 "use client";
 
-import { defaultOrganizationId, type Organization } from "@taskmigo/protocol";
+import { type Organization } from "@taskmigo/protocol";
 import { Button, linkButtonVariants } from "@taskmigo/ui/Button";
 import { SearchInput } from "@taskmigo/ui/Form";
 import { Popover, PopoverContent, PopoverTrigger } from "@taskmigo/ui/Popover";
-import { Building2, Check, ChevronsUpDown } from "lucide-react";
+import { Building2, Check, ChevronsUpDown, Server } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState, type Ref } from "react";
 import {
   matchesOrganization,
   organizationTree,
   type OrganizationNode,
 } from "#/features/organization/organization-model.ts";
 import { LifecycleBadge } from "#/features/ticketing/LifecycleBadge.tsx";
-import { workPath } from "#/internal/runtime/organization/work-organization.ts";
+import { scopeOf, workPath } from "#/internal/runtime/organization/work-organization.ts";
 import { routes } from "#/routes.ts";
 import { useOrganizationSelection } from "./OrganizationProvider.tsx";
-import { useDestinations } from "./use-destinations.ts";
+import { useDestinations, useWorkspaceScope } from "./use-destinations.ts";
 
 const compactHidden = "md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden";
 
-const ticketsOf = ({ id }: Organization) => workPath(routes.tickets, id === defaultOrganizationId ? undefined : id);
+const ticketsOf = ({ key }: Organization) => workPath(routes.tickets, key.toLowerCase());
 
 /**
- * Shows the Organization that the workspace is in, and opens the Tickets of another one. It is hidden as long as there
- * is no other one to open, so a workspace with a single Organization stays simple.
+ * Shows the scope that the workspace is in, the Instance or an Organization, and opens another one. It is hidden as long
+ * as there is no other one to open, so a workspace with a single Organization stays simple.
  */
 export function OrganizationSwitcher({ close }: { close?: (() => void) | undefined }) {
   const t = useTranslations("organizations");
   const [open, setOpen] = useState(false);
+  // The Instance stands above the search, which still receives the focus.
+  const searchBox = useRef<HTMLInputElement>(null);
   const { available, selected } = useOrganizationSelection();
   const { items } = useDestinations();
+  const { scope, hasInstance } = useWorkspaceScope();
+  const instance = scope === "instance";
 
   // In an archived Organization, or one that the User cannot open, it is the way back.
-  if (!available?.some(({ id, status }) => id !== selected?.id && status === "ACTIVE")) {
+  const another = available?.some(({ id, status }) => id !== selected?.id && status === "ACTIVE");
+  if (!available?.length || !(another || hasInstance)) {
     return;
   }
 
-  const name = selected?.name ?? t("unknown");
+  const name = instance ? t("instance") : (selected?.name ?? t("unknown"));
+  const instanceHome = items?.find(({ href }) => scopeOf(href) === "instance")?.href;
 
   const leave = () => {
     setOpen(false);
@@ -48,7 +54,7 @@ export function OrganizationSwitcher({ close }: { close?: (() => void) | undefin
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        aria-label={t("switcher.label", { name })}
+        aria-label={instance ? name : t("switcher.label", { name })}
         title={name}
         render={
           <Button
@@ -57,16 +63,36 @@ export function OrganizationSwitcher({ close }: { close?: (() => void) | undefin
           />
         }
       >
-        <Building2 className="size-5 shrink-0" />
+        {instance ? <Server className="size-5 shrink-0" /> : <Building2 className="size-5 shrink-0" />}
         <span className={`min-w-0 flex-1 truncate text-left ${compactHidden}`}>{name}</span>
         <ChevronsUpDown className={`text-muted-foreground ${compactHidden}`} />
       </PopoverTrigger>
       <PopoverContent
         align="start"
+        initialFocus={searchBox}
         className="w-80 max-w-(--available-width) gap-2 p-2"
         aria-label={t("switcher.title")}
       >
-        <Choices organizations={available} selected={selected} onLeave={leave} />
+        {instanceHome && (
+          <div className="border-b pb-2">
+            <Link
+              href={instanceHome}
+              onClick={leave}
+              aria-current={instance ? "true" : undefined}
+              className={linkButtonVariants("ghost", "w-full justify-start gap-2 px-3")}
+            >
+              <Server className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1 text-left">{t("instance")}</span>
+              {instance && <Check aria-hidden="true" />}
+            </Link>
+          </div>
+        )}
+        <Choices
+          searchBox={searchBox}
+          organizations={available}
+          selected={instance ? undefined : selected}
+          onLeave={leave}
+        />
         {items?.some(({ href }) => href === routes.organizations) && (
           <Link href={routes.organizations} onClick={leave} className={linkButtonVariants("ghost", "justify-start")}>
             {t("switcher.manage")}
@@ -79,10 +105,12 @@ export function OrganizationSwitcher({ close }: { close?: (() => void) | undefin
 
 /** Is mounted only while the switcher is open, so every opening starts without a search. */
 function Choices({
+  searchBox,
   organizations,
   selected,
   onLeave,
 }: {
+  searchBox: Ref<HTMLInputElement>;
   organizations: readonly Organization[];
   selected: Organization | undefined;
   onLeave: () => void;
@@ -103,6 +131,7 @@ function Choices({
   return (
     <>
       <SearchInput
+        ref={searchBox}
         aria-label={t("switcher.search")}
         placeholder={t("switcher.search")}
         value={search}

@@ -17,7 +17,7 @@ test.describe("Manage Groups and Roles", () => {
 
       const roleId = await test.step("Given a Role added with a Statement", async () => {
         await taskmigo.signIn();
-        await page.goto("/access/roles/new");
+        await page.goto("/instance/roles/new");
         await page.getByLabel(/^Name/).fill(role.displayName);
         await page.getByLabel(/^Code/).fill(role.code);
         await page.getByRole("button", { name: "Add statements" }).click();
@@ -33,7 +33,7 @@ test.describe("Manage Groups and Roles", () => {
         });
         expect(roles).toEqual([expect.objectContaining({ ...role, managed: false })]);
         const { id } = roles[0]!;
-        await page.goto("/access/roles/" + id);
+        await page.goto("/instance/roles/" + id);
         await expect(page.getByText("ticket_update_object_allow", { exact: true })).toBeVisible();
 
         return id;
@@ -47,7 +47,7 @@ test.describe("Manage Groups and Roles", () => {
       });
 
       await test.step("When the Group is renamed", async () => {
-        await page.goto("/team/groups/" + office.id);
+        await page.goto("/instance/groups/" + office.id);
         await page.getByRole("link", { name: "Edit", exact: true }).click();
         await page.getByLabel(/^Name/).fill("Renamed " + office.displayName);
         await page.getByRole("button", { name: "Save changes" }).click();

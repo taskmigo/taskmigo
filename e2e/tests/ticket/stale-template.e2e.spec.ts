@@ -48,7 +48,7 @@ test.describe("Stale creation", () => {
         });
         expect(rejected).toMatchObject(refusal(409, "DOMAIN_CONFLICT"));
         await expect(page.getByText("Unable to create ticket", { exact: true })).toBeVisible();
-        await expect(page).toHaveURL(/\/work\/tickets\/new$/);
+        await expect(page).toHaveURL(/\/org\/default\/tickets\/new$/);
         await expect(newTicket.title).toHaveValue(title);
         await expect(newTicket.status).toHaveValue("Open");
         await expect(newTicket.create).toBeEnabled();

@@ -16,7 +16,7 @@ import { bugColor, expectAppearance, typeBadge } from "./ticket-type-badge.ts";
 import { expectTicketWorkspaceLayout } from "./ticket-workspace.ts";
 
 test("Create ticket form controls", async ({ page }, testInfo) => {
-  await signIn(page, "/work/tickets/new");
+  await signIn(page, "/org/default/tickets/new");
   await expect(page.getByRole("heading", { name: "Create ticket", exact: true })).toBeVisible();
   const type = page.getByLabel("Ticket type");
   const title = page.getByLabel("Title", { exact: true });
@@ -99,7 +99,7 @@ async function captureHistory(page: Page, testInfo: TestInfo, screen: string, ev
 
 test("Ticket history shows multi-field, long text and edge value changes", async ({ page }, testInfo) => {
   await selectScenario(page, "ticket-edit");
-  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  await signIn(page, "/org/default/tickets/00000000-0000-4000-8000-000000000300");
   await page.getByRole("tab", { name: "History" }).click();
   const history = page.getByRole("region", { name: "Ticket history" });
   await expect(history.getByRole("navigation", { name: "History pages" })).toBeVisible();
@@ -115,7 +115,7 @@ test("Ticket history shows multi-field, long text and edge value changes", async
 
 test("Ticket discussions show the list, a new discussion and its comments", async ({ page }, testInfo) => {
   await selectScenario(page, "ticket-edit");
-  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  await signIn(page, "/org/default/tickets/00000000-0000-4000-8000-000000000300");
   const activity = page.getByRole("region", { name: "Ticket activity" });
   // The sticky workspace bar and editor header would cover the top of a region taller than the viewport.
   await page.addStyleTag({
@@ -144,7 +144,7 @@ test("Ticket discussions show the list, a new discussion and its comments", asyn
 
 test("Ticket detail shows the current Ticket Type appearance", async ({ page }, testInfo) => {
   await selectScenario(page, "ticket-edit");
-  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  await signIn(page, "/org/default/tickets/00000000-0000-4000-8000-000000000300");
   await expect(page.getByRole("heading", { name: "Login error message is difficult to understand" })).toBeVisible();
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
   await expectTicketWorkspaceLayout(page, true);
@@ -238,7 +238,7 @@ test("Ticket detail shows the current Ticket Type appearance", async ({ page }, 
 
 test("Single and Multiple ENUM values on a Ticket", async ({ page }, testInfo) => {
   await selectScenario(page, "ticket-enum");
-  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  await signIn(page, "/org/default/tickets/00000000-0000-4000-8000-000000000300");
   await expect(page.getByText("Web application", { exact: true })).toBeVisible();
   await captureThemes(page, testInfo, "ticket-enum-detail");
   await useLightTheme(page);
@@ -254,7 +254,7 @@ test("Single and Multiple ENUM values on a Ticket", async ({ page }, testInfo) =
 
 test("Date-times of a Ticket in the account's time zone", async ({ page }, testInfo) => {
   await selectScenario(page, "ticket-date-time");
-  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  await signIn(page, "/org/default/tickets/00000000-0000-4000-8000-000000000300");
   await expect(page.getByText("Nov 1, 2026, 01:30 (UTC-05:00)")).toBeVisible();
   await page.getByRole("button", { name: "Edit ticket" }).click();
 
@@ -270,7 +270,7 @@ test("Date-times of a Ticket in the account's time zone", async ({ page }, testI
 
 test("Date-times of a Ticket without the account's time zone", async ({ page }, testInfo) => {
   await selectScenario(page, "ticket-date-time-locked");
-  await signIn(page, "/work/tickets/00000000-0000-4000-8000-000000000300");
+  await signIn(page, "/org/default/tickets/00000000-0000-4000-8000-000000000300");
   // The notice moves the page down, so it has to be there before the click leaves the pointer somewhere.
   await expect(page.getByText("Your time zone could not be loaded")).toBeVisible();
   await page.getByRole("button", { name: "Edit ticket" }).click();

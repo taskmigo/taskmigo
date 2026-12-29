@@ -41,7 +41,7 @@ test.describe("Creation and editing", () => {
 
       const { path, detailUrl } = await test.step("Then the created Ticket is available in the workspace", async () => {
         const { id } = accepted(created, 201);
-        await expect(page).toHaveURL(/\/work\/tickets$/);
+        await expect(page).toHaveURL(/\/org\/default\/tickets$/);
         await web.tickets.search(original);
         await page.getByRole("link", { name: original, exact: true }).click();
         await expect(ticket.heading(original)).toBeVisible();
@@ -94,7 +94,7 @@ test.describe("Creation and editing", () => {
       });
 
       await test.step("Then the list opens and the stored title is unchanged", async () => {
-        await expect(page).toHaveURL(/\/work\/tickets(\?|$)/);
+        await expect(page).toHaveURL(/\/org\/default\/tickets(\?|$)/);
         await page.goto(detailUrl);
         await expect(ticket.heading(original)).toBeVisible();
       });

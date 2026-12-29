@@ -114,7 +114,7 @@ A screen or button needs a UI Allow; it never gives permission by itself.
 
 | Role | In the Instance                                                                                                             | Inside its Organization or Project        |
 | ---- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| BU   | The Groups page, showing the Global Group.                                                                                  | Nothing.                                  |
+| BU   | Nothing. The API still lists the Global Group to it.                                                                        | Nothing.                                  |
 | AD   | Every page and action, except the ACL log, the Statement playground, a person's effective Statements and comment retention. | Nothing.                                  |
 | SO   | Everything.                                                                                                                 | Everything.                               |
 | OA   | Same as BU.                                                                                                                 | Every part of the Organization's screens. |

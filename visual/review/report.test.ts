@@ -90,7 +90,7 @@ test("publishes compact inventory and separate exact candidate, comparison and d
     assert.doesNotMatch(summary, /Screen \/ state/);
     const overview = readFileSync(join(output, "README.md"), "utf8");
     assert.match(overview, /ticket-type-color-picker\/default\.md#mobile-light/);
-    assert.match(overview, /\/work\/ticket-types\/\[ticketTypeId\]/);
+    assert.match(overview, /\/org\/\[organizationKey\]\/ticket-types\/\[ticketTypeId\]/);
     assert.match(overview, /<summary>All screenshots by route and viewport<\/summary>/);
     assert.match(summary, /Changed: 1/);
     assert.match(summary, /Unchanged: 1/);

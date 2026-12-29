@@ -92,9 +92,9 @@ An authorized manager views one Group with its child Groups and Roles, changes i
 
 ### USER-UI-0001 — People
 
-Team > People displays display name, username and state in a paginated list of 20 entries with the displayed range and total beside Previous/Next below the list. Filter, Sort and Columns start at the left above the list. Use aligned desktop columns, compact stacked rows, readable state labels and clear loading/empty/error/denied states with retry.
+The Users page of Instance administration displays display name, username and state in a paginated list of 20 entries with the displayed range and total beside Previous/Next below the list. Filter, Sort and Columns start at the left above the list. Use aligned desktop columns, compact stacked rows, readable state labels and clear loading/empty/error/denied states with retry.
 
-Authorized managers add a person from **Add person**: first name, last name and username are required, one email is optional, and Groups and Roles are chosen explicitly from searchable pickers whose selection survives searching and paging. Global is shown as assigned with a note that everyone belongs to it; it cannot be removed or unchecked. The form states that registration creates no sign-in credentials. Server validation is authoritative: a failure keeps everything entered and shows the reason, and success returns to the list.
+Authorized managers add a person from **Add user** on the Users page: first name, last name and username are required, one email is optional, and Groups and Roles are chosen explicitly from searchable pickers whose selection survives searching and paging. Global is shown as assigned with a note that everyone belongs to it; it cannot be removed or unchecked. The form states that registration creates no sign-in credentials. Server validation is authoritative: a failure keeps everything entered and shows the reason, and success returns to the list.
 
 Rows have checkboxes and a select-page checkbox. Retained People cannot be selected. The signed-in person is never listed, so the account in use cannot be chosen for deletion. Selection covers the visible page and clears when the page changes. See USER-UI-0002 for where the selection count, **Clear** and **Delete** appear. Confirmation lists the names and states that access is lost immediately, that there is no restore and that identifying data is erased after the retention period. Deletion is not atomic: each failure is reported by name while the rest continue, and failed people stay selected.
 
@@ -102,7 +102,7 @@ Filter, sort and columns follow the Tickets list. Filter is **Basic** (first nam
 
 ### USER-UI-0002 — Stable delete selection
 
-Selecting People never moves the table. **Delete**, the only delete action of the list, sits immediately left of **Add person** in the page actions on desktop and mobile, with the same size whether or not anything is selected: disabled when nothing is selected, destructive when a selection exists. The selection count sits at the bottom-left of the table footer with **Clear** beside it once something is selected, and pagination stays at the bottom-right; the footer reserves its height so selection changes move neither the table nor the pagination. Confirmation, pending state, partial outcomes and retry of failed people are unchanged.
+Selecting People never moves the table. **Delete**, the only delete action of the list, sits immediately left of **Add user** in the page actions on desktop and mobile, with the same size whether or not anything is selected: disabled when nothing is selected, destructive when a selection exists. The selection count sits at the bottom-left of the table footer with **Clear** beside it once something is selected, and pagination stays at the bottom-right; the footer reserves its height so selection changes move neither the table nor the pagination. Confirmation, pending state, partial outcomes and retry of failed people are unchanged.
 
 ### USER-UI-0003 — People details
 

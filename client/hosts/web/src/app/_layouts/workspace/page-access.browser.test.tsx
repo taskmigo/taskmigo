@@ -73,44 +73,44 @@ afterEach(cleanup);
 
 /** Every page of the workspace but the overview and the settings, with what must be shown to open it. */
 const pages: Record<string, string[]> = {
-  "access/logs/[requestId]": ["acl-log.page"],
-  "access/logs": ["acl-log.page"],
-  "access/roles/[roleId]/edit": ["roles.page", "roles.actions.edit"],
-  "access/roles/[roleId]": ["roles.page"],
-  "access/roles/new": ["roles.page", "roles.actions.create"],
-  "access/roles": ["roles.page"],
-  "access/rules/playground": ["statement-playground.page"],
-  "access/rules": ["access-rules.page"],
-  "system/audit-logs/users": ["audit-history.page"],
-  "system/configuration": ["configuration.page"],
-  "system/organizations": ["organizations.page"],
-  "team/groups/[groupId]/edit": ["groups.page", "groups.actions.edit"],
-  "team/groups/[groupId]": ["groups.page"],
-  "team/groups/new": ["groups.page", "groups.actions.create"],
-  "team/groups": ["groups.page"],
-  "team/people/[personId]/edit": ["people.page", "people.actions.edit"],
-  "team/people/[personId]": ["people.page"],
-  "team/people/new": ["people.page", "people.actions.create"],
-  "team/people": ["people.page"],
-  "work/access/groups/[groupId]/edit": ["organization-groups.page", "organization-groups.actions.edit"],
-  "work/access/groups/[groupId]": ["organization-groups.page"],
-  "work/access/groups/new": ["organization-groups.page", "organization-groups.actions.create"],
-  "work/access/groups": ["organization-groups.page"],
-  "work/access/people/[personId]": ["organization-people.page"],
-  "work/access/people": ["organization-people.page"],
-  "work/access/roles/[roleId]/edit": ["organization-roles.page", "organization-roles.actions.edit"],
-  "work/access/roles/[roleId]": ["organization-roles.page"],
-  "work/access/roles/new": ["organization-roles.page", "organization-roles.actions.create"],
-  "work/access/roles": ["organization-roles.page"],
-  "work/access/rules/new": ["organization-rules.page", "organization-rules.actions.create"],
-  "work/access/rules": ["organization-rules.page"],
-  "work/ticket-fields/[fieldId]": ["ticket-fields.page"],
-  "work/ticket-fields": ["ticket-fields.page"],
-  "work/ticket-types/[ticketTypeId]": ["ticket-types.page"],
-  "work/ticket-types": ["ticket-types.page"],
-  "work/tickets/[ticketId]": ["tickets.page"],
-  "work/tickets/new": ["tickets.page", "tickets.actions.create"],
-  "work/tickets": ["tickets.page"],
+  "instance/access-logs/[requestId]": ["acl-log.page"],
+  "instance/access-logs": ["acl-log.page"],
+  "instance/roles/[roleId]/edit": ["roles.page", "roles.actions.edit"],
+  "instance/roles/[roleId]": ["roles.page"],
+  "instance/roles/new": ["roles.page", "roles.actions.create"],
+  "instance/roles": ["roles.page"],
+  "instance/access-rules/playground": ["statement-playground.page"],
+  "instance/access-rules": ["access-rules.page"],
+  "instance/audit-logs/users": ["audit-history.page"],
+  "instance/configuration": ["configuration.page"],
+  "instance/organizations": ["organizations.page"],
+  "instance/groups/[groupId]/edit": ["groups.page", "groups.actions.edit"],
+  "instance/groups/[groupId]": ["groups.page"],
+  "instance/groups/new": ["groups.page", "groups.actions.create"],
+  "instance/groups": ["groups.page"],
+  "instance/users/[personId]/edit": ["people.page", "people.actions.edit"],
+  "instance/users/[personId]": ["people.page"],
+  "instance/users/new": ["people.page", "people.actions.create"],
+  "instance/users": ["people.page"],
+  "org/groups/[groupId]/edit": ["organization-groups.page", "organization-groups.actions.edit"],
+  "org/groups/[groupId]": ["organization-groups.page"],
+  "org/groups/new": ["organization-groups.page", "organization-groups.actions.create"],
+  "org/groups": ["organization-groups.page"],
+  "org/members/[personId]": ["organization-people.page"],
+  "org/members": ["organization-people.page"],
+  "org/roles/[roleId]/edit": ["organization-roles.page", "organization-roles.actions.edit"],
+  "org/roles/[roleId]": ["organization-roles.page"],
+  "org/roles/new": ["organization-roles.page", "organization-roles.actions.create"],
+  "org/roles": ["organization-roles.page"],
+  "org/access-rules/new": ["organization-rules.page", "organization-rules.actions.create"],
+  "org/access-rules": ["organization-rules.page"],
+  "org/ticket-fields/[fieldId]": ["ticket-fields.page"],
+  "org/ticket-fields": ["ticket-fields.page"],
+  "org/ticket-types/[ticketTypeId]": ["ticket-types.page"],
+  "org/ticket-types": ["ticket-types.page"],
+  "org/tickets/[ticketId]": ["tickets.page"],
+  "org/tickets/new": ["tickets.page", "tickets.actions.create"],
+  "org/tickets": ["tickets.page"],
 };
 
 type Page = (input: object) => ReactNode | Promise<ReactNode>;
@@ -118,9 +118,16 @@ type Page = (input: object) => ReactNode | Promise<ReactNode>;
 // Only the pages of the workspace are loaded: others import code that runs on the server alone.
 const workspacePages = new Map(
   Object.entries(import.meta.glob<{ default: Page }>("../../**/page.tsx")).flatMap(([file, load]) => {
-    const route = /\(workspace\)\/(.+)\/page\.tsx$/u.exec(file)?.[1];
+    const route = /\(workspace\)\/(.+)\/page\.tsx$/u
+      .exec(file)?.[1]
+      // Neither the layout group nor the key of the Organization is part of what a page is about.
+      ?.replace("(access)/", "")
+      .replace("[organizationKey]/", "");
 
-    return route && route !== "overview" && route !== "settings" ? [[route, load] as const] : [];
+    // Overview, the Settings of each scope and the former addresses of work pages hold nothing to protect.
+    return route && route !== "overview" && !/(^|\/)settings$/u.test(route) && !route.startsWith("work/")
+      ? [[route, load] as const]
+      : [];
   }),
 );
 
@@ -212,7 +219,7 @@ test(
   async () => {
     server.allowed = ["roles.page"];
     server.answers.set("roles.list", forbidden);
-    shown(await open("access/roles"));
+    shown(await open("instance/roles"));
 
     await expect.element(page.getByText("You do not have access to this resource.")).toBeVisible();
     await expect.element(denied()).not.toBeInTheDocument();

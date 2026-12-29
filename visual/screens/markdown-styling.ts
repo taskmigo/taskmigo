@@ -50,7 +50,7 @@ export async function expectMarkdownStyling(description: Locator) {
   await expect(renderer.locator("strong").first()).toHaveCSS("font-weight", "600");
   await expect(renderer.locator("em").first()).toHaveCSS("font-style", "italic");
   await expect(renderer.getByText("old", { exact: true })).toHaveCSS("text-decoration-line", "line-through");
-  await expect(link).toHaveAttribute("href", "/work/tickets");
+  await expect(link).toHaveAttribute("href", "/org/default/tickets");
   await expect(renderer.locator("h1, h2, h3, h4, h5, h6").first()).toHaveText("Markdown typography");
   await expect(renderer.getByText("Image reference", { exact: true })).toBeVisible();
   await expect(renderer.locator("img, b")).toHaveCount(0);
@@ -58,7 +58,7 @@ export async function expectMarkdownStyling(description: Locator) {
   const result = await renderer.evaluate((root) => {
     const heading = root.querySelector("h1");
     const paragraph = root.querySelector("p");
-    const link = root.querySelector('a[href="/work/tickets"]');
+    const link = root.querySelector('a[href="/org/default/tickets"]');
     const quote = root.querySelector("blockquote");
     const list = root.querySelector("ul");
     const code = root.querySelector("code[data-language]");

@@ -14,8 +14,8 @@ test("session expiry clears cached data before a document sign-in navigation", (
     expect(client.getQueryCache().getAll()).toEqual([]);
   });
 
-  expect(recoverExpiredSession(new SdkRequestError(401), client, "/work/tickets", navigate, close)).toBe(true);
-  expect(navigate).toHaveBeenCalledExactlyOnceWith("/api/auth/login?returnTo=%2Fwork%2Ftickets");
+  expect(recoverExpiredSession(new SdkRequestError(401), client, "/org/default/tickets", navigate, close)).toBe(true);
+  expect(navigate).toHaveBeenCalledExactlyOnceWith("/api/auth/login?returnTo=%2Forg%2Fdefault%2Ftickets");
 });
 
 test("ordinary failures retain cached data and do not redirect", () => {
@@ -23,8 +23,8 @@ test("ordinary failures retain cached data and do not redirect", () => {
   client.setQueryData(["private"], "current account");
   const navigate = vi.fn();
 
-  expect(recoverExpiredSession(new SdkRequestError(403), client, "/work/tickets", navigate)).toBe(false);
-  expect(recoverExpiredSession(new Error("offline"), client, "/work/tickets", navigate)).toBe(false);
+  expect(recoverExpiredSession(new SdkRequestError(403), client, "/org/default/tickets", navigate)).toBe(false);
+  expect(recoverExpiredSession(new Error("offline"), client, "/org/default/tickets", navigate)).toBe(false);
   expect(client.getQueryData(["private"])).toBe("current account");
   expect(navigate).not.toHaveBeenCalled();
   client.clear();
@@ -40,7 +40,7 @@ test("an SDK 401 result becomes the same status-bearing session failure", () => 
   try {
     unwrapSdkResult({ ok: false, status: 401 });
   } catch (error) {
-    expect(recoverExpiredSession(error, client, "/work/tickets", navigate, close)).toBe(true);
+    expect(recoverExpiredSession(error, client, "/org/default/tickets", navigate, close)).toBe(true);
     expect(close).toHaveBeenCalledOnce();
     expect(client.getQueryCache().getAll()).toEqual([]);
     expect(navigate).toHaveBeenCalledOnce();
@@ -52,8 +52,8 @@ test("concurrent expired operations recover only once for each query client", ()
   const close = vi.fn();
   const navigate = vi.fn();
 
-  expect(recoverExpiredSession(new SdkRequestError(401), client, "/work/tickets", navigate, close)).toBe(true);
-  expect(recoverExpiredSession(new SdkRequestError(401), client, "/work/tickets", navigate, close)).toBe(true);
+  expect(recoverExpiredSession(new SdkRequestError(401), client, "/org/default/tickets", navigate, close)).toBe(true);
+  expect(recoverExpiredSession(new SdkRequestError(401), client, "/org/default/tickets", navigate, close)).toBe(true);
   expect(close).toHaveBeenCalledOnce();
   expect(navigate).toHaveBeenCalledOnce();
 });

@@ -737,6 +737,49 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 - [x] WORKSPACE-TC-0175: The switcher and the actions of an Organization work with the keyboard, the icon on the compact rail is read out with the Organization's name, and a closed dialog gives the focus back.\
       `@WORKSPACE-UI-0010` `@WORKSPACE-UI-0011` `@browser` `@medium`
 
+## Instance Administration
+
+- [ ] WORKSPACE-TC-0215: An Instance administrator finds Instance Administration above the Organizations and set apart from them, and choosing it shows only the Instance pages, none of an Organization.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-UI-0002` `@browser` `@high`
+- [ ] WORKSPACE-TC-0216: With an Organization selected, the navigation and Settings offer no page of the Instance, such as Users, Global Groups, Global Roles or Organizations.\
+      `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0005` `@browser` `@medium`
+- [ ] WORKSPACE-TC-0217: A User who is shown only some Instance pages finds exactly those in Instance Administration, also when they may call the operations of the others.\
+      `@AUTHORIZATION-BR-0039` `@WORKSPACE-UI-0002` `@browser` `@high`
+- [ ] WORKSPACE-TC-0218: With only one Organization to open, an Instance administrator can still switch to Instance Administration and back.\
+      `@WORKSPACE-UI-0010` `@browser` `@high`
+- [ ] WORKSPACE-TC-0219: An Administrator who can open no Organization reaches Instance Administration, and no Organization or its data is shown to them.\
+      `@WORKSPACE-UI-0010` `@AUTHORIZATION-BR-0039` `@browser` `@high`
+- [ ] WORKSPACE-TC-0220: While UI decisions are being read or cannot be read, no Instance page is offered, and a successful retry offers the permitted ones.\
+      `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@high`
+- [ ] WORKSPACE-TC-0221: Reload, a copied link, Back and Forward between Instance and Organization pages restore the scope of the address in the switcher, navigation, breadcrumb and data.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0001` `@e2e` `@high`
+- [ ] WORKSPACE-TC-0222: The switcher and breadcrumb tell Instance Administration from an Organization, also from one that is named Instance Administration.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [ ] WORKSPACE-TC-0223: After switching between the Groups, Roles or people of the Instance and of an Organization, no row, count, search or selection of the previous one appears, also while loading and when an old answer arrives late.\
+      `@WORKSPACE-UI-0010` `@AUTHORIZATION-UI-0006` `@browser` `@high`
+- [ ] WORKSPACE-TC-0224: A dialog that is open when Back or Forward changes between Instance and Organization never changes anything in the other scope.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0001` `@browser` `@high`
+- [ ] WORKSPACE-TC-0225: A change that was sent before switching between Instance and Organization is stored where it was entered, and its late answer does not move the User back.\
+      `@WORKSPACE-UI-0010` `@browser` `@high`
+- [ ] WORKSPACE-TC-0226: With one tab in Instance Administration and one in an Organization, a Group saved in each is stored in its own scope.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0001` `@e2e` `@high`
+- [ ] WORKSPACE-TC-0227: Switching between Instance Administration and an Organization with unsaved changes asks first, and Keep editing keeps the scope and the entered values.\
+      `@WORKSPACE-UI-0007` `@browser` `@high`
+- [ ] WORKSPACE-TC-0228: When a User loses their access to the Instance while in Instance Administration, its pages close with the next reading and later changes are refused.\
+      `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-BR-0040` `@e2e` `@high`
+- [ ] WORKSPACE-TC-0229: From an archived or unknown Organization, Instance Administration can be entered, and its pages carry no read-only notice and offer their permitted actions.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [ ] WORKSPACE-TC-0230: Manage organizations opens the Organizations page in Instance Administration, and is missing for a User to whom that page is not shown.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
+- [ ] WORKSPACE-TC-0231: Changing or removing what a person has in an Organization leaves their account, its status and its access in the Instance and elsewhere unchanged.\
+      `@AUTHORIZATION-FR-0018` `@integration` `@high`
+- [ ] WORKSPACE-TC-0232: Instance Administration can be chosen with the keyboard and from the mobile drawer, is announced as selected, and the drawer closes.\
+      `@WORKSPACE-UI-0010` `@WORKSPACE-UI-0002` `@browser` `@medium`
+- [ ] WORKSPACE-TC-0233: The switcher with Instance Administration and the navigation of both scopes look as approved in both themes, on the compact rail and on a phone, without horizontal scrolling.\
+      `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0010` `@visual` `@medium`
+- [ ] WORKSPACE-TC-0234: When the UI decisions of the selected Organization cannot be read, the permitted Instance pages stay available and no Organization page is offered.\
+      `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@medium`
+
 ## Shell and navigation
 
 - [x] WORKSPACE-TC-0045: Overview, Settings, navigation and account menu look as approved.\

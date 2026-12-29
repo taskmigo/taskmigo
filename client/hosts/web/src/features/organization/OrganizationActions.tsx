@@ -92,7 +92,7 @@ export function OrganizationActions({ organization }: { organization: Organizati
       <PopoverContent align="end" className="w-52 gap-1 p-2" aria-label={t("actions.menu", { name })}>
         {canOpen && (
           <Link
-            href={workPath(routes.tickets, isDefault ? undefined : id)}
+            href={workPath(routes.tickets, organization.key.toLowerCase())}
             className={linkButtonVariants("ghost", item)}
           >
             {t("actions.open")}
