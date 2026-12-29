@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { assertLocated, peopleQueryAnalysis, visualQueryAnalysis } from "./scenarios.mjs";
+import type { Span } from "#/generated/models.ts";
+import { assertLocated, peopleQueryAnalysis, visualQueryAnalysis } from "./scenarios.ts";
 
 const samples = [
   "",
@@ -16,9 +17,10 @@ const samples = [
 ];
 
 // Written independently of the mock's own guard, so a mistake in either shows up here.
-function outside(source, span) {
+function outside(source: string, span: Required<Span>) {
   const lines = source.split("\n");
-  const bad = (line, column) => !(line >= 1 && line <= lines.length && column >= 0 && column <= lines[line - 1].length);
+  const bad = (line: number, column: number) =>
+    !(line >= 1 && line <= lines.length && column >= 0 && column <= lines[line - 1]!.length);
 
   return bad(span.startLine, span.startColumn) || bad(span.endLine, span.endColumn);
 }
@@ -26,7 +28,7 @@ function outside(source, span) {
 for (const [name, analyze] of [
   ["People", peopleQueryAnalysis],
   ["Ticket", visualQueryAnalysis],
-]) {
+] as const) {
   test(name + " analysis keeps every diagnostic span inside the source", () => {
     for (const source of samples) {
       for (const { span } of analyze(source).diagnostics) {
@@ -37,9 +39,9 @@ for (const [name, analyze] of [
 }
 
 test("diagnostics underline the offending text", () => {
-  const underlined = (source, analysis) => {
-    const { span } = analysis.diagnostics[0];
-    const line = source.split("\n")[span.startLine - 1];
+  const underlined = (source: string, analysis: ReturnType<typeof peopleQueryAnalysis>) => {
+    const { span } = analysis.diagnostics[0]!;
+    const line = source.split("\n")[span.startLine - 1]!;
 
     return line.slice(span.startColumn, span.endColumn);
   };
@@ -49,7 +51,7 @@ test("diagnostics underline the offending text", () => {
 });
 
 test("a span that lies outside the source is rejected", () => {
-  const diagnostic = (span) => ({ diagnostics: [{ category: "TypeError", message: "x", span }] });
+  const diagnostic = (span: Required<Span>) => ({ diagnostics: [{ category: "TypeError", message: "x", span }] });
   const span = { startLine: 1, startColumn: 18, endLine: 1, endColumn: 19 };
 
   assert.throws(() => assertLocated("object.status == 5", diagnostic(span)), /outside the source/);

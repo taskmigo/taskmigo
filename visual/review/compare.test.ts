@@ -6,9 +6,10 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
+import type { JSONReport, JSONReportSpec } from "@playwright/test/reporter";
 import sharp from "sharp";
 
-import { prepare } from "./report.mjs";
+import { prepare } from "./report.ts";
 
 async function image(width = 8, height = 8, changed = false) {
   const pixels = Buffer.alloc(width * height * 3, 255);
@@ -27,7 +28,7 @@ test("browserless native comparison preserves failures, attachments and baseline
     const original = await image();
     const changed = await image(8, 8, true);
     const resized = await image(9, 8);
-    const cases = [
+    const cases: [name: string, baseline: Buffer | undefined, candidate: Buffer | undefined][] = [
       ["match.webp", original, original],
       ["pixel.webp", original, changed],
       ["dimensions.webp", original, resized],
@@ -42,14 +43,11 @@ test("browserless native comparison preserves failures, attachments and baseline
       if (baseline) writeFileSync(join(baselines, "screens", name), baseline);
       if (candidate) writeFileSync(join(candidates, "screens", name), candidate);
     }
-    const { output, status, specs } = runComparison(root, "comparison", baselines, candidates);
-    assert.equal(status, 1);
-    assert.equal(specs.length, cases.length + 1);
+    const comparison = runComparison(root, "comparison", baselines, candidates);
+    assert.equal(comparison.status, 1);
+    assert.equal(comparison.specs.length, cases.length + 1);
     for (const [name, baseline] of cases) {
-      const spec = specs.find((entry) => entry.title === `screens/${name}`);
-      assert(spec, `Missing report for ${name}`);
-      const outcome = spec.tests[0].results[0];
-      assert.equal(outcome.status, name === "match.webp" ? "passed" : "failed", name);
+      const outcome = assertOutcome(comparison, `screens/${name}`, name === "match.webp" ? "passed" : "failed");
       const attachments = outcome.attachments.map((attachment) => attachment.name);
       if (["pixel.webp", "dimensions.webp"].includes(name)) {
         for (const suffix of ["-expected", "-actual", "-diff"]) {
@@ -74,7 +72,13 @@ test("browserless native comparison preserves failures, attachments and baseline
   }
 });
 
-function runComparison(root, name, baselines, candidates) {
+interface Comparison {
+  output: string;
+  status: number | null;
+  specs: JSONReportSpec[];
+}
+
+function runComparison(root: string, name: string, baselines: string, candidates: string): Comparison {
   const output = join(root, name);
   mkdirSync(output, { recursive: true });
   const reportPath = join(output, "report.json");
@@ -84,7 +88,7 @@ function runComparison(root, name, baselines, candidates) {
       fileURLToPath(new URL("../node_modules/@playwright/test/cli.js", import.meta.url)),
       "test",
       "--config",
-      fileURLToPath(new URL("./playwright.config.mjs", import.meta.url)),
+      fileURLToPath(new URL("./playwright.config.ts", import.meta.url)),
       "--update-snapshots=none",
       "--reporter=json",
     ],
@@ -101,15 +105,14 @@ function runComparison(root, name, baselines, candidates) {
     },
   );
   assert.equal(result.error, undefined);
-  const report = JSON.parse(readFileSync(reportPath, "utf8"));
+  const report: JSONReport = JSON.parse(readFileSync(reportPath, "utf8"));
   assert.equal(report.errors.length, 0, JSON.stringify(report.errors));
   return { output, status: result.status, specs: report.suites.flatMap((suite) => suite.specs) };
 }
 
-function assertOutcome(run, name, status) {
-  const spec = run.specs.find((entry) => entry.title === name);
-  assert(spec, `Missing report for ${name}`);
-  const outcome = spec.tests[0].results[0];
+function assertOutcome(run: Comparison, name: string, status: "passed" | "failed") {
+  const outcome = run.specs.find((entry) => entry.title === name)?.tests[0]?.results[0];
+  assert(outcome, `Missing report for ${name}`);
   assert.equal(outcome.status, status, name);
   return outcome;
 }
@@ -147,7 +150,7 @@ test("the review report reads the results of a real comparison", async () => {
     const baselines = join(root, "baselines");
     const candidates = join(root, "candidates");
     const original = await image();
-    const cases = {
+    const cases: Record<string, [baseline: Buffer | undefined, candidate: Buffer]> = {
       Unchanged: [original, original],
       Changed: [original, await image(8, 8, true)],
       New: [undefined, original],

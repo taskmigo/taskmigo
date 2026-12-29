@@ -6,9 +6,12 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { reproduceChanged, reproducedSelection, selectReproduction } from "./reproduce.mjs";
+import type { JSONReport, JSONReportSpec } from "@playwright/test/reporter";
 
-function entry(title, project, snapshots = [], failed = false) {
+import { type Report, reproduceChanged, reproducedSelection, type Selection, selectReproduction } from "./reproduce.ts";
+
+/** A reduced spec of a Playwright report, with only what the selection reads. */
+function entry(title: string, project: string, snapshots: string[] = [], failed = false) {
   return {
     file: "workspace.visual.spec.ts",
     title,
@@ -27,10 +30,12 @@ function entry(title, project, snapshots = [], failed = false) {
   };
 }
 
-function report(specs) {
-  const unexpected = specs.filter((spec) => spec.tests[0].status === "unexpected").length;
+type Entry = ReturnType<typeof entry>;
+
+function report(specs: Entry[]): Report {
+  const unexpected = specs.filter((spec) => spec.tests[0]?.status === "unexpected").length;
   return {
-    suites: [{ specs }],
+    suites: [{ title: "", file: "", line: 0, column: 0, specs: specs as unknown as JSONReportSpec[] }],
     errors: [],
     stats: { expected: specs.length - unexpected, unexpected, flaky: 0, skipped: 0 },
   };
@@ -40,7 +45,7 @@ const home = entry("Home", "desktop-light", ["screens/home/desktop-light.webp", 
 const mobile = entry("Home", "mobile-light", ["screens/home/mobile-light.webp"]);
 const account = entry("Account", "desktop-light", ["screens/account/desktop-light.webp"]);
 
-function mismatch(snapshot) {
+function mismatch(snapshot: string) {
   return entry(snapshot, "", [], true);
 }
 
@@ -53,6 +58,7 @@ test("selects each exact owner once, including both themes, without unrelated pr
       entry("screens/home/mobile-light.webp", ""),
     ]),
   );
+  assert(selected);
   assert.deepEqual(selected.lines, ["[desktop-light] › workspace.visual.spec.ts › Home"]);
   assert.equal(reproducedSelection(report([home]), selected), true);
   assert.equal(reproducedSelection(report([mobile]), selected), false);
@@ -64,6 +70,7 @@ test("retains all distinct owning scenarios and projects", () => {
     report([home, mobile, account]),
     report([mismatch("screens/home/mobile-light.webp"), mismatch("screens/account/desktop-light.webp")]),
   );
+  assert(selected);
   assert.deepEqual(selected.lines, [
     "[desktop-light] › workspace.visual.spec.ts › Account",
     "[mobile-light] › workspace.visual.spec.ts › Home",
@@ -104,7 +111,7 @@ test.describe("Workspace", () => {
   test("Account", () => {});
 });`,
     );
-    function nativeReport(name, args = []) {
+    function nativeReport(name: string, args: string[] = []): JSONReport {
       const reportPath = join(root, name + ".json");
       const result = spawnSync(process.execPath, [cli, "test", "--config", config, "--reporter=json", ...args], {
         cwd: root,
@@ -132,7 +139,10 @@ test.describe("Workspace", () => {
 test("reproduction preserves native failure status and falls back when selection is unconfirmed", () => {
   const capture = report([home, mobile]);
   const comparison = report([mismatch("screens/home/desktop-light.webp")]);
-  const failed = { ...home, tests: [{ ...home.tests[0], status: "unexpected", results: [{ status: "failed" }] }] };
+  const failed = {
+    ...home,
+    tests: [{ projectName: "desktop-light", status: "unexpected", results: [{ status: "failed", annotations: [] }] }],
+  };
   const failure = { status: 1, report: report([failed]) };
   assert.equal(
     reproduceChanged(capture, comparison, (selection) => {
@@ -142,7 +152,7 @@ test("reproduction preserves native failure status and falls back when selection
     failure,
   );
 
-  const calls = [];
+  const calls: (Selection | null)[] = [];
   const complete = { status: 0, report: capture };
   const result = reproduceChanged(capture, comparison, (selection) => {
     calls.push(selection);

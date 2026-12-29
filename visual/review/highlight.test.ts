@@ -6,7 +6,7 @@ import test from "node:test";
 
 import sharp from "sharp";
 
-import { createDiagnostics, regions } from "./highlight.mjs";
+import { createDiagnostics, regions } from "./highlight.ts";
 
 test("groups adjacent red markers, preserves distant changes and ignores yellow markers", () => {
   const width = 256;
@@ -16,7 +16,7 @@ test("groups adjacent red markers, preserves distant changes and ignores yellow 
     [0, 0],
     [32, 0],
     [255, 127],
-  ]) {
+  ] as const) {
     data.set([255, 0, 0, 255], (y * width + x) * 4);
   }
   data.set([255, 255, 0, 255], (width * 80 + 100) * 4);

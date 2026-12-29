@@ -1,11 +1,10 @@
-import type {
-  GroupInfo,
-  RoleInfo,
-  TicketInfo as Ticket,
-  TicketTypeInfo as TicketType,
-  UserInfo,
-} from "#/generated/models.ts";
+import type { GroupInfo, RoleInfo, TicketInfo, TicketTypeInfo, UserInfo } from "#/generated/models.ts";
 import type { TicketListResponse } from "./contract.ts";
+
+// The contract leaves every property of an answer optional. The fixtures always have them.
+export type Ticket = Required<TicketInfo>;
+export type TicketType = Required<TicketTypeInfo>;
+export type Person = Required<Omit<UserInfo, "retainedAt" | "emails">> & Pick<UserInfo, "retainedAt" | "emails">;
 
 const instant = "2026-12-06T10:00:00Z";
 const userId = "00000000-0000-4000-8000-000000000001";
@@ -117,7 +116,7 @@ export const tickets: Ticket[] = titles.map(([title, status, type, day], index) 
 
 // Keep historical schema fixtures isolated from the existing workspace and Type-management cases.
 export const historicalTypes = types.map((type): TicketType =>
-  type.id === id(100) && type.currentTemplate
+  type.id === id(100)
     ? {
         ...type,
         currentTemplate: {
@@ -203,9 +202,9 @@ const person = (
   firstName: string,
   lastName: string,
   username: string,
-  status: NonNullable<UserInfo["status"]>,
+  status: Person["status"],
   retainedAt?: string,
-): UserInfo => ({
+): Person => ({
   id: id(number),
   username,
   firstName,
@@ -217,7 +216,7 @@ const person = (
 
 /** The signed-in User first, then the directory. The real API never lists the signed-in User. */
 export const signedInUserId = userId;
-export const people = [
+export const people: Person[] = [
   {
     id: userId,
     username: "preview",
@@ -233,7 +232,7 @@ export const people = [
   person(605, "Grace", "Hopper", "grace.hopper", "SUSPENDED"),
   person(606, "Linus", "Torvalds", "linus.torvalds", "DISABLED"),
   person(607, "Margaret", "Hamilton", "margaret.hamilton", "ACTIVE"),
-] satisfies UserInfo[];
+];
 export const groups = [
   {
     id: id(401),

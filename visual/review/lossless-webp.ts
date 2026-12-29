@@ -1,5 +1,5 @@
 // Validate the WebP container, not visual similarity. Playwright owns decoding and pixel comparison.
-export function isLosslessWebp(bytes) {
+export function isLosslessWebp(bytes: Buffer) {
   if (
     bytes.length < 20 ||
     bytes.toString("ascii", 0, 4) !== "RIFF" ||

@@ -2,9 +2,8 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 
-import { prepare, renderSummary } from "./report.mjs";
+import { prepare, renderSummary, type ReviewMetadata } from "./report.ts";
 
 const bot = [
   "-c",
@@ -13,11 +12,40 @@ const bot = [
   "user.email=41898282+github-actions[bot]@users.noreply.github.com",
 ];
 
-function command(program, args, options = {}) {
-  return execFileSync(program, args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], ...options }).trim();
+function command(program: string, args: string[]) {
+  return execFileSync(program, args, { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] }).trim();
 }
 
-const evidenceLink = (env, label) =>
+/** The variables of the workflow run that publishes. */
+export interface PublicationEnvironment {
+  GITHUB_REPOSITORY: string;
+  GITHUB_RUN_ID: string;
+  GITHUB_RUN_ATTEMPT: string;
+  SOURCE_SHA: string;
+  ARTIFACT_ID: string;
+  PR_NUMBER?: string;
+  CAPTURE?: string;
+  COMPARISON?: string;
+}
+
+/** The steps after `appendSummary` have a default. The tests replace them. */
+export interface PublicationOptions {
+  env: PublicationEnvironment;
+  evidence: string;
+  review: string;
+  canonical: string;
+  appendSummary: (text: string) => void;
+  remote?: string;
+  git?: (...args: string[]) => string;
+  gh?: (...args: string[]) => string;
+  prepareReview?: (...args: Parameters<typeof prepare>) => void;
+  summarize?: typeof renderSummary;
+  readMetadata?: () => ReviewMetadata;
+  hasImages?: () => boolean;
+  warn?: (message: string) => void;
+}
+
+const evidenceLink = (env: PublicationEnvironment, label: string) =>
   "[" +
   label +
   "](https://github.com/" +
@@ -48,7 +76,7 @@ export function publishReview({
   hasImages = () => existsSync(join(review, "images")),
   warn = (message) => console.log("::warning::" + message),
   appendSummary,
-}) {
+}: PublicationOptions) {
   const pull = env.PR_NUMBER ?? "";
   assert(pull === "" || /^\d+$/.test(pull), "Invalid pull request number");
   assert(/^\d+$/.test(env.GITHUB_RUN_ID) && /^\d+$/.test(env.GITHUB_RUN_ATTEMPT), "Invalid run identity");
@@ -108,25 +136,27 @@ export function publishReview({
       const snapshots = git("ls-remote", "--refs", remote, prefix + "-*", prefix)
         .split("\n")
         .filter(Boolean)
-        .map((line) => line.split("\t"))
+        .map((line) => {
+          const [sha = "", name = ""] = line.split("\t");
+          return { sha, name };
+        })
         .filter(
-          ([sha, name]) =>
+          ({ sha, name }) =>
             /^[a-f0-9]{40}$/.test(sha) &&
             (name === prefix || (name.startsWith(prefix + "-") && /^\d+-\d+$/.test(name.slice(prefix.length + 1)))),
         )
         .sort((a, b) => {
-          const rank = (name) =>
-            name === prefix
-              ? [0, 0]
-              : name
-                  .slice(prefix.length + 1)
-                  .split("-")
-                  .map(Number);
-          const [ar, aa] = rank(a[1]);
-          const [br, ba] = rank(b[1]);
-          return br - ar || ba - aa;
+          const rank = (name: string) => {
+            const [run = 0, attempt = 0] = name
+              .slice(prefix.length + 1)
+              .split("-")
+              .map(Number);
+            return { run, attempt };
+          };
+          const [first, second] = [rank(a.name), rank(b.name)];
+          return second.run - first.run || second.attempt - first.attempt;
         });
-      for (const [sha, name] of snapshots.slice(5)) {
+      for (const { sha, name } of snapshots.slice(5)) {
         git("push", "--force-with-lease=" + name + ":" + sha, remote, ":" + name);
       }
     } catch {
@@ -141,7 +171,7 @@ export function publishReview({
       runId: env.GITHUB_RUN_ID,
       attempt: env.GITHUB_RUN_ATTEMPT,
       artifactId: env.ARTIFACT_ID,
-      comparison: env.COMPARISON,
+      comparison: env.COMPARISON ?? "",
       commit,
     }),
   );
@@ -150,7 +180,7 @@ export function publishReview({
 }
 
 /** Publish, and on any failure explain it in the Summary without changing the comparison result. */
-export function publishOrExplain(options) {
+export function publishOrExplain(options: PublicationOptions) {
   try {
     return publishReview(options);
   } catch (error) {
@@ -162,21 +192,21 @@ export function publishOrExplain(options) {
       );
     } catch (summaryError) {
       // Never let an unwritable Summary hide the real publication failure.
-      console.error("::warning::Could not write the failure Summary: " + summaryError.message);
+      console.error("::warning::Could not write the failure Summary:", summaryError);
     }
 
     throw error;
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (import.meta.main) {
   const [evidence, review, canonical] = process.argv.slice(2);
-  assert(evidence && review && canonical, "Usage: publish.mjs <evidence> <review output> <baseline directory>");
+  assert(evidence && review && canonical, "Usage: publish.ts <evidence> <review output> <baseline directory>");
   publishOrExplain({
-    env: process.env,
+    env: process.env as unknown as PublicationEnvironment,
     evidence,
     review: resolve(review),
     canonical,
-    appendSummary: (text) => appendFileSync(process.env.GITHUB_STEP_SUMMARY, text),
+    appendSummary: (text) => appendFileSync(process.env["GITHUB_STEP_SUMMARY"]!, text),
   });
 }

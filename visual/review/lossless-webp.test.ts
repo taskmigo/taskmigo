@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { isLosslessWebp } from "./lossless-webp.mjs";
+import { isLosslessWebp } from "./lossless-webp.ts";
 
 const snapshot = readFileSync(new URL("../../docs/design/screens/home/desktop-light.webp", import.meta.url));
 

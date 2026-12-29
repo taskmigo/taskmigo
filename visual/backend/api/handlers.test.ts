@@ -1,18 +1,35 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
+import type { AddressInfo } from "node:net";
 import test from "node:test";
 
 import { createServer } from "@msw/serve";
 import { http, HttpResponse } from "msw/http";
 
-import { createApiHandlers } from "./handlers.mjs";
-import { ticketList } from "./fixtures.ts";
+import { createApiHandlers } from "./handlers.ts";
+import type {
+  EffectiveStatementItem,
+  LanguageAnalysisRequest,
+  RoleInfo,
+  QueryLanguageSchema,
+  UpdateTicketTypeRequest,
+} from "#/generated/models.ts";
+import { type Person, ticketList } from "./fixtures.ts";
+
+type Server = ReturnType<typeof createServer>;
+
+/** Starts the server on a free port and answers its origin. */
+async function listen(server: Server) {
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  return "http://127.0.0.1:" + (server.address() as AddressInfo).port;
+}
 
 test("actual OpenAPI source and deterministic workspace fixtures coexist", async () => {
   const handlers = await createApiHandlers();
   assert(handlers.length > 30, "Expected generated OpenAPI handlers as well as fixture overrides");
   const server = createServer(...handlers);
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const origin = "http://127.0.0.1:" + server.address().port;
+  const origin = await listen(server);
   try {
     const response = await fetch(origin + "/api/v0/tickets");
     assert.equal(response.status, 200);
@@ -26,7 +43,7 @@ test("actual OpenAPI source and deterministic workspace fixtures coexist", async
     const endpoint = origin + "/api/v0/ticket-types/" + bug.id;
     const scope = { "x-taskmigo-visual-scenario": "scenario-a" };
     const otherScope = { "x-taskmigo-visual-scenario": "scenario-b" };
-    const patchAppearance = (appearance, headers = scope) =>
+    const patchAppearance = (appearance: UpdateTicketTypeRequest, headers: Record<string, string> = scope) =>
       fetch(endpoint, {
         method: "PATCH",
         headers: { "Content-Type": "application/json", ...headers },
@@ -87,9 +104,9 @@ test("actual OpenAPI source and deterministic workspace fixtures coexist", async
   const empty = ticketList([], 1, 20, 0);
   const override = http.get("/api/v0/tickets", () => HttpResponse.json(empty));
   const overridden = createServer(...(await createApiHandlers([override])));
-  await new Promise((resolve) => overridden.listen(0, "127.0.0.1", resolve));
+  const overriddenOrigin = await listen(overridden);
   try {
-    const response = await fetch("http://127.0.0.1:" + overridden.address().port + "/api/v0/tickets");
+    const response = await fetch(overriddenOrigin + "/api/v0/tickets");
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), empty);
   } finally {
@@ -99,10 +116,9 @@ test("actual OpenAPI source and deterministic workspace fixtures coexist", async
 
 test("People fixtures filter, sort, scope mutations and never list the signed-in User", async () => {
   const server = createServer(...(await createApiHandlers()));
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const origin = "http://127.0.0.1:" + server.address().port;
+  const origin = await listen(server);
   const scope = { "x-taskmigo-visual-scenario": "people-a" };
-  const users = async (query = "", headers = {}) =>
+  const users = async (query = "", headers = {}): Promise<Person[]> =>
     (await (await fetch(origin + "/api/v0/users" + query, { headers })).json()).data;
   try {
     const all = await users();
@@ -111,7 +127,7 @@ test("People fixtures filter, sort, scope mutations and never list the signed-in
       all.some((item) => item.username === "preview"),
       false,
     );
-    const filter = (expression) => "?filterBy=" + encodeURIComponent(expression);
+    const filter = (expression: string) => "?filterBy=" + encodeURIComponent(expression);
     assert.deepEqual(
       (await users(filter('contains(object.lastName, "lo") && object.status == "ACTIVE"'))).map(
         (item) => item.username,
@@ -127,7 +143,7 @@ test("People fixtures filter, sort, scope mutations and never list the signed-in
     );
     assert.equal(invalid.status, 400);
 
-    const create = (headers) =>
+    const create = (headers: Record<string, string>) =>
       fetch(origin + "/api/v0/users", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...headers },
@@ -139,22 +155,22 @@ test("People fixtures filter, sort, scope mutations and never list the signed-in
     assert.equal((await users("", scope)).length, 8);
     assert.equal((await users()).length, 7);
 
-    const ada = all.find((item) => item.username === "ada.lovelace");
+    const ada = all.find((item) => item.username === "ada.lovelace")!;
     const removed = await fetch(origin + "/api/v0/users/" + ada.id, { method: "DELETE", headers: scope });
     assert.equal(removed.status, 200);
     assert.equal((await removed.json()).success, true);
-    assert.equal((await users("", scope)).find((item) => item.id === ada.id).status, "RETAINED");
-    assert.equal((await users()).find((item) => item.id === ada.id).status, "ACTIVE");
+    assert.equal((await users("", scope)).find((item) => item.id === ada.id)?.status, "RETAINED");
+    assert.equal((await users()).find((item) => item.id === ada.id)?.status, "ACTIVE");
 
-    const bob = all.find((item) => item.username !== "ada.lovelace");
+    const bob = all.find((item) => item.username !== "ada.lovelace")!;
     const patched = await fetch(origin + "/api/v0/users/" + bob.id, {
       method: "PATCH",
       headers: { ...scope, "content-type": "application/json" },
       body: JSON.stringify({ lastName: "King" }),
     });
     assert.equal(patched.status, 200);
-    assert.equal((await users("", scope)).find((item) => item.id === bob.id).displayName, bob.firstName + " King");
-    assert.equal((await users()).find((item) => item.id === bob.id).lastName, bob.lastName);
+    assert.equal((await users("", scope)).find((item) => item.id === bob.id)?.displayName, bob.firstName + " King");
+    assert.equal((await users()).find((item) => item.id === bob.id)?.lastName, bob.lastName);
     assert.equal(
       (await fetch(origin + "/api/v0/users/" + ada.id, { method: "PATCH", headers: scope, body: "{}" })).status,
       404,
@@ -163,14 +179,12 @@ test("People fixtures filter, sort, scope mutations and never list the signed-in
     const detail = await (await fetch(origin + "/api/v0/users/" + ada.id)).json();
     assert.deepEqual(detail.data.emails, ["ada.lovelace@example.com"]);
     const statements = await (await fetch(origin + "/api/v0/users/" + ada.id + "/effective-statements")).json();
-    assert.equal(statements.data.statements.length, 6);
-    assert.deepEqual(
-      statements.data.statements.map((item) => item.code),
-      statements.data.statements.map((item) => item.code).toSorted(),
-    );
+    const codes = (statements.data.statements as EffectiveStatementItem[]).map((item) => item.code);
+    assert.equal(codes.length, 6);
+    assert.deepEqual(codes, codes.toSorted());
     assert.equal((await fetch(origin + "/api/v0/users/00000000-0000-4000-8000-000000000999")).status, 404);
 
-    const roles = (
+    const roles: RoleInfo[] = (
       await (
         await fetch(origin + "/api/v0/roles?filterBy=" + encodeURIComponent('contains(object.displayName, "dev")'))
       ).json()
@@ -180,17 +194,18 @@ test("People fixtures filter, sort, scope mutations and never list the signed-in
       ["DEVELOPER"],
     );
 
-    const schema = (context) => fetch(origin + "/api/v0/language/schema?context=" + context);
+    const schema = (context: string) => fetch(origin + "/api/v0/language/schema?context=" + context);
     assert.equal((await schema("other.list")).status, 403);
-    const peopleFields = (await (await schema("identity.users.list")).json()).data.fields.map((field) => field.path);
+    const { fields }: QueryLanguageSchema = (await (await schema("identity.users.list")).json()).data;
+    const peopleFields = fields?.map((field) => field.path);
     assert.deepEqual(peopleFields, ["username", "firstName", "lastName", "displayName", "status"]);
-    const analyze = async (source) =>
+    const analyze = async (source: string) =>
       (
         await (
           await fetch(origin + "/api/v0/language/analyze", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ context: "identity.users.list", source }),
+            body: JSON.stringify({ context: "identity.users.list", source } satisfies LanguageAnalysisRequest),
           })
         ).json()
       ).data;

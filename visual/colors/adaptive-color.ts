@@ -17,15 +17,12 @@ const presets = [
   ...palette.matchAll(
     /label: "([^"]+)", hex: "(#[\da-f]{6})", legacyColor: (?:"oklch\([\d. ]+\)"|DEFAULT_APPEARANCE_COLOR), checkColor: "(white|black)"/g,
   ),
-].map(([, label, color, checkColor]) => ({ label, color, checkColor }));
+].map(([, label = "", color = "", checkColor = ""]) => ({ label, color, checkColor }));
 if (presets.length !== 16 || new Set(presets.map((preset) => preset.color)).size !== 16) {
   throw new Error("Expected all 16 distinct HEX presets with explicit check ink");
 }
 
-const declarations = theme
-  .split('[data-color-preview="light"]')[0]
-  .split("\n")
-  .map((line) => line.trim());
+const declarations = (theme.split('[data-color-preview="light"]')[0] ?? "").split("\n").map((line) => line.trim());
 const tokens = ["background", "card", "muted", "secondary", "popover", "accent"];
 const surfaces = tokens.flatMap((token) => {
   const values = declarations
@@ -42,16 +39,17 @@ const surfaces = tokens.flatMap((token) => {
       }
       return declaration.slice(name.length + 2, -1);
     });
-  if (values.length !== 2) {
+  const [light, dark, ...rest] = values;
+  if (!light || !dark || rest.length > 0) {
     throw new Error(`Expected light and dark values for --${token}`);
   }
   return [
-    { scheme: "light", token, value: values[0] },
-    { scheme: "dark", token, value: values[1] },
+    { scheme: "light", token, value: light },
+    { scheme: "dark", token, value: dark },
   ];
 });
 
-const colors = [];
+const colors: string[] = [];
 for (let lightness = 0; lightness <= 10; lightness++) {
   for (const chroma of [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4]) {
     for (let hue = 0; hue < 360; hue += 15) {
@@ -85,15 +83,17 @@ body { margin: 0; background: var(--background); }
 <main id="grid">${markup}</main>
 `;
 
-function luminance(rgb) {
+type Rgb = [red: number, green: number, blue: number];
+
+function luminance(rgb: Rgb) {
   const [red, green, blue] = rgb.map((value) => {
     const channel = value / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
+  }) as Rgb;
   return red * 0.2126 + green * 0.7152 + blue * 0.0722;
 }
 
-function contrast(first, second) {
+function contrast(first: Rgb, second: Rgb) {
   const a = luminance(first);
   const b = luminance(second);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -112,7 +112,7 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
     let borderMinimum = Infinity;
     let textFailures = 0;
     let borderFailures = 0;
-    const foregrounds = [];
+    const foregrounds: string[] = [];
     for (const surface of surfaces) {
       await page.evaluate(({ scheme, token, value }) => {
         const root = document.documentElement;
@@ -123,9 +123,9 @@ for (const [engine, type] of Object.entries({ chromium, firefox, webkit })) {
       }, surface);
       const screenshot = await page.screenshot({ animations: "disabled" });
       const { data, info } = await sharp(screenshot).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-      const pixel = (x, y) => {
+      const pixel = (x: number, y: number) => {
         const offset = (y * info.width + x) * info.channels;
-        return [...data.subarray(offset, offset + 3)];
+        return [...data.subarray(offset, offset + 3)] as Rgb;
       };
       foregrounds.push(pixel(15, 6).join(","));
       for (let index = 0; index < colors.length; index++) {
@@ -160,9 +160,9 @@ body { margin: 0; }
 `);
     const presetScreenshot = await page.screenshot({ animations: "disabled" });
     const presetPixels = await sharp(presetScreenshot).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    const presetPixel = (x) => {
+    const presetPixel = (x: number) => {
       const offset = (5 * presetPixels.info.width + x) * presetPixels.info.channels;
-      return [...presetPixels.data.subarray(offset, offset + 3)];
+      return [...presetPixels.data.subarray(offset, offset + 3)] as Rgb;
     };
     const presetResults = presets.map(({ label, color, checkColor }, index) => {
       const background = presetPixel(index * 20 + 5);

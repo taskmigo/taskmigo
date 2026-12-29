@@ -3,10 +3,10 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { isLosslessWebp } from "./lossless-webp.mjs";
+import { isLosslessWebp } from "./lossless-webp.ts";
 
-function snapshots(root) {
-  const names = [];
+function snapshots(root: string) {
+  const names: string[] = [];
   for (const group of ["screens", "components"]) {
     const directory = join(root, group);
     if (!existsSync(directory)) {

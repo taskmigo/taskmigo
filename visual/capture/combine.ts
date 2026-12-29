@@ -3,11 +3,17 @@ import { constants, copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } f
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+interface Captures {
+  captures: string;
+  results: string;
+  mergeReports: (blobs: string, output: string) => void;
+}
+
 /**
  * Puts the screenshots and reports that the capture shards uploaded where a capture in one run leaves them.
  * It judges nothing: the comparison reports a screenshot that no shard captured.
  */
-export function combineCaptures({ captures, results, mergeReports }) {
+export function combineCaptures({ captures, results, mergeReports }: Captures) {
   const shards = existsSync(captures) ? readdirSync(captures).sort() : [];
   const blobs = join(captures, "blobs");
   for (const shard of shards) {
@@ -22,7 +28,7 @@ export function combineCaptures({ captures, results, mergeReports }) {
 }
 
 // Two shards never own the same screenshot or report, so an overwrite would hide a mistake.
-function copyFiles(from, to) {
+function copyFiles(from: string, to: string) {
   if (!existsSync(from)) return;
   for (const entry of readdirSync(from, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
@@ -33,7 +39,7 @@ function copyFiles(from, to) {
   }
 }
 
-function mergeReports(blobs, output) {
+function mergeReports(blobs: string, output: string) {
   const { status } = spawnSync("pnpm", ["exec", "playwright", "merge-reports", "--reporter=json", blobs], {
     cwd: fileURLToPath(new URL("../", import.meta.url)),
     env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: output },

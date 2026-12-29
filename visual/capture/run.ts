@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const output = join(root, "results", "capture-resources.json");
 const cgroup = "/sys/fs/cgroup";
 
-function readCounter(name) {
+function readCounter(name: string) {
   try {
     return readFileSync(join(cgroup, name), "utf8").trim();
   } catch {
@@ -16,24 +16,35 @@ function readCounter(name) {
   }
 }
 
-function fields(name) {
+function fields(name: string): Record<string, number> | undefined {
   const raw = readCounter(name);
   if (raw === undefined) return undefined;
   return Object.fromEntries(
     raw.split("\n").map((line) => {
-      const [key, value] = line.split(/\s+/);
+      const [key = "", value] = line.split(/\s+/);
       return [key, Number(value)];
     }),
   );
 }
 
-function numeric(name) {
+function numeric(name: string) {
   const raw = readCounter(name);
   return raw === undefined || raw === "max" ? undefined : Number(raw);
 }
 
+type Counters = ReturnType<typeof fields>;
+
+interface Sample {
+  elapsedMs: number;
+  cpu: Counters;
+  memoryBytes: number | undefined;
+  memoryEvents: Counters;
+  hostFreeMemoryBytes: number;
+  pressure: Record<"cpu" | "memory" | "io", string | undefined>;
+}
+
 const started = performance.now();
-const samples = [];
+const samples: Sample[] = [];
 const limits = {
   availableParallelism: availableParallelism(),
   hostMemoryBytes: totalmem(),
@@ -41,8 +52,8 @@ const limits = {
   memoryMax: readCounter("memory.max"),
   cpuSet: readCounter("cpuset.cpus.effective"),
 };
-function sample() {
-  samples.push({
+function sample(): Sample {
+  const current = {
     elapsedMs: Math.round(performance.now() - started),
     cpu: fields("cpu.stat"),
     memoryBytes: numeric("memory.current"),
@@ -53,26 +64,29 @@ function sample() {
       memory: readCounter("memory.pressure"),
       io: readCounter("io.pressure"),
     },
-  });
+  };
+  samples.push(current);
+  return current;
 }
 
-function delta(first, last, key) {
-  return typeof first?.[key] === "number" && typeof last?.[key] === "number" ? last[key] - first[key] : undefined;
+function delta(first: Counters, last: Counters, key: string) {
+  const [from, to] = [first?.[key], last?.[key]];
+  return from === undefined || to === undefined ? undefined : to - from;
 }
 
-sample();
+const first = sample();
 const timer = setInterval(sample, 1000);
 timer.unref();
 
-// A shard leaves a blob, which combine.mjs merges into the report of the whole capture.
-const shard = process.env.VISUAL_SHARD;
+// A shard leaves a blob, which combine.ts merges into the report of the whole capture.
+const shard = process.env["VISUAL_SHARD"];
 const child = spawn(
   "pnpm",
   [
     "run",
     "capture",
     "--quiet",
-    `--reporter=failures,${shard ? "blob" : "json"},./capture/operations-reporter.mjs`,
+    `--reporter=failures,${shard ? "blob" : "json"},./capture/operations-reporter.ts`,
     ...(shard ? ["--shard=" + shard] : []),
   ],
   {
@@ -81,7 +95,7 @@ const child = spawn(
     stdio: "inherit",
   },
 );
-const result = await new Promise((resolve) => {
+const result = await new Promise<{ code: number | null; signal?: NodeJS.Signals | null }>((resolve) => {
   child.once("error", (error) => {
     console.error("Cannot start visual capture:", error.message);
     resolve({ code: 1 });
@@ -89,13 +103,11 @@ const result = await new Promise((resolve) => {
   child.once("close", (code, signal) => resolve({ code, signal }));
 });
 clearInterval(timer);
-sample();
+const last = sample();
 
-const first = samples[0];
-const last = samples.at(-1);
 const elapsedMs = last.elapsedMs - first.elapsedMs;
 const cpuUsageMicros = delta(first.cpu, last.cpu, "usage_usec");
-const observedMemory = samples.map((entry) => entry.memoryBytes).filter(Number.isFinite);
+const observedMemory = samples.map((entry) => entry.memoryBytes).filter((bytes) => bytes !== undefined);
 const summary = {
   elapsedMs,
   samples: samples.length,
@@ -114,7 +126,7 @@ try {
   writeFileSync(output, JSON.stringify({ scope: "container cgroup v2 root", limits, summary, samples }, undefined, 2));
   console.log("Visual capture resources:", JSON.stringify({ limits, summary }));
 } catch (error) {
-  console.warn("Unable to save visual capture resource evidence:", error.message);
+  console.warn("Unable to save visual capture resource evidence:", error);
 }
 
 process.exitCode = result.code ?? 1;

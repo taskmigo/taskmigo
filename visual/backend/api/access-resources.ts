@@ -12,7 +12,7 @@ import type {
 
 const id = (number: number) => "00000000-0000-4000-8000-" + String(number).padStart(12, "0");
 
-type Resource = {
+export type Resource = {
   id: string;
   code: string;
   displayName: string;
@@ -20,8 +20,8 @@ type Resource = {
   managed: boolean;
   mandatory?: boolean;
 };
-type Group = Resource & { groupIds: string[]; roleIds: string[] };
-type Role = Resource & { roleIds: string[]; statementIds: string[] };
+export type Group = Resource & { groupIds: string[]; roleIds: string[] };
+export type Role = Resource & { roleIds: string[]; statementIds: string[] };
 type Statement = Required<Pick<StatementInfo, "id" | "code" | "description" | "effect" | "scope">>;
 type Source = { kind: "GROUP" | "ROLE"; id: string; displayName: string };
 type Named = { id: string; displayName: string };
@@ -106,8 +106,10 @@ export const initialAccess = (groups: GroupInfo[], roles: RoleInfo[]): AccessRes
   ],
 });
 
-const byId = <T extends { id: string }>(items: readonly T[], ids: readonly string[]) =>
-  items.filter((item) => ids.includes(item.id));
+function byId<T extends { id: string }>(items: readonly T[], ids: readonly string[]) {
+  const wanted = new Set(ids);
+  return items.filter((item) => wanted.has(item.id));
+}
 
 /** Every descendant of one item, without the item itself. */
 function descendants<T extends { id: string }>(items: readonly T[], root: T, children: (item: T) => string[]) {
@@ -135,13 +137,16 @@ function split<T extends { id: string }, R>(
   sources: { via: Source; ids: readonly string[] }[],
   present: (item: T) => R,
 ) {
+  const assigned = new Set(assignedIds);
+  const leads = sources.map(({ via, ids }) => ({ via, ids: new Set(ids) }));
+
   return {
     assigned: byId(all, assignedIds).map(present),
     inherited: all
-      .filter((item) => !assignedIds.includes(item.id))
+      .filter((item) => !assigned.has(item.id))
       .map((item) => ({
         ...present(item),
-        via: sources.filter(({ ids }) => ids.includes(item.id)).map(({ via }) => via),
+        via: leads.filter(({ ids }) => ids.has(item.id)).map(({ via }) => via),
       }))
       .filter(({ via }) => via.length > 0),
   };

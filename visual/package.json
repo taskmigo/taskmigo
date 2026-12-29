@@ -15,12 +15,12 @@
     "capture": "rm -rf results/candidates && VISUAL_CANDIDATE_DIR=\"$PWD/results/candidates\" playwright test --update-snapshots=all",
     "verify": "playwright test --update-snapshots=none",
     "reproduce": "VISUAL_CANDIDATE_DIR=\"$PWD/results/candidates\" VISUAL_OUTPUT_DIR=\"$PWD/results/reproducibility\" playwright test --update-snapshots=none",
-    "compare": "playwright test --config=review/playwright.config.mjs --update-snapshots=none",
-    "check": "node review/check-baselines.mjs",
-    "colors": "node colors/adaptive-color.mjs",
-    "test": "node --test \"{backend,capture,review}/**/*.test.mjs\"",
+    "compare": "playwright test --config=review/playwright.config.ts --update-snapshots=none",
+    "check": "node review/check-baselines.ts",
+    "colors": "node colors/adaptive-color.ts",
+    "test": "node --test \"{backend,capture,review}/**/*.test.ts\"",
     "typecheck": "pnpm run api:types && tsc --noEmit",
-    "api:types": "orval --config orval.config.mjs"
+    "api:types": "orval --config orval.config.ts"
   },
   "devDependencies": {
     "@msw/serve": "0.11.0",

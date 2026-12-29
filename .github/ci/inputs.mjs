@@ -80,7 +80,8 @@ export const inputs = {
     // The names of test files are a policy.
     ...clientTests,
     ...tests("e2e/tests"),
-    ...tests("visual"),
+    "visual/**/*.test.*",
+    "visual/**/*.spec.*",
     "server/**/*Test.java",
     "server/**/*Tests.java",
     "server/**/*IT.java",

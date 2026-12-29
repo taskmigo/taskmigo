@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 
-import { plannedScreens, prepare, renderSummary } from "./report.mjs";
+import { plannedScreens, prepare, renderSummary } from "./report.ts";
 
 const environment = {
   repository: "taskmigo/taskmigo",
@@ -21,13 +21,20 @@ const png = Buffer.from(
   "base64",
 );
 
-function fixture(run) {
+interface Fixture {
+  evidence: string;
+  output: string;
+  canonical: string;
+  write: (path: string, bytes: Buffer | string) => void;
+}
+
+function fixture(run: (paths: Fixture) => void) {
   const root = mkdtempSync(join(tmpdir(), "visual-review-"));
   try {
     const evidence = join(root, "evidence");
     const output = join(root, "output");
     const canonical = join(root, "canonical");
-    const write = (path, bytes) => {
+    const write: Fixture["write"] = (path, bytes) => {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, bytes);
     };
@@ -61,15 +68,15 @@ test("publishes compact inventory and separate exact candidate, comparison and d
     const metadata = prepare(evidence, output, { canonical, planned: [], capture: "success", comparison: "failure" });
     assert.equal(metadata.captured, 3);
     const rows = new Map(metadata.inventory.map((row) => [row.key, row]));
-    assert.equal(rows.get(changed).status, "Changed");
-    assert.equal(rows.get(changed).changedPixels, 1);
-    assert.equal(rows.get(unchanged).status, "Unchanged");
-    assert.equal(rows.get(added).status, "New");
-    assert.equal(rows.get(missing).status, "Missing");
-    assert.deepEqual(readFileSync(join(output, rows.get(changed).candidate)), webp);
-    assert.deepEqual(readFileSync(join(output, rows.get(changed).images.diff)), png);
-    assert.deepEqual(readFileSync(join(output, rows.get(changed).highlighted)), png);
-    assert.equal(rows.get(unchanged).candidate, undefined);
+    assert.equal(rows.get(changed)?.status, "Changed");
+    assert.equal(rows.get(changed)?.changedPixels, 1);
+    assert.equal(rows.get(unchanged)?.status, "Unchanged");
+    assert.equal(rows.get(added)?.status, "New");
+    assert.equal(rows.get(missing)?.status, "Missing");
+    assert.deepEqual(readFileSync(join(output, rows.get(changed)!.candidate!)), webp);
+    assert.deepEqual(readFileSync(join(output, rows.get(changed)!.images.diff!)), png);
+    assert.deepEqual(readFileSync(join(output, rows.get(changed)!.highlighted!)), png);
+    assert.equal(rows.get(unchanged)?.candidate, undefined);
     const summary = renderSummary(metadata, environment);
     assert.match(summary, /### Review in this order/);
     assert.match(
@@ -100,7 +107,7 @@ test("publishes compact inventory and separate exact candidate, comparison and d
     // Only README.md, reviews/ and images/ are published, so every relative link must stay inside them.
     for (const path of ["README.md", "reviews/sections/workspace-shell-and-account.md"]) {
       const content = readFileSync(join(output, path), "utf8");
-      for (const [, target] of content.matchAll(/\]\((?!https?:)([^)#]+)/g)) {
+      for (const [, target = ""] of content.matchAll(/\]\((?!https?:)([^)#]+)/g)) {
         assert(existsSync(resolve(output, dirname(path), target)), path + " links to a missing file: " + target);
       }
     }
@@ -132,9 +139,9 @@ test("partial capture shows missing planned screens and never labels unverified 
       comparison: "skipped",
     });
     const rows = new Map(metadata.inventory.map((row) => [row.key, row]));
-    assert.equal(rows.get(captured).status, "Unverified");
-    assert.equal(rows.get(missing).status, "Not captured");
-    assert.equal(rows.get(missing).candidate, undefined);
+    assert.equal(rows.get(captured)?.status, "Unverified");
+    assert.equal(rows.get(missing)?.status, "Not captured");
+    assert.equal(rows.get(missing)?.candidate, undefined);
     const summary = renderSummary(metadata, { ...environment, comparison: "skipped" });
     assert.match(summary, /Not captured: 1/);
     assert.match(summary, /Unverified: 1/);
@@ -161,7 +168,7 @@ test("behavior failures do not establish unchanged screenshots", () => {
       }),
     );
     const metadata = prepare(evidence, output, { canonical, planned: [], capture: "success", comparison: "failure" });
-    assert.equal(metadata.inventory[0].status, "Unverified");
+    assert.equal(metadata.inventory[0]?.status, "Unverified");
   });
 });
 
@@ -230,7 +237,7 @@ test("capture failure diagnostics group projects and distinguish partial candida
       comparison: "skipped",
     });
     assert.equal(metadata.captureDiagnostics.failures.length, 1);
-    assert.deepEqual(metadata.captureDiagnostics.failures[0].projects, ["desktop-light", "mobile-light"]);
+    assert.deepEqual(metadata.captureDiagnostics.failures[0]?.projects, ["desktop-light", "mobile-light"]);
     const summary = renderSummary(metadata, { ...environment, comparison: "skipped" });
     assert.match(summary, /Capture failed/);
     assert.match(summary, /40 passed · 2 failed/);
@@ -273,7 +280,7 @@ test("completed capture distinguishes missing planned candidates from unchanged 
       capture: "success",
       comparison: "success",
     });
-    assert.equal(metadata.inventory.find((row) => row.key === missing).status, "Missing");
+    assert.equal(metadata.inventory.find((row) => row.key === missing)?.status, "Missing");
     const page = readFileSync(join(output, "reviews/screens/home/default.md"), "utf8");
     assert.match(page, /compact page intentionally omits unchanged images/);
     assert.match(page, /capture completed, but the expected candidate file is missing/);

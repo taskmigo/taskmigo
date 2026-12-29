@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { publishOrExplain, publishReview } from "./publish.mjs";
+import { type PublicationOptions, publishOrExplain, publishReview } from "./publish.ts";
+import type { ReviewMetadata } from "./report.ts";
 
 const env = {
   GITHUB_REPOSITORY: "taskmigo/taskmigo",
@@ -20,11 +21,11 @@ const env = {
 const remote = "https://github.com/taskmigo/taskmigo.git";
 
 /** Records every call and answers like git and gh would; `answers` overrides by the first matching prefix. */
-function harness(overrides = {}, answers = {}) {
-  const calls = [];
-  const summary = [];
-  const warnings = [];
-  const respond = (program, args) => {
+function harness(overrides: Partial<PublicationOptions> = {}, answers: Record<string, string | Error> = {}) {
+  const calls: string[] = [];
+  const summary: string[] = [];
+  const warnings: string[] = [];
+  const respond = (program: string, args: string[]) => {
     const line = program + " " + args.join(" ");
     calls.push(line);
     for (const [prefix, value] of Object.entries(answers)) {
@@ -37,7 +38,7 @@ function harness(overrides = {}, answers = {}) {
 
     return "";
   };
-  const options = {
+  const options: PublicationOptions = {
     env,
     evidence: "/evidence",
     review: "/review",
@@ -45,8 +46,8 @@ function harness(overrides = {}, answers = {}) {
     git: (...args) => respond("git", args),
     gh: (...args) => respond("gh", args),
     prepareReview: (evidence, review, settings) => calls.push("prepare " + evidence + " " + JSON.stringify(settings)),
-    summarize: (metadata, settings) => "SUMMARY " + metadata.name + " " + settings.commit,
-    readMetadata: () => ({ name: "report" }),
+    summarize: (metadata, settings) => "SUMMARY " + metadata.capture + " " + settings.commit,
+    readMetadata: () => ({ capture: "report" }) as ReviewMetadata,
     hasImages: () => true,
     warn: (message) => warnings.push(message),
     appendSummary: (text) => summary.push(text),
@@ -57,7 +58,12 @@ function harness(overrides = {}, answers = {}) {
 }
 
 const open = { "gh api repos/taskmigo/taskmigo/pulls/7 --jq [.state": "open\t" + "a".repeat(40) };
-const answers = (extra = {}) => ({ "git write-tree": "tree1", "git -c": "commit1", ...open, ...extra });
+const answers = (extra: Record<string, string | Error> = {}) => ({
+  "git write-tree": "tree1",
+  "git -c": "commit1",
+  ...open,
+  ...extra,
+});
 
 test("publishes a first report for an open pull request and writes the Summary", () => {
   const { options, calls, summary } = harness(
@@ -67,7 +73,7 @@ test("publishes a first report for an open pull request and writes the Summary",
 
   assert.equal(publishReview(options), "published");
   assert(
-    calls[0].startsWith('prepare /evidence {"canonical":"docs/design","capture":"success","comparison":"failure"}'),
+    calls[0]?.startsWith('prepare /evidence {"canonical":"docs/design","capture":"success","comparison":"failure"}'),
   );
   assert(calls.includes("git add -- README.md reviews"));
   assert(calls.includes("git add -- images"));
@@ -120,8 +126,8 @@ test("does not publish when the pull request closed or its tested revision moved
 
   assert.equal(publishReview(options), "stale");
   assert(!calls.some((call) => call.startsWith("git push")));
-  assert.match(summary[0], /publication skipped/);
-  assert.match(summary[0], /actions\/runs\/123\/artifacts\/456/);
+  assert.match(summary[0] ?? "", /publication skipped/);
+  assert.match(summary[0] ?? "", /actions\/runs\/123\/artifacts\/456/);
 });
 
 test("removes only its own commit when the pull request closes during publication", () => {
@@ -138,7 +144,7 @@ test("removes only its own commit when the pull request closes during publicatio
         " :refs/heads/visual-review/pr-7-123-2",
     ),
   );
-  assert.match(summary[0], /closed during publication/);
+  assert.match(summary[0] ?? "", /closed during publication/);
 });
 
 test("a changed or missing review ref only warns when the closed pull request cleanup is rejected", () => {
@@ -151,7 +157,7 @@ test("a changed or missing review ref only warns when the closed pull request cl
   );
 
   assert.equal(publishReview(options), "closed");
-  assert.match(warnings[0], /scheduled cleanup will reconcile/);
+  assert.match(warnings[0] ?? "", /scheduled cleanup will reconcile/);
   assert.equal(summary.length, 1);
 });
 
@@ -190,10 +196,10 @@ test("a failure is explained in the Summary and still fails the job", () => {
   const { options, summary } = harness({}, answers({ "git push": new Error("rejected") }));
 
   assert.throws(() => publishOrExplain(options), /rejected/);
-  assert.match(summary[0], /publication failed/);
-  assert.match(summary[0], /the original comparison result is unchanged/i);
+  assert.match(summary[0] ?? "", /publication failed/);
+  assert.match(summary[0] ?? "", /the original comparison result is unchanged/i);
   assert.match(
-    summary[0],
+    summary[0] ?? "",
     /\[download the visual evidence\]\(https:\/\/github\.com\/taskmigo\/taskmigo\/actions\/runs\/123\/artifacts\/456\)/,
   );
 });
@@ -203,7 +209,7 @@ test("real git history: a second report extends the review branch with the bot i
   try {
     const bare = join(root, "remote.git");
     execFileSync("git", ["init", "--quiet", "--bare", bare]);
-    const run = (name) => {
+    const run = (name: string) => {
       const review = join(root, name);
       const { options } = harness(
         {
@@ -270,7 +276,7 @@ test("real remote: a pull request closed during the push has its just-published 
         gh: (...args) => {
           if (args[0] === "auth") return "";
 
-          return args.includes("--jq") && args.at(-1).includes("head.sha") ? "open\t" + head : (states++, "closed");
+          return args.includes("--jq") && args.at(-1)?.includes("head.sha") ? "open\t" + head : (states++, "closed");
         },
         prepareReview: (evidence, output) => {
           mkdirSync(output, { recursive: true });
@@ -287,7 +293,7 @@ test("real remote: a pull request closed during the push has its just-published 
     assert.equal(publishReview(options), "closed");
     assert.equal(states, 1);
     assert.equal(execFileSync("git", ["-C", bare, "for-each-ref"], { encoding: "utf8" }), "");
-    assert.match(summary[0], /closed during publication/);
+    assert.match(summary[0] ?? "", /closed during publication/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

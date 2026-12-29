@@ -1,14 +1,14 @@
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import express from "express";
 import { Provider } from "oidc-provider";
 
-import { createNetworkLog } from "./network-log.mjs";
+import { createNetworkLog } from "./network-log.ts";
 
-export function renderContext(html, csrf, failed, passwordChange = false) {
+export function renderContext(html: string, csrf: string, failed: boolean, passwordChange = false) {
   const values = [
     ['th:content="${loginCsrf.token}"', 'content="' + csrf + '"'],
     ['th:content="${loginCsrf.parameterName}"', 'content="_csrf"'],
@@ -16,7 +16,7 @@ export function renderContext(html, csrf, failed, passwordChange = false) {
       'th:attr="data-login-failed=${loginFailed},data-password-change=${passwordChange},data-password-changed=${passwordChanged}"',
       'data-login-failed="' + failed + '" data-password-change="' + passwordChange + '" data-password-changed="false"',
     ],
-  ];
+  ] as const;
   if (!/^[a-zA-Z0-9_-]+$/.test(csrf)) throw new Error("Invalid fixture interaction identifier");
   for (const [marker, value] of values) {
     if (!html.includes(marker)) throw new Error("Missing server context marker: " + marker);
@@ -25,7 +25,19 @@ export function renderContext(html, csrf, failed, passwordChange = false) {
   return html;
 }
 
-export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory, networkLogPath }) {
+interface AuthorizationFixture {
+  issuer: string;
+  webOrigin: string;
+  assetDirectory: string;
+  networkLogPath?: string | undefined;
+}
+
+export function createAuthorizationFixture({
+  issuer,
+  webOrigin,
+  assetDirectory,
+  networkLogPath,
+}: AuthorizationFixture) {
   const accountId = "preview-user";
   // The identity of the same User in the API fixture.
   const userId = "00000000-0000-4000-8000-000000000001";
@@ -103,10 +115,10 @@ export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory, 
   });
   app.post("/login", express.urlencoded({ extended: false, limit: "16kb" }), async (request, response) => {
     const interaction = await provider.interactionDetails(request, response);
-    if (interaction.prompt.name !== "login" || request.body._csrf !== interaction.uid) {
+    if (interaction.prompt.name !== "login" || request.body["_csrf"] !== interaction.uid) {
       return response.status(403).json({ error: "invalid_csrf" });
     }
-    if (request.body.username !== "preview" || request.body.password !== "preview") {
+    if (request.body["username"] !== "preview" || request.body["password"] !== "preview") {
       return response.redirect(303, "/login?error");
     }
     return provider.interactionFinished(
@@ -120,12 +132,12 @@ export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory, 
   return app;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (import.meta.main) {
   const app = createAuthorizationFixture({
     issuer: "http://127.0.0.1:4174",
     webOrigin: "http://127.0.0.1:4173",
     assetDirectory: fileURLToPath(new URL("../../../client/hosts/authorization/dist/", import.meta.url)),
-    networkLogPath: process.env.VISUAL_OIDC_NETWORK_LOG,
+    networkLogPath: process.env["VISUAL_OIDC_NETWORK_LOG"],
   });
   app.listen(4174, "127.0.0.1");
 }

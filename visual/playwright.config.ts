@@ -38,14 +38,14 @@ export default defineConfig({
   reporter: "list",
   webServer: [
     {
-      command: "node backend/auth/server.mjs",
+      command: "node backend/auth/server.ts",
       url: backendOrigin + "/health",
       env: { VISUAL_OIDC_NETWORK_LOG: resolve(outputDirectory + "-network", "oidc.jsonl") },
       reuseExistingServer: false,
       timeout: 60_000,
     },
     {
-      command: "node backend/api/server.mjs",
+      command: "node backend/api/server.ts",
       url: apiOrigin + "/health",
       reuseExistingServer: false,
       timeout: 60_000,

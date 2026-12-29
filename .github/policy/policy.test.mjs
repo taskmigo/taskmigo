@@ -324,7 +324,11 @@ test("every test file names its layer", () => {
       /(\.unit\.test\.tsx?|\.integration\.test\.ts|^client\/(packages|hosts)\/[^/]+\/src\/.+\.browser\.test\.tsx)$/,
     ],
     [/^e2e\/tests\/.+\.(test|spec)\.tsx?$/, /\.e2e\.spec\.ts$/],
-    [/^visual\/.+\.(test|spec)\.tsx?$/, /\.visual\.spec\.ts$/],
+    [
+      /^visual\/.+\.(test|spec)\.(tsx?|mjs)$/,
+      // Outside `screens/` are the tests of the tooling, where `pnpm test` finds them, and the comparison itself.
+      /^visual\/(screens\/.+\.visual\.spec|(backend|capture|review)\/.+\.test|review\/compare\.spec)\.ts$/,
+    ],
     [/^server\/.+\/src\/(test|rejected)\/.+(Test|Tests|IT)\.java$/, /(Unit|Integration)Test\.java$/],
   ];
   const misnamed = files.filter((path) => rules.some(([owns, name]) => owns.test(path) && !name.test(path)));

@@ -1,6 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, join, relative } from "node:path";
 
 import sharp from "sharp";
 
@@ -8,10 +7,17 @@ const tileSize = 32;
 const maxRegions = 12;
 const inputOptions = { limitInputPixels: 8_000_000 };
 
+interface Bounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
 // Group adjacent tiles containing Playwright's red markers, not a second pixel comparison.
-export function regions(data, width, height) {
+export function regions(data: Uint8Array, width: number, height: number) {
   const columns = Math.ceil(width / tileSize);
-  const tiles = new Map();
+  const tiles = new Map<number, Bounds>();
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const offset = (y * width + x) * 4;
@@ -28,20 +34,18 @@ export function regions(data, width, height) {
     }
   }
 
-  const merge = (first, second) => ({
+  const merge = (first: Bounds, second: Bounds): Bounds => ({
     left: Math.min(first.left, second.left),
     top: Math.min(first.top, second.top),
     right: Math.max(first.right, second.right),
     bottom: Math.max(first.bottom, second.bottom),
   });
-  const groups = [];
-  while (tiles.size > 0) {
-    const start = tiles.keys().next().value;
-    let bounds = tiles.get(start);
+  const groups: Bounds[] = [];
+  for (const [start, tile] of tiles) {
+    let bounds = tile;
     tiles.delete(start);
     const queue = [start];
-    while (queue.length > 0) {
-      const key = queue.pop();
+    for (let key = queue.pop(); key !== undefined; key = queue.pop()) {
       const row = Math.floor(key / columns);
       const column = key % columns;
       for (let dy = -1; dy <= 1; dy++) {
@@ -72,7 +76,7 @@ export function regions(data, width, height) {
   });
 }
 
-export async function createDiagnostics(before, after, diff, output) {
+export async function createDiagnostics(before: Buffer, after: Buffer, diff: Buffer, output: string) {
   const { data, info } = await sharp(diff, inputOptions)
     .toColourspace("srgb")
     .ensureAlpha()
@@ -101,7 +105,7 @@ export async function createDiagnostics(before, after, diff, output) {
   return true;
 }
 
-export async function generateDiagnostics(evidence) {
+export async function generateDiagnostics(evidence: string) {
   const root = join(evidence, "test-results");
   if (!existsSync(root)) return;
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
@@ -115,15 +119,17 @@ export async function generateDiagnostics(evidence) {
     const after = path.slice(0, -10) + "-actual.webp";
     if (!existsSync(before) || !existsSync(after)) continue;
     try {
-      const inputs = [before, after, path].map((file) => readFileSync(file));
+      const inputs = [readFileSync(before), readFileSync(after), readFileSync(path)] as const;
       if (inputs.some((bytes) => bytes.length > 10 * 1024 * 1024)) continue;
       await createDiagnostics(...inputs, join(evidence, "diagnostics", key));
     } catch (error) {
-      console.warn("Unable to create optional visual diagnostics for " + key + ": " + error.message);
+      console.warn("Unable to create optional visual diagnostics for " + key + ":", error);
     }
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  await generateDiagnostics(process.argv[2]);
+if (import.meta.main) {
+  const evidence = process.argv[2];
+  if (!evidence) throw new Error("Usage: highlight.ts <evidence>");
+  await generateDiagnostics(evidence);
 }

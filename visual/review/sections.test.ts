@@ -5,10 +5,10 @@ import { join } from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
 
-import { plannedScreens } from "./report.mjs";
-import { buildSections, loadSectionManifest, otherSection } from "./sections.mjs";
+import { plannedScreens } from "./report.ts";
+import { buildSections, loadSectionManifest, otherSection, type Status } from "./sections.ts";
 
-const row = (screen, status, group = "screens") => ({
+const row = (screen: string, status: Status, group = "screens") => ({
   key: group + "/" + screen + "/desktop-light",
   group,
   screen,
@@ -36,8 +36,8 @@ test("sections follow priority then manifest order and omit unchanged screenshot
     sections.map((section) => section.title),
     ["Third", "Second", "First"],
   );
-  assert.deepEqual(sections[1].keys, ["screens/b/desktop-light", "components/markdown-content/desktop-light"]);
-  assert.equal(sections[0].slug, "third");
+  assert.deepEqual(sections[1]?.keys, ["screens/b/desktop-light", "components/markdown-content/desktop-light"]);
+  assert.equal(sections[0]?.slug, "third");
 });
 
 test("screens outside every section are never dropped", () => {
@@ -69,7 +69,7 @@ test("the committed manifest is valid and covers every planned screen", () => {
   const titles = manifest.map((section) => section.title);
   assert.equal(new Set(titles).size, titles.length, "Section titles must be unique");
   const planned = [...new Set(plannedScreens())].map((key) => {
-    const [group, screen] = key.split("/");
+    const [group = "", screen = ""] = key.split("/");
 
     return row(screen, "New", group);
   });
@@ -81,7 +81,7 @@ test("the committed manifest is valid and covers every planned screen", () => {
 test("an invalid manifest is rejected", () => {
   const directory = mkdtempSync(join(tmpdir(), "review-sections-"));
   try {
-    const load = (content) => {
+    const load = (content: unknown) => {
       const path = join(directory, "sections.json");
       writeFileSync(path, JSON.stringify(content));
 

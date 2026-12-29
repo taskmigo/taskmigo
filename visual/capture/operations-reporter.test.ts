@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { operationCategory, summarizeSteps } from "./operations-reporter.mjs";
+import { operationCategory, type Step, summarizeSteps } from "./operations-reporter.ts";
 
-function step(category, title, duration, steps = []) {
+function step(category: string, title: string, duration: number, steps: Step[] = []): Step {
   return { category, title, duration, steps };
 }
 

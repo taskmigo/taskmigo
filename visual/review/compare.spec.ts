@@ -5,15 +5,15 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
-import { isLosslessWebp } from "./lossless-webp.mjs";
+import { isLosslessWebp } from "./lossless-webp.ts";
 
 const baselineDirectory =
-  process.env.VISUAL_COMPARISON_BASELINES ?? fileURLToPath(new URL("../../docs/design/", import.meta.url));
+  process.env["VISUAL_COMPARISON_BASELINES"] ?? fileURLToPath(new URL("../../docs/design/", import.meta.url));
 const candidateDirectory =
-  process.env.VISUAL_COMPARISON_CANDIDATES ?? fileURLToPath(new URL("../results/candidates/", import.meta.url));
+  process.env["VISUAL_COMPARISON_CANDIDATES"] ?? fileURLToPath(new URL("../results/candidates/", import.meta.url));
 
-function inventory(root) {
-  const names = [];
+function inventory(root: string) {
+  const names: string[] = [];
   for (const group of ["screens", "components"]) {
     const directory = join(root, group);
     if (!existsSync(directory)) continue;

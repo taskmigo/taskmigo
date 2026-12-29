@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { createNetworkLog } from "./network-log.mjs";
-import { renderContext } from "./server.mjs";
+import { createNetworkLog } from "./network-log.ts";
+import { renderContext } from "./server.ts";
 
 test("renders only server-owned context into the actual production HTML shell", () => {
   const html = readFileSync(new URL("../../../client/hosts/authorization/index.html", import.meta.url), "utf8");
@@ -47,10 +48,13 @@ test("synthetic network log correlates unredacted HTTP request and response head
   try {
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
-    const result = await fetch(`http://127.0.0.1:${server.address().port}/auth?state=synthetic-state`, {
-      headers: { authorization: "Basic synthetic-only", cookie: "fixture=original" },
-      redirect: "manual",
-    });
+    const result = await fetch(
+      `http://127.0.0.1:${(server.address() as AddressInfo).port}/auth?state=synthetic-state`,
+      {
+        headers: { authorization: "Basic synthetic-only", cookie: "fixture=original" },
+        redirect: "manual",
+      },
+    );
     await result.text();
     const events = readFileSync(path, "utf8")
       .trim()

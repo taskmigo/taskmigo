@@ -40,7 +40,7 @@ Every test file names its layer. The policy check rejects a `.test`, `.spec`, `T
 | Visual      | `*.visual.spec.ts`      |                    |
 | End-to-end  | `*.e2e.spec.ts`         |                    |
 
-Tests of the repository tooling (`*.test.mjs` and `*.spec.mjs`) are outside these layers. To run one layer:
+Tests of the tooling itself are outside these layers: `*.test.mjs` and `*.spec.mjs`, and in `visual/` the `*.test.ts` files outside `visual/screens/`. To run one layer:
 
 ```bash
 (cd client && pnpm test --project unit)

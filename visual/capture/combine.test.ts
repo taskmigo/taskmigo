@@ -2,18 +2,18 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 
-import { combineCaptures } from "./combine.mjs";
+import { combineCaptures } from "./combine.ts";
 
-function fixture(t, files) {
+function fixture(t: TestContext, files: string[]) {
   const root = mkdtempSync(join(tmpdir(), "taskmigo-captures-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const file of files) {
     mkdirSync(dirname(join(root, "captures", file)), { recursive: true });
     writeFileSync(join(root, "captures", file), file);
   }
-  const merged = [];
+  const merged: (string | string[])[] = [];
   const combine = () =>
     combineCaptures({
       captures: join(root, "captures"),

@@ -2,9 +2,25 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import type { FullResult, Reporter, TestCase, TestResult, TestStep } from "@playwright/test/reporter";
+
+export type Step = Pick<TestStep, "category" | "title" | "duration"> & { steps: Step[] };
+type Totals = Record<string, { count: number; durationMs: number }>;
+
+interface TestProfile {
+  title: string;
+  project: string | undefined;
+  worker: number;
+  parallelSlot: number;
+  startEpochMs: number;
+  durationMs: number;
+  status: TestResult["status"];
+  operations: Totals;
+}
+
 const output = fileURLToPath(new URL("../results/capture-operations.json", import.meta.url));
 
-export function operationCategory(step) {
+export function operationCategory(step: Pick<Step, "category" | "title">) {
   const { category, title } = step;
   if (category === "test.step") {
     if (title === "Authenticate workspace") return "workspace-auth";
@@ -22,16 +38,16 @@ export function operationCategory(step) {
   return undefined;
 }
 
-function add(totals, category, duration) {
+function add(totals: Totals, category: string, duration: number) {
   const entry = totals[category] ?? { count: 0, durationMs: 0 };
   entry.count++;
   entry.durationMs += Math.max(0, duration);
   totals[category] = entry;
 }
 
-export function summarizeSteps(steps) {
-  const totals = {};
-  function visit(step) {
+export function summarizeSteps(steps: Step[]) {
+  const totals: Totals = {};
+  function visit(step: Step) {
     const category = operationCategory(step);
     if (category) {
       add(totals, category, step.duration);
@@ -45,10 +61,10 @@ export function summarizeSteps(steps) {
   return totals;
 }
 
-export default class CaptureOperationReporter {
-  tests = [];
+export default class CaptureOperationReporter implements Reporter {
+  tests: TestProfile[] = [];
 
-  onTestEnd(test, result) {
+  onTestEnd(test: TestCase, result: TestResult) {
     this.tests.push({
       title: test.title,
       project: test.parent.project()?.name,
@@ -61,9 +77,9 @@ export default class CaptureOperationReporter {
     });
   }
 
-  onEnd(result) {
+  onEnd(result: FullResult) {
     try {
-      const categories = {};
+      const categories: Totals = {};
       for (const test of this.tests) {
         for (const [category, entry] of Object.entries(test.operations)) {
           const total = categories[category] ?? { count: 0, durationMs: 0 };
@@ -74,7 +90,7 @@ export default class CaptureOperationReporter {
       }
       const firstStart = Math.min(...this.tests.map((test) => test.startEpochMs));
       const lastEnd = Math.max(...this.tests.map((test) => test.startEpochMs + test.durationMs));
-      const launched = Number(process.env.VISUAL_PROFILE_STARTED_AT);
+      const launched = Number(process.env["VISUAL_PROFILE_STARTED_AT"]);
       const slowest = [...this.tests]
         .sort((a, b) => b.durationMs - a.durationMs)
         .slice(0, 10)
@@ -85,7 +101,7 @@ export default class CaptureOperationReporter {
           durationMs,
           operations,
         }));
-      const slots = {};
+      const slots: Record<number, { tests: number; durationMs: number }> = {};
       for (const test of this.tests) {
         const slot = slots[test.parallelSlot] ?? { tests: 0, durationMs: 0 };
         slot.tests++;
@@ -106,7 +122,7 @@ export default class CaptureOperationReporter {
       writeFileSync(output, JSON.stringify({ summary, tests: this.tests }, undefined, 2) + "\n");
       console.log("Visual capture operations:", JSON.stringify(summary));
     } catch (error) {
-      console.warn("Unable to save capture operation evidence:", error.message);
+      console.warn("Unable to save capture operation evidence:", error);
     }
   }
 }
