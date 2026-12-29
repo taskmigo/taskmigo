@@ -68,6 +68,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [ACL log](architecture/acl-log.md): how access decisions are recorded, explained, masked and deleted.
 - [Redaction](architecture/redaction.md): the shared rules that mask sensitive data before it is stored or sent.
 - [Native TypeScript](engineering/client/native-typescript.md) covers compiler policy, workspace boundaries, editor support and benchmarks.
+- [Code review criteria](engineering/standards/code-review.md): what independent SA checks for performance, clean code, project structure and design patterns, and how it uses telemetry.
 - [Test layers](engineering/standards/test-layers.md): which layer owns which behavior, and how to move a test.
 - [Authorization analysis](engineering/standards/authorization-analysis.md): required evidence for coding and independently reviewing changes that affect permissions, visibility or eligibility.
 - [Independent QC](engineering/standards/independent-qc.md): how an author and a separate QC agent work together on every change.
