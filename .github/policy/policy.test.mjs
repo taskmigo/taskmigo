@@ -344,6 +344,8 @@ test("the UX role inspects the application with the repository command", () => {
 // The independent UX role must remain discoverable from the contribution policy and knowledge index.
 test("independent UX review is routed through the repository guidance", () => {
   assert.match(read(".claude/agents/ux.md"), /name: ux/);
+  assert.match(read(".claude/agents/ux.md"), /^tools:.*mcp__playwright__\*/m);
+  assert.ok(JSON.parse(read(".mcp.json")).mcpServers.playwright);
   assert.match(read("AGENTS.md"), /\.claude\/agents\/ux\.md/);
   assert.match(read("CONTRIBUTING.md"), /\.claude\/agents\/ux\.md/);
   assert.match(read("docs/index.md"), /\.claude\/agents\/ux\.md/);
