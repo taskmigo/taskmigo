@@ -1,6 +1,7 @@
 package io.taskmigo.web.api.v0.support.pagination;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
@@ -9,7 +10,8 @@ import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
-import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
+import io.taskmigo.web.api.v0.testing.AccessScopeTestSupport;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -20,25 +22,23 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /// Covers the page number of every paginated list at the HTTP boundary.
-class PaginatedListApiIntegrationTest extends ApiIntegrationTestSupport {
+class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
-    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     /// Every paginated list, with the parameters that it needs besides the page.
     private static final List<String> LISTS = List.of(
         "/acl-logs",
         "/acl-logs/{requestId}/statements?tookPart=true",
         "/audit/{entityType}/logs",
-        "/grants/users?organizationId={organizationId}",
+        "/grants/users",
         "/groups",
         "/organizations/{organizationId}/history",
         "/roles",
@@ -52,18 +52,17 @@ class PaginatedListApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private final TicketTypeService ticketTypes;
     private final TicketService tickets;
-    private final JdbcTemplate jdbc;
     private final RequestMappingHandlerMapping mappings;
 
     PaginatedListApiIntegrationTest(
+        ApplicationContext context,
         TicketTypeService ticketTypes,
         TicketService tickets,
-        JdbcTemplate jdbc,
         RequestMappingHandlerMapping mappings
     ) {
+        super(context);
         this.ticketTypes = ticketTypes;
         this.tickets = tickets;
-        this.jdbc = jdbc;
         this.mappings = mappings;
     }
 
@@ -113,13 +112,13 @@ class PaginatedListApiIntegrationTest extends ApiIntegrationTestSupport {
         // Act + Assert
         assertThat(lists).allSatisfy(list -> {
             for (String answered : List.of("page=1000000", "page=21474837", "page=21474837&pageSize=100")) {
-                ResponseEntity<String> response = this.read(list, answered);
-                assertThat(response.getStatusCode().value()).as("%s %s", list, answered).isEqualTo(200);
+                Answer response = this.read(list, answered);
+                assertThat(response.status()).as("%s %s", list, answered).isEqualTo(200);
             }
             for (String refused : List.of("page=21474838", "page=21474838&pageSize=100", "page=2147483647")) {
-                ResponseEntity<String> response = this.read(list, refused);
-                assertThat(response.getStatusCode().value()).as("%s %s", list, refused).isEqualTo(422);
-                assertThat(parse(response).path("error").path("code").asString()).isEqualTo("VALIDATION_ERROR");
+                Answer response = this.read(list, refused);
+                assertThat(response.status()).as("%s %s", list, refused).isEqualTo(422);
+                assertThat(response.json().path("error").path("code").asString()).isEqualTo("VALIDATION_ERROR");
             }
         });
     }
@@ -141,9 +140,9 @@ class PaginatedListApiIntegrationTest extends ApiIntegrationTestSupport {
 
         // Act + Assert
         assertThat(lists).allSatisfy(list -> {
-            ResponseEntity<String> response = this.read(list, option);
-            assertThat(response.getStatusCode().value()).as(list).isEqualTo(422);
-            JsonNode error = parse(response).path("error");
+            Answer response = this.read(list, option);
+            assertThat(response.status()).as(list).isEqualTo(422);
+            JsonNode error = response.json().path("error");
             assertThat(error.path("code").asString()).isEqualTo("VALIDATION_ERROR");
             assertThat(error.path("formErrors").path("page").asString()).isEqualTo("is invalid");
         });
@@ -162,6 +161,19 @@ class PaginatedListApiIntegrationTest extends ApiIntegrationTestSupport {
         );
         String discussionId = parse(discussion).path("data").path("id").asString();
         String requestId = Objects.requireNonNull(discussion.getHeaders().getFirst("X-Request-Id"));
+        // The access log is written after the answer, so wait until the request can be explained.
+        await()
+            .atMost(Duration.ofSeconds(15))
+            .until(
+                () ->
+                    this.jdbc
+                        .queryForList(
+                            "select request_id from acl_log_entries where request_id = ?",
+                            UUID.class,
+                            UUID.fromString(requestId)
+                        )
+                        .size() == 1
+            );
         return LISTS.stream()
             .map(
                 list ->
@@ -187,9 +199,15 @@ class PaginatedListApiIntegrationTest extends ApiIntegrationTestSupport {
         );
     }
 
-    private ResponseEntity<String> read(String list, String option) {
+    /// Reads a list. Who holds something in an Organization is listed for its administrator only.
+    private Answer read(String list, String option) {
+        if (list.endsWith("/grants/users")) {
+            String path = this.organization.at("grants/users");
+            return this.get(this.organization.administrator(), path + "&" + option);
+        }
         String separator = list.contains("?") ? "&" : "?";
-        return this.api().send(HttpMethod.GET, list + separator + option, Map.of(), null);
+        ResponseEntity<String> response = this.api().send(HttpMethod.GET, list + separator + option, Map.of(), null);
+        return new Answer(response.getStatusCode().value(), parse(response), "");
     }
 
     private static JsonNode parse(ResponseEntity<String> response) {
