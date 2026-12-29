@@ -13,7 +13,10 @@ const colorRoundTrips = "test/appearance-color-roundtrip-*.unit.test.ts";
 
 export default defineConfig({
   test: {
-    reporters: process.env["GITHUB_ACTIONS"] === "true" ? ["agent", "github-actions"] : ["agent"],
+    reporters:
+      process.env["GITHUB_ACTIONS"] === "true"
+        ? ["agent", "github-actions", "./test/stalled-files-reporter.ts"]
+        : ["agent"],
     environment: "node",
     setupFiles: ["./test/setup.ts"],
     projects: [

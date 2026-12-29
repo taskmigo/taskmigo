@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: A component test job in CI that hangs now fails within minutes instead of holding its runner for six hours, and its log names the test files that had started and not finished.
+time: 2026-12-29T14:03:05.707807294Z

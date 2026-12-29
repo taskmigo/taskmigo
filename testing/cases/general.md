@@ -265,6 +265,28 @@ Requirements: [general.md](../../docs/product/general.md).
 - [ ] GENERAL-TC-0057: The main screens pass the automated accessibility check as whole pages, in both themes.\
       `@none` `@browser` `@medium`
 
+## Component test runs
+
+- [x] GENERAL-TC-0091: [#781] A component test run that is killed while it hangs has already logged which test files started and did not finish.\
+      `@none` `@unit` `@medium`
+
+  ```gherkin
+  Scenario:
+    Given a test run in CI in which the same two test files run in two test projects
+    And in one of the projects one file blocks its thread for good, so that no test time limit can end it
+    And every other file finishes
+    When the run is killed without a chance to write anything more
+    Then the log names the blocked file, with its project, as started and not finished
+    And the log shows every other file and project that ran as finished
+  ```
+
+- [x] GENERAL-TC-0092: [#781] A test file that hangs while it loads, before any of its tests begins, is named as started and not finished.\
+      `@none` `@unit` `@medium`
+- [x] GENERAL-TC-0093: A test file that fails, fails to load or has only skipped tests is logged as finished, not as still running.\
+      `@none` `@unit` `@medium`
+- [ ] GENERAL-TC-0094: [#781] A client test run in CI logs which test files have not finished.\
+      `@none` `@unit` `@medium`
+
 ## Test Case Traceability
 
 ### Fingerprint
