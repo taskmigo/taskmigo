@@ -251,9 +251,9 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [x] TICKET-SCREENS-TC-0109: [#667] [#671] Both administration lists start from their defaults on every visit and log no error.\
       `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TICKET-SCREENS-TC-0110: Retiring asks first, and Cancel changes nothing.\
-      `@TICKET-TYPE-UI-0001` `@e2e` `@high`
+      `@TICKET-TYPE-UI-0001` `@browser` `@high`
 - [x] TICKET-SCREENS-TC-0111: A wide-gamut color is kept until the manager chooses another.\
-      `@TICKET-TYPE-UI-0001` `@e2e` `@low`
+      `@TICKET-TYPE-UI-0001` `@browser` `@low`
 - [x] TICKET-SCREENS-TC-0112: Creating needs a key and a name, a refusal keeps both, and the next attempt opens the new Type.\
       `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TICKET-SCREENS-TC-0113: A chosen Field that is not usable blocks creation.\
@@ -271,6 +271,10 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [ ] TICKET-SCREENS-TC-0172: After the color is saved, the form still shows that color.\
       `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [ ] TICKET-SCREENS-TC-0173: Choosing another color or icon removes the previous save success message.\
+      `@TICKET-TYPE-UI-0001` `@browser` `@low`
+- [x] TICKET-SCREENS-TC-0176: The badge previews show the chosen color and icon before they are saved.\
+      `@TICKET-TYPE-UI-0001` `@browser` `@low`
+- [x] TICKET-SCREENS-TC-0177: After a retired Type is active again, the page no longer says that new Tickets cannot use it.\
       `@TICKET-TYPE-UI-0001` `@browser` `@low`
 - [x] TICKET-SCREENS-TC-0119: A refused change of name or appearance keeps the input and claims no success.\
       `@TICKET-TYPE-AC-0002` `@browser` `@high`

@@ -31,8 +31,8 @@ function find(selector: string) {
   return element;
 }
 
-function DraftColor({ onChange }: { onChange: (color: string) => void }) {
-  const [color, setColor] = useState(red);
+function DraftColor({ initial, onChange }: { initial: string; onChange: (color: string) => void }) {
+  const [color, setColor] = useState(initial);
 
   return (
     <>
@@ -50,9 +50,9 @@ function DraftColor({ onChange }: { onChange: (color: string) => void }) {
   );
 }
 
-async function openPicker() {
+async function openPicker(initial = red) {
   const onChange = vi.fn<(color: string) => void>();
-  render(<DraftColor onChange={onChange} />);
+  render(<DraftColor initial={initial} onChange={onChange} />);
   (picker.element() as HTMLElement).focus();
   await userEvent.keyboard("{Enter}");
   await expect.element(popup).toBeVisible();
@@ -169,6 +169,38 @@ test("choosing a preset moves the check, whose color contrasts with the swatch",
   expect(onChange).toHaveBeenLastCalledWith(expect.stringMatching(/^oklch\(/));
   expect(popup.element().querySelectorAll("[data-color-selected]")).toHaveLength(1);
   expect(check("Blue")).not.toBeNull();
+});
+
+test("an unfinished HEX is marked as invalid until it names a color", async () => {
+  const onChange = await openPicker();
+  await userEvent.fill(hex, "#123");
+
+  await expect.element(hex).toHaveAttribute("aria-invalid", "true");
+  await expect.element(picker).toHaveAttribute("aria-invalid", "true");
+
+  await userEvent.fill(hex, "#a1b2c3");
+  await expect.element(hex).toHaveValue("#A1B2C3");
+  await expect.element(hex).toHaveAttribute("aria-invalid", "false");
+  await expect.element(picker).toHaveTextContent("#A1B2C3");
+  expect(onChange).toHaveBeenLastCalledWith(expect.stringMatching(/^oklch\(/));
+});
+
+const wideGamut = {
+  meta: { requirement: ["TICKET-TYPE-UI-0001"], testcase: ["TICKET-SCREENS-TC-0111:7Xxk9CiW"] },
+};
+
+test("a wide-gamut color has no HEX and stays until another color is chosen", wideGamut, async () => {
+  const onChange = await openPicker("oklch(0.7 0.4 30)");
+
+  await expect.element(hex).toHaveValue("");
+  await expect.element(picker).toHaveTextContent("No HEX equivalent");
+  await expect.element(popup.getByText(/^This color has no exact HEX equivalent\./)).toBeVisible();
+  expect(onChange).not.toHaveBeenCalled();
+
+  await userEvent.click(preset("Green"));
+  await expect.element(hex).toHaveValue("#009A60");
+  await expect.element(picker).toHaveTextContent("#009A60");
+  expect(onChange).toHaveBeenLastCalledWith(expect.stringMatching(/^oklch\(/));
 });
 
 test("the arrow keys change the hue", async () => {
