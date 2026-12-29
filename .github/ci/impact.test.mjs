@@ -74,8 +74,15 @@ const cases = {
     "server",
     "traceability",
   ],
-  "client/.oxlintrc.json": ["client", "kubernetes_integration", "kubernetes_sandbox", "traceability", "ui_visual"],
-  "client/packages/kernel/src/communication.unit.test.ts": ["client", "policy", "traceability"],
+  "client/.oxlintrc.json": [
+    "client",
+    "kubernetes_integration",
+    "kubernetes_sandbox",
+    "react_doctor",
+    "traceability",
+    "ui_visual",
+  ],
+  "client/packages/kernel/src/communication.unit.test.ts": ["client", "policy", "react_doctor", "traceability"],
   "testing/cases/tickets.md": ["markdown", "policy", "traceability"],
   "server/apps/openapi-generator/src/main/java/io/taskmigo/openapi/OpenApiGenerationConfiguration.java": [
     "kubernetes_integration",
@@ -97,15 +104,17 @@ const cases = {
     "client",
     "kubernetes_integration",
     "kubernetes_sandbox",
+    "react_doctor",
     "traceability",
     "ui_visual",
   ],
-  "client/packages/ui/src/field.browser.test.tsx": ["client", "policy", "traceability"],
-  "client/packages/ui/src/field.stories.tsx": ["client", "traceability"],
+  "client/packages/ui/src/field.browser.test.tsx": ["client", "policy", "react_doctor", "traceability"],
+  "client/packages/ui/src/field.stories.tsx": ["client", "react_doctor", "traceability"],
   "client/packages/shadcn/src/components/button.tsx": [
     "client",
     "kubernetes_integration",
     "kubernetes_sandbox",
+    "react_doctor",
     "server",
     "shadcn_provenance",
     "traceability",
@@ -115,6 +124,7 @@ const cases = {
     "client",
     "kubernetes_integration",
     "kubernetes_sandbox",
+    "react_doctor",
     "shadcn_provenance",
     "traceability",
     "ui_visual",
@@ -123,6 +133,7 @@ const cases = {
     "client",
     "kubernetes_integration",
     "kubernetes_sandbox",
+    "react_doctor",
     "server",
     "traceability",
     "ui_visual",
@@ -139,6 +150,7 @@ const cases = {
     "client",
     "kubernetes_integration",
     "kubernetes_sandbox",
+    "react_doctor",
     "traceability",
     "ui_visual",
   ],
@@ -149,6 +161,7 @@ const cases = {
   "visual/screens/people.visual.spec.ts": ["policy", "traceability", "ui_visual"],
   "visual/backend/api/fixtures.ts": ["traceability", "ui_visual"],
   "visual/package.json": ["mise", "traceability", "ui_visual"],
+  // The Client gate reads the requirements, but React Doctor reads only client code.
   "docs/product/tickets.md": [
     "client",
     "kubernetes_integration",
@@ -161,6 +174,7 @@ const cases = {
   "docs/design/screens/login.webp": ["ui_visual"],
   ".github/workflows/policy.yaml": ["policy", "yaml"],
   ".github/workflows/client.yaml": ["client", "yaml"],
+  ".github/workflows/react-doctor.yaml": ["react_doctor", "yaml"],
   ".github/workflows/dockerfiles.yaml": ["dockerfiles", "yaml"],
   ".github/workflows/kubernetes-integration.yaml": ["kubernetes_integration", "kubernetes_sandbox", "yaml"],
   ".github/workflows/markdown.yaml": ["markdown", "yaml"],
@@ -335,9 +349,9 @@ test("Shadcn provenance is required when selected and cannot disappear from the 
   assert.throws(() => allowedSkips({ selected: ["formatting", "version"] }, needs), /did not skip/);
 });
 
-test("React Doctor blocks introduced warnings and errors through the selected Client gate", () => {
-  const workflow = readFileSync(new URL("../workflows/client.yaml", import.meta.url), "utf8");
-  const doctor = workflow.split("\n  react-doctor:\n")[1]?.split("\n  verify:\n")[0] ?? "";
+test("React Doctor blocks introduced warnings and errors through its own selected gate", () => {
+  const workflow = readFileSync(new URL("../workflows/react-doctor.yaml", import.meta.url), "utf8");
+  const doctor = workflow.split("\n  react-doctor:\n")[1] ?? "";
   assert.match(doctor, /fetch-depth: 0/);
   assert.match(doctor, /MISE_ENABLE_TOOLS: node,pnpm/);
   assert.match(doctor, /uses: jdx\/mise-action@v5\.6\.2/);
@@ -347,14 +361,29 @@ test("React Doctor blocks introduced warnings and errors through the selected Cl
   );
   assert.doesNotMatch(doctor, /continue-on-error:/);
 
-  const selected = ["client", "formatting", "version"];
+  const selected = ["react_doctor", "formatting", "version"];
   const needs = Object.fromEntries(
     checks.map((check) => [check, { result: selected.includes(check) ? "success" : "skipped" }]),
   );
   needs.plan = { result: "success" };
   for (const result of ["failure", "cancelled", "skipped"]) {
-    assert.ok(!allowedSkips({ selected }, { ...needs, client: { result } }).includes("client"));
+    assert.ok(!allowedSkips({ selected }, { ...needs, react_doctor: { result } }).includes("react_doctor"));
   }
+});
+
+// #782: a pull request that changes only a product document runs the Client unit tests, which read the requirements,
+// but it changes no client code, so React Doctor must not run.
+test("[#782] a product document runs the Client gate but not React Doctor", () => {
+  assert.ok(checks.includes("react_doctor"));
+  const selected = selectedFor(["docs/product/search.md"]);
+  assert.ok(selected.includes("client"));
+  assert.ok(!selected.includes("react_doctor"));
+});
+
+test("a client change runs React Doctor with the Client gate", () => {
+  const selected = selectedFor(["client/hosts/web/src/page.tsx"]);
+  assert.ok(selected.includes("client"));
+  assert.ok(selected.includes("react_doctor"));
 });
 
 test("aggregate gate rejects any selected non-success and incomplete results without a report", () => {
