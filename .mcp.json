@@ -9,7 +9,7 @@
     },
     "playwright": {
       "command": "npx",
-      "args": ["@playwright/mcp@latest", "--caps=network,storage,devtools,testing,vision,pdf"]
+      "args": ["@playwright/mcp@latest", "--isolated", "--caps=network,storage,devtools,testing,vision,pdf"]
     }
   }
 }

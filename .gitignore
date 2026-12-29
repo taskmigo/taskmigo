@@ -22,4 +22,5 @@ visual/blob-report/
 visual/captures/
 visual/generated/
 visual/results/
+.playwright-mcp/
 __pycache__/
