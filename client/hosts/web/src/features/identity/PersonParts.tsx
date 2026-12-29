@@ -99,13 +99,14 @@ export function PersonCard({
   showStatus,
 }: {
   person: Person;
-  selection: RowSelection;
+  /** Absent when rows cannot be selected. */
+  selection: RowSelection | undefined;
   showEmail: boolean;
   showStatus: boolean;
 }) {
   return (
     <div className="flex min-h-16 items-center gap-3 px-4 py-2">
-      <RowCheckbox person={person} selection={selection} />
+      {selection && <RowCheckbox person={person} selection={selection} />}
       <PersonAvatar person={person} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">

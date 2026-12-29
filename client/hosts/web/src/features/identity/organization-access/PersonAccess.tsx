@@ -1,5 +1,8 @@
 "use client";
 
+import { defineUIResource } from "#/internal/shared/ui-access/define.ts";
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import type { AccessInherited, AccessReference } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,6 +28,12 @@ import { AssignmentPicker, type Choice } from "../AssignmentPicker.tsx";
 import { ConfirmPersonChanges } from "../ConfirmPersonChanges.tsx";
 import { PersonAvatar } from "../PersonParts.tsx";
 import { PersonSection } from "../PersonSection.tsx";
+
+const accessCard = defineUIResource({
+  id: "organization-people.detail.access",
+  label: "Access of a person in an organization",
+  context: "organization",
+});
 
 const kinds = ["groups", "roles"] as const;
 type Kind = (typeof kinds)[number];
@@ -97,7 +106,9 @@ function Editor({ id, access, own }: { id: string; access: Access; own: boolean 
   const [original] = useState<Record<Kind, readonly Choice[]>>(access.assigned);
   const [assigned, setAssigned] = useState(original);
   const changed = kinds.some((kind) => !sameIds(original[kind], assigned[kind]));
-  const locked = own || readOnly;
+  const mayChange = useShown(changeActions.changeAccess);
+  const shown = useShown(accessCard);
+  const locked = own || readOnly || !mayChange || !shown;
   const name = access.displayName ?? t("unnamed");
   useWarnBeforeLeaving(() => changed);
 
@@ -200,26 +211,28 @@ function Editor({ id, access, own }: { id: string; access: Access; own: boolean 
           <AlertTitle>{t("own")}</AlertTitle>
         </Alert>
       )}
-      <PersonSection id="person-access" title={t("title")}>
-        <p className="mb-4 text-sm text-muted-foreground">{t(changed && retained.size === 0 ? "none" : "note")}</p>
-        <AccessList
-          retained={locked ? undefined : retained}
-          disabled={pending}
-          sides={kinds.map((kind) => ({
-            kind: kind === "groups" ? "group" : "role",
-            assigned: assigned[kind],
-            inherited: access.inherited[kind],
-            edit: locked
-              ? undefined
-              : {
-                  original: original[kind],
-                  addLabel: t(kind === "groups" ? "addGroups" : "addRoles"),
-                  onChange: (next) => change(kind, next),
-                  onAdd: () => void pick(kind),
-                },
-          }))}
-        />
-      </PersonSection>
+      {shown && (
+        <PersonSection id="person-access" title={t("title")}>
+          <p className="mb-4 text-sm text-muted-foreground">{t(changed && retained.size === 0 ? "none" : "note")}</p>
+          <AccessList
+            retained={locked ? undefined : retained}
+            disabled={pending}
+            sides={kinds.map((kind) => ({
+              kind: kind === "groups" ? "group" : "role",
+              assigned: assigned[kind],
+              inherited: access.inherited[kind],
+              edit: locked
+                ? undefined
+                : {
+                    original: original[kind],
+                    addLabel: t(kind === "groups" ? "addGroups" : "addRoles"),
+                    onChange: (next) => change(kind, next),
+                    onAdd: () => void pick(kind),
+                  },
+            }))}
+          />
+        </PersonSection>
+      )}
     </section>
   );
 }

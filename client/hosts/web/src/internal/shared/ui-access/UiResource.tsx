@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { UIContext } from "./define.ts";
-import { useUIAccess } from "./UiAccessProvider.tsx";
+import { useUIAccess } from "./ui-access-context.ts";
 import type { UIResourceId } from "./ui-resources.generated.ts";
 
 /**

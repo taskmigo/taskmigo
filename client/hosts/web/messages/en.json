@@ -786,7 +786,8 @@
       "saveFailed": "Unable to save the setting",
       "loadFailed": "Unable to load the setting",
       "loading": "Loading…",
-      "retry": "Try again"
+      "retry": "Try again",
+      "days": "{days, plural, one {# day} other {# days}}"
     }
   },
   "organizations": {

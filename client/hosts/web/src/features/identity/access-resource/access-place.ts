@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, use } from "react";
+import { accessResourceParts } from "#/features/shared/ui-access/actions.ts";
 import { useWorkPath } from "#/internal/runtime/organization/work-organization.ts";
 import { editGroupPath, editRolePath, groupPath, rolePath, routes } from "#/routes.ts";
 import type { AccessResourceKind } from "./access-resource.ts";
@@ -45,4 +46,9 @@ export function useAccessResourcePaths(kind: AccessResourceKind) {
     detail: (id: string) => workPath(detail(id)),
     edit: (id: string) => workPath(detail(id) + "/edit"),
   };
+}
+
+/** The protected parts of the screens of a kind in the current place. */
+export function useAccessResourceParts(kind: AccessResourceKind) {
+  return accessResourceParts[useAccessPlace().organizationId === undefined ? "instance" : "organization"][kind];
 }

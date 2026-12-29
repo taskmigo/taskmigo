@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -90,6 +92,7 @@ function VersionPanel({
 /** Inspect immutable versions side by side with their history; edit a full snapshot separately. */
 export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }) {
   const readOnly = useReadOnlyWork();
+  const canCreate = useShown(changeActions.createTemplateVersion);
   const t = useTranslations("ticketTypes.history");
   const errorText = useErrorText();
   const sdk = useSDK();
@@ -106,7 +109,9 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
 
   const versions = query.data?.data ?? [];
   const active = versions.find((version) => version.status === "ACTIVE");
-  const current = selection ?? (active ? { id: active.id, mode: "view" as const } : undefined);
+  // A draft closes when making one is no longer shown.
+  const chosen = selection?.mode === "edit" && !canCreate ? undefined : selection;
+  const current = chosen ?? (active ? { id: active.id, mode: "view" as const } : undefined);
   const editing = current?.mode === "edit";
 
   function activated(id: string) {
@@ -125,6 +130,7 @@ export function TicketTemplateHistory({ ticketTypeId }: { ticketTypeId: string }
           title={t("title")}
           description={t("description")}
           action={
+            canCreate &&
             !readOnly && (
               <Button
                 disabled={!active || !query.isSuccess || query.isFetching}

@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions, pageActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PaginationState } from "@tanstack/react-table";
@@ -101,12 +103,19 @@ export function PeopleList({ userId }: { userId: string }) {
 
   const rowSelection: RowSelection = { selected, selectable: selectableSet, disabled: isOpen, onToggle };
 
-  const columns = usePeopleColumns(rowSelection, {
-    allChecked,
-    someChecked: checked.length > 0,
-    selectableCount: selectable.length,
-    onToggleAll: (next) => setSelected(next ? new Set(selectable) : new Set()),
-  });
+  const canCreate = useShown(pageActions.addPerson);
+  const canDelete = useShown(changeActions.deletePeople);
+
+  const columns = usePeopleColumns(
+    rowSelection,
+    {
+      allChecked,
+      someChecked: checked.length > 0,
+      selectableCount: selectable.length,
+      onToggleAll: (next) => setSelected(next ? new Set(selectable) : new Set()),
+    },
+    canDelete,
+  );
 
   const rowCount = query.data?.meta.pagination?.offset?.totalItems;
   const emptyLater = query.isSuccess && rows?.length === 0 && pagination.pageIndex > 0;
@@ -152,24 +161,30 @@ export function PeopleList({ userId }: { userId: string }) {
         title={t("title")}
         description={t("description")}
         action={
-          <div className="ml-auto flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className={
-                "h-9 min-h-9 gap-2 px-3 text-sm pointer-coarse:min-h-11" +
-                (checked.length > 0 ? " border-destructive text-destructive hover:bg-destructive/10" : "")
-              }
-              disabled={checked.length === 0 || isOpen}
-              onClick={() => void deleteSelected()}
-            >
-              {t("delete")}
-            </Button>
-            <Link href={routes.newPerson} className={formLinkVariants()}>
-              <Plus />
-              {t("add")}
-            </Link>
-          </div>
+          (canCreate || canDelete) && (
+            <div className="ml-auto flex items-center gap-2">
+              {canDelete && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={
+                    "h-9 min-h-9 gap-2 px-3 text-sm pointer-coarse:min-h-11" +
+                    (checked.length > 0 ? " border-destructive text-destructive hover:bg-destructive/10" : "")
+                  }
+                  disabled={checked.length === 0 || isOpen}
+                  onClick={() => void deleteSelected()}
+                >
+                  {t("delete")}
+                </Button>
+              )}
+              {canCreate && (
+                <Link href={routes.newPerson} className={formLinkVariants()}>
+                  <Plus />
+                  {t("add")}
+                </Link>
+              )}
+            </div>
+          )
         }
       />
       <DataTable
@@ -201,19 +216,27 @@ export function PeopleList({ userId }: { userId: string }) {
         }}
         empty={emptyState}
         footerStart={
-          <div className="flex items-center gap-2" role="group" aria-label={t("selectedGroup")}>
-            <span aria-live="polite">{t("selected", { count: checked.length })}</span>
-            {checked.length > 0 && (
-              <Button type="button" variant="ghost" size="sm" disabled={isOpen} onClick={() => setSelected(new Set())}>
-                {t("clear")}
-              </Button>
-            )}
-          </div>
+          canDelete && (
+            <div className="flex items-center gap-2" role="group" aria-label={t("selectedGroup")}>
+              <span aria-live="polite">{t("selected", { count: checked.length })}</span>
+              {checked.length > 0 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={isOpen}
+                  onClick={() => setSelected(new Set())}
+                >
+                  {t("clear")}
+                </Button>
+              )}
+            </div>
+          )
         }
         renderCard={({ original: person }) => (
           <PersonCard
             person={person}
-            selection={rowSelection}
+            selection={canDelete ? rowSelection : undefined}
             showEmail={shown.has("Email")}
             showStatus={shown.has("Status")}
           />

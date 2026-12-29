@@ -1,6 +1,6 @@
 "use client";
 
-import { useUIAccessState } from "#/internal/shared/ui-access/UiAccessProvider.tsx";
+import { useUIAccessState } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { destinations, type Destination } from "./navigation";
 
 const every: readonly Destination[] = [...destinations.organization, ...destinations.instance];

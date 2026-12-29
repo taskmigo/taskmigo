@@ -6,11 +6,8 @@ import { createAppQueryClient } from "#/internal/runtime/query/query-client.ts";
 import { recoverExpiredSession } from "#/internal/runtime/session/session-recovery.ts";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
-import {
-  UIAccessProvider,
-  UIAccessRefresher,
-  useUIFamilyAccess,
-} from "#/internal/shared/ui-access/UiAccessProvider.tsx";
+import { UIAccessProvider, UIAccessRefresher } from "#/internal/shared/ui-access/UiAccessProvider.tsx";
+import { useUIFamilyAccess } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.generated.ts";
 import { UIResource } from "#/internal/shared/ui-access/UiResource.tsx";
 import { UIAccessNotice } from "#/features/shared/ui-access/UiAccessNotice.tsx";
@@ -152,7 +149,7 @@ function Screen() {
         </label>
       </UIResource>
       <UIResource
-        id="configuration.comment-retention"
+        id="configuration.detail.comment-retention"
         label="Comment retention"
         context="instance"
         fallback={<p>No retention</p>}
@@ -298,7 +295,7 @@ test(
   { meta: { requirement: ["AUTHORIZATION-FR-0021"] } },
   async () => {
     server.allowed.set(first, ["tickets.page"]);
-    server.allowed.set("instance", ["configuration.comment-retention"]);
+    server.allowed.set("instance", ["configuration.detail.comment-retention"]);
     const client = new QueryClient();
     const view = render(tree(client, first));
     await expect.element(page.getByText("Tickets here")).toBeVisible();

@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
@@ -35,7 +37,10 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
   const statuses = statusValues.map((value) => ({ value, label: names(value) }));
   const errorText = useErrorText();
   const [saved, setSaved] = useState(initial);
-  const readOnly = useReadOnlyWork();
+  const readOnlyWork = useReadOnlyWork();
+  const canEdit = useShown(changeActions.editTicketType);
+  // Without the action the values are shown as in an archived Organization.
+  const readOnly = readOnlyWork || !canEdit;
   const { confirm, isOpen: confirming } = useDialogs();
 
   const mutation = useUpdateTicketType(saved.id, (updated) => {

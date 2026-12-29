@@ -6,6 +6,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { TimeZoneSetting } from "#/features/account/TimeZoneSetting.tsx";
+import { AllowedUI } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { settingsIn, testZones, type TestZone } from "#/test/time-zones.ts";
 import { typePlainly } from "#/test/type-plainly.ts";
@@ -83,23 +84,25 @@ function open(zone?: TestZone, screen: "version" | "type" = "version") {
 
   render(
     <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <SDKProvider sdk={sdk as never}>
-          <DialogScope>
-            <TimeZoneSetting />
-            {screen === "version" ? (
-              <TicketTemplateActivation
-                ticketTypeId="t1"
-                initial={version}
-                onCancel={() => {}}
-                onActivated={() => {}}
-              />
-            ) : (
-              <TicketTypesManagement />
-            )}
-          </DialogScope>
-        </SDKProvider>
-      </QueryClientProvider>
+      <AllowedUI>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <SDKProvider sdk={sdk as never}>
+            <DialogScope>
+              <TimeZoneSetting />
+              {screen === "version" ? (
+                <TicketTemplateActivation
+                  ticketTypeId="t1"
+                  initial={version}
+                  onCancel={() => {}}
+                  onActivated={() => {}}
+                />
+              ) : (
+                <TicketTypesManagement />
+              )}
+            </DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </AllowedUI>
     </IntlTestProvider>,
   );
 }
@@ -394,13 +397,15 @@ describe(
 
       render(
         <IntlTestProvider>
-          <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-            <SDKProvider sdk={sdk as never}>
-              <DialogScope>
-                <TicketTemplateHistory ticketTypeId="t1" />
-              </DialogScope>
-            </SDKProvider>
-          </QueryClientProvider>
+          <AllowedUI>
+            <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+              <SDKProvider sdk={sdk as never}>
+                <DialogScope>
+                  <TicketTemplateHistory ticketTypeId="t1" />
+                </DialogScope>
+              </SDKProvider>
+            </QueryClientProvider>
+          </AllowedUI>
         </IntlTestProvider>,
       );
 

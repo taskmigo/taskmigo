@@ -5,27 +5,10 @@ import { usePathname } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { useConnection } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { isRefused, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
-import { UI_MANIFEST_VERSION, type UIResourceFamilyId, type UIResourceId } from "./ui-resources.generated.ts";
+import { UIAccessContext, type UIAccess } from "./ui-access-context.ts";
+import { UI_MANIFEST_VERSION } from "./ui-resources.generated.ts";
 
 const uiAccessKey = "ui-access";
-
-export type UIDecision = "loading" | "allowed" | "denied" | "failed";
-
-interface UIAccess {
-  decide: (id: string) => UIDecision;
-  /** Some decisions could not be read. */
-  failed: boolean;
-  /** The server knows other names than this client was built with. */
-  outdated: boolean;
-  retry: () => void;
-}
-
-const UIAccessContext = createContext<UIAccess>({
-  decide: () => "denied",
-  failed: false,
-  outdated: false,
-  retry: () => {},
-});
 
 const RefreshContext = createContext<() => void>(() => {});
 
@@ -158,20 +141,4 @@ export function UIAccessRefresher({ children }: { children?: ReactNode }) {
   }, [client, refresh]);
 
   return children;
-}
-
-export function useUIAccessState() {
-  return use(UIAccessContext);
-}
-
-/** Whether the signed-in User may see a protected part that has no element of its own, such as a menu entry. */
-export function useUIAccess(id: UIResourceId): UIDecision {
-  return use(UIAccessContext).decide(id);
-}
-
-/** Tells which members of a family, such as custom Fields, may be shown. */
-export function useUIFamilyAccess(family: UIResourceFamilyId): (member: string) => boolean {
-  const { decide } = use(UIAccessContext);
-
-  return useCallback((member: string) => decide(`${family}.${member}`) === "allowed", [decide, family]);
 }

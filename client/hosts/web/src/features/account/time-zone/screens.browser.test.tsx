@@ -6,6 +6,7 @@ import { cleanup, render } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { AllowedUI } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { UserAuditLog } from "#/features/audit/UserAuditLog.tsx";
 import { AclLogDetail } from "#/features/authorization/log/AclLogDetail.tsx";
@@ -143,11 +144,13 @@ const sdk = {
 function open(content: ReactNode) {
   render(
     <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <SDKProvider sdk={sdk as never}>
-          <DialogScope>{content}</DialogScope>
-        </SDKProvider>
-      </QueryClientProvider>
+      <AllowedUI>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <SDKProvider sdk={sdk as never}>
+            <DialogScope>{content}</DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </AllowedUI>
     </IntlTestProvider>,
   );
 }

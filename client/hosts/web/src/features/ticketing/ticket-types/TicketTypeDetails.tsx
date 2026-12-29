@@ -1,5 +1,7 @@
 "use client";
 
+import { defineUIResource } from "#/internal/shared/ui-access/define.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@taskmigo/ui/Tabs";
@@ -15,6 +17,18 @@ import { TicketTypeIdentityIcon } from "./TicketTypeBadge";
 import { TicketTypeSettings } from "./TicketTypeSettings";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
+const generalTab = defineUIResource({
+  id: "ticket-types.detail.general",
+  label: "General settings of a ticket type",
+  context: "organization",
+});
+
+const templatesTab = defineUIResource({
+  id: "ticket-types.detail.templates",
+  label: "Templates of a ticket type",
+  context: "organization",
+});
+
 export function TicketTypeDetails({
   id,
   renderTitle,
@@ -26,6 +40,8 @@ export function TicketTypeDetails({
   const names = useTranslations("ticketTypes.statusName");
   const errorText = useErrorText();
   const sdk = useSDK();
+  const showGeneral = useShown(generalTab);
+  const showTemplates = useShown(templatesTab);
 
   const resource = useQuery({
     queryKey: ["ticketTypes", id],
@@ -69,19 +85,25 @@ export function TicketTypeDetails({
         identifier={data.key}
         status={<LifecycleBadge status={data.status} label={names(data.status)} />}
       />
-      <Tabs defaultValue="general">
-        <TabsList aria-label={t("settings")}>
-          <TabsTrigger value="general">{t("general")}</TabsTrigger>
-          <TabsTrigger value="templates">{t("templates")}</TabsTrigger>
-        </TabsList>
-        {/* Both tabs stay mounted so that switching between them keeps unsaved edits. */}
-        <TabsContent value="general" keepMounted>
-          <TicketTypeSettings initial={data} />
-        </TabsContent>
-        <TabsContent value="templates" keepMounted>
-          <TicketTemplateHistory ticketTypeId={id} />
-        </TabsContent>
-      </Tabs>
+      {(showGeneral || showTemplates) && (
+        <Tabs defaultValue={showGeneral ? "general" : "templates"}>
+          <TabsList aria-label={t("settings")}>
+            {showGeneral && <TabsTrigger value="general">{t("general")}</TabsTrigger>}
+            {showTemplates && <TabsTrigger value="templates">{t("templates")}</TabsTrigger>}
+          </TabsList>
+          {/* Both tabs stay mounted so that switching between them keeps unsaved edits. */}
+          {showGeneral && (
+            <TabsContent value="general" keepMounted>
+              <TicketTypeSettings initial={data} />
+            </TabsContent>
+          )}
+          {showTemplates && (
+            <TabsContent value="templates" keepMounted>
+              <TicketTemplateHistory ticketTypeId={id} />
+            </TabsContent>
+          )}
+        </Tabs>
+      )}
     </section>
   );
 }

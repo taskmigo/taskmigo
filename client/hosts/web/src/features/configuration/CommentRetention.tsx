@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -21,6 +23,7 @@ export function CommentRetention() {
   const t = useTranslations("configuration.commentRetention");
   const sdk = useSDK();
   const errorText = useErrorText();
+  const canChange = useShown(changeActions.changeCommentRetention);
 
   const resource = useQuery({
     queryKey: retentionKey,
@@ -43,7 +46,17 @@ export function CommentRetention() {
           </AlertDescription>
         </Alert>
       )}
-      {resource.data && <RetentionForm days={resource.data.days} />}
+      {resource.data &&
+        (canChange ? (
+          <RetentionForm days={resource.data.days} />
+        ) : (
+          <>
+            <p className="text-sm">
+              {t("label")}: {t("days", { days: resource.data.days })}
+            </p>
+            <p className="text-sm text-muted-foreground">{t("hint")}</p>
+          </>
+        ))}
     </div>
   );
 }

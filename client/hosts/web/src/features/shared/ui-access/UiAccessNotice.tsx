@@ -3,7 +3,7 @@
 import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { useTranslations } from "next-intl";
-import { useUIAccessState } from "#/internal/shared/ui-access/UiAccessProvider.tsx";
+import { useUIAccessState } from "#/internal/shared/ui-access/ui-access-context.ts";
 
 /** Says why protected parts may be missing and what helps. */
 export function UIAccessNotice() {

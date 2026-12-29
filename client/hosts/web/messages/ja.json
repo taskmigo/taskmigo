@@ -786,7 +786,8 @@
       "saveFailed": "設定を保存できません",
       "loadFailed": "設定を読み込めません",
       "loading": "読み込み中…",
-      "retry": "再試行"
+      "retry": "再試行",
+      "days": "{days}日"
     }
   },
   "organizations": {

@@ -23,9 +23,14 @@ class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
 
     /// The parts of the Instance whose operations the installed rules refuse an Administrator.
     private static final List<String> KEPT_FOR_OPERATORS = List.of(
+        "acl-log.detail.actor",
+        "acl-log.detail.input",
+        "acl-log.detail.statements",
         "acl-log.page",
-        "configuration.comment-retention",
+        "configuration.actions.change-comment-retention",
+        "configuration.detail.comment-retention",
         "people.detail.effective-statements",
+        "statement-playground.actions.create",
         "statement-playground.page"
     );
 

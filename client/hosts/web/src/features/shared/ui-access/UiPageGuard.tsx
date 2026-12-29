@@ -4,7 +4,7 @@ import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { useUIAccess } from "#/internal/shared/ui-access/UiAccessProvider.tsx";
+import { useUIAccess } from "#/internal/shared/ui-access/ui-access-context.ts";
 import type { UIResourceId } from "#/internal/shared/ui-access/ui-resources.generated.ts";
 
 /** Opens a page only for a User who may see it, also when they arrive by its address. */

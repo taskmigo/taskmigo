@@ -786,7 +786,8 @@
       "saveFailed": "Không lưu được cài đặt",
       "loadFailed": "Không tải được cài đặt",
       "loading": "Đang tải…",
-      "retry": "Thử lại"
+      "retry": "Thử lại",
+      "days": "{days} ngày"
     }
   },
   "organizations": {

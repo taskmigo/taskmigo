@@ -27,10 +27,12 @@ export function ConfigurationView() {
     <section className="max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
       {resource.isSuccess && data && (
-        <div className="rounded-lg border p-5">
-          <h2 className="font-medium">{t("userRetention")}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">{data.retention.user}</p>
-        </div>
+        <UIResource id="configuration.detail.user-retention" label="User retention setting" context="instance">
+          <div className="rounded-lg border p-5">
+            <h2 className="font-medium">{t("userRetention")}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{data.retention.user}</p>
+          </div>
+        </UIResource>
       )}
       {resource.isError && (
         <Alert variant="destructive">
@@ -43,7 +45,7 @@ export function ConfigurationView() {
         </Alert>
       )}
       {resource.isPending && <p role="status">{t("loading")}</p>}
-      <UIResource id="configuration.comment-retention" label="Comment retention setting" context="instance">
+      <UIResource id="configuration.detail.comment-retention" label="Comment retention setting" context="instance">
         <CommentRetention />
       </UIResource>
     </section>

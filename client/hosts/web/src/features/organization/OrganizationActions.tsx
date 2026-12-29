@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { defaultOrganizationId, type Organization } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
@@ -27,6 +29,11 @@ export function OrganizationActions({ organization }: { organization: Organizati
   const trigger = useRef<HTMLButtonElement>(null);
   const { open, confirm } = useDialogs();
   const errorText = useErrorText();
+  const canRenameAny = useShown(changeActions.renameOrganization);
+  const canMoveAny = useShown(changeActions.moveOrganization);
+  const canArchive = useShown(changeActions.archiveOrganization);
+  const canRestore = useShown(changeActions.restoreOrganization);
+  const showHistory = useShown(changeActions.organizationHistory);
   // Managing an Organization gives no access to its work.
   const { data: available } = useQuery(availableOrganizationsQuery(useSDK()));
   const { id, name } = organization;
@@ -63,6 +70,15 @@ export function OrganizationActions({ organization }: { organization: Organizati
     });
 
   const item = "w-full justify-start";
+  const canOpen = available?.some((other) => other.id === id) === true;
+  const canRename = canRenameAny && active;
+  const canMove = canMoveAny && active;
+  const canChangeState = !isDefault && (active ? canArchive : canRestore);
+
+  // A menu without entries is not offered.
+  if (!canOpen && !canRename && !canMove && !showHistory && !canChangeState) {
+    return;
+  }
 
   return (
     <Popover open={menu} onOpenChange={setMenu}>
@@ -74,7 +90,7 @@ export function OrganizationActions({ organization }: { organization: Organizati
         <MoreHorizontal />
       </PopoverTrigger>
       <PopoverContent align="end" className="w-52 gap-1 p-2" aria-label={t("actions.menu", { name })}>
-        {available?.some((other) => other.id === id) && (
+        {canOpen && (
           <Link
             href={workPath(routes.tickets, isDefault ? undefined : id)}
             className={linkButtonVariants("ghost", item)}
@@ -82,32 +98,34 @@ export function OrganizationActions({ organization }: { organization: Organizati
             {t("actions.open")}
           </Link>
         )}
-        {active && (
-          <>
-            <Button
-              variant="ghost"
-              className={item}
-              onClick={start(async () => open(RenameOrganization, { organization }))}
-            >
-              {t("actions.rename")}
-            </Button>
-            <Button
-              variant="ghost"
-              className={item}
-              onClick={start(async () => open(MoveOrganization, { organization }))}
-            >
-              {t("actions.move")}
-            </Button>
-          </>
+        {canRename && (
+          <Button
+            variant="ghost"
+            className={item}
+            onClick={start(async () => open(RenameOrganization, { organization }))}
+          >
+            {t("actions.rename")}
+          </Button>
         )}
-        <Button
-          variant="ghost"
-          className={item}
-          onClick={start(async () => open(OrganizationHistory, { organization }))}
-        >
-          {t("actions.history")}
-        </Button>
-        {!isDefault && (
+        {canMove && (
+          <Button
+            variant="ghost"
+            className={item}
+            onClick={start(async () => open(MoveOrganization, { organization }))}
+          >
+            {t("actions.move")}
+          </Button>
+        )}
+        {showHistory && (
+          <Button
+            variant="ghost"
+            className={item}
+            onClick={start(async () => open(OrganizationHistory, { organization }))}
+          >
+            {t("actions.history")}
+          </Button>
+        )}
+        {canChangeState && (
           <Button variant="ghost" className={item} onClick={start(async () => ask(active ? "archive" : "restore"))}>
             {t(active ? "actions.archive" : "actions.restore")}
           </Button>

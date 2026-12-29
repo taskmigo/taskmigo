@@ -81,4 +81,5 @@
     - administrator_ui_deny_acl_log
     - administrator_ui_deny_statement_playground
     - administrator_ui_deny_comment_retention
+    - administrator_ui_deny_comment_retention_change
     - administrator_ui_deny_user_effective_statements

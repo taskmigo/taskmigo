@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
@@ -173,7 +175,8 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
 
 export function TicketTypesManagement() {
   const [creating, setCreating] = useState(false);
-  if (creating) {
+  const canCreate = useShown(changeActions.createTicketType);
+  if (creating && canCreate) {
     return <CreateTypeForm onCancel={() => setCreating(false)} />;
   }
 
@@ -183,6 +186,7 @@ export function TicketTypesManagement() {
 function TicketTypeList({ onCreate }: { onCreate: () => void }) {
   const errorText = useErrorText();
   const readOnly = useReadOnlyWork();
+  const canCreate = useShown(changeActions.createTicketType);
   const t = useTranslations("ticketTypes.list");
   const statusLabels = useTranslations("ticketAdministration");
 
@@ -241,6 +245,7 @@ function TicketTypeList({ onCreate }: { onCreate: () => void }) {
         title={t("title")}
         description={t("description")}
         action={
+          canCreate &&
           !readOnly && (
             <Button onClick={onCreate}>
               <Plus />

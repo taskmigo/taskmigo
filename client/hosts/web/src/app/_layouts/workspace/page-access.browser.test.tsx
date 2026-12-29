@@ -234,7 +234,7 @@ test(
   "a hidden section of a page renders nothing and requests nothing",
   { meta: { requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-BR-0039"] } },
   async () => {
-    server.allowed = ["people.page", "configuration.page"];
+    server.allowed = ["people.page", "people.detail.fields.display-name", "configuration.page"];
     server.answers.set("users.get", person);
 
     shown(
@@ -257,7 +257,7 @@ test(
   "a section that is shown says so when its content is refused",
   { meta: { requirement: ["AUTHORIZATION-UI-0007"] } },
   async () => {
-    server.allowed = ["configuration.page", "configuration.comment-retention"];
+    server.allowed = ["configuration.page", "configuration.detail.comment-retention"];
     server.answers.set("configuration.getCommentRetention", forbidden);
     shown(<ConfigurationView />);
 

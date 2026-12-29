@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { defaultOrganizationId, type PlaygroundDraft } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
@@ -99,6 +101,7 @@ export function StatementPlayground() {
   const t = useTranslations("statementPlayground");
   const { open } = useDialogs();
   const errorText = useErrorText();
+  const canCreate = useShown(changeActions.createStatement);
   const sdk = useSDK();
   const [model, setModel] = useState(emptyDraft);
   const { places, names } = usePlaces();
@@ -306,9 +309,11 @@ export function StatementPlayground() {
         title={t("title")}
         description={t("subtitle")}
         action={
-          <Button type="button" disabled={!draft || draftError !== undefined} onClick={() => void createStatement()}>
-            {t("createStatement")}
-          </Button>
+          canCreate && (
+            <Button type="button" disabled={!draft || draftError !== undefined} onClick={() => void createStatement()}>
+              {t("createStatement")}
+            </Button>
+          )
         }
       />
       <p role="status" className="text-sm text-x-success empty:hidden">

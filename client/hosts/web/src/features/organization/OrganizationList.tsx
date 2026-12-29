@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { useDialogs } from "@taskmigo/ui/Dialogs";
@@ -34,6 +36,7 @@ export function OrganizationList({ viewer }: { viewer: Viewer }) {
   const { open } = useDialogs();
   const query = useOrganizations();
   const tree = useOrganizationTree();
+  const canCreate = useShown(changeActions.createOrganization);
 
   return (
     <section className="space-y-6">
@@ -41,10 +44,12 @@ export function OrganizationList({ viewer }: { viewer: Viewer }) {
         title={t("title")}
         description={t("description")}
         action={
-          <Button onClick={() => void open(CreateOrganization, { creator: suggestedAdministrator(viewer) })}>
-            <Plus />
-            {t("create.title")}
-          </Button>
+          canCreate && (
+            <Button onClick={() => void open(CreateOrganization, { creator: suggestedAdministrator(viewer) })}>
+              <Plus />
+              {t("create.title")}
+            </Button>
+          )
         }
       />
       {query.isPending && <p role="status">{t("loading")}</p>}

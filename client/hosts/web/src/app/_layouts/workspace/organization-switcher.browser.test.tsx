@@ -18,7 +18,6 @@ import { OrganizationProvider } from "./OrganizationProvider.tsx";
 import { OrganizationScope } from "./OrganizationScope.tsx";
 import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.generated.ts";
-import { destinations } from "./navigation.ts";
 import { useDestinations } from "./use-destinations.ts";
 import { WorkspaceUIAccess } from "./WorkspaceUiAccess.tsx";
 
@@ -113,13 +112,24 @@ vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ recoverExpire
 
 const decisions = (allowed: string[]) => ok({ manifestVersion: UI_MANIFEST_VERSION, allowed });
 
-/** The pages of the access scope that is asked about: those of an Organization, or those of the Instance. */
-const pagesOf = (organizationId: string | undefined) =>
-  (organizationId ? destinations.organization : destinations.instance).map(({ resource }) => resource.id);
+// The image of the client is built without the server and type-checks the tests too, so the manifest is not imported by
+// name: there the pattern matches nothing.
+const [manifest] = Object.values(
+  import.meta.glob<{ resources: { id: string; context: string }[] }>(
+    "../../../../../../../server/apps/web/src/main/resources/ui/ui-resources.json",
+    { eager: true, import: "default" },
+  ),
+);
+
+/** Every declared part of the access scope that is asked about: an Organization, or the Instance. */
+const partsOf = (organizationId: string | undefined) =>
+  manifest!.resources
+    .filter(({ context }) => context === (organizationId ? "organization" : "instance"))
+    .map(({ id }) => id);
 
 beforeEach(() => {
   address.go("/work/ticket-fields");
-  sdk.uiAccess.get.mockReset().mockImplementation(async ({ organizationId }) => decisions(pagesOf(organizationId)));
+  sdk.uiAccess.get.mockReset().mockImplementation(async ({ organizationId }) => decisions(partsOf(organizationId)));
   sdk.ticketFields.list.mockImplementation(async ({ organizationId }) => fieldsOf(organizationId));
   sdk.organizations.available.mockReset().mockImplementation(async () => ok([vietnam, old, standard, acme]));
 });

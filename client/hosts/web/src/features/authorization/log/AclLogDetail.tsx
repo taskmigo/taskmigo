@@ -1,5 +1,6 @@
 "use client";
 
+import { UIResource } from "#/internal/shared/ui-access/UiResource.tsx";
 import { useQuery } from "@tanstack/react-query";
 import type { AclLogDetail as Detail } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -64,13 +65,19 @@ function Content({ detail }: { detail: Detail }) {
         </div>
         <DecisionBadge allowed={entry.allowed} />
       </header>
-      <ActorSection detail={detail} />
-      <PlaygroundSection title="Input">
-        <AclLogInput detail={detail} />
-      </PlaygroundSection>
-      <PlaygroundSection title="Statement">
-        <AclLogStatements detail={detail} />
-      </PlaygroundSection>
+      <UIResource id="acl-log.detail.actor" label="Actor of an ACL log entry" context="instance">
+        <ActorSection detail={detail} />
+      </UIResource>
+      <UIResource id="acl-log.detail.input" label="Input of an ACL log entry" context="instance">
+        <PlaygroundSection title="Input">
+          <AclLogInput detail={detail} />
+        </PlaygroundSection>
+      </UIResource>
+      <UIResource id="acl-log.detail.statements" label="Statements of an ACL log entry" context="instance">
+        <PlaygroundSection title="Statement">
+          <AclLogStatements detail={detail} />
+        </PlaygroundSection>
+      </UIResource>
     </article>
   );
 }

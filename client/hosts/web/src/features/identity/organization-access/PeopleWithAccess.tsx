@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import type { AccessReference, GrantHolder } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -68,6 +70,7 @@ export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) 
   const workPath = useWorkPath();
   const { open } = useDialogs();
   const { organizationId = "", readOnly } = useAccessPlace();
+  const canChange = useShown(changeActions.changeAccess);
   const [search, setSearch] = useState("");
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 20 });
   const wanted = search.trim();
@@ -129,6 +132,7 @@ export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) 
         description={t("subtitle")}
         action={
           mayFindPeople &&
+          canChange &&
           !readOnly && (
             <Button type="button" onClick={() => void add()}>
               <Plus />

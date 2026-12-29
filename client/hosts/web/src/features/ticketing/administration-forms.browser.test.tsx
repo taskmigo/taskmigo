@@ -9,6 +9,7 @@ import {
   UnsavedChangesContext,
   type UnsavedCheck,
 } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
+import { AllowedUI } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { TicketFieldDetails } from "./ticket-fields/TicketFieldDetails.tsx";
 import { TicketFieldsManagement } from "./ticket-fields/TicketFieldsManagement.tsx";
@@ -71,13 +72,17 @@ function open(screen: ReactNode, sdk: { ticketTypes?: object; ticketFields?: obj
 
   render(
     <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <SDKProvider sdk={services as never}>
-          <UnsavedChangesContext value={{ register, confirmLeave: (leave) => leave(), release: () => checks.clear() }}>
-            <DialogScope>{screen}</DialogScope>
-          </UnsavedChangesContext>
-        </SDKProvider>
-      </QueryClientProvider>
+      <AllowedUI>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <SDKProvider sdk={services as never}>
+            <UnsavedChangesContext
+              value={{ register, confirmLeave: (leave) => leave(), release: () => checks.clear() }}
+            >
+              <DialogScope>{screen}</DialogScope>
+            </UnsavedChangesContext>
+          </SDKProvider>
+        </QueryClientProvider>
+      </AllowedUI>
     </IntlTestProvider>,
   );
 

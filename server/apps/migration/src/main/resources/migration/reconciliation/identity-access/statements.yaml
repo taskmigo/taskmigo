@@ -523,7 +523,17 @@
   scope: ui
   target:
     ui:
-      resource: configuration.comment-retention
+      resource: configuration.detail.comment-retention
+  policy: return true;
+  absent: false
+
+- code: administrator_ui_deny_comment_retention_change
+  description: Hides changing comment retention, which only System Operator may do.
+  effect: deny
+  scope: ui
+  target:
+    ui:
+      resource: configuration.actions.change-comment-retention
   policy: return true;
   absent: false
 
