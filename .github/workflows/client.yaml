@@ -227,6 +227,8 @@ jobs:
   component-tests:
     name: Component tests (${{ matrix.browsers }})
     runs-on: ubuntu-latest
+    # #781: A hang fails here, not after the 6 hours that GitHub allows. The slowest passing job took 12 minutes, mostly its checkout.
+    timeout-minutes: 20
     # Each image contains the browsers of its Playwright release, so nothing needs installing.
     container: mcr.microsoft.com/playwright:v${{ matrix.playwright }}-${{ matrix.ubuntu || 'noble' }}
     strategy:
@@ -294,7 +296,9 @@ jobs:
         if: ${{ !startsWith(matrix.browsers, 'modern') }}
         run: pnpm add --workspace-root --save-dev --save-exact playwright@${{ matrix.playwright }}
 
+      # #781: A limit on the step too, so that it fails, and the screenshots of earlier failures are still uploaded.
       - name: Run component tests
+        timeout-minutes: 10
         env:
           # Firefox refuses to start when another user owns the home directory.
           HOME: /root
