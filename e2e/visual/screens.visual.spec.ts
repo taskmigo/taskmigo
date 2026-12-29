@@ -9,7 +9,7 @@ import {
   readMarkdownStyles,
   expectVisualModeStyles,
   stylingMarkdown,
-} from "./markdown-styling.js";
+} from "./markdown-styling.ts";
 
 const bugColor = "oklch(0.637 0.237 25.331)";
 

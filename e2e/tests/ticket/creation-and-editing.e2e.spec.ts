@@ -1,6 +1,7 @@
 import type { Dialog } from "@playwright/test";
 
-import { expect, test } from "#/sdk";
+import { accepted, expect, test, type Created } from "#/sdk";
+import { tasks } from "#/fixtures/tickets.ts";
 
 test.describe("Creation and editing", () => {
   test(
@@ -19,8 +20,9 @@ test.describe("Creation and editing", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const page = taskmigo.page;
-      const original = "Ticket editing E2E " + Date.now();
+      const { page, api, data, web } = taskmigo;
+      const { newTicket, ticket } = web;
+      const { title: original } = data.values(tasks).tickets.laptop;
       const changed = original + " updated";
 
       await test.step("Given an authenticated Ticket editor", async () => {
@@ -28,63 +30,49 @@ test.describe("Creation and editing", () => {
       });
 
       const created = await test.step("When the editor creates a Ticket", async () => {
-        await page.goto("/work/tickets/new");
-        await page.getByLabel("Ticket type").click();
-        await page.getByRole("option", { name: "Task", exact: true }).click();
-        await page.getByLabel("Title", { exact: true }).fill(original);
-        await page.getByLabel("Status", { exact: true }).fill("Open");
-        await page.getByRole("button", { name: "Markdown", exact: true }).click();
-        await page
-          .getByLabel("Description", { exact: true })
-          .fill("Original description\n\n| Item |\n| --- |\n| First |");
+        await newTicket.fill("Task", original);
+        await newTicket.editMarkdown();
+        await newTicket.description.fill("Original description\n\n| Item |\n| --- |\n| First |");
         await page.getByRole("button", { name: "Visual", exact: true }).click();
         await page.locator("[data-markdown-input] td").click();
         await page.keyboard.press("End");
         await page.keyboard.type(" entry");
 
-        const [created] = await Promise.all([
-          page.waitForResponse(
-            (response) =>
-              response.request().method() === "POST" && new URL(response.url()).pathname === "/api/bff/v0/tickets",
-          ),
-          page.getByRole("button", { name: "Create ticket" }).click(),
-        ]);
-        return created;
+        return web.answerTo<Created>("POST", "tickets", () => newTicket.create.click());
       });
 
-      const detailUrl = await test.step("Then the created Ticket is available in the workspace", async () => {
-        expect(created.status()).toBe(201);
+      const { path, detailUrl } = await test.step("Then the created Ticket is available in the workspace", async () => {
+        const { id } = accepted(created, 201);
         await expect(page).toHaveURL(/\/work\/tickets$/);
-        await page.getByRole("button", { name: "Filter", exact: true }).click();
-        await page.getByLabel("Search by title").fill(original);
-        await page.getByRole("button", { name: "Apply filters" }).click();
+        await web.tickets.search(original);
         await page.getByRole("link", { name: original, exact: true }).click();
-        await expect(page.getByRole("heading", { name: original })).toBeVisible();
-        await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(original);
-        await expect(page.getByRole("button", { name: "Edit ticket" })).toBeVisible();
-        await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
+        await expect(ticket.heading(original)).toBeVisible();
+        await expect(ticket.breadcrumb).toContainText(original);
+        await expect(ticket.edit).toBeVisible();
+        await expect(ticket.title).toHaveCount(0);
+        await expect(ticket.save).toHaveCount(0);
         await expect(page.getByRole("group", { name: "Markdown formatting" })).toHaveCount(0);
         await expect(page.getByRole("region", { name: "Ticket description" })).toContainText("Original description");
         await expect(page.getByRole("region", { name: "Ticket description" }).locator("td")).toHaveText("First entry");
-        return page.url();
+
+        return { path: `tickets/${id}`, detailUrl: page.url() };
       });
 
       await test.step("When the editor cancels an unsaved title change", async () => {
-        await page.getByRole("button", { name: "Edit ticket" }).click();
-        await page.getByLabel("Title", { exact: true }).fill("Cancelled title");
-        await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(original);
-        await page.getByRole("button", { name: "Cancel" }).click();
+        await ticket.edit.click();
+        await ticket.title.fill("Cancelled title");
+        await expect(ticket.breadcrumb).toContainText(original);
+        await ticket.cancel.click();
       });
 
       await test.step("Then the original title is still displayed", async () => {
-        await expect(page.getByRole("heading", { name: original })).toBeVisible();
-        await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+        await expect(ticket.heading(original)).toBeVisible();
+        await expect(ticket.title).toHaveCount(0);
       });
 
       await test.step("When the editor goes back in the browser with an unsaved title", async () => {
-        await page.getByRole("button", { name: "Edit ticket" }).click();
-        await page.getByLabel("Title", { exact: true }).fill("Forgotten title");
+        await ticket.edit.click();
+        await ticket.title.fill("Forgotten title");
         await page.goBack();
       });
 
@@ -93,7 +81,7 @@ test.describe("Creation and editing", () => {
       await test.step("Then the editor can stay with the entered title", async () => {
         await leaving.getByRole("button", { name: "Keep editing" }).click();
         await expect(page).toHaveURL(detailUrl);
-        await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Forgotten title");
+        await expect(ticket.title).toHaveValue("Forgotten title");
       });
 
       // The browser asks with its own prompt here. Playwright cannot press the browser's Refresh button or its keys, but
@@ -119,7 +107,7 @@ test.describe("Creation and editing", () => {
         await test.step(`Then the browser asked before the editor ${action}, and the entered title is kept`, async () => {
           expect(prompt).toBe("beforeunload");
           await expect(page).toHaveURL(detailUrl);
-          await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Forgotten title");
+          await expect(ticket.title).toHaveValue("Forgotten title");
         });
       }
 
@@ -129,8 +117,8 @@ test.describe("Creation and editing", () => {
       });
 
       await test.step("Then the stored title is displayed and another reload does not ask", async () => {
-        await expect(page.getByRole("heading", { name: original })).toBeVisible();
-        await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+        await expect(ticket.heading(original)).toBeVisible();
+        await expect(ticket.title).toHaveCount(0);
         let asked = false;
         const notice = (dialog: Dialog) => {
           asked = true;
@@ -143,8 +131,8 @@ test.describe("Creation and editing", () => {
       });
 
       await test.step("When the editor changes the title again, goes back and discards the change", async () => {
-        await page.getByRole("button", { name: "Edit ticket" }).click();
-        await page.getByLabel("Title", { exact: true }).fill("Forgotten title");
+        await ticket.edit.click();
+        await ticket.title.fill("Forgotten title");
         await page.goBack();
         await leaving.getByRole("button", { name: "Discard changes" }).click();
       });
@@ -152,49 +140,39 @@ test.describe("Creation and editing", () => {
       await test.step("Then the list opens and the stored title is unchanged", async () => {
         await expect(page).toHaveURL(/\/work\/tickets(\?|$)/);
         await page.goto(detailUrl);
-        await expect(page.getByRole("heading", { name: original })).toBeVisible();
+        await expect(ticket.heading(original)).toBeVisible();
       });
 
       const updated =
         await test.step("When the editor changes the title and clears the optional description", async () => {
-          await page.getByRole("button", { name: "Edit ticket" }).click();
+          await ticket.edit.click();
           await expect(page.locator("[data-markdown-input] td")).toHaveText("First entry");
-          await page.getByLabel("Title", { exact: true }).fill(changed);
-          await page.getByRole("button", { name: "Markdown", exact: true }).click();
-          await page.getByLabel("Description", { exact: true }).fill("");
-          const [updated] = await Promise.all([
-            page.waitForResponse(
-              (response) => response.request().method() === "PATCH" && response.url().includes("/api/bff/v0/tickets/"),
-            ),
-            page.getByRole("button", { name: "Save changes" }).click(),
-          ]);
-          return updated;
+          await ticket.title.fill(changed);
+          await ticket.editMarkdown();
+          await ticket.description.fill("");
+
+          return web.answerTo("PATCH", path, () => ticket.save.click());
         });
 
       await test.step("Then the updated Ticket is displayed", async () => {
-        expect(updated.status()).toBe(200);
-        expect(updated.request().postDataJSON()).toEqual({ title: changed, customFields: { description: null } });
-        await expect(page.getByRole("heading", { name: changed })).toBeVisible();
-        await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(changed);
-        await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+        accepted(updated);
+        expect(updated.sent).toEqual({ title: changed, customFields: { description: null } });
+        await expect(ticket.heading(changed)).toBeVisible();
+        await expect(ticket.breadcrumb).toContainText(changed);
+        await expect(ticket.title).toHaveCount(0);
       });
 
-      const rejected = await test.step("When a cross-origin mutation is attempted", async () => {
-        const rejected = await taskmigo.api.request.patch(updated.url(), {
-          headers: { Origin: "https://attacker.example", "Content-Type": "application/json" },
-          data: { title: "Unauthorized change" },
-        });
-        return rejected;
-      });
+      const rejected = await test.step("When a cross-origin mutation is attempted", async () =>
+        api.send("PATCH", path, { origin: "https://attacker.example", data: { title: "Unauthorized change" } }));
 
       await test.step("Then the unauthorized mutation is rejected and saved values remain intact", async () => {
-        expect(rejected.status()).toBe(403);
+        expect(rejected.status).toBe(403);
         await page.goto(detailUrl);
-        await expect(page.getByRole("heading", { name: changed })).toBeVisible();
-        await page.getByRole("button", { name: "Edit ticket" }).click();
-        await expect(page.getByLabel("Status", { exact: true })).toHaveValue("Open");
-        await page.getByRole("button", { name: "Markdown", exact: true }).click();
-        await expect(page.getByLabel("Description", { exact: true })).toHaveValue("");
+        await expect(ticket.heading(changed)).toBeVisible();
+        await ticket.edit.click();
+        await expect(ticket.status).toHaveValue("Open");
+        await ticket.editMarkdown();
+        await expect(ticket.description).toHaveValue("");
       });
     },
   );

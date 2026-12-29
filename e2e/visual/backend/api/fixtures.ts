@@ -4,8 +4,8 @@ import type {
   TicketInfo as Ticket,
   TicketTypeInfo as TicketType,
   UserInfo,
-} from "./generated/models.js";
-import type { TicketListResponse } from "./contract.js";
+} from "#/generated/models.ts";
+import type { TicketListResponse } from "./contract.ts";
 
 const instant = "2026-12-06T10:00:00Z";
 const userId = "00000000-0000-4000-8000-000000000001";

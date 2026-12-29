@@ -1,24 +1,28 @@
 import { test, type BrowserContext, type Page } from "@playwright/test";
 
-import { TaskmigoApi } from "./api/taskmigo-api.js";
-import type { TaskmigoConfig } from "./config.js";
-import { SessionTraffic } from "./session-traffic.js";
-import { TaskmigoWeb } from "./web/taskmigo-web.js";
+import { BrowserApi } from "./browser-api.ts";
+import type { TaskmigoConfig } from "./config.ts";
+import type { DataFixtures } from "./data-fixture.ts";
+import { SessionTraffic } from "./session-traffic.ts";
+import { TaskmigoWeb } from "./web/taskmigo-web.ts";
 
 /** The login that the scenarios of this worker process share. */
 let login: Awaited<ReturnType<BrowserContext["cookies"]>> = [];
 
+/** Taskmigo in one tab of a browser. */
 export class Taskmigo {
-  readonly api: TaskmigoApi;
+  readonly api: BrowserApi;
   readonly web: TaskmigoWeb;
 
   constructor(
     readonly page: Page,
     readonly context: BrowserContext,
     private readonly config: TaskmigoConfig,
+    /** The data of the scenario, which its tabs and browsers share. The browser that started the scenario stores it. */
+    readonly data: DataFixtures,
   ) {
-    this.api = new TaskmigoApi(context.request, config.appUrl);
-    this.web = new TaskmigoWeb(page, context, config);
+    this.api = new BrowserApi(context.request, config.appUrl);
+    this.web = new TaskmigoWeb(page, context, config, this.api);
   }
 
   /**
@@ -36,6 +40,18 @@ export class Taskmigo {
 
       return this.config.credentials.username;
     });
+  }
+
+  /** Opens another tab of this browser, which shares its login. */
+  async openTab(): Promise<Taskmigo> {
+    return new Taskmigo(await this.context.newPage(), this.context, this.config, this.data);
+  }
+
+  /** Opens the browser of another person, who is not signed in. Close its context at the end. */
+  async openBrowser(): Promise<Taskmigo> {
+    const context = await this.context.browser()!.newContext({ baseURL: this.config.appUrl.href });
+
+    return new Taskmigo(await context.newPage(), context, this.config, this.data);
   }
 
   /** Returns a source of concurrent requests that use the current login. */

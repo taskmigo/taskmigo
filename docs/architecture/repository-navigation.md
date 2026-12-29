@@ -40,7 +40,7 @@ See [Server architecture](../../server/ARCHITECTURE.md) for normative dependency
 
 First locate the specified requirement, the feature-owning use case, and the HTTP adapter. Follow the request through authorization, validation, domain behavior, persistence and response mapping as applicable. Identify direct consumers before changing a public contract, including the client and E2E SDK.
 
-The [checked-in OpenAPI snapshot](../../server/apps/web/src/main/resources/static/api/docs/openapi.yaml) is generated. Review its differences as contract evidence; regenerate it rather than writing a guessed description. The [E2E guide](../../e2e/README.md) explains how the public SDK boundary validates responses and uses the browser BFF transport.
+The [checked-in OpenAPI snapshot](../../server/apps/web/src/main/resources/static/api/docs/openapi.yaml) is generated. Review its differences as contract evidence; regenerate it rather than writing a guessed description. The [E2E guide](../../e2e/README.md) explains how scenarios call the API through the browser BFF and take its types from this snapshot.
 
 If code, generated documentation and specification disagree, report the discrepancy. The generated artifact describes implementation; it does not by itself approve a requirement change.
 

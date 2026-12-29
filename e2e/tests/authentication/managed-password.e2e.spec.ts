@@ -1,5 +1,5 @@
 import { expect, test } from "#/sdk";
-import { taskmigoConfigFromEnvironment } from "../../sdk/config.js";
+import { ana } from "#/fixtures/people.ts";
 
 // Credential inputs must not enter Playwright traces, screenshots, or videos, even on failure.
 test.use({ trace: "off", screenshot: "off", video: "off" });
@@ -16,23 +16,28 @@ test.describe("Administrator-managed passwords", () => {
         { type: "testcase", description: "WORKSPACE-TC-0021:flLgfw1I" },
       ],
     },
-    async ({ taskmigo, browser }) => {
+    async ({ taskmigo }) => {
       test.setTimeout(120_000);
-      const config = taskmigoConfigFromEnvironment();
-      const username = "password_" + crypto.randomUUID().replaceAll("-", "");
       const temporary = crypto.randomUUID();
       const permanent = crypto.randomUUID();
       const replacement = crypto.randomUUID();
-      const { page, api } = taskmigo;
-      const target = await test.step("Given an authorized manager and a User without credentials", async () => {
-        await taskmigo.signIn();
-        const created = await api.v0.users.create({ username, firstName: "Password", lastName: "Test" });
-        return created.data.id;
-      });
-      const url = new URL("v0/users/" + target, api.browserApiBaseUrl).href;
-      const headers = { Origin: config.appUrl.origin };
+      const { page, api, data } = taskmigo;
+      const { id: target, username } =
+        await test.step("Given an authorized manager and a User without credentials", async () => {
+          await taskmigo.signIn();
 
-      const targetContext = await browser.newContext({ baseURL: config.appUrl.href });
+          return (await data.create(ana)).users.ana;
+        });
+
+      const person = await taskmigo.openBrowser();
+      const visitor = person.page;
+      const submitLogin = async (password: string) => {
+        await visitor.getByLabel("Username").fill(username);
+        await visitor.getByLabel("Password", { exact: true }).fill(password);
+        await visitor.getByRole("button", { name: "Sign in", exact: true }).click();
+      };
+      const readSession = async () => (await person.context.request.get("/api/auth/session")).json();
+
       try {
         await test.step("And the manager sets a temporary password in People details", async () => {
           await page.goto("/team/people/" + target);
@@ -44,16 +49,12 @@ test.describe("Administrator-managed passwords", () => {
           await expect(page.getByText("Password set successfully.")).toBeVisible();
         });
 
-        const visitor = await targetContext.newPage();
         await test.step("When the User signs in with the temporary credential", async () => {
           await visitor.goto("/overview");
-          await visitor.getByLabel("Username").fill(username);
-          await visitor.getByLabel("Password", { exact: true }).fill(temporary);
-          await visitor.getByRole("button", { name: "Sign in", exact: true }).click();
-          await expect(visitor).toHaveURL(new URL("/change-password", config.authorizationOrigin).href);
+          await submitLogin(temporary);
+          await expect(visitor).toHaveURL(new URL("/change-password", person.web.authorization.origin).href);
           await expect(visitor.getByRole("heading", { name: "Change password" })).toBeVisible();
-          const session = await targetContext.request.get(new URL("/api/auth/session", config.appUrl).href);
-          expect((await session.json()).authenticated).toBe(false);
+          expect((await readSession()).authenticated).toBe(false);
         });
 
         await test.step("And mismatched confirmation does not clear the requirement", async () => {
@@ -69,38 +70,32 @@ test.describe("Administrator-managed passwords", () => {
           await visitor.getByLabel("Confirm new password").fill(permanent);
           await visitor.getByRole("button", { name: "Change password", exact: true }).click();
           await expect(visitor.getByText("Password changed. Sign in with your new password.")).toBeVisible();
-          await visitor.getByLabel("Username").fill(username);
-          await visitor.getByLabel("Password", { exact: true }).fill(permanent);
-          await visitor.getByRole("button", { name: "Sign in", exact: true }).click();
-          await expect(visitor).toHaveURL(new URL("/overview", config.appUrl).href);
-          const session = await targetContext.request.get(new URL("/api/auth/session", config.appUrl).href);
-          expect((await session.json()).authenticated).toBe(true);
+          await submitLogin(permanent);
+          await expect(visitor).toHaveURL("/overview");
+          expect((await readSession()).authenticated).toBe(true);
         });
         await test.step("When the manager replaces the password permanently, previous access is revoked", async () => {
-          const settingsUrl = new URL("v0/me/settings", api.browserApiBaseUrl).href;
-          const before = await targetContext.request.get(settingsUrl);
-          expect(before.status()).toBe(200);
+          await person.api.get("me/settings");
           await page.getByRole("button", { name: "Set password" }).click();
           await page.getByLabel("New password", { exact: true }).fill(replacement);
           await page.getByLabel("Confirm new password").fill(replacement);
           await page.getByRole("checkbox", { name: "Temporary password" }).uncheck();
           await page.getByRole("dialog").getByRole("button", { name: "Set password", exact: true }).click();
           await expect(page.getByText("Password set successfully.")).toBeVisible();
-          const stale = await targetContext.request.get(settingsUrl);
-          expect([401, 403]).toContain(stale.status());
+          const stale = await person.api.send("GET", "me/settings");
+          expect([401, 403]).toContain(stale.status);
         });
 
         await test.step("Then fresh sign-in with the permanent replacement needs no mandatory change", async () => {
-          await targetContext.clearCookies();
-          await visitor.goto("/overview");
-          await visitor.getByLabel("Username").fill(username);
-          await visitor.getByLabel("Password", { exact: true }).fill(replacement);
-          await visitor.getByRole("button", { name: "Sign in", exact: true }).click();
-          await expect(visitor).toHaveURL(new URL("/overview", config.appUrl).href);
+          // The open tab leaves for the sign-in page by itself when it learns that its session has ended.
+          await visitor.close();
+          await person.context.clearCookies();
+          const fresh = await person.openTab();
+          await fresh.web.signIn({ credentials: { username, password: replacement } });
         });
       } finally {
-        await targetContext.close();
-        await api.request.delete(url, { headers });
+        await person.context.close();
+        await api.send("DELETE", `users/${target}`);
       }
     },
   );

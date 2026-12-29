@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
-import { isLosslessWebp } from "../lossless-webp.mjs";
+import { isLosslessWebp } from "#/visual/lossless-webp.mjs";
 
 const baselineDirectory =
   process.env.VISUAL_COMPARISON_BASELINES ?? fileURLToPath(new URL("../../../docs/design/", import.meta.url));

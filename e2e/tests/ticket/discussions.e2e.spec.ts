@@ -1,4 +1,5 @@
 import { expect, test } from "#/sdk";
+import { outage } from "#/fixtures/tickets.ts";
 
 test.describe("Discussions", () => {
   test(
@@ -13,24 +14,14 @@ test.describe("Discussions", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { api, page } = taskmigo;
-      const topic = "Root cause " + crypto.randomUUID();
-      const typesUrl = new URL("v0/ticket-types", api.browserApiBaseUrl).href;
-      const ticketsUrl = new URL("v0/tickets", api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
+      const { page, data, web } = taskmigo;
+      const topic = "Root cause";
       const comments = page.getByRole("region", { name: "Comments" }).getByRole("article");
 
       await test.step("Given an open Ticket without discussions", async () => {
         await taskmigo.signIn();
-        const types = await api.request.get(typesUrl);
-        expect(types.status()).toBe(200);
-        const type = (await types.json()).data.find((item: { key: string }) => item.key === "task");
-        const created = await api.request.post(ticketsUrl, {
-          headers,
-          data: { ticketTypeId: type.id, title: "Discussed " + topic, status: "Open" },
-        });
-        expect(created.status()).toBe(201);
-        await page.goto("/work/tickets/" + (await created.json()).data.id);
+        const { tickets } = await data.create(outage);
+        await web.ticket.open(tickets.gateway.id);
         await expect(page.getByText("No discussions yet")).toBeVisible();
       });
 

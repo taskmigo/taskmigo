@@ -1,4 +1,4 @@
-import type { RunStatementPlaygroundRequest } from "./generated/models.js";
+import type { RunStatementPlaygroundRequest } from "#/generated/models.ts";
 
 const attribute = (path: string, valueType: string, nullable = false, operators = ["EQ", "NE"]) => ({
   path,

@@ -1,4 +1,5 @@
 import { expect, test } from "#/sdk";
+import { ana } from "#/fixtures/people.ts";
 
 test.describe("Add person", () => {
   test(
@@ -11,9 +12,8 @@ test.describe("Add person", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page } = taskmigo;
-      const username = "added_" + crypto.randomUUID().replaceAll("-", "");
+      const { page, data, web } = taskmigo;
+      const { firstName, lastName, username } = data.values(ana).users.ana;
 
       await test.step("Given the Add person form", async () => {
         await taskmigo.signIn();
@@ -22,24 +22,22 @@ test.describe("Add person", () => {
       });
 
       await test.step("When registering a new person", async () => {
-        await page.getByLabel("First name").fill("Added");
-        await page.getByLabel("Last name").fill("Person");
+        await page.getByLabel("First name").fill(firstName);
+        await page.getByLabel("Last name").fill(lastName);
         await page.getByLabel("Username").fill(username);
         await page.getByRole("button", { name: "Add person" }).click();
       });
 
       await test.step("Then the list shows the person", async () => {
         await expect(page).toHaveURL(/\/team\/people$/);
-        await page.getByRole("button", { name: "Filter", exact: true }).click();
-        await page.getByLabel("Username").fill(username);
-        await page.getByRole("button", { name: "Apply filters" }).click();
+        await web.people.search(username);
         await expect(page.getByRole("cell", { name: username })).toBeVisible();
       });
 
       await test.step("And registering the same username again keeps every field", async () => {
         await page.goto("/team/people/new");
         await page.getByLabel("First name").fill("Again");
-        await page.getByLabel("Last name").fill("Person");
+        await page.getByLabel("Last name").fill(lastName);
         await page.getByLabel("Username").fill(username);
         await page.getByRole("button", { name: "Add person" }).click();
         await expect(page.getByText("Unable to add person")).toBeVisible();

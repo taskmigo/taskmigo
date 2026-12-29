@@ -1,4 +1,5 @@
-import { expect, test } from "#/sdk";
+import { accepted, expect, refusal, test, type Created, type Ticket, type TicketType } from "#/sdk";
+import { organizer } from "#/fixtures/people.ts";
 
 test.describe("Separate work", () => {
   test(
@@ -22,30 +23,21 @@ test.describe("Separate work", () => {
     },
     async ({ taskmigo }) => {
       test.setTimeout(120_000);
-      const { api, page } = taskmigo;
-      const unique = crypto.randomUUID().slice(0, 8);
+      const { api, page, data, web } = taskmigo;
+      const { newTicket, ticket } = web;
+      const unique = data.scenarioCode;
       const name = "Separate " + unique;
-      const title = "Separate work E2E " + unique;
+      const title = "Separate work " + unique;
       const typeName = "Task " + unique;
-      const url = (path: string) => new URL("v0/" + path, api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
 
-      const administrator = "separate_" + unique;
+      const username =
+        await test.step("Given an authenticated manager in the settings, and a person to administer", async () => {
+          await taskmigo.signIn();
+          const { users } = await data.load(organizer);
+          await page.goto("/settings");
 
-      await test.step("Given an authenticated manager in the settings, and a person to administer", async () => {
-        await taskmigo.signIn();
-        const person = await api.request.post(url("users"), {
-          headers,
-          data: {
-            username: administrator,
-            firstName: "Separate",
-            lastName: "Administrator",
-            emails: [administrator + "@example.com"],
-          },
+          return users.organizer.username;
         });
-        expect(person.status()).toBe(201);
-        await page.goto("/settings");
-      });
 
       const organization = await test.step("When the manager creates an Organization", async () => {
         await page
@@ -59,17 +51,14 @@ test.describe("Separate work", () => {
         // The manager is the System User, who cannot be an administrator and is therefore not suggested.
         await dialog.getByRole("button", { name: "Choose administrators" }).click();
         const people = page.getByRole("dialog", { name: "Choose people" });
-        await people.getByRole("textbox", { name: "Search people" }).fill(administrator);
-        await people.getByRole("checkbox", { name: /Separate Administrator/ }).check();
+        await people.getByRole("textbox", { name: "Search people" }).fill(username);
+        await people.getByRole("checkbox", { name: new RegExp(username) }).check();
         await people.getByRole("button", { name: "Done" }).click();
-        const [created] = await Promise.all([
-          page.waitForResponse(
-            (response) => response.request().method() === "POST" && response.url() === url("organizations"),
-          ),
+        const created = await web.answerTo<Created>("POST", "organizations", () =>
           dialog.getByRole("button", { name: "Create organization" }).click(),
-        ]);
-        expect(created.status()).toBe(201);
-        return (await created.json()).data.id as string;
+        );
+
+        return accepted(created, 201).id;
       });
 
       await test.step("Then it starts without any work", async () => {
@@ -77,37 +66,32 @@ test.describe("Separate work", () => {
         await page.getByRole("link", { name: new RegExp("^" + name) }).click();
         await expect(page).toHaveURL(new RegExp("/work/tickets\\?organization=" + organization + "$"));
         await expect(page.getByRole("button", { name: "Organization: " + name })).toBeVisible();
-        const types = await api.request.get(url("ticket-types?organizationId=" + organization));
-        expect((await types.json()).data).toEqual([]);
+        expect(await api.get("ticket-types", { organizationId: organization })).toEqual([]);
       });
 
-      const ticket = await test.step("When a Ticket is created there", async () => {
-        const type = await api.request.post(url("ticket-types?organizationId=" + organization), {
-          headers,
-          data: { key: "task", name: typeName, fields: [] },
-        });
-        expect(type.status()).toBe(201);
+      const id = await test.step("When a Ticket is created there", async () => {
+        await api.post<TicketType>(
+          "ticket-types",
+          { key: "task", name: typeName, fields: [] },
+          { organizationId: organization },
+        );
 
         // The open page does not know the Ticket Type that was just added through the API.
         await page.reload();
         await page.getByRole("link", { name: "Create ticket" }).click();
-        await page.getByLabel("Ticket type").click();
+        await newTicket.type.click();
         await page.getByRole("option", { name: typeName, exact: true }).click();
-        await page.getByLabel("Title", { exact: true }).fill(title);
-        await page.getByLabel("Status", { exact: true }).fill("Open");
-        const [created] = await Promise.all([
-          page.waitForResponse(
-            (response) =>
-              response.request().method() === "POST" && new URL(response.url()).pathname === "/api/bff/v0/tickets",
-          ),
-          page.getByRole("button", { name: "Create ticket" }).click(),
-        ]);
-        expect(created.status()).toBe(201);
-        return (await created.json()).data.id as string;
+        await newTicket.title.fill(title);
+        await newTicket.status.fill("Open");
+        const created = await web.answerTo<Created>("POST", "tickets?organizationId=" + organization, () =>
+          newTicket.create.click(),
+        );
+
+        return accepted(created, 201).id;
       });
 
       const list = "/work/tickets?organization=" + organization;
-      const detail = `/work/tickets/${ticket}?organization=${organization}`;
+      const detail = `/work/tickets/${id}?organization=${organization}`;
       const switcher = page.getByRole("button", { name: "Organization: " + name });
 
       // The breadcrumb of the Ticket is a link with its title too, so the address tells the two pages apart.
@@ -115,46 +99,46 @@ test.describe("Separate work", () => {
         await expect(page).toHaveURL(list);
         await page.getByRole("link", { name: title, exact: true }).click();
         await expect(page).toHaveURL(detail);
-        await expect(page.getByRole("heading", { name: title })).toBeVisible();
-        await page.getByRole("navigation", { name: "breadcrumb" }).getByRole("link", { name: "Tickets" }).click();
+        await expect(ticket.heading(title)).toBeVisible();
+        await ticket.breadcrumb.getByRole("link", { name: "Tickets" }).click();
         await expect(page).toHaveURL(list);
         await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
         await page.goBack();
         await expect(page).toHaveURL(detail);
-        await expect(page.getByRole("heading", { name: title })).toBeVisible();
+        await expect(ticket.heading(title)).toBeVisible();
         await page.reload();
         await expect(page).toHaveURL(detail);
-        await expect(page.getByRole("heading", { name: title })).toBeVisible();
+        await expect(ticket.heading(title)).toBeVisible();
         await expect(switcher).toBeVisible();
       });
 
       const second = await test.step("When the default Organization is opened in a second tab", async () => {
-        const second = await page.context().newPage();
-        await second.goto("/work/tickets");
-        await expect(second.getByRole("button", { name: "Organization: Default Organization" })).toBeVisible();
+        const second = await taskmigo.openTab();
+        await second.web.tickets.open();
+        await expect(second.page.getByRole("button", { name: "Organization: Default Organization" })).toBeVisible();
         return second;
       });
 
       await test.step("Then each tab saves in its own Organization", async () => {
         const saved = title + " saved";
-        await page.getByRole("button", { name: "Edit ticket" }).click();
-        await page.getByLabel("Title", { exact: true }).fill(saved);
-        await page.getByRole("button", { name: "Save changes" }).click();
-        await expect(page.getByRole("heading", { name: saved })).toBeVisible();
+        await ticket.edit.click();
+        await ticket.title.fill(saved);
+        await ticket.save.click();
+        await expect(ticket.heading(saved)).toBeVisible();
 
-        await second.getByRole("link", { name: "Create ticket" }).click();
-        await second.getByLabel("Ticket type").click();
-        await second.getByRole("option", { name: "Task", exact: true }).click();
-        await second.getByLabel("Title", { exact: true }).fill(title + " in the default Organization");
-        await second.getByLabel("Status", { exact: true }).fill("Open");
-        await second.getByRole("button", { name: "Create ticket" }).click();
-        await expect(second).toHaveURL(/\/work\/tickets$/);
-        await second.close();
+        await second.page.getByRole("link", { name: "Create ticket" }).click();
+        await second.web.newTicket.type.click();
+        await second.page.getByRole("option", { name: "Task", exact: true }).click();
+        await second.web.newTicket.title.fill(title + " in the default Organization");
+        await second.web.newTicket.status.fill("Open");
+        await second.web.newTicket.create.click();
+        await expect(second.page).toHaveURL(/\/work\/tickets$/);
+        await second.page.close();
 
-        const tickets = await api.request.get(url("tickets?organizationId=" + organization));
-        expect((await tickets.json()).data.map((item: { title: string }) => item.title)).toEqual([saved]);
+        const tickets = await api.get<Ticket[]>("tickets", { organizationId: organization });
+        expect(tickets.map((item) => item.title)).toEqual([saved]);
         await page.reload();
-        await expect(page.getByRole("heading", { name: saved })).toBeVisible();
+        await expect(ticket.heading(saved)).toBeVisible();
         await expect(switcher).toBeVisible();
       });
 
@@ -177,9 +161,9 @@ test.describe("Separate work", () => {
         await page.goForward();
         await page.reload();
         await expect(page).toHaveURL(address("/work/ticket-types/[^/]+"));
-        await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(typeName);
+        await expect(ticket.breadcrumb).toContainText(typeName);
         await expect(switcher).toBeVisible();
-        await page.getByRole("navigation", { name: "breadcrumb" }).getByRole("link", { name: "Ticket types" }).click();
+        await ticket.breadcrumb.getByRole("link", { name: "Ticket types" }).click();
         await expect(page).toHaveURL(address("/work/ticket-types"));
         await page.getByRole("link", { name: "Settings", exact: true }).click();
         await page
@@ -191,8 +175,8 @@ test.describe("Separate work", () => {
 
       await test.step("When the manager switches with an unsaved title", async () => {
         await page.goto(detail);
-        await page.getByRole("button", { name: "Edit ticket" }).click();
-        await page.getByLabel("Title", { exact: true }).fill("Not saved");
+        await ticket.edit.click();
+        await ticket.title.fill("Not saved");
         await switcher.click();
         await page.getByRole("link", { name: /^Default Organization/ }).click();
       });
@@ -202,19 +186,13 @@ test.describe("Separate work", () => {
         await leaving.getByRole("button", { name: "Keep editing" }).click();
         await expect(page).toHaveURL(detail);
         await expect(switcher).toBeVisible();
-        await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Not saved");
+        await expect(ticket.title).toHaveValue("Not saved");
       });
 
       await test.step("And the default Organization does not know it", async () => {
-        const read = await api.request.get(url("tickets/" + ticket));
-        expect(read.status()).toBe(404);
-        const count = async (name: string) => {
-          const listed = await api.request.get(
-            url("tickets?filterBy=" + encodeURIComponent(`object.title == "${name}"`)),
-          );
-          expect(listed.status()).toBe(200);
-          return (await listed.json()).data.length as number;
-        };
+        expect(await api.send("GET", "tickets/" + id)).toMatchObject(refusal(404));
+        const count = async (name: string) =>
+          (await api.get<Ticket[]>("tickets", { filterBy: `object.title == "${name}"` })).length;
         expect(await count(title + " in the default Organization")).toBe(1);
         expect(await count(title + " saved")).toBe(0);
       });
@@ -233,7 +211,7 @@ test.describe("Separate work", () => {
       });
 
       await test.step("Then neither the form nor the list shows anything of the other Organization", async () => {
-        await page.getByLabel("Ticket type").click();
+        await newTicket.type.click();
         await expect(page.getByRole("option").first()).toBeVisible();
         await expect(offered).toHaveCount(0);
         await page.keyboard.press("Escape");
@@ -248,7 +226,7 @@ test.describe("Separate work", () => {
         await expect(switcher).toBeVisible();
         await expect(page.getByRole("link", { name: title + " saved", exact: true })).toBeVisible();
         await page.getByRole("link", { name: "Create ticket" }).click();
-        await page.getByLabel("Ticket type").click();
+        await newTicket.type.click();
         await expect(offered).toBeVisible();
         await expect(page.getByRole("option")).toHaveCount(1);
       });

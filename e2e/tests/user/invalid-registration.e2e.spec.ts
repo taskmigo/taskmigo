@@ -1,4 +1,5 @@
-import { expect, test } from "#/sdk";
+import { accepted, expect, refusal, test, unknownId } from "#/sdk";
+import { ana } from "#/fixtures/people.ts";
 
 test.describe("Invalid registration", () => {
   test(
@@ -9,45 +10,39 @@ test.describe("Invalid registration", () => {
       annotation: { type: "requirement", description: "USER-AC-0001" },
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { api } = taskmigo;
-      const username = "invalid_" + crypto.randomUUID();
-      const usersUrl = new URL("v0/users", api.browserApiBaseUrl).href;
-      const auditUrl = new URL("v0/audit/user/logs", api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
-      const filterBy = "object.username == " + JSON.stringify(username);
+      const { api, data } = taskmigo;
+      const user = data.values(ana).users.ana;
+      const filterBy = `object.username == "${user.username}"`;
+      const readUsers = () => api.get("users", { filterBy });
+      const countAuditEvents = async () => {
+        const audit = await api.send("GET", "audit/user/logs", { params: { page: 1, pageSize: 1 } });
+        accepted(audit);
+
+        return audit.body.meta.pagination.offset.totalItems;
+      };
 
       const before = await test.step("Given an authorized manager and an unused username", async () => {
         await taskmigo.signIn();
-        const users = await api.request.get(usersUrl, { params: { filterBy } });
-        expect(users.status()).toBe(200);
-        expect((await users.json()).data).toEqual([]);
-        const audit = await api.request.get(auditUrl, { params: { page: 1, pageSize: 1 } });
-        expect(audit.status()).toBe(200);
-        return (await audit.json()).meta.pagination.offset.totalItems;
+        expect(await readUsers()).toEqual([]);
+
+        return countAuditEvents();
       });
 
       const rejected = await test.step("When registration references an unknown Role or Group", async () => {
-        const assignments = [{ roleIds: [crypto.randomUUID()] }, { groupIds: [crypto.randomUUID()] }];
+        const assignments = [{ roleIds: [unknownId] }, { groupIds: [unknownId] }];
         return Array.fromAsync(assignments, (assignment) =>
-          api.request.post(usersUrl, {
-            headers,
-            data: { username, firstName: "Invalid", lastName: "Assignment", ...assignment },
+          api.send("POST", "users", {
+            data: { ...user, ...assignment },
           }),
         );
       });
 
       await test.step("Then neither registration creates a User or a successful audit", async () => {
-        for (const response of rejected) {
-          expect(response.status()).toBe(400);
-          expect(await response.json()).toMatchObject({ success: false, statusCode: 400, data: null });
+        for (const answer of rejected) {
+          expect(answer).toMatchObject(refusal(400));
         }
-        const users = await api.request.get(usersUrl, { params: { filterBy } });
-        expect(users.status()).toBe(200);
-        expect((await users.json()).data).toEqual([]);
-        const audit = await api.request.get(auditUrl, { params: { page: 1, pageSize: 1 } });
-        expect(audit.status()).toBe(200);
-        expect((await audit.json()).meta.pagination.offset.totalItems).toBe(before);
+        expect(await readUsers()).toEqual([]);
+        expect(await countAuditEvents()).toBe(before);
       });
     },
   );

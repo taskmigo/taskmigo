@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+
 import { expect, test } from "#/sdk";
 
 type Sample = { elapsed: number; active: boolean; theme: string };
@@ -83,7 +84,6 @@ test.describe("Appearance transition timing", () => {
     "records production frame timing when switching both appearance controls",
     { lock: "-exclusive-" },
     async ({ taskmigo }, testInfo) => {
-      test.slow();
       const { page } = taskmigo;
       await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
       await taskmigo.signIn();

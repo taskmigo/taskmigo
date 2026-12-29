@@ -1,11 +1,12 @@
 # Taskmigo E2E
 
-`e2e/` is one Node/TypeScript package. Reusable automation lives under `sdk/`; Playwright specs and scenario support live under `tests/`.
+`e2e/` is one Node/TypeScript package. Reusable automation lives under `sdk/`, the data that scenarios work with under `fixtures/`, and Playwright specs under `tests/`.
 
-Tests import only the public SDK boundary:
+Tests import only the public SDK boundary and the data fixtures:
 
 ```ts
 import { expect, test } from "#/sdk";
+import { repairs } from "#/fixtures/tickets.ts";
 ```
 
 The suite covers browser authentication, browser API BFF behavior, and deployment-level performance regressions. Select tests by file path or scenario title. No tags are assigned to the current scenarios.
@@ -16,7 +17,12 @@ Organize functional specs as `tests/<feature>/<scenario-group>.e2e.spec.ts`, usi
 
 ```text
 e2e/
+  fixtures/
+    people.ts
+    tickets.ts
   sdk/
+    web/
+      pages/
   reporting/
   tests/
     authentication/
@@ -94,40 +100,74 @@ node --test reporting/scenario-validator.test.mjs reporting/github-summary.test.
 pnpm exec playwright test --list --reporter=./reporting/scenario-validator.mjs
 ```
 
-## Source of truth
+## SDK
 
-Taskmigo production code is the source of truth for HTTP behavior. The SDK does not depend on generated `openapi.yaml`; OpenAPI remains a derived documentation and review artifact.
+`taskmigo` is the application in one tab of a browser. A spec needs only these parts of it:
 
-Endpoint resources are versioned by the production HTTP API namespace. The current contract lives under `sdk/api/v0/`, is exposed at `taskmigo.api.v0`, and validates responses with strict Zod schemas before returning them to tests. TypeScript response types are inferred from those same schemas.
-
-The SDK separates OpenAPI operations from SDK-only convenience APIs structurally rather than with annotations. Resource classes such as `UsersApi` contain methods that map one-to-one to OpenAPI operations and use the exact `operationId`. Each resource exposes its SDK-only helpers through an `extensions` property backed by a separate extension class such as `UsersApiExtensions`.
-
-That boundary is visible at the resource call site:
+| Part                                          | Use it to                                                                               |
+| --------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `taskmigo.data`                               | Store a data fixture, or get its values. See [data fixtures](#data-fixtures)            |
+| `taskmigo.api.get`, `post`, `patch`, `delete` | Call the API and get the data. The call fails when the server refuses the request       |
+| `taskmigo.api.send`                           | Get any answer, for a request that the server should refuse                             |
+| `taskmigo.web`                                | Use the pages of the workspace and sign in                                              |
+| `taskmigo.web.answerTo`                       | Act on a page and get the API answer that the action causes, with the body that it sent |
+| `taskmigo.openTab`, `openBrowser`             | Open a second tab with the same login, or the browser of another person                 |
+| `accepted`, `refusal`                         | Read the data of an answer, or compare an answer with a refusal                         |
+| `unknownId`                                   | Refer to something that does not exist                                                  |
 
 ```ts
-await taskmigo.api.v0.users.create(body);
-await taskmigo.api.v0.users.extensions.createMany(bodies);
+const { tickets } = await data.load(repairs);
+const { id } = tickets.projector;
+const rejected = await api.send("PATCH", `tickets/${id}`, { data: { status: "" } });
+expect(rejected).toMatchObject(refusal(400));
 ```
 
-The first call maps directly to the OpenAPI `create` operation. The second is an SDK extension that composes the official operation.
+Write every spec the same way:
 
-Scenario-specific behavior that is not generally useful as an API convenience still belongs under `tests/support/`.
+- Take the data of a scenario from a data fixture, and load it unless the scenario is about creating it. Do not generate random values in a spec, except a password.
+- Name API paths relative to `/api/bff/v0/`, such as `tickets/${id}`. Do not build addresses, headers or response envelopes in a spec.
+- Take types such as `Ticket` from `#/sdk`. Orval generates them from the committed `openapi.yaml` into `generated/`, which Git ignores. `pnpm run typecheck` refreshes them.
+- Put the locators and actions of a page in a page object under `sdk/web/pages/` when several specs use that page. Keep a page that one spec uses in that spec.
+- Import files of this package with `#/` instead of `../`, and with their real extension, for example `#/sdk/config.ts`. Keep `./` for files in the same folder or below it. A spec imports values only from `#/sdk` and `#/fixtures/`, and may import types from `@playwright/test`.
+- Keep assertions about the product in the spec, so that a reader sees what a scenario proves. The SDK asserts only what every scenario takes for granted, such as a successful call.
+- A scenario may take 90 seconds. Set a longer limit only where the scenario waits for something slow, such as a restart.
+
+## Data fixtures
+
+A data fixture is a named set of fixed, readable values in `fixtures/`: Fields, a Type, Tickets, Users and Groups. Each value has a name, and TypeScript checks these names in the fixture and in the spec.
+
+```ts
+export const riskAssessment = defineFixture({
+  fields: { risk: { label: "Risk score", dataType: "NUMBER" } },
+  type: { name: "Risk assessment", fields: { risk: { required: true, constraints: { minimum: 0, maximum: 10 } } } },
+  tickets: { warehouse: { title: "Assess the warehouse", customFields: { risk: 0 } } },
+});
+```
+
+- `data.load(riskAssessment)` makes the database hold the fixture and returns it by name, such as `tickets.warehouse.id`. It is idempotent: it finds what an earlier scenario or run stored, gives Tickets, Users and Groups the values of the fixture again, and creates only what is missing. Use it by default.
+- `data.create(riskAssessment)` stores a new copy, which stays in the database. Use it only for a scenario that does what the server cannot take back, such as archiving a Field, deleting a User or giving one a password or access, or that needs the newest Tickets of a list.
+- `data.values(riskAssessment)` returns the values of a new copy and stores nothing. Use it when creating them is what the scenario tests.
+- All scenarios share one database, so the SDK ends each title, name, key, code and username with a short code. `load` uses the code of the worker, `data.workerCode`, for example `Assess the warehouse w01`. A worker runs one scenario at a time, so no other scenario uses this copy meanwhile. `create` and `values` use `data.scenarioCode`, a random code of the scenario. Do not run the suite twice at the same time against one database.
+
+A loaded copy also has what earlier runs added to it. Search for the titles of the scenario rather than expecting the only Tickets of a Type, and compare a Template version with the one before rather than with a number. The server cannot take back a change to a Field or to the Fields of a Type, so `load` fails when a stored one differs from the fixture. Give a changed definition a new name, use one definition for a name everywhere, and never activate a Template with other Fields on a loaded Type.
+
+Reuse a fixture when its values fit. Otherwise add one to `people.ts` or `tickets.ts`, with values that a reader understands. Keep a fixture in its spec when that spec generates it, such as a hundred Users, or when `load` cannot store it. Something that a scenario creates later, as part of what it proves, stays in the spec.
 
 ## Playwright owns transport and lifecycle
 
 - `test` extends Playwright with one `taskmigo` fixture.
 - `Taskmigo` receives Playwright's existing `Page` and `BrowserContext`.
-- Browser automation uses Page Objects over native Playwright primitives.
+- Page objects hold native Playwright locators.
 - API automation reuses `BrowserContext.request` so it shares the browser cookie jar.
 - Browser-authenticated API calls go through the production `/api/bff/**` route. The BFF validates the browser session and forwards a Bearer token to the protected Spring API.
-- Mutating SDK requests send the application origin required by the BFF same-origin policy.
+- `taskmigo.api` sends the application origin that the BFF requires for changes, unless a scenario names another `origin`.
 - Playwright continues to own cookies, tracing, screenshots, video, assertions, fixture lifecycle, retries, and reports.
 
 The SDK does not implement its own HTTP engine, cookie store, locator abstraction, assertion library, or test lifecycle.
 
 ## Authentication
 
-`taskmigo.web.signIn()` performs the real browser OAuth Authorization Code + PKCE flow. `taskmigo.signIn()` performs it once for each worker and gives that login to every later scenario of the worker, which shortens the suite. It opens no page. If the login has ended, it signs in again, so no scenario depends on an earlier one.
+`taskmigo.web.signIn()` performs the real browser OAuth Authorization Code + PKCE flow. It opens the overview and signs in as the System User, unless `to` and `credentials` say otherwise. `taskmigo.signIn()` performs it once for each worker and gives that login to every later scenario of the worker, which shortens the suite. It opens no page. If the login has ended, it signs in again, so no scenario depends on an earlier one.
 
 Use `taskmigo.web.signIn()` when the scenario is about signing in, signing out, renewal or losing a session, and `taskmigo.signIn()` for everything else.
 
@@ -146,7 +186,7 @@ GitHub Actions deploys the Kubernetes environment first, resolves the Kind Gatew
 
 ## Parallel execution and locks
 
-All scenarios run in parallel on two workers, also those of one file. Create unique data for every scenario, and assert on that data rather than on totals. Never rely on the order of scenarios.
+All scenarios run in parallel on two workers, also those of one file. Every scenario loads its own copy of a [data fixture](#data-fixtures). Assert on that data rather than on totals. Never rely on the order of scenarios.
 
 When a scenario shares something that it cannot create for itself, declare a [Playwright lock](https://playwright.dev/docs/test-parallel#test-locks):
 

@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw/http";
 
-import type { UserInfo } from "./generated/models.js";
+import type { UserInfo } from "#/generated/models.ts";
 
 interface Author {
   id: string;

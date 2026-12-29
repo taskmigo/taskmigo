@@ -1,4 +1,5 @@
-import { expect, test } from "#/sdk";
+import { expect, refusal, test, type Created, type TicketDetail, type TicketField, type TicketTemplate } from "#/sdk";
+import { riskAssessment } from "#/fixtures/tickets.ts";
 
 test.describe("Historical Template integrity", () => {
   test(
@@ -13,162 +14,115 @@ test.describe("Historical Template integrity", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { api, page } = taskmigo;
-      const key = "history_" + crypto.randomUUID().replaceAll("-", "_");
-      const title = "Historical " + key;
-      const fieldsUrl = new URL("v0/ticket-fields", api.browserApiBaseUrl).href;
-      const typesUrl = new URL("v0/ticket-types", api.browserApiBaseUrl).href;
-      const ticketsUrl = new URL("v0/tickets", api.browserApiBaseUrl).href;
-      const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
+      const { api, page, data, web } = taskmigo;
 
-      const fixture = await test.step("Given a Ticket pinned to a Template with a bounded required Field", async () => {
-        await taskmigo.signIn();
-        const registered = await api.request.post(fieldsUrl, {
-          headers,
-          data: { key, labels: { en: "Historical score" }, dataType: "NUMBER" },
+      const original =
+        await test.step("Given a Ticket pinned to a Template with a bounded required Field", async () => {
+          await taskmigo.signIn();
+          const { fields, type, tickets } = await data.create(riskAssessment);
+
+          return { field: fields.risk, type, template: type.currentTemplate, ...tickets.warehouse };
         });
-        expect(registered.status()).toBe(201);
-        const { data: field } = await registered.json();
-        const fields = [{ fieldId: field.id, required: true, constraints: { minimum: 0, maximum: 10 } }];
-        const createdType = await api.request.post(typesUrl, { headers, data: { key, name: key, fields } });
-        expect(createdType.status()).toBe(201);
-        const { data: type } = await createdType.json();
-        const template = type.currentTemplate;
-        const payload = {
-          ticketTypeId: type.id,
-          expectedTemplateVersionId: template.id,
-          title,
-          status: "Open",
-          customFields: { [key]: 0 },
-        };
-        const created = await api.request.post(ticketsUrl, { headers, data: payload });
-        expect(created.status()).toBe(201);
-        const { data: ticket } = await created.json();
-        return { field, fields, type, template, payload, id: ticket.id };
-      });
 
-      const templatesUrl = typesUrl + "/" + fixture.type.id + "/templates";
-      const ticketUrl = ticketsUrl + "/" + fixture.id;
+      const { title } = original;
+      const { key } = original.field;
+      const templates = `ticket-types/${original.type.id}/templates`;
+      const readTicket = (id = original.id) => api.get<TicketDetail>(`tickets/${id}`);
 
       await test.step("When the registered Field is archived", async () => {
-        const archived = await api.request.patch(fieldsUrl + "/" + fixture.field.id, {
-          headers,
-          data: { status: "ARCHIVED" },
-        });
-        expect(archived.status()).toBe(200);
-        expect((await archived.json()).data.status).toBe("ARCHIVED");
+        const archived = await api.patch<TicketField>(`ticket-fields/${original.field.id}`, { status: "ARCHIVED" });
+        expect(archived.status).toBe("ARCHIVED");
       });
 
       await test.step("Then the active historical Template still allows creation", async () => {
-        const created = await api.request.post(ticketsUrl, {
-          headers,
-          data: { ...fixture.payload, title: title + " after archive" },
+        const { id } = await api.post<Created>("tickets", {
+          ticketTypeId: original.type.id,
+          expectedTemplateVersionId: original.template.id,
+          title: "Assess the office",
+          status: "Open",
+          customFields: { [key]: 0 },
         });
-        expect(created.status()).toBe(201);
-        const { data } = await created.json();
-        const read = await api.request.get(ticketsUrl + "/" + data.id);
-        expect(read.status()).toBe(200);
-        expect((await read.json()).data.ticket).toMatchObject({
-          templateVersionId: fixture.template.id,
+        const { ticket } = await readTicket(id);
+        expect(ticket).toMatchObject({
+          templateVersionId: original.template.id,
           customFields: { [key]: 0 },
         });
       });
 
       const rejected = await test.step("When activation attempts to reuse the archived Field", async () =>
-        api.request.post(templatesUrl, {
-          headers,
-          data: { expectedTemplateVersionId: fixture.template.id, fields: fixture.fields },
+        api.send("POST", templates, {
+          data: {
+            expectedTemplateVersionId: original.template.id,
+            fields: [{ fieldId: original.field.id, required: true, constraints: { minimum: 0, maximum: 10 } }],
+          },
         }));
 
       await test.step("Then no new Template is activated", async () => {
-        expect(rejected.status()).toBe(409);
-        expect(await rejected.json()).toMatchObject({
-          success: false,
-          statusCode: 409,
-          error: { code: "DOMAIN_CONFLICT" },
-          data: null,
-        });
-        const history = await api.request.get(templatesUrl);
-        expect(history.status()).toBe(200);
-        expect((await history.json()).data).toEqual([fixture.template]);
+        expect(rejected).toMatchObject(refusal(409, "DOMAIN_CONFLICT"));
+        expect(await api.get(templates)).toEqual([original.template]);
       });
 
       const replacement =
-        await test.step("When the manager activates a Template without the archived Field", async () => {
-          const response = await api.request.post(templatesUrl, {
-            headers,
-            data: { expectedTemplateVersionId: fixture.template.id, fields: [] },
-          });
-          expect(response.status()).toBe(201);
-          return (await response.json()).data;
-        });
+        await test.step("When the manager activates a Template without the archived Field", async () =>
+          api.post<TicketTemplate>(templates, { expectedTemplateVersionId: original.template.id, fields: [] }));
 
       await test.step("Then new Tickets use version two and the historical Ticket retains its Field", async () => {
         expect(replacement).toMatchObject({ version: 2, status: "ACTIVE", fields: [] });
-        const created = await api.request.post(ticketsUrl, {
-          headers,
-          data: {
-            ticketTypeId: fixture.type.id,
-            expectedTemplateVersionId: replacement.id,
-            title: title + " version two",
-            status: "Open",
-          },
+        const { id } = await api.post<Created>("tickets", {
+          ticketTypeId: original.type.id,
+          expectedTemplateVersionId: replacement.id,
+          title: "Assess the garage",
+          status: "Open",
         });
-        expect(created.status()).toBe(201);
-        const readNew = await api.request.get(ticketsUrl + "/" + (await created.json()).data.id);
-        expect(readNew.status()).toBe(200);
-        expect((await readNew.json()).data.ticket).toMatchObject({
+        const created = await readTicket(id);
+        expect(created.ticket).toMatchObject({
           templateVersionId: replacement.id,
           customFields: {},
         });
-        const readOld = await api.request.get(ticketUrl);
-        expect(readOld.status()).toBe(200);
-        const { data } = await readOld.json();
-        expect(data.ticket).toMatchObject({ templateVersionId: fixture.template.id, customFields: { [key]: 0 } });
-        expect(data.template).toMatchObject({
-          id: fixture.template.id,
-          status: "SUPERSEDED",
-          fields: fixture.template.fields,
+        const historical = await readTicket();
+        expect(historical.ticket).toMatchObject({
+          templateVersionId: original.template.id,
+          customFields: { [key]: 0 },
         });
-        await page.goto("/work/tickets/" + fixture.id);
-        await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-        await expect(page.getByText("Historical score", { exact: true })).toBeVisible();
+        expect(historical.template).toMatchObject({
+          id: original.template.id,
+          status: "SUPERSEDED",
+          fields: original.template.fields,
+        });
+        await web.ticket.open(original.id);
+        await expect(web.ticket.heading(title)).toBeVisible();
+        await expect(page.getByText("Risk score", { exact: true })).toBeVisible();
       });
 
       const invalid = await test.step("When a historical edit violates its original constraints", async () =>
-        api.request.patch(ticketUrl, {
-          headers,
+        api.send("PATCH", `tickets/${original.id}`, {
           data: { title: "Must not persist", customFields: { [key]: 11 } },
         }));
 
       await test.step("Then the original rules still reject the edit without altering the Ticket", async () => {
-        expect(invalid.status()).toBe(400);
-        expect(await invalid.json()).toMatchObject({ error: { code: "INVALID_REQUEST" }, data: null });
-        const read = await api.request.get(ticketUrl);
-        expect(read.status()).toBe(200);
-        expect((await read.json()).data.ticket).toMatchObject({
+        expect(invalid).toMatchObject(refusal(400, "INVALID_REQUEST"));
+        const { ticket } = await readTicket();
+        expect(ticket).toMatchObject({
           title,
-          templateVersionId: fixture.template.id,
+          templateVersionId: original.template.id,
           customFields: { [key]: 0 },
         });
       });
 
       await test.step("When the editor changes the historical Field to an allowed value", async () => {
-        await page.getByRole("button", { name: "Edit ticket" }).click();
-        const score = page.getByLabel("Historical score", { exact: true });
+        await web.ticket.edit.click();
+        const score = page.getByLabel("Risk score", { exact: true });
         await expect(score).toHaveValue("0");
         await expect(score).toHaveAttribute("max", "10");
         await score.fill("10");
-        await page.getByRole("button", { name: "Save changes" }).click();
+        await web.ticket.save.click();
       });
 
       await test.step("Then the saved value changes but the original Template remains pinned", async () => {
-        await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-        const read = await api.request.get(ticketUrl);
-        expect(read.status()).toBe(200);
-        expect((await read.json()).data.ticket).toMatchObject({
-          templateVersionId: fixture.template.id,
+        await expect(web.ticket.heading(title)).toBeVisible();
+        const { ticket } = await readTicket();
+        expect(ticket).toMatchObject({
+          templateVersionId: original.template.id,
           customFields: { [key]: 10 },
         });
       });

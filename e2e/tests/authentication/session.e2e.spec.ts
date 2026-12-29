@@ -20,19 +20,21 @@ test.describe("Browser session", () => {
     "signing out in one tab prevents protected registry requests in another tab",
     { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0013:SN_O2vLn" }] },
     async ({ taskmigo }) => {
-      const other = await taskmigo.context.newPage();
-      const fieldsUrl = new URL("v0/ticket-fields", taskmigo.api.browserApiBaseUrl).href;
+      const { page: other } = await taskmigo.openTab();
+      const readRegistry = () =>
+        other.evaluate(
+          async (url) => (await fetch(url, { cache: "no-store" })).status,
+          taskmigo.api.url("ticket-fields"),
+        );
 
       try {
         await test.step("Given two tabs sharing an authenticated browser session", async () => {
           await taskmigo.web.signIn();
-          await other.goto(new URL("/work/ticket-fields", fieldsUrl).href);
+          await other.goto("/work/ticket-fields");
           await expect(other.getByRole("heading", { name: "Ticket fields", exact: true })).toBeVisible();
-          const status = await other.evaluate(
-            async (url) => (await fetch(url, { cache: "no-store" })).status,
-            fieldsUrl,
-          );
-          expect(status).toBe(200);
+          // A page read that is answered after the sign-out sends the tab to sign in, so let the page finish loading.
+          await other.waitForLoadState("networkidle");
+          expect(await readRegistry()).toBe(200);
         });
 
         await test.step("When the user signs out in the first tab", async () => {
@@ -40,11 +42,7 @@ test.describe("Browser session", () => {
         });
 
         await test.step("Then the second tab cannot read the protected registry", async () => {
-          const status = await other.evaluate(
-            async (url) => (await fetch(url, { cache: "no-store" })).status,
-            fieldsUrl,
-          );
-          expect(status).toBe(401);
+          expect(await readRegistry()).toBe(401);
         });
       } finally {
         await other.close();

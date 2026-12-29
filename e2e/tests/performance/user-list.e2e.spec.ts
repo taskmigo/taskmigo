@@ -1,11 +1,18 @@
-import { randomUUID } from "node:crypto";
-
-import { expect, test } from "#/sdk";
+import { accepted, defineFixture, expect, test } from "#/sdk";
 
 const MAXIMUM_PAGE_SIZE = 100;
 const SAMPLE_COUNT = 7;
 const MAXIMUM_PAGE_SLOWDOWN_FACTOR = 10;
 const MAXIMUM_PAGE_FIXED_OVERHEAD_MS = 20;
+
+const listedUsers = defineFixture({
+  users: Object.fromEntries(
+    Array.from({ length: MAXIMUM_PAGE_SIZE + 2 }, (_, index) => [
+      "listed" + index,
+      { firstName: "Listed", lastName: "User " + index },
+    ]),
+  ),
+});
 
 const median = (values: number[]): number => {
   const sorted = [...values].sort((left, right) => left - right);
@@ -15,34 +22,30 @@ const median = (values: number[]): number => {
 test.describe("User list performance", () => {
   // Other scenarios would distort the measurement.
   test("keeps maximum-page server execution time bounded", { lock: "-exclusive-" }, async ({ taskmigo }, testInfo) => {
-    test.slow();
+    const { api, data } = taskmigo;
+    const measure = async (pageSize: number) => {
+      const answer = await api.send("GET", "users", { params: { pageSize } });
+      accepted(answer);
+      const { duration } = answer.body.meta.execution;
+      expect(duration).toEqual(expect.any(Number));
+
+      return duration;
+    };
     await taskmigo.signIn();
 
-    await taskmigo.api.v0.users.extensions.createMany(
-      Array.from({ length: MAXIMUM_PAGE_SIZE + 2 }, (_, index) => {
-        const suffix = `${index}-${randomUUID()}`;
-        return {
-          username: `e2e-user-${suffix}`,
-          emails: [`e2e-user-${suffix}@example.com`],
-          firstName: "E2E",
-          lastName: "User",
-        };
-      }),
-    );
+    await test.step(`Load ${MAXIMUM_PAGE_SIZE + 2} users`, async () => data.load(listedUsers));
 
     await test.step("Warm up request shapes", async () => {
-      await taskmigo.api.v0.users.list({ pageSize: 1 });
-      await taskmigo.api.v0.users.list({ pageSize: MAXIMUM_PAGE_SIZE });
+      await measure(1);
+      await measure(MAXIMUM_PAGE_SIZE);
     });
 
     const singleItemDurations: number[] = [];
     const maximumPageDurations: number[] = [];
     await test.step("Collect server execution samples", async () => {
       for (let sample = 0; sample < SAMPLE_COUNT; sample += 1) {
-        singleItemDurations.push((await taskmigo.api.v0.users.list({ pageSize: 1 })).meta.execution.duration);
-        maximumPageDurations.push(
-          (await taskmigo.api.v0.users.list({ pageSize: MAXIMUM_PAGE_SIZE })).meta.execution.duration,
-        );
+        singleItemDurations.push(await measure(1));
+        maximumPageDurations.push(await measure(MAXIMUM_PAGE_SIZE));
       }
     });
 

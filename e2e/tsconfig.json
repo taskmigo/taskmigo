@@ -5,6 +5,7 @@
     "moduleResolution": "NodeNext",
     "strict": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "noUncheckedIndexedAccess": true,
     "types": ["node"],
     "lib": [
@@ -21,5 +22,12 @@
     "noPropertyAccessFromIndexSignature": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["playwright.config.ts", "playwright.visual.config.ts", "sdk/**/*.ts", "tests/**/*.ts", "visual/**/*.ts"]
+  "include": [
+    "playwright.config.ts",
+    "playwright.visual.config.ts",
+    "fixtures/**/*.ts",
+    "sdk/**/*.ts",
+    "tests/**/*.ts",
+    "visual/**/*.ts"
+  ]
 }

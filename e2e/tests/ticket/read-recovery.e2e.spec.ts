@@ -1,35 +1,10 @@
 import { expect, test, type Taskmigo } from "#/sdk";
+import { repairs, tasks } from "#/fixtures/tickets.ts";
 
-async function createTickets(taskmigo: Taskmigo) {
-  const { api } = taskmigo;
-  const key = "read_" + crypto.randomUUID().replaceAll("-", "_");
-  const first = key + "_first";
-  const second = key + "_second";
-  const ticketsUrl = new URL("v0/tickets", api.browserApiBaseUrl).href;
-  const typesUrl = new URL("v0/ticket-types", api.browserApiBaseUrl).href;
-  const headers = { Origin: new URL(api.browserApiBaseUrl).origin, "Content-Type": "application/json" };
-
+async function loadTicket(taskmigo: Taskmigo) {
   await taskmigo.signIn();
-  const createdType = await api.request.post(typesUrl, { headers, data: { key, name: key, fields: [] } });
-  expect(createdType.status()).toBe(201);
-  const { data: type } = await createdType.json();
 
-  const ids: string[] = [];
-  for (const title of [first, second]) {
-    const created = await api.request.post(ticketsUrl, {
-      headers,
-      data: {
-        ticketTypeId: type.id,
-        expectedTemplateVersionId: type.currentTemplate.id,
-        title,
-        status: "Open",
-      },
-    });
-    expect(created.status()).toBe(201);
-    ids.push((await created.json()).data.id);
-  }
-
-  return { first, second, ticketsUrl, firstId: ids[0] };
+  return (await taskmigo.data.load(repairs)).tickets.projector;
 }
 
 test.describe("Read recovery", () => {
@@ -42,64 +17,65 @@ test.describe("Read recovery", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page, context } = taskmigo;
-      const fixture = await test.step("Given two Tickets with distinct searchable titles", async () => {
-        const fixture = await createTickets(taskmigo);
-        await page.goto("/work/tickets");
-        await expect(page.getByRole("link", { name: fixture.first, exact: true })).toBeVisible();
-        await expect(page.getByRole("link", { name: fixture.second, exact: true })).toBeVisible();
-        return fixture;
+      const { page, context, api, web } = taskmigo;
+      const { tickets } = web;
+      const { first, second } = await test.step("Given two Tickets with distinct searchable titles", async () => {
+        await taskmigo.signIn();
+        // The list starts with the Tickets that changed last, so these have to be new.
+        const { laptop, keyboard } = (await taskmigo.data.create(tasks)).tickets;
+        await tickets.open();
+        await expect(page.getByRole("link", { name: laptop.title, exact: true })).toBeVisible();
+        await expect(page.getByRole("link", { name: keyboard.title, exact: true })).toBeVisible();
+
+        return { first: laptop.title, second: keyboard.title };
       });
 
       const { promise: held, resolve: release } = Promise.withResolvers<void>();
       let captured = false;
       const match = (url: URL) =>
-        url.origin + url.pathname === fixture.ticketsUrl &&
-        url.searchParams.get("filterBy") === `contains(object.title, "${fixture.first}")`;
+        url.origin + url.pathname === api.url("tickets") &&
+        url.searchParams.get("filterBy") === `contains(object.title, "${first}")`;
 
       try {
         await test.step("When the first filter response is held after Apply", async () => {
           await context.route(match, async (route) => {
             const response = await route.fetch({ maxRetries: 0 });
             expect(response.status()).toBe(200);
-            expect((await response.json()).data).toEqual([expect.objectContaining({ title: fixture.first })]);
+            expect((await response.json()).data).toEqual([expect.objectContaining({ title: first })]);
             captured = true;
             await held;
             await route.fulfill({ response });
           });
 
-          await page.getByRole("button", { name: "Filter", exact: true }).click();
-          await page.getByLabel("Search by title").fill(fixture.first);
-          await page.getByRole("button", { name: "Apply filters" }).click();
+          await tickets.search(first);
           await expect.poll(() => captured).toBe(true);
         });
 
         await test.step("Then the pending filter preserves the previous results and prevents another submission", async () => {
-          await expect(page.getByLabel("Search by title")).toBeDisabled();
-          await expect(page.getByRole("button", { name: "Apply filters" })).toBeDisabled();
-          await expect(page.getByRole("link", { name: fixture.first, exact: true })).toBeVisible();
-          await expect(page.getByRole("link", { name: fixture.second, exact: true })).toBeVisible();
+          await expect(tickets.searchText).toBeDisabled();
+          await expect(tickets.applyFilters).toBeDisabled();
+          await expect(page.getByRole("link", { name: first, exact: true })).toBeVisible();
+          await expect(page.getByRole("link", { name: second, exact: true })).toBeVisible();
         });
 
         await test.step("When the first read completes and the user applies the second filter", async () => {
           release();
           await context.unrouteAll({ behavior: "wait" });
-          await expect(page.getByRole("link", { name: fixture.first, exact: true })).toBeVisible();
-          await expect(page.getByRole("link", { name: fixture.second, exact: true })).toHaveCount(0);
+          await expect(page.getByRole("link", { name: first, exact: true })).toBeVisible();
+          await expect(page.getByRole("link", { name: second, exact: true })).toHaveCount(0);
           await page.getByRole("button", { name: "Filter (1)", exact: true }).click();
-          await expect(page.getByLabel("Search by title")).toHaveValue(fixture.first);
-          await page.getByLabel("Search by title").fill(fixture.second);
-          await page.getByRole("button", { name: "Apply filters" }).click();
+          await expect(tickets.searchText).toHaveValue(first);
+          await tickets.searchText.fill(second);
+          await tickets.applyFilters.click();
         });
 
         await test.step("Then only the latest applied filter determines the results", async () => {
-          await expect(page.getByRole("link", { name: fixture.second, exact: true })).toBeVisible();
-          await expect(page.getByRole("link", { name: fixture.first, exact: true })).toHaveCount(0);
+          await expect(page.getByRole("link", { name: second, exact: true })).toBeVisible();
+          await expect(page.getByRole("link", { name: first, exact: true })).toHaveCount(0);
           await expect(page.getByText("Unable to load tickets", { exact: true })).toHaveCount(0);
           await expect(page.getByText("Showing 1–1 of 1 tickets", { exact: true })).toBeVisible();
           await page.getByRole("button", { name: "Filter (1)", exact: true }).click();
-          await expect(page.getByLabel("Search by title")).toHaveValue(fixture.second);
+          await expect(tickets.searchText).toHaveValue(second);
           await page.getByRole("button", { name: "Cancel", exact: true }).click();
         });
       } finally {
@@ -118,12 +94,12 @@ test.describe("Read recovery", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, context } = taskmigo;
-      const fixture = await test.step("Given an authenticated user and a persisted Ticket", async () =>
-        createTickets(taskmigo));
-      const detailUrl = fixture.ticketsUrl + "/" + fixture.firstId;
+      const { page, context, api } = taskmigo;
+      const { ticket } = taskmigo.web;
+      const { id, title } = await test.step("Given an authenticated user and a persisted Ticket", async () =>
+        loadTicket(taskmigo));
+      const detailUrl = api.url(`tickets/${id}`);
       const { promise: held, resolve: release } = Promise.withResolvers<void>();
-      const breadcrumb = page.getByRole("navigation", { name: "breadcrumb" });
       let captured = false;
 
       try {
@@ -135,14 +111,14 @@ test.describe("Read recovery", () => {
             await route.fulfill({ response });
           });
 
-          await page.goto("/work/tickets/" + fixture.firstId);
+          await ticket.open(id);
           await expect.poll(() => captured).toBe(true);
         });
 
         await test.step("Then the breadcrumb shows a skeleton and the page announces loading", async () => {
-          await expect(breadcrumb.locator('[data-slot="skeleton"]')).toBeVisible();
+          await expect(ticket.breadcrumb.locator('[data-slot="skeleton"]')).toBeVisible();
           await expect(page.getByRole("status").filter({ hasText: "Loading ticket" })).toBeVisible();
-          await expect(breadcrumb).not.toContainText(fixture.first);
+          await expect(ticket.breadcrumb).not.toContainText(title);
         });
 
         await test.step("When the Ticket detail response completes", async () => {
@@ -150,8 +126,8 @@ test.describe("Read recovery", () => {
         });
 
         await test.step("Then the breadcrumb shows the saved title instead of the skeleton", async () => {
-          await expect(breadcrumb).toContainText(fixture.first);
-          await expect(breadcrumb.locator('[data-slot="skeleton"]')).toHaveCount(0);
+          await expect(ticket.breadcrumb).toContainText(title);
+          await expect(ticket.breadcrumb.locator('[data-slot="skeleton"]')).toHaveCount(0);
         });
       } finally {
         release();
@@ -169,12 +145,12 @@ test.describe("Read recovery", () => {
       ],
     },
     async ({ taskmigo }) => {
-      test.setTimeout(90_000);
-      const { page, context } = taskmigo;
-      const fixture = await test.step("Given an authenticated user and a persisted Ticket", async () =>
-        createTickets(taskmigo));
+      const { page, context, api } = taskmigo;
+      const { ticket } = taskmigo.web;
+      const { id, title } = await test.step("Given an authenticated user and a persisted Ticket", async () =>
+        loadTicket(taskmigo));
 
-      const detailUrl = fixture.ticketsUrl + "/" + fixture.firstId;
+      const detailUrl = api.url(`tickets/${id}`);
       let failures = 0;
       await test.step("When the Ticket detail request returns HTTP 503", async () => {
         await context.route(detailUrl, async (route) => {
@@ -182,7 +158,7 @@ test.describe("Read recovery", () => {
           await route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
         });
         try {
-          await page.goto("/work/tickets/" + fixture.firstId);
+          await ticket.open(id);
           await expect(page.getByText(/^Unable to load ticket\b/)).toBeVisible();
           await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeVisible();
         } finally {
@@ -192,12 +168,10 @@ test.describe("Read recovery", () => {
 
       await test.step("Then the failed read is not represented as a loaded Ticket", async () => {
         expect(failures).toBe(1);
-        await expect(page.getByRole("heading", { name: fixture.first, exact: true })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: "Edit ticket", exact: true })).toHaveCount(0);
-        await expect(page.getByRole("navigation", { name: "breadcrumb" })).not.toContainText(fixture.first);
-        await expect(
-          page.getByRole("navigation", { name: "breadcrumb" }).locator('[data-slot="skeleton"]'),
-        ).toHaveCount(0);
+        await expect(ticket.heading(title)).toHaveCount(0);
+        await expect(ticket.edit).toHaveCount(0);
+        await expect(ticket.breadcrumb).not.toContainText(title);
+        await expect(ticket.breadcrumb.locator('[data-slot="skeleton"]')).toHaveCount(0);
       });
 
       await test.step("When the user explicitly retries after service recovery", async () => {
@@ -205,11 +179,11 @@ test.describe("Read recovery", () => {
       });
 
       await test.step("Then the original Ticket is displayed in read-only mode", async () => {
-        await expect(page.getByRole("heading", { name: fixture.first, exact: true })).toBeVisible();
-        await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText(fixture.first);
-        await expect(page.getByRole("button", { name: "Edit ticket", exact: true })).toBeVisible();
+        await expect(ticket.heading(title)).toBeVisible();
+        await expect(ticket.breadcrumb).toContainText(title);
+        await expect(ticket.edit).toBeVisible();
         await expect(page.getByText(/^Unable to load ticket\b/)).toHaveCount(0);
-        await expect(page.getByLabel("Title", { exact: true })).toHaveCount(0);
+        await expect(ticket.title).toHaveCount(0);
       });
     },
   );
