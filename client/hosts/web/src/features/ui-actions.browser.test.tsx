@@ -1,9 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi, onTestFinished } from "vitest";
 import { page, userEvent, type Locator } from "vitest/browser";
 import { AclLogDetail } from "#/features/authorization/log/AclLogDetail.tsx";
 import { AccessRuleList } from "#/features/authorization/AccessRuleList.tsx";
@@ -72,6 +72,7 @@ vi.mock("next/navigation", () => ({
 
 afterEach(() => {
   cleanup();
+  focusManager.setFocused(undefined);
   server.answers.clear();
   server.calls.length = 0;
 });
@@ -455,6 +456,26 @@ test(
     await expect.element(shownText("Engineering")).toBeVisible();
     await expect.element(link("Add group")).not.toBeInTheDocument();
     await expect.element(page.getByRole("checkbox")).not.toBeInTheDocument();
+    cleanup();
+
+    // The page of a Group is one component for both places, and each place has its own parts.
+    for (const place of ["groups", "organization-groups"] as const) {
+      const other = place === "groups" ? "organization-groups" : "groups";
+      const detail = <AccessResourceDetail kind="groups" id="engineering" />;
+
+      show({ content: place === "groups" ? detail : inOrganization(detail), answers: { "groups.get": ok(resource) } }, [
+        `${place}.page`,
+        `${other}.detail.details`,
+        `${other}.detail.access`,
+        `${other}.actions.edit`,
+      ]);
+
+      await expect.element(heading("Engineering")).toBeVisible();
+      await expect.element(heading("Details")).not.toBeInTheDocument();
+      await expect.element(heading("Access")).not.toBeInTheDocument();
+      await expect.element(link("Edit")).not.toBeInTheDocument();
+      cleanup();
+    }
   },
 );
 
@@ -496,8 +517,21 @@ test(
 
     await expect.element(heading("Engineering")).toBeVisible();
     await expect.element(link("Edit")).not.toBeInTheDocument();
+    cleanup();
+
+    const access = screens.find((candidate) => candidate.name === "access of a person")!;
+    show({ content: inOrganization(<PersonAccess id="ada" userId="ada" />), answers: access.answers }, [
+      ...access.parts,
+      "organization-people.actions.edit",
+    ]);
+
+    await expect.element(heading("Access of Ada Lovelace")).toBeVisible();
+    await expect.element(button("Save changes")).not.toBeInTheDocument();
   },
 );
+
+const columnHeaders = () => [...document.querySelectorAll("th")].map((header) => header.textContent);
+const checkboxCount = () => document.querySelectorAll("[role=checkbox]").length;
 
 describe("sections and fields", { meta: { requirement: ["AUTHORIZATION-UI-0007"] } }, () => {
   const sections: { screen: string; part: UIResourceId; content: () => Locator }[] = [
@@ -572,6 +606,53 @@ describe("sections and fields", { meta: { requirement: ["AUTHORIZATION-UI-0007"]
 
       show(screen, [page, ...names, part]);
       await expect.element(content()).toBeInTheDocument();
+    },
+  );
+
+  const deletable = screens.filter(({ actions }) =>
+    Object.keys(actions).some((part) => part.endsWith(".actions.delete")),
+  );
+
+  test.each(deletable)(
+    "$name keeps no empty selection column without its delete action",
+    { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
+    async (screen) => {
+      const remove = Object.keys(screen.actions).find((part) => part.endsWith(".actions.delete")) as UIResourceId;
+      // A narrow window shows cards in place of the table.
+      const { innerWidth, innerHeight } = globalThis;
+      await page.viewport(1280, 800);
+      onTestFinished(() => page.viewport(innerWidth, innerHeight));
+
+      show(screen, [...screen.parts, remove]);
+      await expect.element(screen.ready()).toBeVisible();
+      await expect.poll(checkboxCount).toBeGreaterThan(0);
+      const offered = columnHeaders();
+      cleanup();
+
+      show(screen, screen.parts);
+      await expect.element(screen.ready()).toBeVisible();
+      expect(checkboxCount()).toBe(0);
+      expect(columnHeaders()).toEqual(offered.slice(1));
+      expect(columnHeaders()).not.toContain("");
+    },
+  );
+
+  test(
+    "a tab that becomes hidden gives way to the other one",
+    { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
+    async () => {
+      const screen = screens.find((candidate) => candidate.name === "ticket type detail")!;
+      show(screen, screen.parts);
+      const tab = (name: string) => page.getByRole("tab", { name });
+      await expect.element(tab("General")).toHaveAttribute("aria-selected", "true");
+
+      server.allowed = screen.parts.filter((part) => part !== "ticket-types.detail.general");
+      focusManager.setFocused(false);
+      focusManager.setFocused(true);
+
+      await expect.element(tab("General")).not.toBeInTheDocument();
+      await expect.element(tab("Templates")).toHaveAttribute("aria-selected", "true");
+      await expect.element(page.getByRole("tabpanel")).toBeVisible();
     },
   );
 

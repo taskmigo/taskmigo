@@ -198,8 +198,37 @@ test(
 );
 
 test(
+  "a group of settings with no page to show leaves no heading",
+  {
+    meta: {
+      requirement: ["AUTHORIZATION-UI-0007", "WORKSPACE-UI-0002"],
+      testcase: ["ACCESS-TC-0205:u-QstR4s", "WORKSPACE-TC-0047:VlxH1S-p"],
+    },
+  },
+  async () => {
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(pagesOf(organizationId).filter((id) => id === "configuration.page")),
+    );
+
+    renderShell(<WorkspaceSettings />);
+
+    await expect.element(page.getByRole("link", { name: /^Configuration/ })).toBeVisible();
+    expect(document.querySelectorAll("main h2")).toHaveLength(1);
+    expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual([
+      "/system/configuration",
+    ]);
+    expect(sidebarLinks()).toEqual(["Overview", "Settings"]);
+  },
+);
+
+test(
   "the overview offers only the pages that are shown",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0207:U-6CUX0c"] } },
+  {
+    meta: {
+      requirement: ["AUTHORIZATION-BR-0039", "WORKSPACE-UI-0002"],
+      testcase: ["ACCESS-TC-0207:U-6CUX0c", "WORKSPACE-TC-0047:VlxH1S-p"],
+    },
+  },
   async () => {
     sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
       decisions(pagesOf(organizationId).filter((id) => id === "groups.page")),
