@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -42,32 +42,8 @@ test("browserless native comparison preserves failures, attachments and baseline
       if (baseline) writeFileSync(join(baselines, "screens", name), baseline);
       if (candidate) writeFileSync(join(candidates, "screens", name), candidate);
     }
-    const reportPath = join(root, "report.json");
-    const result = spawnSync(
-      process.execPath,
-      [
-        fileURLToPath(new URL("../../node_modules/@playwright/test/cli.js", import.meta.url)),
-        "test",
-        "--config",
-        fileURLToPath(new URL("./playwright.config.mjs", import.meta.url)),
-        "--update-snapshots=none",
-        "--reporter=json",
-      ],
-      {
-        env: {
-          ...process.env,
-          VISUAL_COMPARISON_BASELINES: baselines,
-          VISUAL_COMPARISON_CANDIDATES: candidates,
-          VISUAL_COMPARISON_OUTPUT: join(root, "results"),
-          PLAYWRIGHT_JSON_OUTPUT_FILE: reportPath,
-        },
-        encoding: "utf8",
-        timeout: 60_000,
-      },
-    );
-    assert.equal(result.status, 1, result.error?.message ?? result.stderr ?? result.stdout);
-    const report = JSON.parse(readFileSync(reportPath, "utf8"));
-    const specs = report.suites.flatMap((suite) => suite.specs);
+    const { output, status, specs } = runComparison(root, "comparison", baselines, candidates);
+    assert.equal(status, 1);
     assert.equal(specs.length, cases.length + 1);
     for (const [name, baseline] of cases) {
       const spec = specs.find((entry) => entry.title === `screens/${name}`);
@@ -98,7 +74,7 @@ test("browserless native comparison preserves failures, attachments and baseline
   }
 });
 
-function runComparison(root, name, baselines, candidates, { browser = false, unstable = false, update = "none" } = {}) {
+function runComparison(root, name, baselines, candidates) {
   const output = join(root, name);
   mkdirSync(output, { recursive: true });
   const reportPath = join(output, "report.json");
@@ -108,8 +84,8 @@ function runComparison(root, name, baselines, candidates, { browser = false, uns
       fileURLToPath(new URL("../../node_modules/@playwright/test/cli.js", import.meta.url)),
       "test",
       "--config",
-      fileURLToPath(new URL(browser ? "../parity/playwright.config.mjs" : "./playwright.config.mjs", import.meta.url)),
-      `--update-snapshots=${update}`,
+      fileURLToPath(new URL("./playwright.config.mjs", import.meta.url)),
+      "--update-snapshots=none",
       "--reporter=json",
     ],
     {
@@ -118,7 +94,6 @@ function runComparison(root, name, baselines, candidates, { browser = false, uns
         VISUAL_COMPARISON_BASELINES: baselines,
         VISUAL_COMPARISON_CANDIDATES: candidates,
         VISUAL_COMPARISON_OUTPUT: join(output, "test-results"),
-        VISUAL_PARITY_UNSTABLE: unstable ? "1" : "0",
         PLAYWRIGHT_JSON_OUTPUT_FILE: reportPath,
       },
       encoding: "utf8",
@@ -166,77 +141,35 @@ test("comparison requires a nonempty candidate inventory and accepts complete ma
   }
 });
 
-test("native browser and browserless verification agree on stable synthetic failures", async () => {
-  const root = mkdtempSync(join(tmpdir(), "taskmigo-visual-parity-"));
+test("the review report reads the results of a real comparison", async () => {
+  const root = mkdtempSync(join(tmpdir(), "taskmigo-visual-report-"));
   try {
-    const candidates = join(root, "candidates");
     const baselines = join(root, "baselines");
-    const capture = runComparison(root, "capture", candidates, candidates, { browser: true, update: "all" });
-    assert.equal(capture.status, 0);
-    cpSync(candidates, baselines, { recursive: true });
-    const prefix = "screens/parity/desktop-light-";
-    const pixelPath = join(baselines, prefix + "pixel.webp");
-    const dimensionsPath = join(baselines, prefix + "dimensions.webp");
-    const missingPath = join(baselines, prefix + "missing.webp");
-    const pixel = await sharp(readFileSync(pixelPath)).ensureAlpha().raw().toBuffer();
-    pixel.fill(0, 0, 3);
-    const changed = await sharp(pixel, { raw: { width: 64, height: 64, channels: 4 } })
-      .webp({ lossless: true })
-      .toBuffer();
-    writeFileSync(pixelPath, changed);
-    const resized = await sharp(readFileSync(dimensionsPath))
-      .resize(63, 64, { fit: "fill" })
-      .webp({ lossless: true })
-      .toBuffer();
-    writeFileSync(dimensionsPath, resized);
-    rmSync(missingPath);
-
-    const native = runComparison(root, "native", baselines, candidates, { browser: true });
-    const offline = runComparison(root, "offline", baselines, candidates);
-    assert.equal(native.status, 1);
-    assert.equal(offline.status, 1);
-    for (const name of ["match", "pixel", "dimensions", "missing"]) {
-      const key = prefix + name + ".webp";
-      const status = name === "match" ? "passed" : "failed";
-      for (const run of [native, offline]) {
-        const outcome = assertOutcome(run, key, status);
-        if (["pixel", "dimensions"].includes(name)) {
-          for (const suffix of ["-expected", "-actual", "-diff"]) {
-            assert(outcome.attachments.some((attachment) => attachment.name.includes(suffix)));
-          }
-        }
-      }
+    const candidates = join(root, "candidates");
+    const original = await image();
+    const cases = {
+      Unchanged: [original, original],
+      Changed: [original, await image(8, 8, true)],
+      New: [undefined, original],
+    };
+    for (const directory of [baselines, candidates]) mkdirSync(join(directory, "screens/login"), { recursive: true });
+    for (const [status, [baseline, candidate]] of Object.entries(cases)) {
+      const name = `screens/login/${status.toLowerCase()}.webp`;
+      if (baseline) writeFileSync(join(baselines, name), baseline);
+      writeFileSync(join(candidates, name), candidate);
     }
-    for (const run of [native, offline]) {
-      cpSync(candidates, join(run.output, "candidates"), { recursive: true });
-      const review = prepare(run.output, join(run.output, "review"), {
-        canonical: baselines,
-        planned: [],
-        capture: "success",
-        comparison: "failure",
-      });
-      const statuses = Object.fromEntries(review.inventory.map((row) => [row.key, row.status]));
-      assert.equal(statuses[prefix + "match"], "Unchanged");
-      assert.equal(statuses[prefix + "pixel"], "Changed");
-      assert.equal(statuses[prefix + "dimensions"], "Changed");
-      assert.equal(statuses[prefix + "missing"], "New");
-    }
-    const reproduction = runComparison(root, "reproduce", candidates, candidates, { browser: true });
-    assert.equal(reproduction.status, 0);
-    assert.deepEqual(readFileSync(pixelPath), changed);
-    assert.deepEqual(readFileSync(dimensionsPath), resized);
-    assert.equal(existsSync(missingPath), false);
-
-    const unstableDirectory = join(root, "unstable");
-    const unstable = runComparison(root, "unstable-run", unstableDirectory, unstableDirectory, {
-      browser: true,
-      unstable: true,
-      update: "all",
+    const { output } = runComparison(root, "comparison", baselines, candidates);
+    cpSync(candidates, join(output, "candidates"), { recursive: true });
+    const { inventory } = prepare(output, join(output, "review"), {
+      canonical: baselines,
+      planned: [],
+      capture: "success",
+      comparison: "failure",
     });
-    assert.equal(unstable.status, 1);
-    const outcome = assertOutcome(unstable, "unstable screenshot", "failed");
-    assert.match(JSON.stringify(outcome.errors), /stable screenshots/i);
-    assert.equal(existsSync(join(unstableDirectory, prefix + "unstable.webp")), false);
+    assert.deepEqual(
+      Object.fromEntries(inventory.map((row) => [row.key, row.status])),
+      Object.fromEntries(Object.keys(cases).map((status) => ["screens/login/" + status.toLowerCase(), status])),
+    );
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

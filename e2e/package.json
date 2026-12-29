@@ -21,11 +21,9 @@
     "visual:verify": "playwright test --config=playwright.visual.config.ts --update-snapshots=none",
     "visual:reproduce": "VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" VISUAL_OUTPUT_DIR=\"$PWD/visual-results/reproducibility\" playwright test --config=playwright.visual.config.ts --update-snapshots=none",
     "visual:compare": "playwright test --config=visual/comparison/playwright.config.mjs --update-snapshots=none",
-    "visual:parity:test": "node --test visual/comparison/compare.test.mjs",
-    "visual:parity:real": "node visual/parity/real-parity.mjs",
     "visual:colors": "node visual/adaptive-color.browser.mjs",
     "visual:check": "node visual/check-baselines.mjs",
-    "visual:check:test": "node --test visual/*.test.mjs visual/backend/api/*.test.mjs visual/backend/auth/*.test.mjs visual/profiling/profile-reporter.test.mjs",
+    "visual:check:test": "node --test visual/*.test.mjs visual/comparison/*.test.mjs visual/backend/api/*.test.mjs visual/backend/auth/*.test.mjs visual/profiling/profile-reporter.test.mjs",
     "mock:types": "orval --config orval.config.mjs"
   },
   "devDependencies": {

@@ -97,7 +97,7 @@ export function reproducedSelection(report, selection) {
   }
 }
 
-// Reuse the same selection and fallback orchestration in real parity verification.
+// Without a certain owner for each failed screenshot, every test runs again.
 export function reproduceChanged(capture, comparison, reproduce) {
   const selection = selectReproduction(capture, comparison);
   if (selection) {
