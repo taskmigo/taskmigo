@@ -64,7 +64,7 @@ class LocalSession {
   readonly #onError = () => this.close();
 
   readonly #onMessage = ({ data }: MessageEvent<unknown>) => {
-    if (!this.#initialized && ready.safeParse(data).success) {
+    if (!this.#initialized && ready.validate(data)) {
       rpcDebug?.event(this, "ready");
 
       this.#initialized = true;
@@ -74,7 +74,7 @@ class LocalSession {
       return;
     }
 
-    if (this.#initialized && consumed.safeParse(data).success) {
+    if (this.#initialized && consumed.validate(data)) {
       if (this.#unconsumed === 0) {
         this.close();
 

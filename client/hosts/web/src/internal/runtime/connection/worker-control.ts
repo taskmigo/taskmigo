@@ -30,5 +30,5 @@ export function isKernelAttached(value: unknown, id: number): value is KernelAtt
 
 export type WorkerControlMessage = z.output<typeof control> & { params: { debug?: TraceConfig | undefined } };
 export function isWorkerControlMessage(value: unknown): value is WorkerControlMessage {
-  return control.safeParse(value).success;
+  return control.validate(value);
 }

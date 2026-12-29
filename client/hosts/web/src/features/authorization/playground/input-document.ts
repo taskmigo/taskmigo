@@ -502,16 +502,14 @@ function keyCandidates(source: string, slot: Slot, context: CompletionContext): 
 
     const asksForPart = present.has("resource") || context.draft.scope === "ui";
 
-    return (
-      rootKeys
-        .filter((name) => !present.has(name))
-        // An input asks either for an API or for a part of the user interface.
-        .filter((name) => (asksForPart ? name === "user" || name === "resource" : name !== "resource"))
-        .filter((name) => (name !== "template" && name !== "object") || !operation || operation.attributes.length > 0)
-        .filter((name) => name !== "template" || !operation || isTicket(operation))
-        .filter((name) => name !== "body" || operation?.method !== "GET")
-        .map((name) => ({ label: name, detail: context.words.keys[name], insertText: `"${name}": ` }))
-    );
+    return rootKeys
+      .filter((name) => !present.has(name))
+      // An input asks either for an API or for a part of the user interface.
+      .filter((name) => (asksForPart ? name === "user" || name === "resource" : name !== "resource"))
+      .filter((name) => (name !== "template" && name !== "object") || !operation || operation.attributes.length > 0)
+      .filter((name) => name !== "template" || !operation || isTicket(operation))
+      .filter((name) => name !== "body" || operation?.method !== "GET")
+      .map((name) => ({ label: name, detail: context.words.keys[name], insertText: `"${name}": ` }));
   }
   if (slot.path.length === 2 && slot.path[0] === "user") {
     return userKeys

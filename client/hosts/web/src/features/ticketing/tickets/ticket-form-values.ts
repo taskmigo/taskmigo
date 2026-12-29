@@ -26,7 +26,7 @@ function fieldInputValue(value: unknown): string {
 export function enumOptions(field: TemplateField): EnumOption[] {
   const options = field.constraints?.["options"];
 
-  return Array.isArray(options) ? options.filter((option) => enumOption.safeParse(option).success) : [];
+  return Array.isArray(options) ? options.filter((option) => enumOption.validate(option)) : [];
 }
 
 export function allowsMultiple(field: TemplateField): boolean {
