@@ -21,6 +21,7 @@ description: Product and engineering knowledge for Taskmigo.
 
 ## Get started
 
+- [ACL matrix](user-guide/access-matrix.md): what a user with the installed Roles can do and see.
 - [Deploy Taskmigo](user-guide/deployment.md): choose a sandbox or production deployment, configure Redis and check the result.
 - [Engineering standards and setup](engineering/README.md) for versioning and language-specific guidance.
 - [Run Taskmigo locally on Windows (WSL2)](engineering/local-setup-wsl2.md): mise setup, then the Kind or development-mode stack.

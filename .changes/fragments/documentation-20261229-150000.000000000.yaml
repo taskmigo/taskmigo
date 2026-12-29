@@ -1,0 +1,4 @@
+---
+kind: documentation
+body: Add an ACL matrix that shows what a user with each installed Role can do and see, including which Role combinations remove access.
+time: 2026-12-29T15:00:00Z
