@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Min;
 /// Defaults preserve the v0 pagination contract when clients omit either parameter.
 public final class OffsetPageRequest {
 
+    // #752: the largest page whose row offset fits an int at the largest page size of 100.
     @Min(1)
     @Max(21474837)
     @Schema(

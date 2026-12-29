@@ -24,7 +24,7 @@ class OffsetPageRequestUnitTest {
     @Tag("requirement:QUERY-PAGINATION-BR-0001")
     @CsvSource({ "21474837,1", "21474837,20", "21474837,100", "1,100" })
     @DisplayName("should accept the highest page number at every page size")
-    void shouldAcceptHighestPageAtEverySize(int page, int pageSize) {
+    void shouldAcceptHighestPageWhenPageSizeVaries(int page, int pageSize) {
         // Arrange
         var request = request(page, pageSize);
 
@@ -42,7 +42,7 @@ class OffsetPageRequestUnitTest {
     @Tag("requirement:QUERY-PAGINATION-BR-0001")
     @CsvSource({ "21474838,1", "21474838,20", "21474838,100", "2147483647,20" })
     @DisplayName("[#752] should reject a page number above the highest supported page")
-    void shouldRejectPageAboveHighestSupportedPage(int page, int pageSize) {
+    void shouldRejectPageWhenAboveHighestSupported(int page, int pageSize) {
         // Arrange
         var request = request(page, pageSize);
 
@@ -63,8 +63,9 @@ class OffsetPageRequestUnitTest {
      */
     @ParameterizedTest
     @ValueSource(ints = { 0, -1 })
+    @Tag("requirement:QUERY-PAGINATION-BR-0001")
     @DisplayName("should keep reporting a page number below one on the page property")
-    void shouldKeepReportingPageBelowOne(int page) {
+    void shouldReportPagePropertyWhenBelowOne(int page) {
         // Arrange
         var request = request(page, 20);
 

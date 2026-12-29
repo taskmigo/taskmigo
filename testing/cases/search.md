@@ -42,6 +42,8 @@ Requirements: [search.md](../../docs/product/search.md). Cases for Ticket Fields
       `@QUERY-PAGINATION-BR-0001` `@integration` `@medium`
 - [ ] SEARCH-TC-0020: [#752] A page number that is text or too large to be read is refused, not answered as a server error, on any paginated list.\
       `@QUERY-PAGINATION-BR-0001` `@integration` `@medium`
+- [ ] SEARCH-TC-0021: [#752] Page 21474837 is answered and page 21474838 is refused as a validation error, at the default and the largest page size.\
+      `@QUERY-PAGINATION-BR-0001` `@integration` `@medium`
 
 ## Expression editor
 
