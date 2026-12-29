@@ -7,9 +7,7 @@
 /client/pnpm-lock.yaml @fengzjin
 /server/apps/web/src/main/java/io/taskmigo/web/security/LoginPageController.java @fengzjin
 /server/apps/web/src/main/java/io/taskmigo/web/security/ApiSecurityConfiguration.java @fengzjin
-/e2e/visual/ @fengzjin
-/e2e/playwright.visual.config.ts @fengzjin
-/e2e/package.json @fengzjin
+/visual/ @fengzjin
 /.github/workflows/kubernetes-integration.yaml @fengzjin
 /.github/workflows/ui-visual.yaml @fengzjin
 /.github/CODEOWNERS @fengzjin

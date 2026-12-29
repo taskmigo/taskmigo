@@ -69,13 +69,12 @@ jobs:
               path === "DESIGN.md" ||
               path === "client/AGENTS.md" ||
               path === "client/hosts/web/src/app/globals.css" ||
-              path === "e2e/playwright.visual.config.ts" ||
               path === ".github/workflows/ui-visual.yaml" ||
               [
                 "client/hosts/web/src/components/",
                 "docs/design/",
                 ".changes/fragments/",
-                "e2e/visual/",
+                "visual/",
               ].some((prefix) => path.startsWith(prefix));
             try {
               const current = await github.rest.pulls.get({

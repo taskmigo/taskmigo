@@ -44,12 +44,18 @@ jobs:
       - name: Install E2E dependencies
         run: pnpm --dir e2e install --frozen-lockfile
 
+      - name: Install visual test dependencies
+        run: pnpm --dir visual install --frozen-lockfile
+
       # Vitest lists browser tests by loading them in a browser.
       - name: Install Chromium
         run: pnpm --dir client exec playwright install --with-deps chromium
 
       - name: Generate E2E sources
-        run: pnpm --dir e2e run mock:types
+        run: pnpm --dir e2e run api:types
+
+      - name: Generate visual test sources
+        run: pnpm --dir visual run api:types
 
       # The web application's test classpath holds the built sign-in pages.
       - name: Build authorization UI

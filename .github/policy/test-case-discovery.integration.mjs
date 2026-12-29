@@ -38,7 +38,7 @@ const discoveries = {
   },
   Playwright() {
     const config = "reporting/traceability-fixture/playwright.config.ts";
-    const found = discoverPlaywright(root, "playwright-e2e", config);
+    const found = discoverPlaywright(root, "playwright-e2e", "e2e", { config });
     assert.equal(found.problem, undefined);
     return found.tests;
   },

@@ -26,6 +26,7 @@ updates:
       - /
       - /client
       - /e2e
+      - /visual
     versioning-strategy: increase
     commit-message:
       prefix: build

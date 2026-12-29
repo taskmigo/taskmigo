@@ -38,7 +38,6 @@ e2e/
       user-list.e2e.spec.ts
     resilience/
       session-renewal.e2e.spec.ts
-  visual/
 ```
 
 Use native Playwright selection rather than adding package scripts per capability, Feature or tag.
@@ -72,7 +71,7 @@ Each functional scenario belongs to one Feature folder and a named native `test.
 steps, including protocol and security checks. Use native `requirement` annotations (one active Product Specification ID
 per annotation) when verifying product intent; use an AC only when the scenario actually proves it. A scenario without a
 Product Specification mapping may verify an engineering contract; do not invent IDs or omit applicable product mappings.
-Native tags remain available for justified execution selection, not scenario classification; prefer file paths and scenario titles. Performance and visual tests retain their specialized conventions.
+Native tags remain available for justified execution selection, not scenario classification; prefer file paths and scenario titles. Performance tests retain their specialized conventions.
 
 | Native Playwright mechanism    | Responsibility                                                             |
 | ------------------------------ | -------------------------------------------------------------------------- |

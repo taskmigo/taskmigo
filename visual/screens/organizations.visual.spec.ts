@@ -1,0 +1,140 @@
+import { expectFitsViewport } from "#/capture/layout.ts";
+import { captureThemes, scrollToTop, useLightTheme } from "#/capture/screenshot.ts";
+import { signIn } from "#/capture/sign-in.ts";
+import { expect, selectScenario, test } from "#/capture/test.ts";
+
+test(
+  "Organizations",
+  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0174:TfeJI4Ix" }] },
+  async ({ page }, testInfo) => {
+    await selectScenario(page, "organizations");
+
+    await signIn(page, "/system/organizations");
+    await expect(page.getByRole("heading", { name: "Organizations", level: 1 })).toBeVisible();
+    await expect(page.getByText("Warehouse and Cold Storage", { exact: true })).toBeVisible();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "organizations");
+    await useLightTheme(page);
+
+    await page.getByRole("button", { name: "New organization" }).click();
+    const create = page.getByRole("dialog", { name: "New organization" });
+    await create.getByLabel("Name").fill("Đà Nẵng Office");
+    await expect(create.getByLabel("Key", { exact: true })).toHaveValue("da-nang-office");
+    await create.getByLabel("Parent organization").click();
+    await page.getByRole("option", { name: "Nam Phong Group", exact: true }).click();
+    await expect(create.getByRole("button", { name: "Remove Preview User" })).toBeVisible();
+    // The dialog can put a button below the pointer that chose the parent, which would draw it as hovered.
+    await page.mouse.move(0, 0);
+    await captureThemes(page, testInfo, "organization-create");
+    await useLightTheme(page);
+    await create.getByRole("button", { name: "Cancel" }).click();
+
+    await page.getByRole("button", { name: "Actions for Nam Phong Retail" }).click();
+    await page.getByRole("button", { name: "View history" }).click();
+    const history = page.getByRole("dialog", { name: "History of Nam Phong Retail" });
+    await expect(history.getByText("Phong Phú Retail", { exact: true }).first()).toBeVisible();
+    await scrollToTop(page);
+    await captureThemes(page, testInfo, "organization-history");
+    await useLightTheme(page);
+
+    await page.goto("/work/tickets?organization=00000000-0000-4000-8000-000000000907");
+    await expect(page.getByText("This organization is archived. Its work is read-only.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Create ticket" })).toHaveCount(0);
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "organization-archived");
+    await useLightTheme(page);
+
+    const navigation = page.getByRole("button", { name: "Open navigation" });
+    if (await navigation.isVisible()) {
+      await navigation.click();
+    }
+    await page.getByRole("button", { name: "Organization: Nam Phong Retail" }).locator("visible=true").click();
+    await expect(page.getByRole("link", { name: /^Warehouse and Cold Storage/ })).toBeVisible();
+    await captureThemes(page, testInfo, "organization-switcher");
+  },
+);
+
+// A test of its own, so that the screens above and these each stay within the time of one test.
+test(
+  "Organization dialogs",
+  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0174:TfeJI4Ix" }] },
+  async ({ page }, testInfo) => {
+    await selectScenario(page, "organizations");
+    await signIn(page, "/system/organizations");
+    await expect(page.getByText("Warehouse and Cold Storage", { exact: true })).toBeVisible();
+
+    // Rename, Move and Archive are shown for the longest name, and Restore for the archived company.
+    const longest = /^Actions for Nam Phong Research/;
+    for (const [organization, action, role, screen] of [
+      [longest, "Rename", "dialog", "organization-rename"],
+      [longest, "Move", "dialog", "organization-move"],
+      [longest, "Archive", "alertdialog", "organization-archive"],
+      ["Actions for Nam Phong Retail", "Restore", "alertdialog", "organization-restore"],
+    ] as const) {
+      await page.getByRole("button", { name: organization }).click();
+      await page.getByRole("button", { name: action, exact: true }).click();
+      const dialog = page.getByRole(role);
+      await expect(dialog).toBeVisible();
+      await expectFitsViewport(page);
+      // Opening the row actions can leave the page scrolled, which would move the list behind the dialog.
+      await scrollToTop(page);
+      await page.mouse.move(0, 0);
+      await captureThemes(page, testInfo, screen);
+      await useLightTheme(page);
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+      await expect(dialog).toHaveCount(0);
+    }
+  },
+);
+
+test("Access of an Organization", async ({ page }, testInfo) => {
+  await selectScenario(page, "organizations");
+  const selection = "?organization=00000000-0000-4000-8000-000000000902";
+  // The switcher loads apart from the page and moves the menu down. On a phone it is in the page, but hidden.
+  const switcher = page.locator("aside").getByLabel("Organization: Nam Phong Logistics");
+
+  await signIn(page, "/work/access/people" + selection);
+  await expect(page.getByRole("heading", { name: "People with access", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Alan Turing" }).locator("visible=true")).toBeVisible();
+  await expect(switcher).toBeAttached();
+  await expectFitsViewport(page);
+  await captureThemes(page, testInfo, "organization-people");
+  await useLightTheme(page);
+
+  await page.getByRole("link", { name: "Alan Turing" }).locator("visible=true").click();
+  await expect(page.getByRole("heading", { name: "Access of Alan Turing" })).toBeVisible();
+  await expect(page.getByText("via group Support team", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Remove Route planners" }).click();
+  await expectFitsViewport(page);
+  await captureThemes(page, testInfo, "organization-person-access");
+  await useLightTheme(page);
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.goto("/work/access/rules/new" + selection);
+  await page.getByRole("textbox", { name: "Code" }).fill("ticket_read_request");
+  await page.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets(/[^/]+)?");
+  await page.getByRole("textbox", { name: "Condition" }).fill("return true;");
+  await expect(page.getByRole("button", { name: "Add access rule" })).toBeEnabled();
+  await expect(switcher).toBeAttached();
+  await expectFitsViewport(page);
+  await captureThemes(page, testInfo, "organization-rule-create");
+  await useLightTheme(page);
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.goto("/work/access/roles" + selection);
+  await expect(page.getByRole("heading", { name: "Organization roles", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ticket agent" }).locator("visible=true")).toBeVisible();
+  await expect(switcher).toBeAttached();
+  await expectFitsViewport(page);
+  await captureThemes(page, testInfo, "organization-roles");
+  await useLightTheme(page);
+
+  const navigation = page.getByRole("button", { name: "Open navigation" });
+  if (await navigation.isVisible()) {
+    await navigation.click();
+  }
+  await page.getByRole("link", { name: "Settings", exact: true }).locator("visible=true").click();
+  await expect(page.getByRole("heading", { name: "Access in Nam Phong Logistics" })).toBeVisible();
+  await expectFitsViewport(page);
+  await captureThemes(page, testInfo, "organization-settings");
+});

@@ -153,7 +153,7 @@ pnpm install --frozen-lockfile
 mise ls --current
 ```
 
-The root, `client/` and `e2e/` folders are separate pnpm workspaces, each with its own lockfile. Install the client
+The root, `client/`, `e2e/` and `visual/` folders are separate pnpm workspaces, each with its own lockfile. Install the client
 workspace now, since both options need it:
 
 ```bash

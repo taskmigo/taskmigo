@@ -71,6 +71,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Test cases](../testing/cases/README.md): what must be true for each capability and which test proves it.
 - [E2E test writer](../.agents/skills/e2e-test-writer/SKILL.md): specification-driven business scenarios and requirement traceability.
 - [E2E SDK and testing](../e2e/README.md): browser and API transport, SDK boundaries, and running tests.
+- [Visual tests](../visual/README.md): layout of the screenshot suite and how to capture and compare.
 
 ## Operations and troubleshooting
 

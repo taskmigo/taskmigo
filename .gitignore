@@ -9,8 +9,6 @@ e2e/blob-report/
 e2e/blob-reports/
 e2e/playwright-report/
 e2e/test-results/
-e2e/visual-capture/
-e2e/visual-results/
 *.iml
 .env
 **/.idea/
@@ -20,4 +18,8 @@ mise.local.lock
 
 e2e/generated/
 e2e/diagnostics-output/
+visual/blob-report/
+visual/captures/
+visual/generated/
+visual/results/
 __pycache__/
