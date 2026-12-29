@@ -86,10 +86,10 @@ Administrator-defined Fields do not exist at build time, so each screen that use
 - `<key>` is the Field key. It keeps its case and underscores; it is the one segment that is not kebab-case.
 - The server composes members from the Field registry of the selected Organization, archived Fields included, because old Tickets still show them. A new Field needs no build or deploy.
 - To hide `salary` in the filter only, deny `tickets.filter.custom-fields.salary`. To hide it everywhere, deny `tickets.*.custom-fields.salary`.
-- A member target needs a registered Field with that key where the Statement applies.
+- A member target needs a registered Field with that key in at least one scope where the Statement applies.
 - A key is unique in its Organization and never freed, so a stored rule cannot later apply to another Field.
-- A Field hidden on the edit form keeps its value, because an edit sends only changed values. A filter or sort on a Field hidden there is dropped from the view.
-- **A required Field hidden on the create form blocks creation :** the form says why and cannot be submitted.
+- A Field hidden on the edit form keeps its value, because an edit sends only changed values. A filter or sort that uses a Field hidden there is not applied, and the list says so.
+- **A required Field without a value that is hidden on a form blocks it:** the form says why and cannot be submitted.
 - A custom Role needs Allows for these resources, or it sees no custom Field.
 
 ### Coverage
@@ -117,7 +117,7 @@ Giving a UI Allow or removing a UI Deny is a change that gives access, so it nee
 
 ### API
 
-- `GET /api/v0/ui-access`, with the usual Organization selection: returns the manifest version and the IDs, family members included, allowed for the caller in that scope. It answers every signed-in User about themselves, like the other self-service routes.
+- `GET /api/v0/ui-access`, with the usual Organization selection: returns the manifest version and the IDs, family members included, allowed for the caller in that scope. It answers every signed-in User about themselves, like the other self-service routes. A selected Organization that the caller cannot open (the rule of the Organization switcher) is refused like an unknown one. Family members are returned only when the caller may list Tickets, Ticket Types or Ticket Fields there, so no one learns Field keys through this answer.
 - `GET /api/v0/ui-resources`: lists the manifest and the family members of the selected Organization for editors. Ordinary Request authorization applies.
 - Statement create, list and playground accept and return UI targets.
 
@@ -127,7 +127,7 @@ Anything not listed as allowed is denied. A newer client asking about a resource
 
 - A provider loads decisions for the Instance and the selected Organization, cached per User and scope and dropped at sign-out.
 - Decisions are read again on navigation, window focus, after any access or Field change and after any 403. There is no push channel, so an open, idle page updates at the next of these.
-- While decisions load, protected UI is not rendered. On failure it stays hidden and a retry is offered.
+- Until decisions have been read for the User and scope, protected UI is not rendered; on failure it stays hidden and a retry is offered. A later re-read, also a failed one, keeps the last ones read for the same User and scope until a new answer arrives, so typed input is not lost.
 - A denied element is absent from the DOM; its shortcut and other entry points do nothing. A direct URL to a denied page shows one shared "no access" view.
 - UI Statements alone decide what is shown. The API still authorizes every call, so a page or section whose UI is allowed but whose API call is refused shows the shared "no access" view in its place.
 
