@@ -1,0 +1,4 @@
+---
+kind: fixed
+body: List requests answer a validation error, not a server error, for a page number past the highest supported page.
+time: 2026-12-29T09:48:41.666827787Z

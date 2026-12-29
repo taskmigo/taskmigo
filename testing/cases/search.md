@@ -38,6 +38,10 @@ Requirements: [search.md](../../docs/product/search.md). Cases for Ticket Fields
       `@QUERY-PAGINATION-BR-0001` `@integration` `@medium`
 - [ ] SEARCH-TC-0012: A page after the last one is empty with the right totals, on every list.\
       `@QUERY-PAGINATION-BR-0001` `@integration` `@medium`
+- [ ] SEARCH-TC-0019: [#752] A very large page number is never answered as a server error, on any paginated list.\
+      `@QUERY-PAGINATION-BR-0001` `@integration` `@medium`
+- [ ] SEARCH-TC-0020: [#752] A page number that is text or too large to be read is refused, not answered as a server error, on any paginated list.\
+      `@QUERY-PAGINATION-BR-0001` `@integration` `@medium`
 
 ## Expression editor
 

@@ -29,7 +29,7 @@ Users may find only resources visible under their effective [access rules](acces
 
 ### QUERY-PAGINATION-FR-0001 — Browse authorized pages
 
-- **QUERY-PAGINATION-BR-0001, QUERY-PAGINATION-BR-0003, QUERY-PAGINATION-BR-0002:** Permissions, scope and filters determine the matching collection before sorting and paging. Page numbering starts at 1; default page size 20, allowed sizes 1–100. Return the requested page, page size, total authorized matching items and total pages. Totals describe authorized matching items, not the whole unfiltered collection. Invalid options never disclose unrestricted data.
+- **QUERY-PAGINATION-BR-0001, QUERY-PAGINATION-BR-0003, QUERY-PAGINATION-BR-0002:** Permissions, scope and filters determine the matching collection before sorting and paging. Page numbering starts at 1; default page size 20, allowed sizes 1–100. The highest allowed page number is 21474837 at every page size; a larger page number is an invalid option, rejected as a validation error and never answered as a server error. Return the requested page, page size, total authorized matching items and total pages. Totals describe authorized matching items, not the whole unfiltered collection. Invalid options never disclose unrestricted data.
 - **QUERY-BR-0001, QUERY-BR-0002:** The [approved Ticket registry](tickets.md#finding-tickets) supersedes the old compatible-template-history restriction. Global and Type-scoped queries use the stable registered namespace; Type scope restricts matching Tickets, not available Fields.
 
 ## User Experience

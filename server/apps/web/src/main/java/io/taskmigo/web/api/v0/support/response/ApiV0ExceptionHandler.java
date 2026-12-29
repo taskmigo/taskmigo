@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.validation.BindException;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,14 +35,23 @@ final class ApiV0ExceptionHandler {
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> handleValidation(
         MethodArgumentNotValidException exception
     ) {
+        return this.validationFailure(exception.getBindingResult());
+    }
+
+    /// Reports a parameter that cannot be bound, such as a number too large for its type, as a validation error.
+    @ExceptionHandler(BindException.class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+    ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> handleBinding(BindException exception) {
+        return this.validationFailure(exception.getBindingResult());
+    }
+
+    private ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> validationFailure(BindingResult bindingResult) {
         Map<String, String> formErrors = new LinkedHashMap<>();
-        exception
-            .getBindingResult()
-            .getFieldErrors()
-            .forEach(error -> {
-                String defaultMessage = error.getDefaultMessage();
-                formErrors.putIfAbsent(error.getField(), defaultMessage == null ? "is invalid" : defaultMessage);
-            });
+        bindingResult.getFieldErrors().forEach(error -> {
+            String defaultMessage = error.getDefaultMessage();
+            boolean generic = defaultMessage == null || error.isBindingFailure();
+            formErrors.putIfAbsent(error.getField(), generic ? "is invalid" : defaultMessage);
+        });
         String message = "Request validation failed";
         return this.responses.failure(
             HttpStatus.UNPROCESSABLE_CONTENT,

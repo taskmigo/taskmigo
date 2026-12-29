@@ -246,6 +246,29 @@ class TicketCustomValueApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(this.api().getStatus(TICKETS + "?pageSize=100")).isEqualTo(HttpStatus.OK.value());
     }
 
+    /**
+     * Verifies that a page number above the highest supported page is rejected instead of failing.
+     *
+     * Given: page numbers above the highest supported page, at the default and largest page sizes.
+     * Expect: HTTP 422 VALIDATION_ERROR, while the highest supported page returns HTTP 200.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = { "page=2147483648", "page=2147483647", "page=21474838", "page=21474838&pageSize=100" })
+    @Tag("requirement:QUERY-PAGINATION-BR-0001")
+    @DisplayName("[#752] should reject a page above the highest supported page instead of answering a server error")
+    void shouldRejectListWhenPageIsAboveHighestSupportedPage(String option) {
+        // Arrange
+        String path = TICKETS + "?" + option;
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.api().get(path)).isInstanceOfSatisfying(
+            HttpClientErrorException.class,
+            exception -> assertFailure(exception, HttpStatus.UNPROCESSABLE_CONTENT, "VALIDATION_ERROR")
+        );
+        assertThat(this.api().getStatus(TICKETS + "?page=21474837&pageSize=100")).isEqualTo(HttpStatus.OK.value());
+        assertThat(this.api().getStatus(TICKETS + "?page=21474837")).isEqualTo(HttpStatus.OK.value());
+    }
+
     private static Stream<Arguments> valuesByType() {
         return Stream.of(
             Arguments.of(

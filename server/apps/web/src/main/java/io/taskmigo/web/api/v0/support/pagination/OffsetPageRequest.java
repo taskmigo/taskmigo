@@ -9,7 +9,11 @@ import jakarta.validation.constraints.Min;
 /// Defaults preserve the v0 pagination contract when clients omit either parameter.
 public final class OffsetPageRequest {
 
+    /// The highest page number whose first row offset fits the integer range used by persistence at the largest page size.
+    static final int MAX_PAGE = 21_474_837;
+
     @Min(1)
+    @Max(MAX_PAGE)
     @Schema(description = "Page number to retrieve (1-based index)", defaultValue = "1", minimum = "1")
     private int page = 1;
 
