@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Check keyboard, focus and form behavior in browser tests instead of the screenshot tests, which now only reach the approved states, check their layout and capture them.
+time: 2026-12-29T07:52:00Z

@@ -127,6 +127,19 @@ describe("creating a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"
     },
   );
 
+  test("Cancel closes the form and creates nothing", async () => {
+    const create = vi.fn();
+    const unsaved = open(<TicketTypesManagement />, { ticketTypes: { create } });
+    await userEvent.click(button("Create ticket type"));
+    await userEvent.fill(text("Key"), "incident");
+    await userEvent.fill(text("Name"), "Incident");
+    await userEvent.click(button("Cancel"));
+
+    await expect.element(text("Key")).not.toBeInTheDocument();
+    expect(unsaved()).toBe(false);
+    expect(create).not.toHaveBeenCalled();
+  });
+
   test(
     "a chosen Field that is not usable blocks creation",
     { meta: { testcase: ["TICKET-SCREENS-TC-0113:9fNGyRSd"] } },

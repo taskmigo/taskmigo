@@ -23,7 +23,7 @@ const columns = columnHelper.columns([
     header: "Status",
     meta: {
       label: "Status",
-      filter: { kind: "select", anyLabel: "Any status", options: [{ value: "ACTIVE", label: "ACTIVE" }] },
+      filter: { kind: "select", anyLabel: "Any status", options: [{ value: "ACTIVE", label: "Working" }] },
     },
   }),
   columnHelper.accessor("nick", {
@@ -152,6 +152,63 @@ test("columns toggle visibility, lock the unhideable column and reset to the def
   await page.getByRole("button", { name: "Reset" }).click();
   await expect.poll(() => document.querySelector("thead")?.textContent).not.toContain("Status");
 });
+
+test.each(["Filter", "Sort", "Columns"])(
+  "%s opens with the keyboard, and Escape closes it and gives the focus back",
+  { meta: { requirement: ["USER-UI-0001", "TICKET-UI-0001", "TICKET-TYPE-UI-0001"] } },
+  async (name) => {
+    render(<Table />);
+    const control = page.getByRole("button", { name, exact: true });
+    (control.element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    await expect.element(control).toHaveFocus();
+  },
+);
+
+test("a select filter starts with any value, and shows the label of the chosen one", async () => {
+  render(<Table />);
+  await userEvent.click(page.getByRole("button", { name: "Filter", exact: true }));
+  const status = page.getByRole("combobox", { name: "Status" });
+  await expect.element(status).toHaveTextContent("Any status");
+  await userEvent.click(status);
+  await userEvent.click(page.getByRole("option", { name: "Working", exact: true }));
+  await expect.element(status).toHaveTextContent("Working");
+  await userEvent.click(page.getByRole("button", { name: "Apply filters" }));
+
+  await expect.poll(() => field("columnFilters")).toEqual([{ id: "status", value: "ACTIVE" }]);
+});
+
+test(
+  "Cancel drops the filter and the sorting that were not applied",
+  { meta: { requirement: ["TICKET-TYPE-UI-0001"] } },
+  async () => {
+    render(<Table />);
+    const filter = page.getByRole("button", { name: "Filter", exact: true });
+    const sort = page.getByRole("button", { name: "Sort", exact: true });
+    const username = page.getByRole("textbox", { name: "Username" });
+    const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+    await userEvent.click(filter);
+    await userEvent.fill(username, "grace");
+    await userEvent.click(cancel);
+
+    expect(field("columnFilters")).toEqual([]);
+    await userEvent.click(filter);
+    await expect.element(username).toHaveValue("");
+    await userEvent.click(cancel);
+
+    await userEvent.click(sort);
+    await userEvent.click(page.getByRole("button", { name: "Add sort" }));
+    await userEvent.click(cancel);
+
+    expect(field("sorting")).toEqual([]);
+    await userEvent.click(sort);
+    await expect.element(page.getByRole("combobox", { name: "Sort field 1" })).not.toBeInTheDocument();
+  },
+);
 
 test("sorting applies in priority order and returns to the first page", async () => {
   render(<Table />);

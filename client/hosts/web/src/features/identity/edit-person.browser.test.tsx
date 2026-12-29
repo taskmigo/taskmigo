@@ -1,10 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { SDKProvider } from "@taskmigo/sdk-react";
-import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { EditPerson } from "./EditPerson.tsx";
 
 const push = vi.hoisted(() => {
@@ -33,23 +30,21 @@ const person = {
 
 const get = async () => ({ ok: true, value: { success: true, data: person } });
 
+function openWith(users: object, others: object = {}) {
+  render(
+    <FeatureTestProvider sdk={{ users, ...others }}>
+      <EditPerson id="p1" />
+    </FeatureTestProvider>,
+  );
+}
+
 test(
   "saving after every change was undone returns to the details without a question",
   { meta: { requirement: ["USER-UI-0005"], testcase: ["PEOPLE-TC-0017:uYr5JWAJ"] } },
   async () => {
     const update = vi.fn();
 
-    render(
-      <IntlTestProvider>
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          <SDKProvider sdk={{ users: { get, update } } as never}>
-            <DialogScope>
-              <EditPerson id="p1" />
-            </DialogScope>
-          </SDKProvider>
-        </QueryClientProvider>
-      </IntlTestProvider>,
-    );
+    openWith({ get, update });
 
     const name = page.getByRole("textbox", { name: /^First name/ });
     await userEvent.fill(name, "Grace");
@@ -66,17 +61,7 @@ test(
   "a change that is not allowed says so and keeps what was entered",
   { meta: { requirement: ["AUTHORIZATION-FR-0017", "USER-UI-0005"], testcase: ["ACCESS-TC-0040:4LFKme9D"] } },
   async () => {
-    render(
-      <IntlTestProvider>
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          <SDKProvider sdk={{ users: { get, update: async () => ({ ok: false, status: 403 }) } } as never}>
-            <DialogScope>
-              <EditPerson id="p1" />
-            </DialogScope>
-          </SDKProvider>
-        </QueryClientProvider>
-      </IntlTestProvider>,
-    );
+    openWith({ get, update: async () => ({ ok: false, status: 403 }) });
 
     const name = page.getByRole("textbox", { name: /^First name/ });
     await userEvent.fill(name, "Grace");
@@ -100,23 +85,9 @@ test(
     const update = vi.fn(async (_input: unknown) => ({ ok: true, value: { success: true } }));
     const member = { ...person, groups: { assigned: [global, other], inherited: [] } };
 
-    render(
-      <IntlTestProvider>
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          <SDKProvider
-            sdk={
-              {
-                users: { get: async () => ({ ok: true, value: { success: true, data: member } }), update },
-                groups: { list: async () => ({ ok: true, value: { data: [global, other], meta: {} } }) },
-              } as never
-            }
-          >
-            <DialogScope>
-              <EditPerson id="p1" />
-            </DialogScope>
-          </SDKProvider>
-        </QueryClientProvider>
-      </IntlTestProvider>,
+    openWith(
+      { get: async () => ({ ok: true, value: { success: true, data: member } }), update },
+      { groups: { list: async () => ({ ok: true, value: { data: [global, other], meta: {} } }) } },
     );
 
     await expect.element(page.getByRole("button", { name: "Remove Engineering" })).toBeVisible();
@@ -133,5 +104,38 @@ test(
 
     await vi.waitFor(() => expect(update).toHaveBeenCalledOnce());
     expect(update.mock.calls[0]?.[0]).toEqual({ id: "p1", groupIds: ["g1"] });
+  },
+);
+
+test(
+  "an inherited role is lost only when nothing that gives it is left",
+  { meta: { requirement: ["USER-UI-0005"] } },
+  async () => {
+    const product = { id: "g1", code: "product", displayName: "Product team" };
+    const engineering = { id: "g2", code: "engineering", displayName: "Engineering" };
+    const via = [product, engineering].map(({ id, displayName }) => ({ kind: "GROUP", id, displayName }));
+    const support = { id: "r1", code: "support", displayName: "Customer support", via };
+
+    const member = {
+      ...person,
+      groups: { assigned: [product, engineering], inherited: [] },
+      roles: { assigned: [], inherited: [support] },
+    };
+
+    openWith({ get: async () => ({ ok: true, value: { success: true, data: member } }) });
+
+    const role = page.getByRole("listitem").filter({ hasText: "Customer support" });
+    await userEvent.click(page.getByRole("button", { name: "Remove Product team" }));
+    await expect.element(role).toHaveTextContent("via group Engineering");
+    await expect.element(role).toHaveAttribute("data-state", "inherited");
+
+    await userEvent.click(page.getByRole("button", { name: "Remove Engineering" }));
+    await expect.element(role).toHaveAttribute("data-state", "lost");
+
+    await userEvent.click(page.getByRole("button", { name: "Save changes" }));
+
+    await expect
+      .element(page.getByRole("dialog", { name: "Confirm changes" }))
+      .toHaveTextContent("1 inherited entry will be lost");
   },
 );

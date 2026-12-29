@@ -85,6 +85,45 @@ test("inserts the server replacement with native CodeMirror keyboard completion"
   expect(changed).toHaveBeenLastCalledWith("object.estimate", 15);
 });
 
+const suggest = async (value: string, cursor: number) =>
+  value.startsWith("object.est")
+    ? [{ label: "object.estimate", detail: "NUMBER", insertText: "object.estimate", start: 0, end: cursor }]
+    : [];
+
+test("Escape and leaving the editor close the suggestions, and typing opens them again", async () => {
+  // Stands for the panel around the editor, which closes on an Escape that reaches it.
+  const outside = vi.fn();
+
+  render(
+    <div onKeyDown={({ key }) => outside(key)}>
+      <MultilineEditor initial="object.est" complete={suggest} />
+    </div>,
+  );
+
+  const input = page.getByRole("textbox", { name: "Document" });
+  const suggestions = page.getByRole("listbox");
+  await userEvent.click(input);
+  await userEvent.keyboard("{End}i");
+  await expect.element(suggestions).toBeVisible();
+  const place = JSON.stringify(input.element().getBoundingClientRect());
+
+  await userEvent.keyboard("{Escape}");
+
+  await expect.element(suggestions).not.toBeInTheDocument();
+  await expect.element(input).toHaveFocus();
+  expect(JSON.stringify(input.element().getBoundingClientRect())).toBe(place);
+  expect(outside).not.toHaveBeenCalledWith("Escape");
+  await userEvent.keyboard("{Escape}");
+  expect(outside).toHaveBeenCalledWith("Escape");
+
+  await userEvent.keyboard("m");
+  await expect.element(suggestions).toBeVisible();
+  (input.element() as HTMLElement).blur();
+
+  await expect.element(suggestions).not.toBeInTheDocument();
+  await expect.element(page.getByRole("status")).toHaveTextContent("object.estim");
+});
+
 test(
   "discards late completion results after the draft changes",
   { meta: { testcase: ["SEARCH-TC-0014:64jJ2noU"] } },

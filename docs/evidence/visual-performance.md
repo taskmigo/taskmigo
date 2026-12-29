@@ -201,3 +201,7 @@ Three changes to the capture of 992 images in 185 tests, measured on one machine
 - The `Connecting` screen stays for at least a second on every page load, and then fades. The capture ends it as soon as the page is ready, which took it to 263 seconds.
 
 A fourth worker saved about 8% more on a subset, and capturing without traces saved little.
+
+## Only the picture (29 December 2026)
+
+The screenshot tests no longer check protocol, keyboard, focus, form values or saved results. Browser, unit and E2E tests own them, as the [test layers](../engineering/standards/test-layers.md) say. This replaces three decisions above: the prefetch probe, session assertions and sign-out on a reference project, the continuations on desktop and mobile after the last capture, and the session of its own for the Account scenario. Geometry checks still run in all five projects.

@@ -19,7 +19,10 @@ vi.mock("#/features/shared/list/ExpressionFilterField.tsx", () => ({
   }),
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 const titles = ["VPN is down", "Printer is empty"];
 type Input = { search?: string; expression?: string };
@@ -43,9 +46,9 @@ function firstPage(input: Input) {
 const success = (data: unknown) => async () => ({ ok: true, value: { success: true, data, meta: {} } });
 
 /** Opens the list; `respond` may replace the answer of the fake server to one request. */
-function open(respond: (input: Input) => Promise<unknown> | undefined) {
+function open(respond?: (input: Input) => Promise<unknown> | undefined) {
   const sdk = {
-    tickets: { list: (input: Input) => respond(input) ?? Promise.resolve(firstPage(input)) },
+    tickets: { list: (input: Input) => respond?.(input) ?? Promise.resolve(firstPage(input)) },
     ticketTypes: { list: success([]) },
     accountSettings: { get: success(settingsIn("UTC")) },
     language: { schema: success({ revision: "1", fields: [] }) },
@@ -138,3 +141,35 @@ test.each([
   await expect.element(page.getByRole("button", { name: "Filter", exact: true })).toBeVisible();
   await expect.element(failure).not.toBeInTheDocument();
 });
+
+/** The open panel hides the table from assistive technology. */
+const header = () => document.querySelector("thead")?.textContent;
+
+async function openColumns() {
+  await expect.element(ticket("VPN is down")).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Columns", exact: true }));
+}
+
+test(
+  "the chosen columns are still chosen at the next visit, until they are reset",
+  { meta: { requirement: ["TICKET-UI-0001"] } },
+  async () => {
+    const status = page.getByRole("checkbox", { name: "Status", exact: true });
+    open();
+    await openColumns();
+    await expect.element(status).toBeChecked();
+    await expect.poll(header).toContain("Status");
+    await userEvent.click(status);
+    await expect.poll(header).not.toContain("Status");
+
+    cleanup();
+    open();
+    await openColumns();
+
+    await expect.element(status).not.toBeChecked();
+    await expect.poll(header).not.toContain("Status");
+    await userEvent.click(page.getByRole("button", { name: "Reset", exact: true }));
+    await expect.element(status).toBeChecked();
+    await expect.poll(header).toContain("Status");
+  },
+);

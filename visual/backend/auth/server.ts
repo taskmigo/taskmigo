@@ -47,7 +47,6 @@ export function createAuthorizationFixture({
         client_id: "visual-fixture",
         client_secret: "visual-fixture-client-secret-not-for-production",
         redirect_uris: [webOrigin + "/api/auth/callback"],
-        post_logout_redirect_uris: [webOrigin + "/"],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
         token_endpoint_auth_method: "client_secret_basic",
@@ -66,16 +65,6 @@ export function createAuthorizationFixture({
     features: {
       devInteractions: { enabled: false },
       introspection: { enabled: true },
-      rpInitiatedLogout: {
-        enabled: true,
-        logoutSource(ctx, form) {
-          // The trusted test client has already requested logout. Submit the provider-owned form.
-          ctx.body =
-            form +
-            '<button id="confirm-logout" type="submit" form="op.logoutForm" name="logout" value="yes">Continue</button>' +
-            '<script>document.getElementById("confirm-logout").click()</script>';
-        },
-      },
     },
     async findAccount(_ctx, id) {
       if (id !== accountId) return undefined;

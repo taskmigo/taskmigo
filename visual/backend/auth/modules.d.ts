@@ -62,7 +62,6 @@ declare module "oidc-provider" {
     features: {
       devInteractions: { enabled: boolean };
       introspection: { enabled: boolean };
-      rpInitiatedLogout: { enabled: boolean; logoutSource: (context: { body: string }, form: string) => void };
     };
     findAccount: (context: unknown, id: string) => Promise<Account | undefined>;
   }

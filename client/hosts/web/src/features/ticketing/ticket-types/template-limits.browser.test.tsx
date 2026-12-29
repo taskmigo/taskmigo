@@ -183,6 +183,20 @@ describe(
       },
     );
 
+    test("keep what was entered when the review is left for more editing", async () => {
+      open("Asia/Ho_Chi_Minh");
+      await edit("due");
+      await enter("Maximum", "2026-12-31", "18:30");
+      const dialog = await review();
+      await userEvent.click(dialog.getByRole("button", { name: "Keep editing" }));
+
+      await expect.element(dialog).not.toBeInTheDocument();
+      await expect.element(page.getByText("0 added · 1 modified · 0 removed")).toBeVisible();
+      await edit("due");
+      await expect.element(input("Maximum, date")).toHaveValue("2026-12-31");
+      expect(activate).not.toHaveBeenCalled();
+    });
+
     test(
       "keep one time zone when the account changes, also in the review",
       { meta: { testcase: ["TICKET-SCREENS-TC-0142:4BILpgxI"] } },

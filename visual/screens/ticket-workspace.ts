@@ -38,22 +38,6 @@ async function expectEditorModeLayout(panel: Locator) {
   }
 }
 
-export async function expectMarkdownEditorFocus(page: Page, input: Locator) {
-  const panel = page.locator("[data-markdown-editor]");
-  await expect(input).toBeFocused();
-  await expectComputedStyles(panel, {
-    "border-top-width": "1px",
-    "border-right-width": "1px",
-    "border-bottom-width": "1px",
-    "border-left-width": "1px",
-    "border-top-left-radius": "8px",
-    "border-bottom-left-radius": "8px",
-  });
-  await expect(panel.getByRole("group", { name: "Editor mode" }).locator("..")).toHaveCSS("border-bottom-width", "1px");
-  await expect(panel).toHaveCSS("box-shadow", /0px 0px 0px 2px/);
-  await expect(input).not.toHaveCSS("box-shadow", /0px 0px 0px [1-9]\d*px/);
-}
-
 export async function expectTicketWorkspaceLayout(page: Page, shortDescription = false) {
   const workspace = page.getByRole("region", { name: "Ticket workspace" });
   const properties = workspace.getByRole("region", { name: "Ticket properties" });

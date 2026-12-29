@@ -10,7 +10,11 @@ import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { TicketFieldProperties } from "./ticket-fields/TicketFieldProperties.tsx";
 import { useTicketFields } from "./ticket-fields/ticket-field-queries.ts";
 import { TicketTemplateEditor } from "./ticket-types/TicketTemplateEditor.tsx";
-import { draftFromRegistry, type TemplateDraftField } from "./ticket-types/ticket-template-management-model.ts";
+import {
+  draftFromRegistry,
+  publishedOption,
+  type TemplateDraftField,
+} from "./ticket-types/ticket-template-management-model.ts";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -95,6 +99,8 @@ test("Done brings the translations to the form", async () => {
   await userEvent.fill(translation, "Mức độ");
   await userEvent.click(editor.getByRole("button", { name: "Done" }));
   await expect.element(editor).not.toBeInTheDocument();
+  await expect.element(button("Manage translations")).toHaveFocus();
+  await expect.element(page.getByText(/^1 of \d+ languages started$/)).toBeVisible();
   await expect.element(button("Save changes")).toBeEnabled();
 });
 
@@ -130,6 +136,83 @@ test("added fields join the Template, and the first one opens for editing", asyn
   await expect.element(button("Edit Priority")).toBeVisible();
   await expect.element(page.getByRole("region", { name: "Field properties" }).getByText(/severity/)).toBeVisible();
 });
+
+const fieldMeta = { meta: { requirement: ["TICKET-FIELD-UI-0001"] } };
+
+test("a search hides chosen fields without dropping them, and archived fields are not offered", fieldMeta, async () => {
+  await page.viewport(1440, 900);
+  const registry = [field("severity"), field("priority"), { ...field("legacy"), status: "ARCHIVED" }];
+  show(<TemplateDraft />, { ticketFields: { list: async () => ok(registry) } });
+  await userEvent.click(button("Add field"));
+  await expect.element(picker.getByRole("checkbox", { name: /Priority/ })).toBeVisible();
+  await expect.element(picker.getByRole("checkbox", { name: /Legacy/ })).not.toBeInTheDocument();
+  const search = picker.getByRole("searchbox", { name: "Search by name or key" });
+  await userEvent.fill(search, "sev");
+  await userEvent.click(picker.getByRole("checkbox", { name: /Severity/ }));
+
+  await userEvent.fill(search, "prio");
+  await expect.element(picker.getByRole("checkbox", { name: /Severity/ })).not.toBeInTheDocument();
+  await userEvent.click(picker.getByRole("button", { name: "Add 1 field" }));
+
+  await expect.element(button("Edit Severity")).toBeVisible();
+  await expect.element(button("Edit Priority")).not.toBeInTheDocument();
+});
+
+const option = (key: string, en: string) => ({ key, labels: { en } });
+const high = option("high", "High");
+
+const priority: RegisteredField = {
+  ...field("priority"),
+  dataType: "ENUM",
+  publishedOptions: [high, option("critical", "Critical")],
+};
+
+async function editPriority() {
+  await page.viewport(1440, 900);
+  const initial = [{ ...draftFromRegistry(priority), options: [publishedOption(high)] }];
+  show(<TemplateDraft initial={initial} />, { ticketFields: { list: async () => ok([priority]) } });
+  await userEvent.click(button("Edit Priority"));
+}
+
+test(
+  "a published option keeps its key, and a key published earlier returns only as the same option",
+  fieldMeta,
+  async () => {
+    await editPriority();
+    await expect.element(page.getByLabelText("Key of option 1")).toHaveAttribute("readonly");
+    await userEvent.click(button("Add option"));
+    const key = page.getByLabelText("Key of option 2");
+    await userEvent.fill(key, "critical");
+    await expect.element(page.getByLabelText("English label of option 2")).toHaveValue("");
+
+    await userEvent.click(button("Reuse option"));
+
+    await expect.element(page.getByLabelText("English label of option 2")).toHaveValue("Critical");
+    await expect.element(key).toHaveValue("critical");
+    await expect.element(key).toHaveAttribute("readonly");
+    await expect.element(button("Reuse option")).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "a language without a translation says that it falls back to English, also for options",
+  { meta: { requirement: ["TICKET-FIELD-UI-0002"] } },
+  async () => {
+    await editPriority();
+    await userEvent.click(button("Manage translations"));
+    const label = editor.getByRole("textbox", { name: "English Priority" });
+    const highLabel = editor.getByRole("textbox", { name: "high High" });
+    await expect.element(highLabel).toHaveAttribute("placeholder", "High");
+    await expect.element(highLabel).toHaveAccessibleDescription("Using English fallback");
+
+    await userEvent.fill(label, "Độ ưu tiên");
+
+    await expect.element(label).not.toHaveAccessibleDescription();
+    await expect.element(editor.getByText("1/2 translated").first()).toBeInTheDocument();
+    await userEvent.fill(highLabel, "Cao");
+    await expect.element(editor.getByText("2/2 translated").first()).toBeInTheDocument();
+  },
+);
 
 test("on a compact screen Escape closes the translations and keeps the field inspector below", async () => {
   await page.viewport(834, 1194);

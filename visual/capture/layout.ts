@@ -29,11 +29,6 @@ export async function expectControl(control: Locator) {
   });
 }
 
-/** An invalid expression must underline its error; a diagnostic without a position shows as loose text instead. */
-export async function expectDiagnosticsLocated(page: Page) {
-  await expect(page.getByLabel("Expression diagnostics")).toHaveCount(0);
-}
-
 export async function controlBounds(control: Locator) {
   return control.evaluate((element) => {
     const { x, y, width, height } = element.getBoundingClientRect();
