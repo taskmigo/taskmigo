@@ -174,14 +174,14 @@ export const settings = {
 } as const;
 
 /** The pages of the sidebar that stand under Team. */
-export const teamRoutes: readonly string[] = [
+export const teamRoutes: ReadonlySet<string> = new Set([
   routes.people,
   routes.groups,
   routes.roles,
   routes.organizationPeople,
   routes.organizationGroups,
   routes.organizationRoles,
-];
+]);
 
 /** Whether an address belongs to Settings. */
 export function isSettingsRoute(pathname: string) {

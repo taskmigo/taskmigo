@@ -120,7 +120,7 @@ function Navigation({ close }: { close?: () => void }) {
   const access = items ?? [];
   const settingsItem = settings[scope];
   const sidebar = access.filter((item) => !("group" in item));
-  const team = sidebar.filter((item) => teamRoutes.includes(item.href));
+  const team = sidebar.filter((item) => teamRoutes.has(item.href));
 
   const link = (item: typeof overview | (typeof settings)[keyof typeof settings] | Destination) => {
     const title = t(`nav.${item.label}`);
