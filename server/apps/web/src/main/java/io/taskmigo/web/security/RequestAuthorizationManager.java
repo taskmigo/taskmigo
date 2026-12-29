@@ -15,6 +15,7 @@ import io.taskmigo.web.api.support.SelfServiceRoutes;
 import io.taskmigo.web.request.JsonRequestBody;
 import io.taskmigo.web.request.RequestRecording;
 import io.taskmigo.web.security.accessscope.AccessScopeSelection;
+import io.taskmigo.web.security.accessscope.DecidedAccessScope;
 import io.taskmigo.web.security.accessscope.ScopeSupport;
 import io.taskmigo.web.security.objectauthorization.ApiRoute;
 import io.taskmigo.web.security.objectauthorization.ApiRouteCatalog;
@@ -111,6 +112,7 @@ final class RequestAuthorizationManager implements AuthorizationManager<RequestA
                 return new AuthorizationDecision(false);
             }
             if ("user".equals(principalType) && SelfServiceRoutes.contains(path)) {
+                DecidedAccessScope.keep(context.getRequest(), accessScope);
                 return new AuthorizationDecision(true);
             }
             Object cachedDecision = context.getRequest().getAttribute(DECISION_ATTRIBUTE);

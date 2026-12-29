@@ -15,8 +15,10 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -106,6 +108,29 @@ class ManifestUiResourceCatalog implements UiResourceCatalog {
                     .stream()
                     .anyMatch(member -> pattern.matches(member.id()))
             );
+    }
+
+    @Override
+    public Map<String, List<String>> earlierNames() {
+        Map<String, List<String>> names = new HashMap<>();
+        this.fixed
+            .stream()
+            .filter(resource -> !resource.replaces().isEmpty())
+            .forEach(resource -> names.put(resource.id(), resource.replaces()));
+        this.families
+            .stream()
+            .filter(family -> !family.replaces().isEmpty())
+            .forEach(family ->
+                names.put(
+                    family.id() + ".*",
+                    family
+                        .replaces()
+                        .stream()
+                        .map(earlier -> earlier + ".*")
+                        .toList()
+                )
+            );
+        return names;
     }
 
     /// Returns where the screens are on which a Statement with this applicability is decided. No screen is about a

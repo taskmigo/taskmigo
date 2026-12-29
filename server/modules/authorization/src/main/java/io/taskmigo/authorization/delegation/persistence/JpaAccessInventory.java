@@ -15,6 +15,7 @@ import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.SubjectGrantRepository;
 import io.taskmigo.authorization.subject.application.resolution.EffectiveSubjectResolver;
 import io.taskmigo.authorization.subject.domain.SubjectGrants;
+import io.taskmigo.authorization.ui.application.api.UiResourceCatalog;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -42,6 +43,7 @@ public class JpaAccessInventory implements AccessInventory {
     private final RoleHierarchyRepository roleHierarchies;
     private final StatementQueryRepository statements;
     private final ObjectProvider<AccessChangeGuard> guards;
+    private final ObjectProvider<UiResourceCatalog> uiResources;
 
     JpaAccessInventory(
         AccessScopes scopes,
@@ -51,7 +53,8 @@ public class JpaAccessInventory implements AccessInventory {
         RoleQueryRepository roleQueries,
         RoleHierarchyRepository roleHierarchies,
         StatementQueryRepository statements,
-        ObjectProvider<AccessChangeGuard> guards
+        ObjectProvider<AccessChangeGuard> guards,
+        ObjectProvider<UiResourceCatalog> uiResources
     ) {
         this.scopes = scopes;
         this.subjects = subjects;
@@ -61,6 +64,7 @@ public class JpaAccessInventory implements AccessInventory {
         this.roleHierarchies = roleHierarchies;
         this.statements = statements;
         this.guards = guards;
+        this.uiResources = uiResources;
     }
 
     @Override
@@ -100,7 +104,7 @@ public class JpaAccessInventory implements AccessInventory {
 
     @Override
     public AccessState ofUser(UUID userId) {
-        return this.state(this.subjects.resolve(userId));
+        return this.renamed(this.state(this.subjects.resolve(userId)));
     }
 
     /// Those who have a Role or Group may have more than it gives them. A condition may also ask for the Roles of a Role
@@ -111,7 +115,11 @@ public class JpaAccessInventory implements AccessInventory {
             .stream()
             .filter(statement -> used || asksForRolesOfRolesOrGroups(statement.policy()))
             .toList();
-        return new AccessState(state.roles(), state.statements(), !used, conditions);
+        return this.renamed(new AccessState(state.roles(), state.statements(), !used, conditions));
+    }
+
+    private AccessState renamed(AccessState state) {
+        return state.withEarlierNames(this.uiResources.getIfAvailable(() -> UiResourceCatalog.NONE).earlierNames());
     }
 
     private static boolean asksForRolesOfRolesOrGroups(String condition) {

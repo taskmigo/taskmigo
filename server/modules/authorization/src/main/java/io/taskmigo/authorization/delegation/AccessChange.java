@@ -218,8 +218,27 @@ public final class AccessChange {
     /// Returns whether an Allow may select something that the Deny of the same scope selects.
     private boolean selectsSomeOf(StatementInfo allow, StatementInfo deny) {
         return deny.scope() == Scope.UI
-            ? names(allow).overlaps(names(deny))
+            ? this.selectsSomeName(names(allow), names(deny))
             : mayCover(allow, method(deny)) && this.paths.overlap(path(allow), path(deny));
+    }
+
+    /// A Deny of an earlier name also denies the part under its new name.
+    private boolean selectsSomeName(UiResourcePattern allowed, UiResourcePattern denied) {
+        return (
+            allowed.overlaps(denied) ||
+            this.after
+                .earlierNames()
+                .entrySet()
+                .stream()
+                .anyMatch(
+                    renamed ->
+                        allowed.overlaps(UiResourcePattern.parse(renamed.getKey())) &&
+                        renamed
+                            .getValue()
+                            .stream()
+                            .anyMatch(earlier -> denied.overlaps(UiResourcePattern.parse(earlier)))
+                )
+        );
     }
 
     /// Returns whether a Statement certainly selects all that the Deny of the same scope selects.

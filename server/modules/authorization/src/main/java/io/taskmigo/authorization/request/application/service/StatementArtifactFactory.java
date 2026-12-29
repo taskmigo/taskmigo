@@ -144,7 +144,7 @@ public final class StatementArtifactFactory {
     /// Compiles one UI condition exactly as deciding what a screen shows does.
     ///
     /// @throws AuthorizationException when the condition is invalid
-    CompiledSource compileUi(String policy) {
+    public CompiledSource compileUi(String policy) {
         return compiled(() ->
             this.compiler.compile(
                 policy,

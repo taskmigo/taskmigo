@@ -383,6 +383,22 @@ class AccessChangeUnitTest {
         assertThat(change(user(everyTicket, noTickets, noPage), user(everyTicket, noPage)).givesAccess()).isTrue();
     }
 
+    /// Given: a UI Deny of a part's old name that goes, while an Allow of its new name stays.
+    /// Expect: it gives access, and without the rename it would give nothing.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0037")
+    @Tag("requirement:AUTHORIZATION-FR-0021")
+    @Tag("testcase:ACCESS-TC-0189:IhX3czEX")
+    @DisplayName("counts lifting a UI deny of an old name as giving access")
+    void liftingAUiDenyOfAnOldNameGivesAccess() {
+        StatementInfo edit = ui("see_edit", Effect.ALLOW, "tickets.detail.actions.edit");
+        StatementInfo noEdit = ui("no_old_edit", Effect.DENY, "tickets.edit");
+        Map<String, List<String>> renames = Map.of("tickets.detail.actions.edit", List.of("tickets.edit"));
+
+        assertThat(change(user(edit, noEdit), user(edit).withEarlierNames(renames)).givesAccess()).isTrue();
+        assertThat(change(user(edit, noEdit), user(edit)).givesAccess()).isFalse();
+    }
+
     /// Given: a new UI Allow of everything.
     /// Expect: it gives no operation, so delegation of an operation is not asked for.
     @Test

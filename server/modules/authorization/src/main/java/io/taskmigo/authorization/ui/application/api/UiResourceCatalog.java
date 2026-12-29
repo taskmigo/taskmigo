@@ -6,6 +6,7 @@ import io.taskmigo.authorization.ui.UiResource;
 import io.taskmigo.authorization.ui.UiResourceFamily;
 import io.taskmigo.authorization.ui.UiResourcePattern;
 import java.util.List;
+import java.util.Map;
 
 /// Lists the protected parts of the user interface that exist.
 public interface UiResourceCatalog {
@@ -30,6 +31,11 @@ public interface UiResourceCatalog {
         public boolean matchesAny(UiResourcePattern pattern, Applicability applicability) {
             return false;
         }
+
+        @Override
+        public Map<String, List<String>> earlierNames() {
+            return Map.of();
+        }
     };
 
     /// Returns a value that changes when the declared parts change.
@@ -42,4 +48,7 @@ public interface UiResourceCatalog {
 
     /// Returns whether the pattern can name a part where a Statement with this applicability counts.
     boolean matchesAny(UiResourcePattern pattern, Applicability applicability);
+
+    /// Returns each renamed part with its earlier names, a family as one pattern of all its members.
+    Map<String, List<String>> earlierNames();
 }

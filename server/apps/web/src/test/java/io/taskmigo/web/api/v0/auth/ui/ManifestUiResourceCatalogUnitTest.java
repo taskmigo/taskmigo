@@ -150,6 +150,16 @@ class ManifestUiResourceCatalogUnitTest {
 
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0021")
+    @DisplayName("lists the earlier names of renamed parts and families")
+    void shouldListEarlierNames() {
+        // Act + Assert
+        assertThat(this.catalog.earlierNames()).isEqualTo(
+            Map.of("tickets.create.custom-fields.*", List.of("tickets.new.custom-fields.*"))
+        );
+    }
+
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0021")
     @DisplayName("reads the manifest that is built into the application")
     void shouldReadTheCommittedManifest() {
         // Arrange
