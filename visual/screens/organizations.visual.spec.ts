@@ -90,10 +90,13 @@ test(
 test("Access of an Organization", async ({ page }, testInfo) => {
   await selectScenario(page, "organizations");
   const selection = "?organization=00000000-0000-4000-8000-000000000902";
+  // The switcher loads apart from the page and moves the menu down. On a phone it is in the page, but hidden.
+  const switcher = page.locator("aside").getByLabel("Organization: Nam Phong Logistics");
 
   await signIn(page, "/work/access/people" + selection);
   await expect(page.getByRole("heading", { name: "People with access", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Alan Turing" }).locator("visible=true")).toBeVisible();
+  await expect(switcher).toBeAttached();
   await expectFitsViewport(page);
   await captureThemes(page, testInfo, "organization-people");
   await useLightTheme(page);
@@ -112,6 +115,7 @@ test("Access of an Organization", async ({ page }, testInfo) => {
   await page.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets(/[^/]+)?");
   await page.getByRole("textbox", { name: "Condition" }).fill("return true;");
   await expect(page.getByRole("button", { name: "Add access rule" })).toBeEnabled();
+  await expect(switcher).toBeAttached();
   await expectFitsViewport(page);
   await captureThemes(page, testInfo, "organization-rule-create");
   await useLightTheme(page);
@@ -120,6 +124,7 @@ test("Access of an Organization", async ({ page }, testInfo) => {
   await page.goto("/work/access/roles" + selection);
   await expect(page.getByRole("heading", { name: "Organization roles", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ticket agent" }).locator("visible=true")).toBeVisible();
+  await expect(switcher).toBeAttached();
   await expectFitsViewport(page);
   await captureThemes(page, testInfo, "organization-roles");
   await useLightTheme(page);

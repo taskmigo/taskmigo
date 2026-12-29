@@ -8,6 +8,8 @@ import { expect, test } from "#/capture/test.ts";
 // Record the exact snapshot key alongside its owning native Playwright test.
 export async function captureScreenshot(target: Page | Locator, name: string[], soft = false) {
   test.info().annotations.push({ type: "visual-snapshot", description: name.join("/") });
+  // The menu loads on its own, so the page can be ready before it. Behind the connecting screen it stays a skeleton.
+  await expect(target.locator("aside [data-slot=skeleton]:not([inert] *)")).toHaveCount(0);
   if (test.info().config.updateSnapshots === "all") {
     await test.step("Capture screenshot", () => saveScreenshot(target, test.info().snapshotPath(...name)));
   } else if (soft) {
