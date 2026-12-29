@@ -5,7 +5,7 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: The name of the job with the verdict, which a release requires
+        description: The name of the environment in job names, the report and the commit status
         required: true
         type: string
       id:
@@ -39,7 +39,7 @@ env:
 
 jobs:
   integration:
-    name: ${{ inputs.id }} ${{ matrix.name }}
+    name: "${{ inputs.environment }}: run E2E (${{ matrix.name }})"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Every part has its own deployment, so scenarios that stop pods or measure time delay no other part.
@@ -307,7 +307,8 @@ jobs:
           retention-days: 7
 
   report:
-    name: ${{ inputs.environment }}
+    # scripts/versioning/release.mjs requires this job by its name.
+    name: "${{ inputs.environment }}: report E2E"
     needs: integration
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
