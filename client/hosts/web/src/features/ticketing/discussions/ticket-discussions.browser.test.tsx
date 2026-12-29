@@ -2,10 +2,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope, useDialogs } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
+import { DecidedUi } from "#/test/AllowedUi.tsx";
+import { ticketParts } from "#/features/ticketing/tickets/ticket-parts.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { TicketActivity } from "../tickets/TicketActivity.tsx";
 import { initialDiscussions } from "./discussion-state.ts";
@@ -215,14 +217,30 @@ function Activity() {
   );
 }
 
-function open(server: ReturnType<typeof createServer>, readOnly = false) {
+/** Hides the `revoked` parts once its button is pressed, like a later reading of the decisions. */
+function Revocable({ revoked, children }: { revoked: readonly string[]; children: ReactNode }) {
+  const [denied, setDenied] = useState<readonly string[]>([]);
+
+  return (
+    <>
+      <button type="button" onClick={() => setDenied(revoked)}>
+        Revoke
+      </button>
+      <DecidedUi denied={denied}>{children}</DecidedUi>
+    </>
+  );
+}
+
+function open(server: ReturnType<typeof createServer>, readOnly = false, denied: readonly string[] = []) {
   render(
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={server.sdk as never}>
           <DialogScope>
             <WorkOrganizationContext value={{ readOnly }}>
-              <Activity />
+              <DecidedUi denied={denied}>
+                <Activity />
+              </DecidedUi>
             </WorkOrganizationContext>
           </DialogScope>
         </SDKProvider>
@@ -661,5 +679,69 @@ test(
     await expect.element(page.getByRole("alert")).toHaveTextContent("My rewrite");
     await userEvent.click(button("Discard my changes"));
     await expect.element(page.getByText("My rewrite")).not.toBeInTheDocument();
+  },
+);
+
+const commentControl = (name: string | RegExp) =>
+  page.getByRole("button", typeof name === "string" ? { name, exact: true } : { name });
+
+test.each([
+  { part: "tickets.detail.actions.comment", control: "Write a comment" },
+  { part: "tickets.detail.actions.edit-comment", control: "Edit" },
+  { part: "tickets.detail.actions.delete-comment", control: "Delete" },
+  { part: "tickets.detail.actions.restore-comment", control: "Restore" },
+  { part: "tickets.detail.comment-revisions", control: /^Edited .* Show revision history$/ },
+])(
+  "$part hides its control and no other",
+  { meta: { requirement: ["AUTHORIZATION-FR-0022"] } },
+  async ({ part, control }) => {
+    const server = createServer([discussion("one", "Rollback")], ["Deleted", "Kept"]);
+    await server.sdk.ticketDiscussions.deleteComment({ commentId: "c0" });
+    await server.sdk.ticketDiscussions.editComment({ commentId: "c1", body: "Kept, then changed" });
+    open(server, false, [part]);
+    await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+    await expect.element(comments.first()).toHaveTextContent("Kept, then changed");
+
+    const controls = ["Write a comment", "Edit", "Delete", "Restore", /^Edited .* Show revision history$/];
+    for (const name of controls) {
+      const assertion = expect.element(commentControl(name));
+      await (String(name) === String(control) ? assertion.not.toBeInTheDocument() : assertion.toBeVisible());
+    }
+  },
+);
+
+test(
+  "an open comment editor closes when writing or editing comments is hidden",
+  { meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0222:OFUmIy9n"] } },
+  async () => {
+    const server = createServer([discussion("one", "Rollback")], ["The first text"]);
+
+    render(
+      <IntlTestProvider>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <SDKProvider sdk={server.sdk as never}>
+            <DialogScope>
+              <Revocable revoked={[ticketParts.addComment.id, ticketParts.editComment.id]}>
+                <Activity />
+              </Revocable>
+            </DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </IntlTestProvider>,
+    );
+
+    await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+    await userEvent.click(button("Write a comment"));
+    await userEvent.click(button("Edit"));
+    await expect.element(button("Save")).toBeVisible();
+    await expect.element(button("Comment")).toBeVisible();
+
+    await userEvent.click(button("Revoke"));
+
+    await expect.element(button("Save")).not.toBeInTheDocument();
+    await expect.element(button("Comment")).not.toBeInTheDocument();
+    await expect.element(button("Write a comment")).not.toBeInTheDocument();
+    await expect.element(button("Edit")).not.toBeInTheDocument();
+    await expect.element(page.getByText("The first text")).toBeVisible();
   },
 );

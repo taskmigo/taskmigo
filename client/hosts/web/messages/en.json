@@ -933,7 +933,8 @@
       "title": "Tickets",
       "create": "Create ticket",
       "subjectPlural": "tickets",
-      "defaultSort": "Default: Updated, newest first."
+      "defaultSort": "Default: Updated, newest first.",
+      "hiddenCriteria": "A filter or sort that uses a field you cannot see is not applied."
     },
     "workspace": {
       "properties": "Properties",
@@ -954,7 +955,8 @@
       "cancel": "Cancel",
       "saving": "Saving…",
       "save": "Save changes",
-      "titleLabel": "Title"
+      "titleLabel": "Title",
+      "hiddenRequired": "A required field of this ticket is hidden from you. Ask an administrator for access to it."
     },
     "create": {
       "failed": "Unable to create ticket",
@@ -969,7 +971,8 @@
       "titleLabel": "Title",
       "ticketType": "Ticket type",
       "chooseType": "Choose a type",
-      "status": "Status"
+      "status": "Status",
+      "hiddenRequired": "A required field of this ticket is hidden from you. Ask an administrator for access to it."
     },
     "fields": {
       "yes": "Yes",

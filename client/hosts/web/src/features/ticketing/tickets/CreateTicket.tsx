@@ -19,6 +19,8 @@ import { FormTimeZoneContext, useFormTimeZone } from "#/features/account/time-zo
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import { TicketFieldInputs } from "./TicketFieldInputs";
+import { ticketFieldFamilies } from "./ticket-parts.ts";
+import { useTicketFields } from "./use-ticket-fields.ts";
 import {
   hasDateTime,
   initialFieldValues,
@@ -52,13 +54,14 @@ export function CreateTicket() {
   const types = resource.data?.data.filter((type) => type.status === "ACTIVE" && type.currentTemplate) ?? [];
   const loadFailure = errorText(resource.error);
   const templateOf = (typeId: string) => types.find((type) => type.id === typeId)?.currentTemplate;
+  const access = useTicketFields(ticketFieldFamilies.create);
   const defaultValues: TicketValues & { typeId: string } = { typeId: "", title: "", status: "", fields: {} };
 
   const form = useForm({
     defaultValues,
     validators: {
       onSubmit: ({ value }) =>
-        readingProblem(() => readTicketCreation(value, templateOf(value.typeId)?.fields ?? [], label)),
+        readingProblem(() => readTicketCreation(value, access.shown(templateOf(value.typeId)?.fields ?? []), label)),
     },
     onSubmitInvalid: () => mutation.reset(),
     onSubmit: async ({ value }) => {
@@ -73,7 +76,7 @@ export function CreateTicket() {
           {
             ticketTypeId: value.typeId,
             expectedTemplateVersionId: template.id,
-            ...readTicketCreation(value, template.fields, label),
+            ...readTicketCreation(value, access.shown(template.fields), label),
           },
           {
             // Skipped when the user has left meanwhile.
@@ -90,7 +93,9 @@ export function CreateTicket() {
   const typeId = useSelector(form.store, (state) => state.values.typeId);
   const problem = useSelector(form.store, (state) => state.errorMap.onSubmit);
   const selected = types.find((type) => type.id === typeId);
-  const fields = selected?.currentTemplate?.fields ?? [];
+  const templateFields = selected?.currentTemplate?.fields ?? [];
+  const fields = access.shown(templateFields);
+  const blocked = access.blocked(templateFields);
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
   const timeZone = useFormTimeZone(hasDateTime(fields));
   // The form stays closed until the next page replaces it, so that one Ticket is not created twice.
@@ -128,7 +133,10 @@ export function CreateTicket() {
                 <WorkLink href={routes.tickets} data-discards-changes className={formLinkVariants("outline")}>
                   {t("cancel")}
                 </WorkLink>
-                <Button disabled={!selected || saving || readOnly} type="submit">
+                <Button
+                  disabled={!selected || saving || readOnly || blocked || access.loading(templateFields)}
+                  type="submit"
+                >
                   {saving ? t("creating") : t("title")}
                 </Button>
               </div>
@@ -138,6 +146,11 @@ export function CreateTicket() {
             <Alert variant="destructive">
               <AlertTitle>{t("failed")}</AlertTitle>
               <AlertDescription>{failure}</AlertDescription>
+            </Alert>
+          )}
+          {blocked && (
+            <Alert>
+              <AlertTitle>{t("hiddenRequired")}</AlertTitle>
             </Alert>
           )}
           {resource.isPending && <p role="status">{t("loadingTypes")}</p>}

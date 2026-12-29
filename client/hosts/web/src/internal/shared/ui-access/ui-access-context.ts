@@ -40,9 +40,9 @@ export function useShown(part: { id: UIResourceId }) {
   return useUIAccess(part.id) === "allowed";
 }
 
-/** Tells which members of a family, such as custom Fields, may be shown. */
-export function useUIFamilyAccess(family: UIResourceFamilyId): (member: string) => boolean {
+/** The decision about each member of a family, such as one custom Field. */
+export function useUIFamilyAccess(family: UIResourceFamilyId): (member: string) => UIDecision {
   const { decide } = use(UIAccessContext);
 
-  return useCallback((member: string) => decide(`${family}.${member}`) === "allowed", [decide, family]);
+  return useCallback((member: string) => decide(`${family}.${member}`), [decide, family]);
 }

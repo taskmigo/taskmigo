@@ -76,8 +76,23 @@ export type UIResourceId =
   | "ticket-types.detail.templates"
   | "ticket-types.page"
   | "tickets.actions.create"
+  | "tickets.detail.actions.comment"
+  | "tickets.detail.actions.create-discussion"
+  | "tickets.detail.actions.delete-comment"
+  | "tickets.detail.actions.edit"
+  | "tickets.detail.actions.edit-comment"
+  | "tickets.detail.actions.restore-comment"
+  | "tickets.detail.comment-revisions"
+  | "tickets.detail.discussions"
+  | "tickets.detail.history"
   | "tickets.page";
 
-export type UIResourceFamilyId = never;
+export type UIResourceFamilyId =
+  | "tickets.create.custom-fields"
+  | "tickets.detail.custom-fields"
+  | "tickets.edit.custom-fields"
+  | "tickets.filter.custom-fields"
+  | "tickets.history.custom-fields"
+  | "tickets.sort.custom-fields";
 
-export const UI_MANIFEST_VERSION = "266b4a74056a40bd647f90fd33cff1663b43c9e709f58e54e6478bfeaddf1842";
+export const UI_MANIFEST_VERSION = "429ad184d5e6c606c4f74cea34c14916331f897370209f9be289bee6324f04ee";

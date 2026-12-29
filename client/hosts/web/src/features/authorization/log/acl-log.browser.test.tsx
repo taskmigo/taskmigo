@@ -6,7 +6,7 @@ import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { AllowedUI } from "#/test/AllowedUi.tsx";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AclLogDetail } from "./AclLogDetail.tsx";
 import { AclLogList } from "./AclLogList.tsx";
@@ -41,13 +41,13 @@ function open(content: ReactNode, overrides = {}) {
 
   render(
     <IntlTestProvider>
-      <AllowedUI>
+      <AllowedUi>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <SDKProvider sdk={{ aclLogs } as never}>
             <DialogScope>{content}</DialogScope>
           </SDKProvider>
         </QueryClientProvider>
-      </AllowedUI>
+      </AllowedUi>
     </IntlTestProvider>,
   );
 

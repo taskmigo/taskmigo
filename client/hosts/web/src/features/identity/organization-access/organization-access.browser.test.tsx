@@ -8,7 +8,7 @@ import { page, userEvent } from "vitest/browser";
 import { AccessRuleList } from "#/features/authorization/AccessRuleList.tsx";
 import { CreateAccessRule } from "#/features/authorization/CreateAccessRule.tsx";
 import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
-import { AllowedUI } from "#/test/AllowedUi.tsx";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AccessPlaceContext } from "../access-resource/access-place.ts";
 import { AccessResourceDetail } from "../access-resource/AccessResourceDetail.tsx";
@@ -93,13 +93,13 @@ function Place({ children, archived }: { children: ReactNode; archived: boolean 
 function open(children: ReactNode, sdk: Record<string, unknown>, readOnly = false) {
   render(
     <IntlTestProvider>
-      <AllowedUI>
+      <AllowedUi>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <SDKProvider sdk={sdk as never}>
             <Place archived={readOnly}>{children}</Place>
           </SDKProvider>
         </QueryClientProvider>
-      </AllowedUI>
+      </AllowedUi>
     </IntlTestProvider>,
   );
 }

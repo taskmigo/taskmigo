@@ -78,5 +78,23 @@ Every operation of these screens that changes data has a row. Pages are listed b
 | Ticket field                  | Query capabilities card           | `ticket-fields.detail.capabilities`              |
 | Ticket field                  | Saving the labels                 | `ticket-fields.actions.edit`                     |
 | Ticket field                  | Archive                           | `ticket-fields.actions.archive`                  |
+| Tickets                       | Create ticket                     | `tickets.actions.create`                         |
+| Ticket                        | Edit ticket                       | `tickets.detail.actions.edit`                    |
+| Ticket                        | Discussions tab                   | `tickets.detail.discussions`                     |
+| Ticket                        | History tab                       | `tickets.detail.history`                         |
+| Ticket                        | New discussion                    | `tickets.detail.actions.create-discussion`       |
+| Ticket                        | Write a comment                   | `tickets.detail.actions.comment`                 |
+| Ticket                        | Edit a comment                    | `tickets.detail.actions.edit-comment`            |
+| Ticket                        | Delete a comment                  | `tickets.detail.actions.delete-comment`          |
+| Ticket                        | Restore a comment                 | `tickets.detail.actions.restore-comment`         |
+| Ticket                        | Revision history of a comment     | `tickets.detail.comment-revisions`               |
+
+## Custom Ticket Fields
+
+A custom Field has a name on each screen that uses it, made of the screen's family and the Field key, such as `tickets.edit.custom-fields.salary`. The families are `tickets.create.custom-fields`, `tickets.detail.custom-fields`, `tickets.edit.custom-fields`, `tickets.history.custom-fields`, `tickets.filter.custom-fields` and `tickets.sort.custom-fields`, declared in [ticket-parts.ts](../../client/hosts/web/src/features/ticketing/tickets/ticket-parts.ts).
+
+- A form reads only the Fields that it shows, so a hidden Field sends nothing and keeps its value.
+- A required Field that a form would not send a value for blocks the form, which says so.
+- The Ticket list leaves a whole expression filter out when it reads a hidden Field, and each sort rule that uses one. It says so, and does not read the list before those decisions are known.
 
 The pages that add or change a record are guarded by the same action as the control that leads to them. The User's own account is not protected.

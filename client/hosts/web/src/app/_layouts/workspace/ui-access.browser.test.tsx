@@ -134,7 +134,7 @@ function Save({ status }: { status: number }) {
 function Fields() {
   const allowed = useUIFamilyAccess("tickets.create.custom-fields" as never);
 
-  return <p>Fields: {["salary", "Salary"].filter((member) => allowed(member)).join(",") || "none"}</p>;
+  return <p>Fields: {["salary", "Salary"].filter((member) => allowed(member) === "allowed").join(",") || "none"}</p>;
 }
 
 function Screen() {

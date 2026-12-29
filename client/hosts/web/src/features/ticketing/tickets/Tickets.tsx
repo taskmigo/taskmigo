@@ -24,8 +24,12 @@ import {
   defaultSort,
   emptySearch,
   filterInput,
+  expressionFieldKeys,
+  isCustomFieldKey,
   namesOf,
   optionalColumns,
+  shownSearch,
+  sortFieldKeys,
   sortRules,
   visibilityOf,
   type TicketColumn,
@@ -33,9 +37,20 @@ import {
 } from "./ticket-search-model";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
+import { useShown, useUIFamilyAccess } from "#/internal/shared/ui-access/ui-access-context.ts";
+import { pageActions } from "#/features/shared/ui-access/actions.ts";
+import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
+import { ticketFieldFamilies } from "./ticket-parts.ts";
 
 const defaultPageSize = 20;
-const ticketExpression = expressionFilter("tickets.list", 'object.status == "Open"');
+/** Keeps the Fields that the filter may not show out of what the editor offers. */
+function useHiddenInFilter() {
+  const decide = useUIFamilyAccess(ticketFieldFamilies.filter.id);
+
+  return (key: string) => isCustomFieldKey(key) && decide(key) !== "allowed";
+}
+
+const ticketExpression = expressionFilter("tickets.list", 'object.status == "Open"', useHiddenInFilter);
 
 function listInput(query: TicketSearch, currentPage: number, pageSize: number) {
   return {
@@ -57,7 +72,21 @@ export function Tickets({ userId }: { userId: string }) {
   const [clearFailure, setClearFailure] = useState<Error>();
   const [clearing, setClearing] = useState(false);
 
-  const sortFields = useSchemaSortFields("tickets.list");
+  const canCreate = useShown(pageActions.createTicket) && !readOnly;
+  const filterDecision = useUIFamilyAccess(ticketFieldFamilies.filter.id);
+  const sortDecision = useUIFamilyAccess(ticketFieldFamilies.sort.id);
+
+  const shows = {
+    inFilter: (key: string) => filterDecision(key) === "allowed",
+    inSort: (key: string) => sortDecision(key) === "allowed",
+  };
+
+  const schemaSortFields = useSchemaSortFields("tickets.list");
+
+  const sortFields = {
+    ...schemaSortFields,
+    fields: schemaSortFields.fields.filter(({ id }) => !isCustomFieldKey(id) || shows.inSort(id)),
+  };
 
   const columnModel = useColumns<TicketColumn>(
     "taskmigo:ticket-columns:v1:" + userId,
@@ -77,10 +106,17 @@ export function Tickets({ userId }: { userId: string }) {
   const types = typesResource.isSuccess ? typesResource.data.data : [];
   const columns = useTicketColumns(types);
 
-  const input = listInput(applied, pagination.pageIndex + 1, pagination.pageSize);
+  const effective = shownSearch(applied, shows);
+  const input = listInput(effective, pagination.pageIndex + 1, pagination.pageSize);
+
+  // Reading before the decisions are known could drop a filter that the User may use.
+  const undecided =
+    expressionFieldKeys(applied.globalFilter).some((key) => filterDecision(key) === "loading") ||
+    sortFieldKeys(applied.sorting).some((key) => sortDecision(key) === "loading");
 
   const resource = useQuery({
     queryKey: ["tickets", input],
+    enabled: !undecided,
     gcTime: 0,
     staleTime: 1000,
     queryFn: async ({ signal }) => unwrapSdkResult(await sdk.tickets.list(input, { signal })),
@@ -89,7 +125,7 @@ export function Tickets({ userId }: { userId: string }) {
   /** The new search is confirmed by the server before it replaces the applied one. */
   async function applySearch(patch: Partial<TicketSearch>) {
     setClearFailure(undefined);
-    const nextInput = listInput({ ...applied, ...patch }, 1, pagination.pageSize);
+    const nextInput = listInput(shownSearch({ ...applied, ...patch }, shows), 1, pagination.pageSize);
 
     await queryClient.query({
       queryKey: ["tickets", nextInput],
@@ -114,7 +150,8 @@ export function Tickets({ userId }: { userId: string }) {
     }
   }
 
-  const rows = resource.data?.data;
+  // Rows that were read for a filter that is still undecided are not shown.
+  const rows = undecided ? undefined : resource.data?.data;
   const rowCount = resource.data?.meta.pagination?.offset?.totalItems;
   const emptyLater = resource.isSuccess && rows?.length === 0 && pagination.pageIndex > 0;
   const emptyFirst = resource.isSuccess && rows?.length === 0 && !emptyLater;
@@ -136,13 +173,18 @@ export function Tickets({ userId }: { userId: string }) {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-        {!readOnly && types.some((type) => type.status === "ACTIVE" && type.currentTemplate) && (
+        {canCreate && types.some((type) => type.status === "ACTIVE" && type.currentTemplate) && (
           <WorkLink href={routes.newTicket} className={formLinkVariants()}>
             <Plus />
             {t("create")}
           </WorkLink>
         )}
       </div>
+      {!undecided && effective !== applied && (
+        <Alert>
+          <AlertTitle>{t("hiddenCriteria")}</AlertTitle>
+        </Alert>
+      )}
       <DataTable
         columns={columns}
         data={rows}
@@ -150,9 +192,9 @@ export function Tickets({ userId }: { userId: string }) {
         status={{ loading: resource.isPending, error: errorText(resource.error), retry: () => void resource.refetch() }}
         state={{
           pagination,
-          sorting: applied.sorting,
-          columnFilters: applied.columnFilters,
-          globalFilter: applied.globalFilter,
+          sorting: effective.sorting,
+          columnFilters: effective.columnFilters,
+          globalFilter: effective.globalFilter,
           columnVisibility,
         }}
         rowCount={rowCount}

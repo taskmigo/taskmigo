@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { OrderSettings } from "#/features/account/OrderSettings.tsx";
-import { AllowedUI } from "#/test/AllowedUi.tsx";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { CommentRetention } from "./CommentRetention.tsx";
 
@@ -16,11 +16,11 @@ const ok = (data: unknown) => ({ ok: true, value: { success: true, data, meta: {
 function open(content: ReactNode, sdk: object) {
   render(
     <IntlTestProvider>
-      <AllowedUI>
+      <AllowedUi>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <SDKProvider sdk={sdk as never}>{content}</SDKProvider>
         </QueryClientProvider>
-      </AllowedUI>
+      </AllowedUi>
     </IntlTestProvider>,
   );
 }

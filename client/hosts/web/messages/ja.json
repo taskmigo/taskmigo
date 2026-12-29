@@ -933,7 +933,8 @@
       "title": "チケット",
       "create": "チケットを作成",
       "subjectPlural": "チケット",
-      "defaultSort": "既定: 更新日の新しい順。"
+      "defaultSort": "既定: 更新日の新しい順。",
+      "hiddenCriteria": "表示できない項目を使うフィルターや並べ替えは適用されません。"
     },
     "workspace": {
       "properties": "プロパティ",
@@ -954,7 +955,8 @@
       "cancel": "キャンセル",
       "saving": "保存中…",
       "save": "変更を保存",
-      "titleLabel": "タイトル"
+      "titleLabel": "タイトル",
+      "hiddenRequired": "このチケットには表示が許可されていない必須項目があります。管理者にアクセス権を依頼してください。"
     },
     "create": {
       "failed": "チケットを作成できません",
@@ -969,7 +971,8 @@
       "titleLabel": "タイトル",
       "ticketType": "チケットタイプ",
       "chooseType": "タイプを選択",
-      "status": "ステータス"
+      "status": "ステータス",
+      "hiddenRequired": "このチケットには表示が許可されていない必須項目があります。管理者にアクセス権を依頼してください。"
     },
     "fields": {
       "yes": "はい",

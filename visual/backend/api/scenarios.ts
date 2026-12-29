@@ -509,6 +509,17 @@ interface Information {
   params: Record<string, unknown>;
 }
 
+/** Every custom Field of the fixtures, on every screen that decides it: a query or the history may name it alone. */
+const customFieldKeys = new Set([
+  ...visualQueryFields.map(({ path }) => path),
+  "legacyNote",
+  ...dateTimeRegistry.map(({ key }) => key),
+  ...[historicalTemplate, ...types.flatMap(({ currentTemplate }) => currentTemplate ?? [])].flatMap(({ fields }) =>
+    (fields ?? []).map(({ key }) => key),
+  ),
+]);
+const customFieldParts = uiManifest.families.flatMap(({ id }) => [...customFieldKeys].map((key) => `${id}.${key}`));
+
 export function createWorkspaceHandlers() {
   const scopedTypes = new Map<string, TicketType[]>();
   const scopedTickets = new Map<string, Ticket[]>();
@@ -579,7 +590,10 @@ export function createWorkspaceHandlers() {
       return json(
         success({
           manifestVersion: uiManifest.version,
-          allowed: uiManifest.resources.filter(shown).map((part) => part.id),
+          allowed: [
+            ...uiManifest.resources.filter(shown).map((part) => part.id),
+            ...(context === "organization" ? customFieldParts : []),
+          ],
         }),
       );
     }),

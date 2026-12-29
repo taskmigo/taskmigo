@@ -1,5 +1,5 @@
 {
-  "version": "266b4a74056a40bd647f90fd33cff1663b43c9e709f58e54e6478bfeaddf1842",
+  "version": "429ad184d5e6c606c4f74cea34c14916331f897370209f9be289bee6324f04ee",
   "resources": [
     {
       "id": "access-rules.page",
@@ -458,11 +458,102 @@
       "replaces": []
     },
     {
+      "id": "tickets.detail.actions.comment",
+      "label": "Write a comment",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.detail.actions.create-discussion",
+      "label": "Start a discussion",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.detail.actions.delete-comment",
+      "label": "Delete a comment",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.detail.actions.edit",
+      "label": "Edit a ticket",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.detail.actions.edit-comment",
+      "label": "Edit a comment",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.detail.actions.restore-comment",
+      "label": "Restore a comment",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.detail.comment-revisions",
+      "label": "Revision history of a comment",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.detail.discussions",
+      "label": "Discussions of a ticket",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.detail.history",
+      "label": "History of a ticket",
+      "context": "organization",
+      "replaces": []
+    },
+    {
       "id": "tickets.page",
       "label": "Tickets page",
       "context": "organization",
       "replaces": []
     }
   ],
-  "families": []
+  "families": [
+    {
+      "id": "tickets.create.custom-fields",
+      "label": "Custom fields when creating a ticket",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.detail.custom-fields",
+      "label": "Custom fields of a ticket",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.edit.custom-fields",
+      "label": "Custom fields when editing a ticket",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.filter.custom-fields",
+      "label": "Custom fields in the ticket filter",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.history.custom-fields",
+      "label": "Custom fields in ticket history",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.sort.custom-fields",
+      "label": "Custom fields to sort tickets by",
+      "context": "organization",
+      "replaces": []
+    }
+  ]
 }

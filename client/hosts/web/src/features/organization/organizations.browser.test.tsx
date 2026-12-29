@@ -6,7 +6,7 @@ import { cleanup, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { AllowedUI } from "#/test/AllowedUi.tsx";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { OrganizationList } from "./OrganizationList.tsx";
 
@@ -66,7 +66,7 @@ function createServer() {
 function open(server = createServer(), viewer: ComponentProps<typeof OrganizationList>["viewer"] = ada) {
   render(
     <IntlTestProvider>
-      <AllowedUI>
+      <AllowedUi>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <SDKProvider sdk={{ organizations: server, users: { list: listPeople } } as never}>
             <DialogScope>
@@ -74,7 +74,7 @@ function open(server = createServer(), viewer: ComponentProps<typeof Organizatio
             </DialogScope>
           </SDKProvider>
         </QueryClientProvider>
-      </AllowedUI>
+      </AllowedUi>
     </IntlTestProvider>,
   );
 

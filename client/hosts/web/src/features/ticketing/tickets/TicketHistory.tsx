@@ -12,6 +12,8 @@ import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sd
 import { Instant } from "#/features/account/time-zone/Instant.tsx";
 import { useLabel } from "#/features/ticketing/labels/use-label.ts";
 import { optionText, selectedKeys, type TemplateField } from "./ticket-form-values";
+import { ticketFieldFamilies } from "./ticket-parts.ts";
+import { useUIFamilyAccess } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { NumberedPagination } from "../NumberedPagination";
 import { HistoryDiffView } from "./HistoryDiffView";
 import { compareText, describeValue, isLongText, type HistoryValue } from "./ticket-history-model";
@@ -114,6 +116,11 @@ function HistoryEvent({
 }) {
   const t = useTranslations("tickets.history");
   const panelId = `history-${event.id}`;
+  const decide = useUIFamilyAccess(ticketFieldFamilies.history.id);
+
+  const changes = event.changes.filter(
+    ({ field }) => !field.startsWith(customFieldPrefix) || decide(customFieldKey(field)) === "allowed",
+  );
 
   return (
     <li className="min-w-0 overflow-hidden rounded-lg border bg-card text-card-foreground">
@@ -136,13 +143,13 @@ function HistoryEvent({
             <span className="min-w-0 font-medium break-words">{event.actor.username}</span>
           </span>
           <span className="text-sm text-muted-foreground">
-            <Instant at={event.occurredAt} /> · {t("changeCount", { count: event.changes.length })}
+            <Instant at={event.occurredAt} /> · {t("changeCount", { count: changes.length })}
           </span>
         </span>
       </button>
       {open && (
         <div id={panelId} className="space-y-5 border-t bg-muted/20 p-4">
-          {event.changes.map((change) => (
+          {changes.map((change) => (
             <HistoryChange key={change.field} change={change} fields={fields} />
           ))}
         </div>

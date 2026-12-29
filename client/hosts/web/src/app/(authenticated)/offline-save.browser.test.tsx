@@ -7,7 +7,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { TicketTypeSettings } from "#/features/ticketing/ticket-types/TicketTypeSettings.tsx";
 import { createAppQueryClient } from "#/internal/runtime/query/query-client.ts";
-import { AllowedUI } from "#/test/AllowedUi.tsx";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -51,7 +51,7 @@ test(
 
     render(
       <IntlTestProvider>
-        <AllowedUI>
+        <AllowedUi>
           <QueryClientProvider client={createAppQueryClient()}>
             <SDKProvider sdk={{ ticketTypes: { update } } as never}>
               <DialogScope>
@@ -59,7 +59,7 @@ test(
               </DialogScope>
             </SDKProvider>
           </QueryClientProvider>
-        </AllowedUI>
+        </AllowedUi>
       </IntlTestProvider>,
     );
 

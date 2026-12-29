@@ -2,6 +2,7 @@ import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { BreadcrumbSlot } from "#/app/_layouts/workspace/PageTitle.tsx";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { TicketPageContent } from "./TicketPageContent.tsx";
@@ -31,12 +32,14 @@ function Page({ get }: { get: () => Promise<unknown> }) {
 
   return (
     <FeatureTestProvider sdk={sdk}>
-      <nav aria-label="breadcrumb">
-        <ol ref={setSlot} />
-      </nav>
-      <BreadcrumbSlot value={slot ?? undefined}>
-        <TicketPageContent id={id} />
-      </BreadcrumbSlot>
+      <AllowedUi>
+        <nav aria-label="breadcrumb">
+          <ol ref={setSlot} />
+        </nav>
+        <BreadcrumbSlot value={slot ?? undefined}>
+          <TicketPageContent id={id} />
+        </BreadcrumbSlot>
+      </AllowedUi>
     </FeatureTestProvider>
   );
 }

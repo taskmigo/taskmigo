@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, onTestFinished, test, vi } fro
 import { page, userEvent } from "vitest/browser";
 import { TimeZoneNotice } from "#/features/account/time-zone/TimeZoneNotice.tsx";
 import { TimeZoneSetting } from "#/features/account/TimeZoneSetting.tsx";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { settingsIn, testZones, type TestZone } from "#/test/time-zones.ts";
 import { CreateTicket } from "./CreateTicket.tsx";
@@ -117,7 +118,9 @@ function show(screen: ReactNode, types: unknown[] = [incident, request]) {
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={sdk as never}>
-          <DialogScope>{screen}</DialogScope>
+          <DialogScope>
+            <AllowedUi>{screen}</AllowedUi>
+          </DialogScope>
         </SDKProvider>
       </QueryClientProvider>
     </IntlTestProvider>,

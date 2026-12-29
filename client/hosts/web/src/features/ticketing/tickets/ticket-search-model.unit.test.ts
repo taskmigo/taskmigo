@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { filterInput, namesOf, sortRules, visibilityOf } from "./ticket-search-model";
+import { describe, expect, it, test } from "vitest";
+import { expressionFieldKeys, filterInput, namesOf, shownSearch, sortRules, visibilityOf } from "./ticket-search-model";
 
 describe("Ticket filter modes", () => {
   const columnFilters = [
@@ -33,4 +33,35 @@ it("sorting becomes ordered server sort rules", { meta: { requirement: ["TICKET-
 it("stored column names map to column visibility and back", { meta: { requirement: ["TICKET-UI-0001"] } }, () => {
   expect(visibilityOf(["Status"])).toEqual({ status: true, ticketTypeId: false, updatedAt: false });
   expect(namesOf(["updatedAt", "status"])).toEqual(["Status", "Updated"]);
+});
+
+test("an expression reads the Fields that follow `object`, and nothing that a string or a comment says", () => {
+  const expression = `object . salary > 1 && object.title == "object.secret" // object.note
+    || any(object.areas, area => area == "x") /* object.other */ && myobject.fake == 1`;
+
+  expect(expressionFieldKeys(expression)).toEqual(["salary", "areas"]);
+});
+
+test("a search leaves out the whole filter or the single sort rules that use a hidden Field", () => {
+  const search = {
+    columnFilters: [{ id: "status", value: "Open" }],
+    globalFilter: "object.salary > 1",
+    sorting: [
+      { id: "salary", desc: false },
+      { id: "title", desc: true },
+    ],
+  };
+
+  expect(shownSearch(search, { inFilter: () => true, inSort: () => true })).toBe(search);
+
+  expect(shownSearch(search, { inFilter: () => true, inSort: () => false })).toEqual({
+    ...search,
+    sorting: [{ id: "title", desc: true }],
+  });
+
+  expect(shownSearch(search, { inFilter: () => false, inSort: () => true })).toEqual({
+    columnFilters: [],
+    globalFilter: "",
+    sorting: search.sorting,
+  });
 });

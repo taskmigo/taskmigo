@@ -933,7 +933,8 @@
       "title": "Ticket",
       "create": "Tạo Ticket",
       "subjectPlural": "Ticket",
-      "defaultSort": "Mặc định: Cập nhật, mới nhất trước."
+      "defaultSort": "Mặc định: Cập nhật, mới nhất trước.",
+      "hiddenCriteria": "Bộ lọc hoặc cách sắp xếp dùng trường bạn không được xem nên không được áp dụng."
     },
     "workspace": {
       "properties": "Thuộc tính",
@@ -954,7 +955,8 @@
       "cancel": "Huỷ",
       "saving": "Đang lưu…",
       "save": "Lưu thay đổi",
-      "titleLabel": "Tiêu đề"
+      "titleLabel": "Tiêu đề",
+      "hiddenRequired": "Ticket này có trường bắt buộc mà bạn không được xem. Hãy nhờ quản trị viên cấp quyền."
     },
     "create": {
       "failed": "Không thể tạo Ticket",
@@ -969,7 +971,8 @@
       "titleLabel": "Tiêu đề",
       "ticketType": "Loại Ticket",
       "chooseType": "Chọn một loại",
-      "status": "Trạng thái"
+      "status": "Trạng thái",
+      "hiddenRequired": "Ticket này có trường bắt buộc mà bạn không được xem. Hãy nhờ quản trị viên cấp quyền."
     },
     "fields": {
       "yes": "Có",

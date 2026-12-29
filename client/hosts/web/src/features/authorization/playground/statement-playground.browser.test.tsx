@@ -5,7 +5,7 @@ import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { AllowedUI } from "#/test/AllowedUi.tsx";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { fields, operations } from "./playground-fixtures.ts";
 import { StatementPlayground } from "./StatementPlayground.tsx";
@@ -118,7 +118,7 @@ function open(overrides = {}) {
 
   render(
     <IntlTestProvider>
-      <AllowedUI>
+      <AllowedUi>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
           <SDKProvider sdk={sdk}>
             <DialogScope>
@@ -126,7 +126,7 @@ function open(overrides = {}) {
             </DialogScope>
           </SDKProvider>
         </QueryClientProvider>
-      </AllowedUI>
+      </AllowedUi>
     </IntlTestProvider>,
   );
 
