@@ -38,8 +38,11 @@ final class ApiV0ExceptionHandler {
             .getBindingResult()
             .getFieldErrors()
             .forEach(error -> {
-                String defaultMessage = error.getDefaultMessage();
-                formErrors.putIfAbsent(error.getField(), defaultMessage == null ? "is invalid" : defaultMessage);
+                String text = error.getDefaultMessage();
+                if (text == null || error.isBindingFailure()) {
+                    text = "is invalid";
+                }
+                formErrors.putIfAbsent(error.getField(), text);
             });
         String message = "Request validation failed";
         return this.responses.failure(
