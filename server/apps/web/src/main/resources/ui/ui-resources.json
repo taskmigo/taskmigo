@@ -1,5 +1,5 @@
 {
-  "version": "2ac178194d13272b1ab4f6b3bf301332fd24a05047499d0ef9d9d3ee1daaa152",
+  "version": "8e975fde6f81ddbbccf59aa5752fc5cd4fc3ea35900cb03ba50c79b1d8c5f55b",
   "resources": [
     {
       "id": "access-rules.page",
@@ -32,9 +32,33 @@
       "replaces": []
     },
     {
+      "id": "groups.actions.create",
+      "label": "Add a group",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "groups.actions.edit",
+      "label": "Edit a group",
+      "context": "instance",
+      "replaces": []
+    },
+    {
       "id": "groups.page",
       "label": "Groups page",
       "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "organization-groups.actions.create",
+      "label": "Add an organization group",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "organization-groups.actions.edit",
+      "label": "Edit an organization group",
+      "context": "organization",
       "replaces": []
     },
     {
@@ -50,8 +74,26 @@
       "replaces": []
     },
     {
+      "id": "organization-roles.actions.create",
+      "label": "Add an organization role",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "organization-roles.actions.edit",
+      "label": "Edit an organization role",
+      "context": "organization",
+      "replaces": []
+    },
+    {
       "id": "organization-roles.page",
       "label": "Organization roles page",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "organization-rules.actions.create",
+      "label": "Add an organization access rule",
       "context": "organization",
       "replaces": []
     },
@@ -68,6 +110,18 @@
       "replaces": []
     },
     {
+      "id": "people.actions.create",
+      "label": "Add a person",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "people.actions.edit",
+      "label": "Edit a person",
+      "context": "instance",
+      "replaces": []
+    },
+    {
       "id": "people.detail.effective-statements",
       "label": "Effective Statements of a person",
       "context": "instance",
@@ -76,6 +130,18 @@
     {
       "id": "people.page",
       "label": "People page",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "roles.actions.create",
+      "label": "Add a role",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "roles.actions.edit",
+      "label": "Edit a role",
       "context": "instance",
       "replaces": []
     },
@@ -100,6 +166,12 @@
     {
       "id": "ticket-types.page",
       "label": "Ticket types page",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.actions.create",
+      "label": "Create a ticket",
       "context": "organization",
       "replaces": []
     },

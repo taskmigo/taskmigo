@@ -6,11 +6,11 @@ import { ArrowRight, ClipboardList, Settings, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { routes } from "#/routes.ts";
-import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceAccess.tsx";
+import { useDestinations } from "#/app/_layouts/workspace/use-destinations.ts";
 
 export function WorkspaceOverview() {
   const t = useTranslations("overview");
-  const { items: access, incomplete } = useWorkspaceAccess();
+  const { items: access, incomplete } = useDestinations();
 
   const cards = [
     {

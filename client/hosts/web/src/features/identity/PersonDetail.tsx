@@ -18,6 +18,7 @@ import { AccessList } from "./AccessList.tsx";
 import { OptionalInstant } from "#/features/account/time-zone/Instant.tsx";
 import { DetailField } from "./DetailField.tsx";
 import { PersonSection } from "./PersonSection.tsx";
+import { UIResource } from "#/internal/shared/ui-access/UiResource.tsx";
 import { EffectiveStatements } from "./EffectiveStatements.tsx";
 import { SetPersonPassword } from "./SetPersonPassword.tsx";
 import { PersonAvatar, StatusBadge } from "./PersonParts.tsx";
@@ -160,7 +161,9 @@ export function PersonDetail({
       </header>
       <Profile person={person} />
       <Access person={person} />
-      <EffectiveStatements id={id} />
+      <UIResource id="people.detail.effective-statements" label="Effective Statements of a person" context="instance">
+        <EffectiveStatements id={id} />
+      </UIResource>
     </article>
   );
 }

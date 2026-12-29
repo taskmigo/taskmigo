@@ -5,20 +5,32 @@ export type UIResourceId =
   | "audit-history.page"
   | "configuration.comment-retention"
   | "configuration.page"
+  | "groups.actions.create"
+  | "groups.actions.edit"
   | "groups.page"
+  | "organization-groups.actions.create"
+  | "organization-groups.actions.edit"
   | "organization-groups.page"
   | "organization-people.page"
+  | "organization-roles.actions.create"
+  | "organization-roles.actions.edit"
   | "organization-roles.page"
+  | "organization-rules.actions.create"
   | "organization-rules.page"
   | "organizations.page"
+  | "people.actions.create"
+  | "people.actions.edit"
   | "people.detail.effective-statements"
   | "people.page"
+  | "roles.actions.create"
+  | "roles.actions.edit"
   | "roles.page"
   | "statement-playground.page"
   | "ticket-fields.page"
   | "ticket-types.page"
+  | "tickets.actions.create"
   | "tickets.page";
 
 export type UIResourceFamilyId = never;
 
-export const UI_MANIFEST_VERSION = "2ac178194d13272b1ab4f6b3bf301332fd24a05047499d0ef9d9d3ee1daaa152";
+export const UI_MANIFEST_VERSION = "8e975fde6f81ddbbccf59aa5752fc5cd4fc3ea35900cb03ba50c79b1d8c5f55b";

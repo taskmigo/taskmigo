@@ -569,14 +569,17 @@ export function createWorkspaceHandlers() {
       : undefined;
 
   return [
-    // Everything of the asked access scope is shown, as the installed rules allow the signed-in administrator.
+    // Everything of the asked access scope is shown, but the parts about Organizations and their access only where the
+    // account manages them.
     http.get("/api/v0/ui-access", ({ request }) => {
       const context = new URL(request.url).searchParams.has("organizationId") ? "organization" : "instance";
+      const shown = (part: { context: string; id: string }) =>
+        part.context === context && (managesOrganizations(request) || !/^organizations?[.-]/.test(part.id));
 
       return json(
         success({
           manifestVersion: uiManifest.version,
-          allowed: uiManifest.resources.filter((part) => part.context === context).map((part) => part.id),
+          allowed: uiManifest.resources.filter(shown).map((part) => part.id),
         }),
       );
     }),

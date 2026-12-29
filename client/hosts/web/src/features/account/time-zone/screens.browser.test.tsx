@@ -26,7 +26,11 @@ import { Tickets } from "#/features/ticketing/tickets/Tickets.tsx";
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
+
+vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({
+  useSessionRecovery: () => () => false,
+  recoverExpiredSession: () => false,
+}));
 
 afterEach(() => {
   cleanup();

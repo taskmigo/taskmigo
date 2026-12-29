@@ -15,7 +15,6 @@ import { organizationsContract } from "#/contracts/organizations.ts";
 import { ticketDiscussionsContract } from "#/contracts/ticket-discussions.ts";
 import { ticketsContract, ticketTypesContract } from "#/contracts/ticketing.ts";
 
-import { workspaceContract } from "#/contracts/workspace.ts";
 import { uiAccessContract } from "#/contracts/ui-access.ts";
 
 export const contracts = Object.freeze({
@@ -36,6 +35,5 @@ export const contracts = Object.freeze({
   aclLogs: aclLogsContract,
   audit: auditContract,
   configuration: configurationContract,
-  workspace: workspaceContract,
   uiAccess: uiAccessContract,
 });

@@ -26,6 +26,8 @@ const server = vi.hoisted(() => ({
   /** What each access scope allows, by Organization or "instance". */
   allowed: new Map<string, string[]>(),
   status: 200,
+  /** Access scopes that the server refuses to the person. */
+  refused: new Set<string>(),
   version: "",
   /** Holds the answers for an access scope until they are released. */
   held: new Map<string, (() => void)[]>(),
@@ -47,6 +49,10 @@ const first = "11111111-1111-4111-8111-111111111111";
 const second = "22222222-2222-4222-8222-222222222222";
 
 function answer(scope: string): Answer {
+  if (server.refused.has(scope)) {
+    return { ok: false, status: 403 };
+  }
+
   return server.status === 200
     ? {
         ok: true,
@@ -63,6 +69,7 @@ beforeEach(() => {
   server.allowed = new Map();
   server.held = new Map();
   server.status = 200;
+  server.refused = new Set();
   server.version = UI_MANIFEST_VERSION;
   location.pathname = "/work/tickets";
 
@@ -101,6 +108,11 @@ function release(scope: string) {
 function returnToWindow() {
   focusManager.setFocused(false);
   focusManager.setFocused(true);
+}
+
+/** The query cache tells React of an answer in a later task, so a check for no change has to wait for that render. */
+function rendered() {
+  return new Promise((resolve) => setTimeout(resolve, 100));
 }
 
 function Save({ status }: { status: number }) {
@@ -416,5 +428,60 @@ test(
     render(tree(new QueryClient(), first, <Fields />));
 
     await expect.element(page.getByText("Fields: salary")).toBeVisible();
+  },
+);
+
+test(
+  "keeps answering for an Organization that refuses the person while its decisions are read again",
+  { meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"] } },
+  async () => {
+    server.refused.add(first);
+
+    render(
+      tree(
+        new QueryClient(),
+        first,
+        <UIPageGuard id="tickets.page">
+          <p>Tickets here</p>
+        </UIPageGuard>,
+      ),
+    );
+
+    await expect.element(denied()).toBeVisible();
+    const reads = sdk.uiAccess.get.mock.calls.length;
+
+    hold(first);
+    returnToWindow();
+    await expect.poll(() => sdk.uiAccess.get.mock.calls.length).toBeGreaterThan(reads);
+    await rendered();
+
+    await expect.element(denied()).toBeVisible();
+    expect(document.querySelector("[data-slot=skeleton]")).toBeNull();
+    release(first);
+  },
+);
+
+test(
+  "keeps a revoked part hidden when the read after a refusal fails",
+  { meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0021"] } },
+  async () => {
+    server.allowed.set(first, ["tickets.page"]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(tree(client, first));
+    await expect.element(page.getByText("Tickets here")).toBeVisible();
+
+    server.refused.add(first);
+    returnToWindow();
+    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+
+    server.refused.clear();
+    server.status = 500;
+    const reads = sdk.uiAccess.get.mock.calls.length;
+    returnToWindow();
+    await expect.poll(() => sdk.uiAccess.get.mock.calls.length).toBeGreaterThan(reads);
+    await expect.poll(() => client.isFetching()).toBe(0);
+    await rendered();
+
+    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
   },
 );

@@ -17,7 +17,10 @@ import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { OrganizationProvider } from "./OrganizationProvider.tsx";
 import { OrganizationScope } from "./OrganizationScope.tsx";
 import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
-import { useWorkspaceAccess, WorkspaceAccessProvider } from "./WorkspaceAccess.tsx";
+import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.generated.ts";
+import { destinations } from "./navigation.ts";
+import { useDestinations } from "./use-destinations.ts";
+import { WorkspaceUIAccess } from "./WorkspaceUiAccess.tsx";
 
 /** Stands in for the address bar, because a component test has no Next.js router. */
 const address = vi.hoisted(() => {
@@ -85,11 +88,6 @@ const fieldsOf = (id?: string) => {
   return name ? ok([{ id: name, key: name, labels: { en: name } }]) : { ok: false, status: 404 };
 };
 
-interface Probe {
-  destination: string;
-  organizationId?: string;
-}
-
 const sdk = {
   groups: {},
   roles: {},
@@ -104,9 +102,7 @@ const sdk = {
     list: vi.fn(async ({ organizationId }: { organizationId?: string }) => fieldsOf(organizationId)),
   },
   organizations: { available: vi.fn(async () => ok([vietnam, old, standard, acme])) },
-  workspace: { canRead: vi.fn<(input: Probe) => Promise<{ ok: boolean; status: number }>>() },
-  // The decisions have tests of their own.
-  uiAccess: { get: vi.fn(async () => ({ ok: false, status: 403 })) },
+  uiAccess: { get: vi.fn<(input: { organizationId?: string }) => Promise<unknown>>() },
 };
 
 vi.mock("#/internal/runtime/connection/SdkConnectionProvider.tsx", () => ({
@@ -115,9 +111,15 @@ vi.mock("#/internal/runtime/connection/SdkConnectionProvider.tsx", () => ({
 
 vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ recoverExpiredSession: () => false }));
 
+const decisions = (allowed: string[]) => ok({ manifestVersion: UI_MANIFEST_VERSION, allowed });
+
+/** The pages of the access scope that is asked about: those of an Organization, or those of the Instance. */
+const pagesOf = (organizationId: string | undefined) =>
+  (organizationId ? destinations.organization : destinations.instance).map(({ resource }) => resource.id);
+
 beforeEach(() => {
   address.go("/work/ticket-fields");
-  sdk.workspace.canRead.mockReset().mockImplementation(async () => ({ ok: true, status: 200 }));
+  sdk.uiAccess.get.mockReset().mockImplementation(async ({ organizationId }) => decisions(pagesOf(organizationId)));
   sdk.ticketFields.list.mockImplementation(async ({ organizationId }) => fieldsOf(organizationId));
   sdk.organizations.available.mockReset().mockImplementation(async () => ok([vietnam, old, standard, acme]));
 });
@@ -150,7 +152,7 @@ function Work() {
 
 /** Shows the pages that the User can open. */
 function Menu() {
-  const { items = [] } = useWorkspaceAccess();
+  const { items = [] } = useDestinations();
 
   return (
     <nav>
@@ -173,7 +175,7 @@ function open(extra?: ReactNode) {
           <HostShutdownContext value={() => {}}>
             <DialogScope>
               <OrganizationProvider>
-                <WorkspaceAccessProvider>
+                <WorkspaceUIAccess>
                   <OrganizationSwitcher />
                   <Menu />
                   {extra ?? (
@@ -181,7 +183,7 @@ function open(extra?: ReactNode) {
                       <Work />
                     </OrganizationScope>
                   )}
-                </WorkspaceAccessProvider>
+                </WorkspaceUIAccess>
               </OrganizationProvider>
             </DialogScope>
           </HostShutdownContext>
@@ -327,9 +329,7 @@ test("a work page checks its pages without waiting for the list of organizations
   sdk.organizations.available.mockImplementation(async () => Promise.withResolvers<never>().promise);
   open();
 
-  await expect
-    .poll(() => sdk.workspace.canRead.mock.calls.map(([probe]) => probe.organizationId))
-    .toContain(standard.id);
+  await expect.poll(() => sdk.uiAccess.get.mock.calls.map(([scope]) => scope.organizationId)).toContain(standard.id);
 });
 
 test("pages of the whole installation keep the last selection", { meta }, async () => {
@@ -354,14 +354,13 @@ test(
   },
   async () => {
     // May manage Groups of the Instance, work in the default Organization and give access in Acme.
-    sdk.workspace.canRead.mockImplementation(async ({ destination, organizationId }) => {
-      const readable =
-        (organizationId === undefined && destination === "groups") ||
-        (organizationId === standard.id && destination === "tickets") ||
-        (organizationId === acme.id && destination === "grants");
+    const shown = new Map([
+      [undefined, "groups.page"],
+      [standard.id, "tickets.page"],
+      [acme.id, "organization-people.page"],
+    ]);
 
-      return { ok: readable, status: readable ? 200 : 403 };
-    });
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) => decisions([shown.get(organizationId) ?? ""]));
 
     open();
     const menu = page.getByRole("navigation");
@@ -405,7 +404,7 @@ test(
       .toHaveAttribute("href", `/work/tickets?organization=${acme.id}`);
 
     await expect.element(page.getByRole("button", { name: /^Organization:/ })).not.toBeInTheDocument();
-    const probed = sdk.workspace.canRead.mock.calls.map(([{ organizationId }]) => organizationId);
+    const probed = sdk.uiAccess.get.mock.calls.map(([{ organizationId }]) => organizationId);
     expect(new Set(probed)).toEqual(new Set([undefined, acme.id]));
 
     act(() => address.go("/work/ticket-fields"));

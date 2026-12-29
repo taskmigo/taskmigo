@@ -7,7 +7,7 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { isRefused, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { IdentityHeader } from "../IdentityHeader";
 import { LifecycleBadge } from "../LifecycleBadge";
 import { TicketTemplateHistory } from "./TicketTemplateHistory";
@@ -49,7 +49,7 @@ export function TicketTypeDetails({
       <>
         {title}
         <Alert variant="destructive">
-          <AlertTitle>{errorText(resource.error, t("loadFailed"))}</AlertTitle>
+          <AlertTitle>{errorText(resource.error, isRefused(resource.error) ? undefined : t("loadFailed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void resource.refetch()}>
               {t("retry")}

@@ -4,7 +4,7 @@ import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-quer
 import { usePathname } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { useConnection } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
-import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { isRefused, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { UI_MANIFEST_VERSION, type UIResourceFamilyId, type UIResourceId } from "./ui-resources.generated.ts";
 
 const uiAccessKey = "ui-access";
@@ -29,11 +29,6 @@ const UIAccessContext = createContext<UIAccess>({
 
 const RefreshContext = createContext<() => void>(() => {});
 
-/** Whether the server said that the signed-in User may not ask about this access scope. */
-function refused(error: unknown) {
-  return error instanceof SdkRequestError && error.status === 403;
-}
-
 /** The decisions of one access scope. Without an Organization, those of the Instance. */
 function useScopeDecisions(organizationId: string | undefined, enabled: boolean) {
   const connection = useConnection();
@@ -51,25 +46,28 @@ function useScopeDecisions(organizationId: string | undefined, enabled: boolean)
         throw new Error("Workspace is disconnected");
       }
 
-      const answer = unwrapSdkResult(
-        await connection.sdk.uiAccess.get(organizationId ? { organizationId } : {}, { signal }),
-      ).data;
+      const result = await connection.sdk.uiAccess.get(organizationId ? { organizationId } : {}, { signal });
+
+      // A refusal of the scope is an answer, not a failure: nothing is shown there until a later answer says more.
+      if (!result.ok && result.status === 403) {
+        return { allowed: new Set<string>(), version: undefined };
+      }
+
+      const answer = unwrapSdkResult(result).data;
 
       return { allowed: new Set(answer.allowed), version: answer.manifestVersion };
     },
   });
 
-  const lost = refused(error);
-
   return useMemo(
     () => ({
       // A read that fails keeps the last answer for this scope; the API refuses anyway.
-      allowed: lost ? new Set<string>() : data?.allowed,
+      allowed: data?.allowed,
       version: data?.version,
-      failed: !data && !!error && !lost,
+      failed: !data && !!error,
       retry: () => void refetch(),
     }),
-    [data, error, lost, refetch],
+    [data, error, refetch],
   );
 }
 
@@ -140,7 +138,7 @@ export function UIAccessRefresher({ children }: { children?: ReactNode }) {
       if (event.type !== "updated") {
         return;
       }
-      if (event.action.type === "success" || (event.action.type === "error" && refused(event.action.error))) {
+      if (event.action.type === "success" || (event.action.type === "error" && isRefused(event.action.error))) {
         refresh();
       }
     });
@@ -148,7 +146,7 @@ export function UIAccessRefresher({ children }: { children?: ReactNode }) {
     const queries = client.getQueryCache().subscribe((event) => {
       // A refusal of the decisions themselves must not ask for them again, or it would never stop.
       const other = event.query.queryKey[0] !== uiAccessKey;
-      if (other && event.type === "updated" && event.action.type === "error" && refused(event.action.error)) {
+      if (other && event.type === "updated" && event.action.type === "error" && isRefused(event.action.error)) {
         refresh();
       }
     });

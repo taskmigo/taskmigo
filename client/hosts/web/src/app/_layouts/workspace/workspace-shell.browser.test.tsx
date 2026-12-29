@@ -3,12 +3,15 @@ import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
 import { WorkspaceSettings } from "#/app/(authenticated)/(workspace)/settings/WorkspaceSettings.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
-import { useWorkspaceAccess } from "./WorkspaceAccess.tsx";
+import { WorkspaceOverview } from "#/app/(authenticated)/(workspace)/overview/WorkspaceOverview.tsx";
+import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.generated.ts";
+import { destinations } from "./navigation.ts";
+import { useDestinations } from "./use-destinations.ts";
 import { WorkspaceShell } from "./WorkspaceShell.tsx";
 
 // Navigation styles every link each time it renders.
@@ -38,8 +41,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const sdk = vi.hoisted(() => ({
-  // A version of its own would ask for a reload; these tests are not about the decisions.
-  uiAccess: { get: vi.fn(async () => ({ ok: false, status: 403 })) },
+  uiAccess: { get: vi.fn<(input: { organizationId?: string }) => Promise<unknown>>() },
   accountSettings: {
     get: vi.fn(async () => ({
       ok: true,
@@ -47,12 +49,6 @@ const sdk = vi.hoisted(() => ({
     })),
   },
   organizations: { available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] } })) },
-  workspace: {
-    canRead: vi.fn<(input: { destination: string }) => Promise<{ ok: boolean; status: number }>>(async () => ({
-      ok: true,
-      status: 200,
-    })),
-  },
 }));
 
 // The notice has its own tests; here it would only add requests.
@@ -63,13 +59,26 @@ vi.mock("#/internal/runtime/connection/SdkConnectionProvider.tsx", () => ({
   SdkReady: ({ children }: ComponentProps<"div">) => children,
 }));
 
+const decisions = (allowed: string[]) => ({
+  ok: true,
+  value: { success: true, data: { manifestVersion: UI_MANIFEST_VERSION, allowed }, meta: {} },
+});
+
+/** Every page of the access scope that is asked about: an Organization, or the Instance. */
+const pagesOf = (organizationId: string | undefined) =>
+  (organizationId ? destinations.organization : destinations.instance).map(({ resource }) => resource.id as string);
+
+beforeEach(() => {
+  sdk.uiAccess.get.mockImplementation(async ({ organizationId }) => decisions(pagesOf(organizationId)));
+});
+
 afterEach(cleanup);
 
 const contentRendered = vi.fn();
 
 function Content() {
   contentRendered();
-  const { items } = useWorkspaceAccess();
+  const { items } = useDestinations();
 
   return <p>{items ? "Access loaded" : "Loading access"}</p>;
 }
@@ -77,7 +86,7 @@ function Content() {
 function renderShell(content: ReactNode = <Content />) {
   render(
     <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <HostShutdownContext value={() => {}}>
           <SDKProvider sdk={sdk as never}>
             <DialogScope>
@@ -107,10 +116,10 @@ test("collapsing the sidebar does not re-render navigation or access consumers",
 });
 
 test(
-  "retrying after an incomplete discovery asks again and clears the failure",
+  "retrying after a failed discovery asks again and clears the failure",
   { meta: { testcase: ["WORKSPACE-TC-0046:iP93bSOB"] } },
   async () => {
-    sdk.workspace.canRead.mockResolvedValueOnce({ ok: false, status: 500 });
+    sdk.uiAccess.get.mockResolvedValueOnce({ ok: false, status: 500 });
     renderShell();
     await expect.element(page.getByRole("alert")).toBeVisible();
 
@@ -124,10 +133,8 @@ test(
   "a user who may not manage organizations sees no Organizations in Settings, and no failure",
   { meta: { testcase: ["WORKSPACE-TC-0146:zdpx19kB"], requirement: ["WORKSPACE-FR-0006"] } },
   async () => {
-    const answer = sdk.workspace.canRead.getMockImplementation();
-
-    sdk.workspace.canRead.mockImplementation(async ({ destination }) =>
-      destination === "organizations" ? { ok: false, status: 403 } : { ok: true, status: 200 },
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(pagesOf(organizationId).filter((id) => id !== "organizations.page")),
     );
 
     renderShell(<WorkspaceSettings />);
@@ -137,7 +144,30 @@ test(
     await expect.element(page.getByRole("link", { name: /^Organizations/ })).not.toBeInTheDocument();
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     expect(document.querySelector('button[aria-label^="Organization:"]')).toBeNull();
-    sdk.workspace.canRead.mockImplementation(answer!);
+  },
+);
+
+test(
+  "with everything hidden, the overview, the account and signing out stay and no page is offered",
+  {
+    meta: {
+      requirement: ["AUTHORIZATION-BR-0039"],
+      testcase: ["ACCESS-TC-0207:U-6CUX0c"],
+    },
+  },
+  async () => {
+    sdk.uiAccess.get.mockImplementation(async () => decisions([]));
+    renderShell(<WorkspaceOverview />);
+
+    await expect.element(page.getByText("No workspace resources are available to your account.")).toBeVisible();
+
+    // The sidebar is hidden without the responsive styles of the host, so read it from the document.
+    const links = [...document.querySelectorAll("aside nav a")].map((link) => link.getAttribute("aria-label"));
+
+    expect(links).toEqual(["Overview"]);
+    await userEvent.click(page.getByRole("banner").getByRole("button", { name: "Account menu" }));
+    await expect.element(page.getByRole("button", { name: "My account" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   },
 );
 

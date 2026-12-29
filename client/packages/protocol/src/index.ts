@@ -153,12 +153,6 @@ export {
   uiResourceListEnvelope,
   type UIResourceItem,
 } from "#/contracts/ui-access.ts";
-export {
-  workspaceContract,
-  workspaceProbeEnvelope,
-  workspaceDestination,
-  type WorkspaceDestination,
-} from "#/contracts/workspace.ts";
 
 export {
   languageAnalysisEnvelope,

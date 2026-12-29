@@ -66,15 +66,20 @@ test.describe("Given access", () => {
         });
 
         await test.step("When the administrator adds rules to read Tickets, and a Role with them", async () => {
-          for (const scope of ["Request", "Object"]) {
+          // The rules for the operations let the person read Tickets; the UI rule shows them the Tickets page.
+          for (const scope of ["Request", "Object", "UI"]) {
             await administrator.goto(inOrganization("/work/access/rules/new"));
             await administrator.getByLabel(/^Code/).fill(code + "_" + scope.toLowerCase());
             await administrator.getByRole("combobox", { name: "Scope" }).click();
             await administrator.getByRole("option", { name: scope, exact: true }).click();
-            await administrator.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets(/[^/]+)?");
+            if (scope === "UI") {
+              await administrator.getByRole("textbox", { name: "Resource" }).fill("tickets.page");
+            } else {
+              await administrator.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets(/[^/]+)?");
+            }
             await administrator
               .getByRole("textbox", { name: "Condition" })
-              .fill(scope === "Request" ? "return true;" : "true");
+              .fill(scope === "Object" ? "true" : "return true;");
             await administrator.getByRole("button", { name: "Add access rule" }).click();
             await expect(administrator).toHaveURL(/\/work\/access\/rules\?organization=/);
           }
@@ -84,7 +89,7 @@ test.describe("Given access", () => {
           await administrator.getByLabel(/^Code/).fill(code);
           await administrator.getByRole("button", { name: "Add statements" }).click();
           const picker = administrator.getByRole("dialog");
-          for (const scope of ["request", "object"]) {
+          for (const scope of ["request", "object", "ui"]) {
             await picker.getByRole("textbox").fill(code + "_" + scope);
             await picker.getByRole("checkbox", { name: new RegExp(code + "_" + scope) }).check();
           }

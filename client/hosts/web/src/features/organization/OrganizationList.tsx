@@ -8,6 +8,7 @@ import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LifecycleBadge } from "#/features/ticketing/LifecycleBadge.tsx";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
+import { isRefused } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { CreateOrganization } from "./CreateOrganization.tsx";
 import { useOrganizations } from "./organization-queries.ts";
@@ -49,7 +50,7 @@ export function OrganizationList({ viewer }: { viewer: Viewer }) {
       {query.isPending && <p role="status">{t("loading")}</p>}
       {query.isError && (
         <Alert variant="destructive">
-          <AlertTitle>{errorText(query.error, t("failed"))}</AlertTitle>
+          <AlertTitle>{errorText(query.error, isRefused(query.error) ? undefined : t("failed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
               {t("retry")}

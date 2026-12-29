@@ -5,8 +5,9 @@ import { Button } from "@taskmigo/ui/Button";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { isRefused, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { UIResource } from "#/internal/shared/ui-access/UiResource.tsx";
 import { CommentRetention } from "./CommentRetention.tsx";
 
 export function ConfigurationView() {
@@ -33,7 +34,7 @@ export function ConfigurationView() {
       )}
       {resource.isError && (
         <Alert variant="destructive">
-          <AlertTitle>{errorText(resource.error, t("loadFailed"))}</AlertTitle>
+          <AlertTitle>{errorText(resource.error, isRefused(resource.error) ? undefined : t("loadFailed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void resource.refetch()}>
               {t("retry")}
@@ -42,7 +43,9 @@ export function ConfigurationView() {
         </Alert>
       )}
       {resource.isPending && <p role="status">{t("loading")}</p>}
-      <CommentRetention />
+      <UIResource id="configuration.comment-retention" label="Comment retention setting" context="instance">
+        <CommentRetention />
+      </UIResource>
     </section>
   );
 }

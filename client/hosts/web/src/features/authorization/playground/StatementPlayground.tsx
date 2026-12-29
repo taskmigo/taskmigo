@@ -12,7 +12,6 @@ import { useCallback, useMemo, useState } from "react";
 import { availableOrganizationsQuery } from "#/features/organization/organization-queries.ts";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
-import { defineUIResource } from "#/internal/shared/ui-access/define.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { CreateStatementDialog } from "./CreateStatementDialog.tsx";
@@ -36,12 +35,6 @@ import { ResultSection } from "./ResultSection.tsx";
 import { TicketPicker } from "./TicketPicker.tsx";
 
 /** Places that need no identity. One Project is chosen through the API. */
-export const statementPlaygroundResource = defineUIResource({
-  id: "statement-playground.page",
-  label: "Statement playground page",
-  context: "instance",
-});
-
 const otherPlaces = ["instance", "every_organization", "every_project", "everywhere"] as const;
 
 const emptyDraft: DraftModel = {
