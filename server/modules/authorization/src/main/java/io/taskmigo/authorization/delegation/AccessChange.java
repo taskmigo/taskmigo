@@ -244,11 +244,11 @@ public final class AccessChange {
     }
 
     private static String method(StatementInfo statement) {
-        return statement.target().api().method();
+        return statement.target().requiredApi().method();
     }
 
     private static String path(StatementInfo statement) {
-        return statement.target().api().path();
+        return statement.target().requiredApi().path();
     }
 
     private static <T> List<T> missingIn(Map<UUID, T> all, Map<UUID, T> known) {

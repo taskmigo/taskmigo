@@ -148,7 +148,7 @@ public class DefaultAclLogService implements AclLogService {
         if (evaluation != null) {
             return tookPart(evaluation.outcome());
         }
-        String method = statement.target().api().method();
+        String method = statement.target().requiredApi().method();
         if (!method.equals(EVERY_METHOD) && !method.equals(entry.method())) {
             return Result.OTHER_METHOD;
         }

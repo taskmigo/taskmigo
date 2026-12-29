@@ -703,7 +703,7 @@ class MigrationIntegrationTest {
         assertThat(managedStatements)
             .isNotEmpty()
             .allSatisfy(statement ->
-                assertThat(StatementTargetPathMatcher.compile(statement.target().api().path()))
+                assertThat(StatementTargetPathMatcher.compile(Objects.requireNonNull(statement.target().api()).path()))
                     .as(statement.code())
                     .isNotNull()
             );
@@ -840,7 +840,7 @@ class MigrationIntegrationTest {
             null,
             "allow",
             "request",
-            new IdentityAccessDefinition.Target(new IdentityAccessDefinition.Api("GET", "/api/v0/users")),
+            new IdentityAccessDefinition.Target(new IdentityAccessDefinition.Api("GET", "/api/v0/users"), null),
             "return true;",
             null,
             false
@@ -865,7 +865,7 @@ class MigrationIntegrationTest {
             null,
             "allow",
             "request",
-            new IdentityAccessDefinition.Target(new IdentityAccessDefinition.Api("GET", "/api/v0/users")),
+            new IdentityAccessDefinition.Target(new IdentityAccessDefinition.Api("GET", "/api/v0/users"), null),
             "return true;",
             null,
             true

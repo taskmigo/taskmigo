@@ -24,6 +24,7 @@ import io.taskmigo.authorization.statement.application.internal.StatementCommand
 import io.taskmigo.authorization.statement.application.internal.StatementMutationResult;
 import io.taskmigo.authorization.statement.domain.Statement;
 import io.taskmigo.authorization.statement.domain.StatementRuleViolation;
+import io.taskmigo.authorization.statement.domain.StatementTarget;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -104,8 +105,7 @@ public class DefaultAuthorizationProvisioningService implements AuthorizationPro
         String previousDescription = before == null ? null : before.description();
         Effect previousEffect = before == null ? null : before.effect();
         Scope previousScope = before == null ? null : before.scope();
-        String previousMethod = before == null ? null : before.target().method();
-        String previousPath = before == null ? null : before.target().path();
+        StatementTarget previousTarget = before == null ? null : before.target();
         Applicability previousAppliesTo = before == null ? null : before.applicability();
         String previousPolicy = before == null ? null : before.policy().source();
         StatementMutationResult mutation;
@@ -130,8 +130,9 @@ public class DefaultAuthorizationProvisioningService implements AuthorizationPro
                         .changed("description", previousDescription, after.description())
                         .changed("effect", previousEffect, after.effect())
                         .changed("scope", previousScope, after.scope())
-                        .changed("method", previousMethod, after.target().method())
-                        .changed("path", previousPath, after.target().path())
+                        .changed("method", method(previousTarget), method(after.target()))
+                        .changed("path", path(previousTarget), path(after.target()))
+                        .changed("resource", resource(previousTarget), resource(after.target()))
                         .sensitiveChanged("policy", previousPolicy, after.policy().source())
                         .changed("applicability", text(previousAppliesTo), text(after.applicability()))
                         .build();
@@ -143,6 +144,18 @@ public class DefaultAuthorizationProvisioningService implements AuthorizationPro
             mutation.id(),
             provisioningChange(mutation.created(), mutation.changed())
         );
+    }
+
+    private static @Nullable String method(@Nullable StatementTarget target) {
+        return target instanceof StatementTarget.Api api ? api.method() : null;
+    }
+
+    private static @Nullable String path(@Nullable StatementTarget target) {
+        return target instanceof StatementTarget.Api api ? api.path() : null;
+    }
+
+    private static @Nullable String resource(@Nullable StatementTarget target) {
+        return target instanceof StatementTarget.Ui ui ? ui.resource() : null;
     }
 
     private AuthorizationProvisioningResult<UUID> reconcileRoleInTransaction(

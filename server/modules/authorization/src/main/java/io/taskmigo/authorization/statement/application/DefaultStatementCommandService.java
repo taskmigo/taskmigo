@@ -7,6 +7,7 @@ import io.taskmigo.authorization.statement.application.internal.StatementMutatio
 import io.taskmigo.authorization.statement.domain.Statement;
 import io.taskmigo.authorization.statement.domain.StatementCode;
 import io.taskmigo.authorization.statement.domain.StatementRuleViolation;
+import io.taskmigo.authorization.statement.domain.StatementTarget;
 import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -51,7 +52,8 @@ public final class DefaultStatementCommandService implements StatementCommandSer
                     definition.method(),
                     definition.path(),
                     definition.policy(),
-                    definition.applicability()
+                    definition.applicability(),
+                    definition.resource()
                 )
             )
         );
@@ -89,12 +91,16 @@ public final class DefaultStatementCommandService implements StatementCommandSer
     }
 
     private void validatePolicy(Statement statement) {
-        this.policies.validate(
-            statement.scope(),
-            statement.target().method(),
-            statement.target().path(),
-            statement.policy().source(),
-            statement.applicability()
-        );
+        String policy = statement.policy().source();
+        switch (statement.target()) {
+            case StatementTarget.Api api -> this.policies.validate(
+                statement.scope(),
+                api.method(),
+                api.path(),
+                policy,
+                statement.applicability()
+            );
+            case StatementTarget.Ui ui -> this.policies.validateUi(ui.resource(), policy, statement.applicability());
+        }
     }
 }

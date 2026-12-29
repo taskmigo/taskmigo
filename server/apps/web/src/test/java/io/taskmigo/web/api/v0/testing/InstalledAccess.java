@@ -38,6 +38,8 @@ public record InstalledAccess(Map<String, UUID> roles, Map<String, UUID> groups)
     ) {
         Map<String, UUID> statementIds = new HashMap<>();
         for (StatementDefinition statement : read("statements.yaml", StatementDefinition.class)) {
+            Api api = statement.target().api();
+            Ui ui = statement.target().ui();
             UUID id = authorization
                 .reconcileStatement(
                     AccessScope.INSTANCE,
@@ -46,10 +48,11 @@ public record InstalledAccess(Map<String, UUID> roles, Map<String, UUID> groups)
                         statement.description(),
                         Effect.from(statement.effect()),
                         Scope.from(statement.scope()),
-                        statement.target().api().method(),
-                        statement.target().api().path(),
+                        api == null ? null : api.method(),
+                        api == null ? null : api.path(),
                         statement.policy(),
-                        applicability(statement.appliesTo())
+                        applicability(statement.appliesTo()),
+                        ui == null ? null : ui.resource()
                     )
                 )
                 .id();
@@ -132,7 +135,9 @@ public record InstalledAccess(Map<String, UUID> roles, Map<String, UUID> groups)
         @Nullable String appliesTo
     ) {}
 
-    private record Target(Api api) {}
+    private record Target(@Nullable Api api, @Nullable Ui ui) {}
+
+    private record Ui(String resource) {}
 
     private record Api(String method, String path) {}
 

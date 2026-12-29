@@ -31,7 +31,8 @@ final class ListStatementsQuerySchema extends QuerySchema<StatementEntity> {
             field(StatementEntity_.code).operators(EQ, NE, CONTAINS).sortable(),
             field(StatementEntity_.description).operators(EQ, NE, CONTAINS).sortable(),
             field(StatementEntity_.method).operators(EQ, NE, CONTAINS).sortable(),
-            field(StatementEntity_.path).operators(EQ, NE, CONTAINS).sortable()
+            field(StatementEntity_.path).operators(EQ, NE, CONTAINS).sortable(),
+            field(StatementEntity_.uiResource).operators(EQ, NE, CONTAINS).sortable()
         );
     }
 

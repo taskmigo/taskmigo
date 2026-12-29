@@ -9,6 +9,7 @@ import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.TargetInfo;
 import io.taskmigo.authorization.statement.domain.Statement;
+import io.taskmigo.authorization.statement.domain.StatementTarget;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -50,11 +51,17 @@ public class StatementEntity {
     @Column(nullable = false, length = 16)
     Scope scope;
 
-    @Column(nullable = false, length = 16)
+    @Column(length = 16)
+    @Nullable
     String method;
 
-    @Column(nullable = false, length = 2000)
+    @Column(length = 2000)
+    @Nullable
     String path;
+
+    @Column(name = "ui_resource")
+    @Nullable
+    String uiResource;
 
     @Column(nullable = false, columnDefinition = "text")
     String policy;
@@ -105,7 +112,8 @@ public class StatementEntity {
                 this.method,
                 this.path,
                 this.policy,
-                this.applicability()
+                this.applicability(),
+                this.uiResource
             )
         );
     }
@@ -114,14 +122,30 @@ public class StatementEntity {
         this.description = statement.description();
         this.effect = statement.effect();
         this.scope = statement.scope();
-        this.method = statement.target().method();
-        this.path = statement.target().path();
+        switch (statement.target()) {
+            case StatementTarget.Api api -> {
+                this.method = api.method();
+                this.path = api.path();
+                this.uiResource = null;
+            }
+            case StatementTarget.Ui ui -> {
+                this.method = null;
+                this.path = null;
+                this.uiResource = ui.resource();
+            }
+        }
         this.policy = statement.policy().source();
         Applicability requested = statement.applicability();
         AccessScope only = requested.scope();
         this.applicability = requested.kind();
         this.applicableScopeId = only == null ? null : only.id();
         this.applicableScopeType = only == null ? requested.scopeType() : only.type();
+    }
+
+    private TargetInfo target() {
+        return this.scope == Scope.UI
+            ? TargetInfo.ofUi(Objects.requireNonNull(this.uiResource))
+            : new TargetInfo(new ApiInfo(Objects.requireNonNull(this.method), Objects.requireNonNull(this.path)));
     }
 
     private AccessScope accessScope() {
@@ -149,7 +173,7 @@ public class StatementEntity {
             this.description,
             this.effect,
             this.scope,
-            new TargetInfo(new ApiInfo(this.method, this.path)),
+            this.target(),
             this.policy,
             this.accessScope(),
             this.applicability()

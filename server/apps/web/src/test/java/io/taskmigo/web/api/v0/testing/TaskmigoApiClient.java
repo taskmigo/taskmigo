@@ -306,7 +306,19 @@ public final class TaskmigoApiClient {
     public record ReplaceStatementsRequest(@Nullable Collection<UUID> statementIds) {}
 
     /// API target embedded in a Statement request.
-    public record StatementTarget(StatementApiTarget api) {}
+    public record StatementTarget(@Nullable StatementApiTarget api, @Nullable StatementUiTarget ui) {
+        public StatementTarget(StatementApiTarget api) {
+            this(api, null);
+        }
+
+        /// A target of UI scope.
+        public static StatementTarget ofUi(String resource) {
+            return new StatementTarget(null, new StatementUiTarget(resource));
+        }
+    }
+
+    /// UI resource pattern embedded in a Statement target.
+    public record StatementUiTarget(String resource) {}
 
     /// HTTP method and regular-expression path embedded in a Statement target.
     public record StatementApiTarget(String method, String path) {}

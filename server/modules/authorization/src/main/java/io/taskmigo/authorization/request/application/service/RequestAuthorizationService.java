@@ -210,8 +210,13 @@ public final class RequestAuthorizationService implements RequestAuthorization {
         );
     }
 
+    /// Resolves the Statements that can take part in deciding a request. UI Statements never do, so they are left out
+    /// of the decision and of what is kept to explain it.
     private List<EffectiveStatement> resolve(UUID userId, AccessScope accessScope) {
-        return this.observe("authorization.statements.resolve", () -> this.statements.resolve(userId, accessScope));
+        return this.observe("authorization.statements.resolve", () -> this.statements.resolve(userId, accessScope))
+            .stream()
+            .filter(each -> each.statement().scope() != Scope.UI)
+            .toList();
     }
 
     private <T> T observe(String name, Supplier<T> phase) {

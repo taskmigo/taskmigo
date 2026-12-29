@@ -36,6 +36,12 @@ public final class AuthorizationEmbeddedLanguageSchemas {
         Map.of(ROLES_OF_USERS, effectiveRoles(), ROLES_OF_GROUPS, effectiveRoles(), ROLES_OF_ROLES, effectiveRoles())
     );
 
+    private static final EnvironmentSchema UI = new EnvironmentSchema(
+        "taskmigo.authorization.ui.0.1.0",
+        Map.of("principal", root(Map.of("id", string(), "username", string()))),
+        Map.of(ROLES_OF_USERS, effectiveRoles(), ROLES_OF_GROUPS, effectiveRoles(), ROLES_OF_ROLES, effectiveRoles())
+    );
+
     private static final EnvironmentSchema DELEGATION = new EnvironmentSchema(
         "taskmigo.authorization.delegation.0.1.0",
         Map.of(
@@ -73,6 +79,11 @@ public final class AuthorizationEmbeddedLanguageSchemas {
 
     public static EnvironmentSchema request() {
         return REQUEST;
+    }
+
+    /// Returns what a condition about what a screen shows can read. No request or record exists then.
+    public static EnvironmentSchema ui() {
+        return UI;
     }
 
     /// Returns what a condition about a change of access can read.

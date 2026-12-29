@@ -22,6 +22,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -96,6 +97,29 @@ class RuntimeStatementPolicyValidatorUnitTest {
         assertThatThrownBy(() -> this.validator.validate(scope, "GET", path, policy, Applicability.ALL))
             .isInstanceOf(AuthorizationException.class)
             .hasMessageContaining(reason);
+    }
+
+    /// Given: UI conditions about the User, one that reads the request and one that is not a truth value.
+    /// Expect: only the first is accepted, because no request exists when a screen is decided.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0030")
+    @DisplayName("accepts a UI condition about the principal and refuses one about a request")
+    void shouldValidateUiStatements() {
+        // Act + Assert
+        assertThatCode(() ->
+            this.validator.validateUi("tickets.*", "return principal.username == \"ann\";", Applicability.ALL)
+        ).doesNotThrowAnyException();
+        assertThatThrownBy(() ->
+            this.validator.validateUi("tickets.*", "return request.method == \"GET\";", Applicability.ALL)
+        )
+            .isInstanceOf(AuthorizationException.class)
+            .hasMessageContaining("Invalid Statement policy");
+        assertThatThrownBy(() -> this.validator.validateUi("tickets.*", "return 1;", Applicability.ALL))
+            .isInstanceOf(AuthorizationException.class)
+            .hasMessageContaining("true or false");
+        assertThatThrownBy(() -> this.validator.validateUi("tickets", "return true;", Applicability.ALL))
+            .isInstanceOf(AuthorizationException.class)
+            .hasMessageContaining("target.ui.resource");
     }
 
     private static RuntimeStatementPolicyValidator validator() {

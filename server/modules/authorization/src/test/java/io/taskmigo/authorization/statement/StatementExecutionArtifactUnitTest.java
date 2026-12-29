@@ -89,7 +89,7 @@ class StatementExecutionArtifactUnitTest {
         return new StatementExecutionArtifact(
             statement,
             mock(CompiledSource.class),
-            StatementTargetPathMatcher.compile(statement.target().api().path())
+            StatementTargetPathMatcher.compile(statement.target().requiredApi().path())
         );
     }
 

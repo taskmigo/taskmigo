@@ -119,6 +119,8 @@ public final class IdentityAccessReconciler {
             if (definition.absent()) {
                 continue;
             }
+            IdentityAccessDefinition.Api api = definition.target().api();
+            IdentityAccessDefinition.Ui ui = definition.target().ui();
             UUID id = this.authorization
                 .reconcileStatement(
                     AccessScope.INSTANCE,
@@ -127,10 +129,11 @@ public final class IdentityAccessReconciler {
                         definition.description(),
                         Effect.from(definition.effect()),
                         Scope.from(definition.scope()),
-                        definition.target().api().method(),
-                        definition.target().api().path(),
+                        api == null ? null : api.method(),
+                        api == null ? null : api.path(),
                         definition.policy(),
-                        applicability(definition.appliesTo())
+                        applicability(definition.appliesTo()),
+                        ui == null ? null : ui.resource()
                     )
                 )
                 .id();

@@ -1,40 +1,49 @@
 package io.taskmigo.authorization.statement.domain;
 
+import io.taskmigo.authorization.statement.Scope;
 import org.jspecify.annotations.Nullable;
 
-/// Represents the structurally valid API target persisted by a Statement.
+/// Represents the structurally valid target persisted by a Statement: an API, or parts of the user interface for a
+/// Statement of UI scope.
 ///
-/// Regex compilation and target applicability are authorization-runtime concerns and are deliberately not validated here.
-public record StatementTarget(String method, String path) {
-    private static final int MAX_METHOD_LENGTH = 16;
-    private static final int MAX_PATH_LENGTH = 2000;
+/// Regex compilation, UI name patterns and target applicability are authorization-runtime concerns and are deliberately
+/// not validated here.
+public sealed interface StatementTarget {
+    /// Selects the HTTP operations of a Statement that is not of UI scope.
+    record Api(String method, String path) implements StatementTarget {}
 
-    public StatementTarget {
-        if (method.isBlank()) {
-            throw StatementRuleViolation.nonBlank("target.api.method");
+    /// Selects the parts of the user interface of a Statement of UI scope.
+    record Ui(String resource) implements StatementTarget {}
+
+    int MAX_METHOD_LENGTH = 16;
+    int MAX_PATH_LENGTH = 2000;
+    int MAX_RESOURCE_LENGTH = 255;
+
+    /// Creates the target that the scope needs, while enforcing only canonical structural constraints.
+    static StatementTarget of(Scope scope, @Nullable String method, @Nullable String path, @Nullable String resource) {
+        if (scope == Scope.UI) {
+            if (method != null || path != null) {
+                throw StatementRuleViolation.targetDoesNotFit("a ui Statement has target.ui and no target.api");
+            }
+            return new Ui(required(resource, "target.ui.resource", MAX_RESOURCE_LENGTH));
         }
-        if (path.isBlank()) {
-            throw StatementRuleViolation.nonBlank("target.api.path");
+        if (resource != null) {
+            throw StatementRuleViolation.targetDoesNotFit("only a ui Statement has target.ui");
         }
-        method = method.trim();
-        path = path.trim();
-        if (method.length() > MAX_METHOD_LENGTH) {
-            throw StatementRuleViolation.tooLong("target.api.method", MAX_METHOD_LENGTH);
-        }
-        if (path.length() > MAX_PATH_LENGTH) {
-            throw StatementRuleViolation.tooLong("target.api.path", MAX_PATH_LENGTH);
-        }
+        return new Api(
+            required(method, "target.api.method", MAX_METHOD_LENGTH),
+            required(path, "target.api.path", MAX_PATH_LENGTH)
+        );
     }
 
-    /// Creates a target while enforcing only canonical structural constraints.
-    public static StatementTarget of(@Nullable String method, @Nullable String path) {
-        return new StatementTarget(required(method, "target.api.method"), required(path, "target.api.path"));
-    }
-
-    private static String required(@Nullable String value, String field) {
+    private static String required(@Nullable String value, String field, int maxLength) {
         if (value == null || value.isBlank()) {
             throw StatementRuleViolation.nonBlank(field);
         }
-        return value.trim();
+        String trimmed = value.trim();
+        if (trimmed.length() > maxLength) {
+            throw StatementRuleViolation.tooLong(field, maxLength);
+        }
+        return trimmed;
     }
 }

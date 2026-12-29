@@ -1,5 +1,7 @@
 package io.taskmigo.web.api.v0.auth.authorization;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -12,6 +14,7 @@ import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementInfo;
+import io.taskmigo.authorization.statement.UiInfo;
 import io.taskmigo.authorization.statement.application.api.StatementService;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.query.ListQuerySpec;
@@ -31,6 +34,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupported
 import io.taskmigo.web.security.accessscope.SelectedAccessScope;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -94,6 +98,8 @@ class StatementController {
         @SelectedAccessScope AccessScope accessScope,
         AuthorizationContext context
     ) {
+        ApiInfo api = request.target().api();
+        UiInfo ui = request.target().ui();
         UUID id = AuditContexts.call(RequestAuditContexts.of(authentication, httpRequest), () ->
             // Through the Role use case, which locks the access scope as every other change of access does.
             this.roleAuthorization.createStatement(
@@ -103,10 +109,11 @@ class StatementController {
                     request.description(),
                     Effect.from(request.effect()),
                     Scope.from(request.scope()),
-                    request.target().api().method(),
-                    request.target().api().path(),
+                    api == null ? null : api.method(),
+                    api == null ? null : api.path(),
                     request.policy(),
-                    this.applicability.read(request.appliesTo(), accessScope)
+                    this.applicability.read(request.appliesTo(), accessScope),
+                    ui == null ? null : ui.resource()
                 ),
                 List.of(),
                 context.delegation()
@@ -182,21 +189,29 @@ class StatementController {
     ) {
         /// @param organizationIds the Organizations of the Projects in which Statements count
         static Response from(StatementInfo statement, Map<UUID, UUID> organizationIds) {
-            ApiInfo apiTarget = statement.target().api();
+            ApiInfo api = statement.target().api();
+            UiInfo ui = statement.target().ui();
             return new Response(
                 statement.id(),
                 statement.code(),
                 statement.description(),
                 statement.effect(),
                 statement.scope(),
-                new TargetResponse(new ApiResponseData(apiTarget.method(), apiTarget.path())),
+                new TargetResponse(
+                    api == null ? null : new ApiResponseData(api.method(), api.path()),
+                    ui == null ? null : new UiResponseData(ui.resource())
+                ),
                 statement.policy(),
                 AppliesTo.from(statement.applicability(), organizationIds)
             );
         }
     }
 
-    record TargetResponse(ApiResponseData api) {}
+    /// Exactly one of the two is present.
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record TargetResponse(@Nullable ApiResponseData api, @Nullable UiResponseData ui) {}
+
+    record UiResponseData(String resource) {}
 
     record ApiResponseData(String method, String path) {}
 
@@ -206,12 +221,19 @@ class StatementController {
         @Nullable String description,
         @NotBlank @Pattern(regexp = "allow|deny", message = "must be exactly allow or deny") String effect,
         @NotBlank
-        @Pattern(regexp = "request|object|delegation", message = "must be exactly request, object or delegation")
+        @Pattern(regexp = "request|object|delegation|ui", message = "must be exactly request, object, delegation or ui")
         String scope,
         @Valid @NotNull Target target,
         @NotBlank String policy,
         @Valid @Nullable AppliesToRequest appliesTo
     ) {}
 
-    record Target(@NotNull ApiInfo api) {}
+    /// A ui Statement has `ui`; every other one has `api`.
+    record Target(@Nullable ApiInfo api, @Nullable UiInfo ui) {
+        @JsonIgnore
+        @AssertTrue(message = "target.api or target.ui is required")
+        boolean isPresent() {
+            return this.api != null || this.ui != null;
+        }
+    }
 }

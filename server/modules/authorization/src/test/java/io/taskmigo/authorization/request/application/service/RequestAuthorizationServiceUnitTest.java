@@ -26,6 +26,7 @@ import io.taskmigo.language.LanguageCompiler;
 import io.taskmigo.query.QueryFieldContext;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -408,6 +409,67 @@ class RequestAuthorizationServiceUnitTest {
 
         // Assert
         assertThat(result.allowed()).isFalse();
+    }
+
+    /// Given: a User with an API Allow who also has UI Statements: a Deny of everything and one whose condition fails.
+    /// Expect: the request is decided as without them, and the record of the decision names none of them.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0040")
+    @DisplayName("decides a request without UI statements")
+    void aUiStatementDoesNotChangeAnApiDecision() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(
+            List.of(effective(Effect.ALLOW), ui(Effect.DENY, "*", "return true;"), ui(Effect.ALLOW, "*", "broken("))
+        );
+
+        // Act
+        RequestAuthorizationResult result = this.service.authorize(
+            new AuthorizationPrincipal(userId, "someone"),
+            new AuthorizationRequest("GET", "/api/v0/users", Map.of())
+        );
+
+        // Assert
+        assertThat(result.granted()).isTrue();
+        assertThat(Objects.requireNonNull(result.context().evidence()).statements()).allSatisfy(statement ->
+            assertThat(statement.scope()).isEqualTo(Scope.REQUEST)
+        );
+    }
+
+    /// Given: a User who only has a UI Allow of everything.
+    /// Expect: a request is refused, because a UI Allow gives no permission.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0040")
+    @DisplayName("grants no request by a UI allow")
+    void aUiAllowGrantsNoRequest() {
+        // Arrange
+        UUID userId = UUID.randomUUID();
+        when(this.statements.resolve(userId, AccessScope.INSTANCE)).thenReturn(
+            List.of(ui(Effect.ALLOW, "*", "return true;"))
+        );
+
+        // Act
+        RequestAuthorizationResult result = this.service.authorize(
+            new AuthorizationPrincipal(userId, "someone"),
+            new AuthorizationRequest("GET", "/api/v0/users", Map.of())
+        );
+
+        // Assert
+        assertThat(result.granted()).isFalse();
+    }
+
+    private static EffectiveStatement ui(Effect effect, String resource, String policy) {
+        return new EffectiveStatement(
+            new StatementInfo(
+                UUID.randomUUID(),
+                "statement-" + UUID.randomUUID(),
+                null,
+                effect,
+                Scope.UI,
+                TargetInfo.ofUi(resource),
+                policy
+            )
+        );
     }
 
     private static EffectiveStatement effective(Effect effect) {

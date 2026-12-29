@@ -42,7 +42,7 @@ class StatementUnitTest {
 
         // Assert
         assertThat(statement.id()).isEqualTo(id);
-        assertThat(statement.target()).isEqualTo(new StatementTarget("GET", "["));
+        assertThat(statement.target()).isEqualTo(new StatementTarget.Api("GET", "["));
         assertThat(statement.policy().source()).isEqualTo("return request.method == ;");
     }
 
