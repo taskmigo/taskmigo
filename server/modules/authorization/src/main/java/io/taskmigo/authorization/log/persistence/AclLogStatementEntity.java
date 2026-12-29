@@ -104,8 +104,8 @@ class AclLogStatementEntity implements Persistable<UUID> {
         this.description = statement.description();
         this.effect = statement.effect();
         this.scope = statement.scope();
-        this.method = statement.target().api().method();
-        this.path = statement.target().api().path();
+        this.method = statement.target().requiredApi().method();
+        this.path = statement.target().requiredApi().path();
         this.policy = statement.policy();
         this.accessScopeId = statement.accessScope().id();
         this.accessScopeType = statement.accessScope().type();

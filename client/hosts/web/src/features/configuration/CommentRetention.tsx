@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -10,17 +12,18 @@ import { Label } from "@taskmigo/ui/Label";
 import { useTranslations } from "next-intl";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { Form } from "#/internal/shared/Form.tsx";
-import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { isRefused, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const retentionKey = ["configuration", "comment-retention"] as const;
 const maxDays = 3650;
 
-/** How long deleted comments stay restorable. Absent for people who may not read the setting. */
+/** How long deleted comments stay restorable. */
 export function CommentRetention() {
   const t = useTranslations("configuration.commentRetention");
   const sdk = useSDK();
   const errorText = useErrorText();
+  const canChange = useShown(changeActions.changeCommentRetention);
 
   const resource = useQuery({
     queryKey: retentionKey,
@@ -29,17 +32,13 @@ export function CommentRetention() {
     queryFn: async ({ signal }) => unwrapSdkResult(await sdk.configuration.getCommentRetention({ signal })).data,
   });
 
-  if (resource.error instanceof SdkRequestError && resource.error.status === 403) {
-    return;
-  }
-
   return (
     <div className="space-y-3 rounded-lg border p-5">
       <h2 className="font-medium">{t("title")}</h2>
       {resource.isPending && <p role="status">{t("loading")}</p>}
       {resource.isError && (
         <Alert variant="destructive">
-          <AlertTitle>{errorText(resource.error, t("loadFailed"))}</AlertTitle>
+          <AlertTitle>{errorText(resource.error, isRefused(resource.error) ? undefined : t("loadFailed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void resource.refetch()}>
               {t("retry")}
@@ -47,7 +46,17 @@ export function CommentRetention() {
           </AlertDescription>
         </Alert>
       )}
-      {resource.data && <RetentionForm days={resource.data.days} />}
+      {resource.data &&
+        (canChange ? (
+          <RetentionForm days={resource.data.days} />
+        ) : (
+          <>
+            <p className="text-sm">
+              {t("label")}: {t("days", { days: resource.data.days })}
+            </p>
+            <p className="text-sm text-muted-foreground">{t("hint")}</p>
+          </>
+        ))}
     </div>
   );
 }

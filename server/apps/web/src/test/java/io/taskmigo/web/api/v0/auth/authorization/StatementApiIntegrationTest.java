@@ -13,6 +13,7 @@ import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -22,6 +23,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
 
@@ -72,6 +75,106 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
             .contains("\"method\":\"GET\"")
             .contains("\"scope\":\"REQUEST\"")
             .contains("return request.path == \\\"/api/v0/users\\\";");
+    }
+
+    /// Given: a UI Statement with a target pattern.
+    /// Expect: it is created and listed with that target and no API target.
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0021")
+    @DisplayName("creates and lists a UI statement")
+    void shouldCreateAndListUiStatement() {
+        // Arrange
+        String code = "ui-" + compactUuid();
+        CreateStatementRequest request = new CreateStatementRequest(
+            code,
+            null,
+            "allow",
+            "ui",
+            StatementTarget.ofUi("people.*"),
+            "return true;"
+        );
+
+        // Act
+        this.api().statements().create(request);
+        JsonNode listed = statement(this.findStatement(code), code);
+
+        // Assert
+        assertThat(listed.toString())
+            .contains("\"scope\":\"UI\"")
+            .contains("\"ui\":{\"resource\":\"people.*\",\"matches\":true}")
+            .doesNotContain("\"method\"");
+    }
+
+    /// Given: a UI Statement with an API target, a request Statement with a UI target, a target that is no pattern and
+    /// a target that names no part of the user interface.
+    /// Expect: each is refused and nothing is stored.
+    @Test
+    @Tag("testcase:ACCESS-TC-0181:YCapDqLA")
+    @Tag("requirement:AUTHORIZATION-FR-0021")
+    @Tag("requirement:AUTHORIZATION-BR-0030")
+    @DisplayName("refuses a statement whose target does not fit its scope")
+    void shouldRefuseTargetThatDoesNotFitScope() {
+        // Arrange
+        StatementTarget apiTarget = new StatementTarget(new StatementApiTarget("GET", "/api/v0/users"));
+        Map<String, StatementTarget> refused = Map.of(
+            "ui",
+            apiTarget,
+            "request",
+            StatementTarget.ofUi("tickets.*"),
+            "object",
+            new StatementTarget(apiTarget.api(), StatementTarget.ofUi("tickets.*").ui())
+        );
+
+        refused.forEach((scope, target) -> {
+            String code = "misfit-" + compactUuid();
+
+            // Act + Assert
+            assertThatThrownBy(() ->
+                this.api()
+                    .statements()
+                    .create(new CreateStatementRequest(code, null, "allow", scope, target, "return true;"))
+            ).isInstanceOf(HttpClientErrorException.BadRequest.class);
+            assertThat(
+                this.jdbc.queryForObject("select count(*) from statements where code = ?", Integer.class, code)
+            ).isZero();
+        });
+        String code = "misfit-" + compactUuid();
+        assertThatThrownBy(() ->
+            this.api()
+                .statements()
+                .create(
+                    new CreateStatementRequest(
+                        code,
+                        null,
+                        "allow",
+                        "ui",
+                        StatementTarget.ofUi("tickets.det*"),
+                        "return true;"
+                    )
+                )
+        )
+            .isInstanceOf(HttpClientErrorException.BadRequest.class)
+            .hasMessageContaining("target.ui.resource");
+        String unknown = "unknown-" + compactUuid();
+        assertThatThrownBy(() ->
+            this.api()
+                .statements()
+                .create(
+                    new CreateStatementRequest(
+                        unknown,
+                        null,
+                        "allow",
+                        "ui",
+                        StatementTarget.ofUi("tickets.nothing"),
+                        "return true;"
+                    )
+                )
+        )
+            .isInstanceOf(HttpClientErrorException.BadRequest.class)
+            .hasMessageContaining("tickets.nothing");
+        assertThat(
+            this.jdbc.queryForObject("select count(*) from statements where code = ?", Integer.class, unknown)
+        ).isZero();
     }
 
     /**
@@ -298,6 +401,16 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
             new StatementTarget(new StatementApiTarget("GET", "/api/v0/statements")),
             "return true;"
         );
+    }
+
+    private static JsonNode statement(String response, String code) {
+        return JsonMapper.shared()
+            .readTree(response)
+            .path("data")
+            .valueStream()
+            .filter(each -> each.path("code").asString().equals(code))
+            .findFirst()
+            .orElseThrow();
     }
 
     private String findStatement(String name) {

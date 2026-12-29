@@ -21,6 +21,7 @@ import io.taskmigo.query.QueryFieldContext;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Supplier;
 
 /// Builds fresh executable Statement derivatives from authoritative Statement state.
 public final class StatementArtifactFactory {
@@ -82,7 +83,12 @@ public final class StatementArtifactFactory {
     ///
     /// @throws AuthorizationException when the target path of a Statement for this method is invalid
     public static boolean covers(StatementInfo statement, String requestMethod, String requestPath) {
-        return methodMatches(statement, requestMethod) && pathMatcher(statement).matches(requestPath);
+        // A UI Statement selects parts of the user interface and never takes part in deciding a request.
+        return (
+            statement.scope() != Scope.UI &&
+            methodMatches(statement, requestMethod) &&
+            pathMatcher(statement).matches(requestPath)
+        );
     }
 
     /// Compiles one policy exactly as a matching request would.
@@ -95,8 +101,32 @@ public final class StatementArtifactFactory {
         String policy,
         QueryFieldContext fields
     ) {
+        return compiled(() ->
+            this.compiler.compile(policy, this.schema(scope, method, pathMatcher, fields), profile(scope))
+        );
+    }
+
+    private CompiledSource compile(
+        StatementInfo statement,
+        StatementTargetPathMatcher pathMatcher,
+        QueryFieldContext fields
+    ) {
         try {
-            return this.compiler.compile(policy, this.schema(scope, method, pathMatcher, fields), profile(scope));
+            return this.compile(
+                statement.scope(),
+                statement.target().requiredApi().method(),
+                pathMatcher,
+                statement.policy(),
+                fields
+            );
+        } catch (AuthorizationException exception) {
+            throw named(statement, exception);
+        }
+    }
+
+    private static CompiledSource compiled(Supplier<CompiledSource> compilation) {
+        try {
+            return compilation.get();
         } catch (EmbeddedLanguageException exception) {
             LanguageDiagnostic.SourceSpan span = exception.diagnostics().getFirst().span();
             throw new AuthorizationException(
@@ -111,22 +141,17 @@ public final class StatementArtifactFactory {
         }
     }
 
-    private CompiledSource compile(
-        StatementInfo statement,
-        StatementTargetPathMatcher pathMatcher,
-        QueryFieldContext fields
-    ) {
-        try {
-            return this.compile(
-                statement.scope(),
-                statement.target().api().method(),
-                pathMatcher,
-                statement.policy(),
-                fields
-            );
-        } catch (AuthorizationException exception) {
-            throw named(statement, exception);
-        }
+    /// Compiles one UI condition exactly as deciding what a screen shows does.
+    ///
+    /// @throws AuthorizationException when the condition is invalid
+    public CompiledSource compileUi(String policy) {
+        return compiled(() ->
+            this.compiler.compile(
+                policy,
+                AuthorizationEmbeddedLanguageSchemas.ui(),
+                AuthorizationCompilationProfile.uiPolicy()
+            )
+        );
     }
 
     private EnvironmentSchema schema(
@@ -142,6 +167,7 @@ public final class StatementArtifactFactory {
                 fields
             );
             case DELEGATION -> AuthorizationEmbeddedLanguageSchemas.delegation();
+            case UI -> AuthorizationEmbeddedLanguageSchemas.ui();
         };
     }
 
@@ -150,12 +176,13 @@ public final class StatementArtifactFactory {
             case REQUEST -> AuthorizationCompilationProfile.requestPolicy();
             case OBJECT -> AuthorizationCompilationProfile.objectPolicy();
             case DELEGATION -> AuthorizationCompilationProfile.delegationPolicy();
+            case UI -> AuthorizationCompilationProfile.uiPolicy();
         };
     }
 
     private static StatementTargetPathMatcher pathMatcher(StatementInfo statement) {
         try {
-            return StatementTargetPathMatcher.compile(statement.target().api().path());
+            return StatementTargetPathMatcher.compile(statement.target().requiredApi().path());
         } catch (AuthorizationException exception) {
             throw named(statement, exception);
         }
@@ -166,6 +193,9 @@ public final class StatementArtifactFactory {
     }
 
     private static boolean methodMatches(StatementInfo statement, String requestMethod) {
-        return statement.target().api().method().equals("*") || statement.target().api().method().equals(requestMethod);
+        return (
+            statement.target().requiredApi().method().equals("*") ||
+            statement.target().requiredApi().method().equals(requestMethod)
+        );
     }
 }

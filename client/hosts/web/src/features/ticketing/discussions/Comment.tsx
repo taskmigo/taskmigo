@@ -14,6 +14,8 @@ import { Instant } from "#/features/account/time-zone/Instant.tsx";
 import { useInstantText } from "#/features/account/time-zone/use-time-zone.ts";
 import { PersonAvatar } from "#/features/identity/PersonParts.tsx";
 import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
+import { ticketParts } from "#/features/ticketing/tickets/ticket-parts.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { Form } from "#/internal/shared/Form.tsx";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
@@ -49,10 +51,15 @@ export function Comment({
   const instant = useInstantText();
   const readOnly = useReadOnlyWork();
   const { author, createdAt, body, deletion, editedAt, permissions } = comment;
+  const showsEdit = useShown(ticketParts.editComment);
+  const mayEdit = showsEdit && permissions.edit;
+  const mayDelete = useShown(ticketParts.deleteComment) && permissions.delete;
+  const maySeeRevisions = useShown(ticketParts.commentRevisions);
   const name = author.displayName ?? t("unknownAuthor");
   const { open } = useDialogs();
   const draft = state.edits[comment.id];
-  const editing = draft !== undefined && !deletion;
+  // An open editor closes when editing is hidden. The page keeps the draft.
+  const editing = draft !== undefined && !deletion && showsEdit;
   let content;
 
   if (deletion) {
@@ -84,9 +91,9 @@ export function Comment({
         <div className="p-3 break-words sm:p-4">
           <MarkdownContent value={body ?? ""} />
         </div>
-        {!readOnly && (permissions.edit || permissions.delete) && (
+        {!readOnly && (mayEdit || mayDelete) && (
           <div className="flex flex-wrap justify-end gap-2 px-3 pb-2 sm:px-4">
-            {permissions.edit && (
+            {mayEdit && (
               <Button
                 type="button"
                 variant="ghost"
@@ -99,7 +106,7 @@ export function Comment({
                 {t("edit.action")}
               </Button>
             )}
-            {permissions.delete && (
+            {mayDelete && (
               <DeleteComment
                 ticketId={ticketId}
                 discussionId={discussionId}
@@ -123,7 +130,7 @@ export function Comment({
             <Instant at={createdAt} />
           </span>
         </p>
-        {editedAt && !deletion && (
+        {editedAt && !deletion && maySeeRevisions && (
           <Button
             type="button"
             variant="ghost"
@@ -217,6 +224,7 @@ function Tombstone({
 }: CommentLocation & { comment: DiscussionComment }) {
   const t = useTranslations("tickets.discussions.deleted");
   const readOnly = useReadOnlyWork();
+  const mayRestore = useShown(ticketParts.restoreComment);
   const unknown = useTranslations("tickets.discussions")("unknownAuthor");
   const instant = useInstantText();
   const sdk = useSDK();
@@ -250,7 +258,7 @@ function Tombstone({
           {errorText(restore.error, t("restoreFailed"))}
         </p>
       )}
-      {permissions.restore && !readOnly && (
+      {permissions.restore && mayRestore && !readOnly && (
         <Button type="button" variant="outline" size="sm" disabled={restore.isPending} onClick={() => restore.mutate()}>
           <RotateCcw aria-hidden />
           {restore.isPending ? t("restoring") : t("restore")}

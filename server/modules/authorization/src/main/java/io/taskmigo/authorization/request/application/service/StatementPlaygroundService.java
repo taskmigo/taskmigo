@@ -7,7 +7,9 @@ import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimul
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.InvalidAttribute;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation.ResourceReading;
 import io.taskmigo.authorization.request.AssumedAccess;
+import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.ConditionFunctions;
+import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.request.application.api.StatementPlayground.AttributeProblem.Kind;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
@@ -18,11 +20,14 @@ import io.taskmigo.authorization.request.application.service.StatementAssessor.A
 import io.taskmigo.authorization.request.application.service.StatementAssessor.Compiled;
 import io.taskmigo.authorization.request.application.service.StatementAssessor.Ruling;
 import io.taskmigo.authorization.statement.ApiInfo;
+import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.TargetInfo;
 import io.taskmigo.authorization.statement.application.api.StatementService;
+import io.taskmigo.authorization.ui.UiResource;
+import io.taskmigo.authorization.ui.application.service.UiRule;
 import io.taskmigo.language.FunctionCalls;
 import io.taskmigo.query.QueryFieldContext;
 import java.util.ArrayList;
@@ -31,6 +36,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -83,14 +89,18 @@ public final class StatementPlaygroundService implements StatementPlayground {
                     valid == null ? Set.of() : valid.roleIds()
                 )
             );
-            Result result = this.evaluate(
-                valid,
-                request,
-                resolution,
-                policies.computeIfAbsent(request.action().accessScope(), scope ->
-                    new Policies(this.artifacts.fieldsIn(scope), new HashMap<>())
-                )
-            );
+            UiResource part = request.part();
+            Result result =
+                part == null
+                    ? this.evaluate(
+                          valid,
+                          request,
+                          resolution,
+                          policies.computeIfAbsent(request.action().accessScope(), scope ->
+                              new Policies(this.artifacts.fieldsIn(scope), new HashMap<>())
+                          )
+                      )
+                    : this.evaluatePart(valid, request, part, resolution);
             results.add(result);
             Set<@Nullable UUID> used = new HashSet<>();
             result.statements().forEach(evaluation -> used.add(evaluation.statementId()));
@@ -117,7 +127,8 @@ public final class StatementPlaygroundService implements StatementPlayground {
                     draft.method(),
                     draft.path(),
                     draft.policy(),
-                    draft.applicability()
+                    draft.applicability(),
+                    draft.resource()
                 )
             );
             return null;
@@ -152,7 +163,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
         Set<String> missing = new TreeSet<>();
         DraftReach reach = null;
         if (draft != null) {
-            boolean held = draft.roleIds().isEmpty() || !resolution.candidates().isEmpty();
+            boolean held = held(draft, resolution);
             boolean applies = draft.applicability().covers(request.action().accessScope());
             Assessment assessment =
                 held && applies
@@ -171,13 +182,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
             if (assessment != null) {
                 assessments.add(assessment);
             }
-            reach = !held
-                ? DraftReach.ROLE_NOT_HELD
-                : !applies
-                  ? DraftReach.OTHER_ACCESS_SCOPE
-                  : assessment == null
-                    ? DraftReach.TARGET_MISMATCH
-                    : DraftReach.EVALUATED;
+            reach = reach(held, applies, assessment);
         }
         for (SourcedStatement sourced : resolution.statements()) {
             Assessment assessment = this.assessor.assess(
@@ -202,14 +207,101 @@ public final class StatementPlaygroundService implements StatementPlayground {
         }
 
         boolean withResource = reading != null;
-        Ruling current = Ruling.of(
-            assessments
-                .stream()
-                .filter(assessment -> !isDraft(assessment))
-                .toList(),
-            withResource
-        );
+        Ruling current = Ruling.of(stored(assessments), withResource);
         Ruling withDraft = draft == null ? null : Ruling.of(assessments, withResource);
+        return result(assessments, current, withDraft, reach);
+    }
+
+    /// Decides about one part of the user interface as the screens of the person are told.
+    private Result evaluatePart(@Nullable Draft draft, Request request, UiResource part, Resolution resolution) {
+        ConditionFunctions functions = this.functions(request);
+        List<Assessment> assessments = new ArrayList<>();
+        DraftReach reach = null;
+        if (draft != null) {
+            boolean held = held(draft, resolution);
+            boolean applies = draft.applicability().covers(request.action().accessScope());
+            Assessment assessment =
+                held && applies && draft.scope() == Scope.UI
+                    ? this.assessPart(info(draft), resolution.candidates(), request.principal(), part, functions)
+                    : null;
+            if (assessment != null) {
+                assessments.add(assessment);
+            }
+            reach = reach(held, applies, assessment);
+        }
+        for (SourcedStatement sourced : resolution.statements()) {
+            if (sourced.statement().scope() != Scope.UI) {
+                continue;
+            }
+            Assessment assessment = this.assessPart(
+                sourced.statement(),
+                sourced.sources(),
+                request.principal(),
+                part,
+                functions
+            );
+            if (assessment != null) {
+                assessments.add(assessment);
+            }
+        }
+        Ruling current = Ruling.of(stored(assessments), Scope.UI);
+        Ruling withDraft = draft == null ? null : Ruling.of(assessments, Scope.UI);
+        return result(assessments, current, withDraft, reach);
+    }
+
+    /// Returns what a UI Statement says about a part, or null when it is about other parts.
+    private @Nullable Assessment assessPart(
+        StatementInfo statement,
+        List<StatementSource> sources,
+        AuthorizationPrincipal principal,
+        UiResource part,
+        ConditionFunctions functions
+    ) {
+        UiRule rule;
+        try {
+            rule = UiRule.of(statement, this.artifacts, principal, functions.of(statement.accessScope()));
+        } catch (IllegalArgumentException exception) {
+            // The live decision shows nothing while such a Statement is held.
+            return new Assessment(statement, sources, Scope.UI, Outcome.FAILS, false, Set.of(), exception.getMessage());
+        }
+        if (!rule.targets(part)) {
+            return null;
+        }
+        Outcome outcome = switch (rule.evaluation()) {
+            case MATCHES -> rule.effect() == Effect.ALLOW ? Outcome.ALLOWS : Outcome.DENIES;
+            case DOES_NOT_MATCH -> Outcome.DOES_NOT_MATCH;
+            case ERROR -> Outcome.FAILS;
+        };
+        return new Assessment(statement, sources, Scope.UI, outcome, false, Set.of(), rule.error());
+    }
+
+    private static boolean held(Draft draft, Resolution resolution) {
+        return draft.roleIds().isEmpty() || !resolution.candidates().isEmpty();
+    }
+
+    private static DraftReach reach(boolean held, boolean applies, @Nullable Assessment assessment) {
+        if (!held) {
+            return DraftReach.ROLE_NOT_HELD;
+        }
+        if (!applies) {
+            return DraftReach.OTHER_ACCESS_SCOPE;
+        }
+        return assessment == null ? DraftReach.TARGET_MISMATCH : DraftReach.EVALUATED;
+    }
+
+    private static List<Assessment> stored(List<Assessment> assessments) {
+        return assessments
+            .stream()
+            .filter(assessment -> !isDraft(assessment))
+            .toList();
+    }
+
+    private static Result result(
+        List<Assessment> assessments,
+        Ruling current,
+        @Nullable Ruling withDraft,
+        @Nullable DraftReach reach
+    ) {
         return new Result(
             List.of(),
             current.decision(),
@@ -251,7 +343,11 @@ public final class StatementPlaygroundService implements StatementPlayground {
             null,
             draft.effect(),
             draft.scope(),
-            new TargetInfo(new ApiInfo(draft.method(), draft.path())),
+            draft.scope() == Scope.UI
+                ? TargetInfo.ofUi(Objects.requireNonNull(draft.resource()))
+                : new TargetInfo(
+                      new ApiInfo(Objects.requireNonNull(draft.method()), Objects.requireNonNull(draft.path()))
+                  ),
             draft.policy(),
             AccessScope.INSTANCE,
             draft.applicability()

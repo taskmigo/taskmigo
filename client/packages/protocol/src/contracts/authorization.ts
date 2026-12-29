@@ -87,6 +87,14 @@ export const statement = z.object({
   effect: z.string().nullish(),
   scope: z.string().nullish(),
   appliesTo: appliesTo.nullish(),
+  /** An API for every scope but UI, which targets parts of the user interface. */
+  target: z
+    .object({
+      api: z.object({ method: z.string(), path: z.string() }).nullish(),
+      /** `matches` is false when the target names no part anymore. */
+      ui: z.object({ resource: z.string(), matches: z.boolean() }).nullish(),
+    })
+    .nullish(),
 });
 
 export const statementListEnvelope = resourceEnvelope(z.array(statement));
@@ -96,8 +104,11 @@ const statementCreation = z.strictObject({
   code: z.string().min(1),
   description: z.string().optional(),
   effect: z.enum(["allow", "deny"]),
-  scope: z.enum(["request", "object", "delegation"]),
-  target: z.strictObject({ api: z.strictObject({ method: z.string(), path: z.string() }) }),
+  scope: z.enum(["request", "object", "delegation", "ui"]),
+  target: z.union([
+    z.strictObject({ api: z.strictObject({ method: z.string(), path: z.string() }) }),
+    z.strictObject({ ui: z.strictObject({ resource: z.string().max(255) }) }),
+  ]),
   policy: z.string(),
 });
 
@@ -136,9 +147,11 @@ export const playgroundOperationsEnvelope = resourceEnvelope(z.object({ operatio
 
 const playgroundDraft = z.strictObject({
   effect: z.enum(["allow", "deny"]),
-  scope: z.enum(["request", "object", "delegation"]),
-  method: z.string().max(20),
-  path: z.string().max(2000),
+  scope: z.enum(["request", "object", "delegation", "ui"]),
+  /** The API that the draft targets; a UI draft has a `resource` instead. */
+  method: z.string().max(20).optional(),
+  path: z.string().max(2000).optional(),
+  resource: z.string().max(255).optional(),
   policy: z.string().max(16_000),
   /** Without Roles the draft applies to every tested User. */
   roleIds: z.array(z.uuid()).max(100).optional(),
@@ -164,8 +177,10 @@ const playgroundInput = z.strictObject({
       groups: z.array(z.string().min(1)).max(100),
     })
     .optional(),
-  method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]),
-  path: z.string().max(2000).startsWith("/"),
+  /** The request to test; an input about a part of the user interface has a `resource` instead. */
+  method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]).optional(),
+  path: z.string().max(2000).startsWith("/").optional(),
+  resource: z.string().min(1).max(255).optional(),
   /** What the request sends, for conditions that read `request.body`. */
   body: z.record(z.string(), z.unknown()).optional(),
   object: z.record(z.string(), z.unknown()).optional(),
@@ -176,7 +191,7 @@ const playgroundInput = z.strictObject({
 
 export type PlaygroundInput = z.infer<typeof playgroundInput>;
 
-const playgroundDecision = z.object({ allowed: z.boolean(), decidedIn: z.enum(["REQUEST", "OBJECT"]) });
+const playgroundDecision = z.object({ allowed: z.boolean(), decidedIn: z.enum(["REQUEST", "OBJECT", "UI"]) });
 const grant = z.object({ id: z.string(), name: z.string() });
 
 /** One way a Statement reaches a User. */
@@ -205,6 +220,7 @@ const playgroundResult = z.object({
         "GROUP_NOT_FOUND",
         "OPERATION_NOT_FOUND",
         "OPERATION_NOT_GOVERNED",
+        "RESOURCE_NOT_FOUND",
         "ACCESS_SCOPE_REFUSED",
         "OBJECT_NOT_SUPPORTED",
         "ATTRIBUTE_UNKNOWN",
@@ -229,8 +245,11 @@ const playgroundStatement = z.object({
   code: z.string(),
   description: z.string().nullish(),
   effect: z.enum(["ALLOW", "DENY"]),
-  scope: z.enum(["REQUEST", "OBJECT", "DELEGATION"]),
-  target: z.object({ api: z.object({ method: z.string(), path: z.string() }) }),
+  scope: z.enum(["REQUEST", "OBJECT", "DELEGATION", "UI"]),
+  target: z.object({
+    api: z.object({ method: z.string(), path: z.string() }).nullish(),
+    ui: z.object({ resource: z.string() }).nullish(),
+  }),
   policy: z.string(),
 });
 
@@ -310,7 +329,8 @@ const aclLogDetail = z.object({
 
 const aclLogStatement = z.object({
   id: z.string(),
-  statement: playgroundStatement,
+  /** A UI Statement never takes part in a request, so none is here. */
+  statement: playgroundStatement.extend({ scope: z.enum(["REQUEST", "OBJECT", "DELEGATION"]) }),
   /** What the Statement said, or why it did not take part. */
   result: z.enum([
     "DENIES",

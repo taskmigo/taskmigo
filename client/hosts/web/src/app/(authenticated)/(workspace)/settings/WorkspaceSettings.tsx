@@ -6,12 +6,12 @@ import { useTranslations } from "next-intl";
 import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import type { SettingsDestination } from "#/app/_layouts/workspace/navigation.ts";
 import { useOrganizationSelection } from "#/app/_layouts/workspace/OrganizationProvider.tsx";
-import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceAccess.tsx";
+import { useDestinations } from "#/app/_layouts/workspace/use-destinations.ts";
 
 export function WorkspaceSettings() {
   const t = useTranslations("settings");
   const nav = useTranslations("shell.nav");
-  const { items: access, incomplete } = useWorkspaceAccess();
+  const { items: access, incomplete } = useDestinations();
   const { selected } = useOrganizationSelection();
   const groups = ["ticketManagement", "organizationAccess", "peopleAccess", "system"] as const;
 

@@ -68,8 +68,11 @@ public record IdentityAccessDefinition(
         }
     }
 
-    /// Defines one managed Statement target.
-    public record Target(Api api) {}
+    /// Defines one managed Statement target: `api`, or `ui` for a Statement of UI scope.
+    public record Target(@Nullable Api api, @Nullable Ui ui) {}
+
+    /// Defines one managed UI target.
+    public record Ui(String resource) {}
 
     /// Defines one managed API target.
     public record Api(String method, String path) {}

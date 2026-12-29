@@ -1,5 +1,6 @@
 "use client";
 
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { useQuery } from "@tanstack/react-query";
 import { createColumnHelper, type PaginationState } from "@tanstack/react-table";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -17,7 +18,7 @@ import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { EmptyPage } from "../PeopleEmpty.tsx";
-import { useAccessPlace, useAccessResourcePaths } from "./access-place.ts";
+import { useAccessPlace, useAccessResourceParts, useAccessResourcePaths } from "./access-place.ts";
 import { useDeleteAccessResources } from "./access-resource-queries.ts";
 import type { AccessResourceKind } from "./access-resource.ts";
 import { AccessResourceIcon, accessResourceIcons, ManagedBadge } from "./AccessResourceParts.tsx";
@@ -64,6 +65,9 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
   const { open, isOpen } = useDialogs();
   const { create } = useAccessResourcePaths(kind);
   const { organizationId, readOnly } = useAccessPlace();
+  const parts = useAccessResourceParts(kind);
+  const canCreate = useShown(parts.create) && !readOnly;
+  const canDelete = useShown(parts.delete);
 
   const query = useQuery({
     queryKey: [kind, "list", pagination],
@@ -82,7 +86,7 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
     const allChecked = deletable.length > 0 && deletable.every((id) => selected.has(id));
     const someChecked = deletable.some((id) => selected.has(id));
 
-    return columnHelper.columns([
+    const all = columnHelper.columns([
       columnHelper.display({
         id: "select",
         header: () => (
@@ -116,7 +120,9 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
         cell: ({ getValue }) => <span className="line-clamp-2 whitespace-normal">{getValue() || "—"}</span>,
       }),
     ]);
-  }, [kind, deletable, selected, isOpen, t]);
+
+    return canDelete ? all : all.filter((column) => column.id !== "select");
+  }, [kind, deletable, selected, isOpen, canDelete, t]);
 
   let empty: ReactNode;
   if (query.isSuccess && rows?.length === 0 && pagination.pageIndex > 0) {
@@ -148,24 +154,29 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
         title={t(organizationId ? `${kind}.organizationTitle` : `${kind}.title`)}
         description={t(organizationId ? `${kind}.organizationSubtitle` : `${kind}.subtitle`)}
         action={
-          !readOnly && (
+          !readOnly &&
+          (canCreate || canDelete) && (
             <div className="ml-auto flex items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                className={
-                  "h-9 min-h-9 gap-2 px-3 text-sm pointer-coarse:min-h-11" +
-                  (items.length > 0 ? " border-destructive text-destructive hover:bg-destructive/10" : "")
-                }
-                disabled={items.length === 0 || isOpen}
-                onClick={() => void deleteSelected()}
-              >
-                {t("delete")}
-              </Button>
-              <Link href={create} className={formLinkVariants()}>
-                <Plus />
-                {t(`${kind}.add`)}
-              </Link>
+              {canDelete && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={
+                    "h-9 min-h-9 gap-2 px-3 text-sm pointer-coarse:min-h-11" +
+                    (items.length > 0 ? " border-destructive text-destructive hover:bg-destructive/10" : "")
+                  }
+                  disabled={items.length === 0 || isOpen}
+                  onClick={() => void deleteSelected()}
+                >
+                  {t("delete")}
+                </Button>
+              )}
+              {canCreate && (
+                <Link href={create} className={formLinkVariants()}>
+                  <Plus />
+                  {t(`${kind}.add`)}
+                </Link>
+              )}
             </div>
           )
         }
@@ -183,18 +194,26 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
         }}
         empty={empty}
         footerStart={
-          <div className="flex items-center gap-2" role="group" aria-label={t(`${kind}.selectedList`)}>
-            <span aria-live="polite">{t("selected", { count: items.length })}</span>
-            {items.length > 0 && (
-              <Button type="button" variant="ghost" size="sm" disabled={isOpen} onClick={() => setSelected(new Set())}>
-                {t("clear")}
-              </Button>
-            )}
-          </div>
+          canDelete && (
+            <div className="flex items-center gap-2" role="group" aria-label={t(`${kind}.selectedList`)}>
+              <span aria-live="polite">{t("selected", { count: items.length })}</span>
+              {items.length > 0 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={isOpen}
+                  onClick={() => setSelected(new Set())}
+                >
+                  {t("clear")}
+                </Button>
+              )}
+            </div>
+          )
         }
         renderCard={({ original: row }) => (
           <div className="flex min-h-16 items-center gap-3 px-4 py-2">
-            <RowCheckbox row={row} selected={selected} disabled={isOpen} onChange={setSelected} />
+            {canDelete && <RowCheckbox row={row} selected={selected} disabled={isOpen} onChange={setSelected} />}
             <AccessResourceIcon kind={kind} />
             <div className="min-w-0 flex-1">
               <ResourceName kind={kind} row={row} />

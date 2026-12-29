@@ -518,7 +518,9 @@
     "playground": "Statement playground",
     "organizationTitle": "Organization access rules",
     "organizationSubtitle": "Statements that count in this organization only.",
-    "add": "Add access rule"
+    "add": "Add access rule",
+    "target": "Target",
+    "matchesNothing": "Matches nothing"
   },
   "statementPlayground": {
     "title": "Statement playground",
@@ -600,7 +602,9 @@
       "roleNotHeld": "This User has none of the chosen Roles, so the draft does not apply.",
       "otherAccessScope": "The draft does not apply where this request is decided.",
       "targetMismatch": "The draft does not cover this API.",
-      "actionOnly": "The input has no object, so only the API call was checked."
+      "actionOnly": "The input has no object, so only the API call was checked.",
+      "noUiAllow": "No Allow Statement matches this part.",
+      "partMismatch": "The draft does not cover this part."
     },
     "source": {
       "title": "Received from ({count})",
@@ -620,7 +624,8 @@
       "username": "Name of the made-up user",
       "roles": "Role codes",
       "groups": "Group codes",
-      "id": "Optional, read as principal.id"
+      "id": "Optional, read as principal.id",
+      "resource": "Part of the interface to show"
     },
     "suggest": {
       "usedByDraft": "Used by the draft",
@@ -682,7 +687,9 @@
       "notNullable": "\"{name}\" always has a value.",
       "templateNotFound": "There is no Ticket Template {name}.",
       "notInTemplate": "{template} does not have this field. A real Ticket has null.",
-      "unknownOption": "Not in {template}. Choose: {options}"
+      "unknownOption": "Not in {template}. Choose: {options}",
+      "resourceNotFound": "No part of the interface with this name is decided here.",
+      "notWithResource": "Leave out {name}: an input about a part has only the user and the resource."
     },
     "ticket": {
       "title": "Fill from a Ticket",
@@ -717,7 +724,11 @@
       "every_project": "Every Project",
       "everywhere": "Everywhere"
     },
-    "testedIn": "Requests are tested in {name}."
+    "testedIn": "Requests are tested in {name}.",
+    "resource": "Resource",
+    "part": "Part",
+    "pickPart": "Choose a part",
+    "searchParts": "Search parts"
   },
   "aclLog": {
     "title": "ACL log",
@@ -775,7 +786,8 @@
       "saveFailed": "Unable to save the setting",
       "loadFailed": "Unable to load the setting",
       "loading": "Loading…",
-      "retry": "Try again"
+      "retry": "Try again",
+      "days": "{days, plural, one {# day} other {# days}}"
     }
   },
   "organizations": {
@@ -921,7 +933,8 @@
       "title": "Tickets",
       "create": "Create ticket",
       "subjectPlural": "tickets",
-      "defaultSort": "Default: Updated, newest first."
+      "defaultSort": "Default: Updated, newest first.",
+      "hiddenCriteria": "A filter or sort that uses a field you cannot see is not applied."
     },
     "workspace": {
       "properties": "Properties",
@@ -942,7 +955,8 @@
       "cancel": "Cancel",
       "saving": "Saving…",
       "save": "Save changes",
-      "titleLabel": "Title"
+      "titleLabel": "Title",
+      "hiddenRequired": "A required field of this ticket is hidden from you. Ask an administrator for access to it."
     },
     "create": {
       "failed": "Unable to create ticket",
@@ -957,7 +971,8 @@
       "titleLabel": "Title",
       "ticketType": "Ticket type",
       "chooseType": "Choose a type",
-      "status": "Status"
+      "status": "Status",
+      "hiddenRequired": "A required field of this ticket is hidden from you. Ask an administrator for access to it."
     },
     "fields": {
       "yes": "Yes",
@@ -1447,6 +1462,12 @@
     "starting": "Starting Taskmigo…",
     "connecting": "Connecting workspace…"
   },
+  "uiAccess": {
+    "failed": "Some parts of this page could not be loaded.",
+    "outdated": "Taskmigo was updated. Reload to see the latest version.",
+    "reload": "Reload",
+    "denied": "You do not have access to this page."
+  },
   "ui": {
     "close": "Close",
     "pagination": {
@@ -1707,7 +1728,7 @@
     "adding": "Adding…",
     "cancel": "Cancel",
     "failed": "The access rule was not added",
-    "rejected": "Check the code, the API path and the condition.",
+    "rejected": "Check the code, the target and the condition.",
     "forbidden": "You are not allowed to add access rules here.",
     "codeTaken": "Another access rule already has this code.",
     "unconfirmed": "The result is unknown. Check the list before you try again."

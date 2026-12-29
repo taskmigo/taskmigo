@@ -5,6 +5,7 @@ import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AccessResourceDetail } from "./AccessResourceDetail.tsx";
 import { AccessResourceList } from "./AccessResourceList.tsx";
@@ -65,11 +66,13 @@ const administrator = {
 function open(children: ReactNode, groups: Record<string, unknown>, others: Record<string, unknown> = {}) {
   render(
     <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <SDKProvider sdk={{ groups, ...others } as never}>
-          <DialogScope>{children}</DialogScope>
-        </SDKProvider>
-      </QueryClientProvider>
+      <AllowedUi>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <SDKProvider sdk={{ groups, ...others } as never}>
+            <DialogScope>{children}</DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </AllowedUi>
     </IntlTestProvider>,
   );
 }

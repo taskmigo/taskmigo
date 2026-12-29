@@ -1,0 +1,4 @@
+---
+kind: breaking
+body: Screens now decide what a User sees from UI Statements (Statements of scope ui), not from API access. Installed Roles receive theirs; a custom Role shows no protected page, section, field or action until it is given UI Allows. Custom Ticket Fields are decided per screen. API access is unchanged.
+time: 2026-12-29T08:12:49.211858283Z

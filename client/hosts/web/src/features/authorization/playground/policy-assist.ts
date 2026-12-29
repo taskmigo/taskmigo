@@ -147,7 +147,7 @@ export function completePolicy(
   attributes: readonly PlaygroundAttribute[],
   catalog: AttributeCatalog,
 ): Suggestion[] {
-  if (scope === "request" && !policy.trim()) {
+  if ((scope === "request" || scope === "ui") && !policy.trim()) {
     return ["return true;", "return "].map((text) => ({
       label: text,
       detail: "",
@@ -184,7 +184,8 @@ export function completePolicy(
       sortable: false,
       operators: attribute.operators.flatMap((name) => symbols.get(name) ?? []),
     })),
-    ...context,
+    // A condition about the interface knows only who is looking.
+    ...(scope === "ui" ? context.filter(({ path }) => path.startsWith("principal.")) : context),
   ];
 
   const details = new Map(attributes.map((attribute) => ["object." + attribute.path, catalog.describe(attribute)]));

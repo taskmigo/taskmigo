@@ -1,5 +1,7 @@
 "use client";
 
+import { pageActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown, useUIAccess } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -37,6 +39,21 @@ export function AccessRuleList() {
           cell: ({ getValue }) => <Badge variant="secondary">{getValue() ?? "—"}</Badge>,
         }),
         columnHelper.accessor("scope", { header: t("scope"), cell: ({ getValue }) => getValue() ?? "—" }),
+        columnHelper.accessor("target", {
+          header: t("target"),
+          cell: ({ getValue }) => {
+            const { api, ui } = getValue() ?? {};
+
+            return ui ? (
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-sm break-all">{ui.resource}</span>
+                {!ui.matches && <Badge variant="outline">{t("matchesNothing")}</Badge>}
+              </span>
+            ) : (
+              <span className="font-mono text-sm break-all">{api ? `${api.method} ${api.path}` : "—"}</span>
+            );
+          },
+        }),
         columnHelper.accessor((rule) => rule.appliesTo?.kind, {
           id: "appliesTo",
           header: t("appliesTo.label"),
@@ -67,6 +84,8 @@ export function AccessRuleList() {
   const { organizationId, readOnly } = useAccessPlace();
   const workPath = useWorkPath();
   const rowCount = query.data?.meta.pagination?.offset?.totalItems;
+  const showPlayground = useUIAccess("statement-playground.page") === "allowed";
+  const canAdd = useShown(pageActions.addOrganizationRule);
 
   return (
     <section className="space-y-6">
@@ -75,12 +94,12 @@ export function AccessRuleList() {
         description={t(organizationId ? "organizationSubtitle" : "subtitle")}
         action={
           <div className="flex flex-wrap gap-2 empty:hidden">
-            {playground.isSuccess && (
+            {showPlayground && playground.isSuccess && (
               <Link href={routes.statementPlayground} className={formLinkVariants("outline")}>
                 <FlaskConical /> {t("playground")}
               </Link>
             )}
-            {organizationId && !readOnly && (
+            {organizationId && canAdd && !readOnly && (
               <Link href={workPath(routes.newOrganizationRule)} className={formLinkVariants()}>
                 <Plus /> {t("add")}
               </Link>

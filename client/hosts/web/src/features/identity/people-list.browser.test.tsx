@@ -1,6 +1,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { PeopleList } from "./PeopleList.tsx";
 
@@ -37,7 +38,9 @@ function open() {
 
   render(
     <FeatureTestProvider sdk={{ users: { list, delete: remove }, language: { schema } }}>
-      <PeopleList userId="grace" />
+      <AllowedUi>
+        <PeopleList userId="grace" />
+      </AllowedUi>
     </FeatureTestProvider>,
   );
 

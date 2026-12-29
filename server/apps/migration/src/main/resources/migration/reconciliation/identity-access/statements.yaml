@@ -475,3 +475,84 @@
     const has = role in rolesOfRoles([request.pathVariables.roleId]);
     return !mayGive && gives && !has;
   absent: false
+
+- code: system_operator_ui_all
+  description: Shows System Operator every part of the interface, everywhere.
+  effect: allow
+  scope: ui
+  target:
+    ui:
+      resource: "*"
+  policy: return true;
+  appliesTo: everywhere
+  absent: false
+
+- code: administrator_ui_all
+  description: Shows Administrator every part of the interface of the Instance.
+  effect: allow
+  scope: ui
+  target:
+    ui:
+      resource: "*"
+  policy: return true;
+  absent: false
+
+- code: administrator_ui_deny_acl_log
+  description: Hides the ACL log, which Administrator cannot read.
+  effect: deny
+  scope: ui
+  target:
+    ui:
+      resource: acl-log.*
+  policy: return true;
+  absent: false
+
+- code: administrator_ui_deny_statement_playground
+  description: Hides the Statement playground, which Administrator cannot use.
+  effect: deny
+  scope: ui
+  target:
+    ui:
+      resource: statement-playground.*
+  policy: return true;
+  absent: false
+
+- code: administrator_ui_deny_comment_retention
+  description: Hides comment retention, which only System Operator may change.
+  effect: deny
+  scope: ui
+  target:
+    ui:
+      resource: configuration.detail.comment-retention
+  policy: return true;
+  absent: false
+
+- code: administrator_ui_deny_comment_retention_change
+  description: Hides changing comment retention, which only System Operator may do.
+  effect: deny
+  scope: ui
+  target:
+    ui:
+      resource: configuration.actions.change-comment-retention
+  policy: return true;
+  absent: false
+
+- code: administrator_ui_deny_user_effective_statements
+  description: Hides a User's effective Statements, which only System Operator may see.
+  effect: deny
+  scope: ui
+  target:
+    ui:
+      resource: people.detail.effective-statements
+  policy: return true;
+  absent: false
+
+- code: basic_user_ui_groups_page
+  description: Shows everyone the list of Groups.
+  effect: allow
+  scope: ui
+  target:
+    ui:
+      resource: groups.page
+  policy: return true;
+  absent: false

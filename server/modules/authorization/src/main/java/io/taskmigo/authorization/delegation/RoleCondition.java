@@ -39,16 +39,22 @@ final class RoleCondition {
     }
 
     private static CompiledSource compile(StatementInfo statement) {
-        return statement.scope() == Scope.DELEGATION
-            ? COMPILER.compile(
-                  statement.policy(),
-                  AuthorizationEmbeddedLanguageSchemas.delegation(),
-                  AuthorizationCompilationProfile.delegationPolicy()
-              )
-            : COMPILER.compile(
-                  statement.policy(),
-                  AuthorizationEmbeddedLanguageSchemas.request(),
-                  AuthorizationCompilationProfile.requestPolicy()
-              );
+        return switch (statement.scope()) {
+            case DELEGATION -> COMPILER.compile(
+                statement.policy(),
+                AuthorizationEmbeddedLanguageSchemas.delegation(),
+                AuthorizationCompilationProfile.delegationPolicy()
+            );
+            case UI -> COMPILER.compile(
+                statement.policy(),
+                AuthorizationEmbeddedLanguageSchemas.ui(),
+                AuthorizationCompilationProfile.uiPolicy()
+            );
+            case REQUEST, OBJECT -> COMPILER.compile(
+                statement.policy(),
+                AuthorizationEmbeddedLanguageSchemas.request(),
+                AuthorizationCompilationProfile.requestPolicy()
+            );
+        };
     }
 }

@@ -57,7 +57,8 @@ public final class RequestConditions {
         return evaluate(policy, roots, this.functions.of(statement.statement().accessScope()));
     }
 
-    static Evaluation evaluate(CompiledSource policy, Map<String, ?> roots, FunctionCalls functions) {
+    /// Evaluates a condition and reports a failure instead of throwing it, so that the decision can refuse.
+    public static Evaluation evaluate(CompiledSource policy, Map<String, ?> roots, FunctionCalls functions) {
         try {
             Object value = policy.evaluate(roots, functions);
             if (!(value instanceof Boolean matches)) {

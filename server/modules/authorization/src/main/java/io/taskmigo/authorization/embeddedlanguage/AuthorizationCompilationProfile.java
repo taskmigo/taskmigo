@@ -47,6 +47,11 @@ public final class AuthorizationCompilationProfile {
         return REQUEST_POLICY;
     }
 
+    /// Returns the program profile used for UI policies, which can do what Request policies can.
+    public static CompilationProfile uiPolicy() {
+        return REQUEST_POLICY;
+    }
+
     /// Returns the expression profile used for Object Authorization policies.
     public static CompilationProfile objectPolicy() {
         return OBJECT_POLICY;

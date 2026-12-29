@@ -6,6 +6,7 @@ import { cleanup, render } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, describe, expect, test, vi } from "vitest";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { UserAuditLog } from "#/features/audit/UserAuditLog.tsx";
 import { AclLogDetail } from "#/features/authorization/log/AclLogDetail.tsx";
@@ -26,7 +27,11 @@ import { Tickets } from "#/features/ticketing/tickets/Tickets.tsx";
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
+
+vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({
+  useSessionRecovery: () => () => false,
+  recoverExpiredSession: () => false,
+}));
 
 afterEach(() => {
   cleanup();
@@ -139,11 +144,13 @@ const sdk = {
 function open(content: ReactNode) {
   render(
     <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <SDKProvider sdk={sdk as never}>
-          <DialogScope>{content}</DialogScope>
-        </SDKProvider>
-      </QueryClientProvider>
+      <AllowedUi>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <SDKProvider sdk={sdk as never}>
+            <DialogScope>{content}</DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </AllowedUi>
     </IntlTestProvider>,
   );
 }

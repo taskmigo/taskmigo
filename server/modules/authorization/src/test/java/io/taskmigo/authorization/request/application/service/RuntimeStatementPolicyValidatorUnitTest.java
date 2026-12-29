@@ -2,12 +2,17 @@ package io.taskmigo.authorization.request.application.service;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.object.application.service.ObjectAuthorizationService;
 import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.ui.UiResourcePattern;
+import io.taskmigo.authorization.ui.application.api.UiResourceCatalog;
 import io.taskmigo.language.LanguageCompiler;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QueryFieldDescriptor;
@@ -22,6 +27,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -98,6 +104,45 @@ class RuntimeStatementPolicyValidatorUnitTest {
             .hasMessageContaining(reason);
     }
 
+    /// Given: UI conditions about the User, one that reads the request and one that is not a truth value.
+    /// Expect: only the first is accepted, because no request exists when a screen is decided.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0030")
+    @DisplayName("accepts a UI condition about the principal and refuses one about a request")
+    void shouldValidateUiStatements() {
+        // Act + Assert
+        assertThatCode(() ->
+            this.validator.validateUi("tickets.*", "return principal.username == \"ann\";", Applicability.ALL)
+        ).doesNotThrowAnyException();
+        assertThatThrownBy(() ->
+            this.validator.validateUi("tickets.*", "return request.method == \"GET\";", Applicability.ALL)
+        )
+            .isInstanceOf(AuthorizationException.class)
+            .hasMessageContaining("Invalid Statement policy");
+        assertThatThrownBy(() -> this.validator.validateUi("tickets.*", "return 1;", Applicability.ALL))
+            .isInstanceOf(AuthorizationException.class)
+            .hasMessageContaining("true or false");
+        assertThatThrownBy(() -> this.validator.validateUi("tickets", "return true;", Applicability.ALL))
+            .isInstanceOf(AuthorizationException.class)
+            .hasMessageContaining("target.ui.resource");
+    }
+
+    /**
+     * Verifies that a UI Statement is accepted only for a part that exists.
+     *
+     * Given: a user interface that has only the Tickets page.
+     * Expect: a target that names another part is refused with that name.
+     */
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0021")
+    @DisplayName("refuses a UI target that names no part of the user interface")
+    void shouldRefuseUiTargetWhenNothingMatches() {
+        // Act + Assert
+        assertThatThrownBy(() -> this.validator.validateUi("tickets.nothing", "return true;", Applicability.ALL))
+            .isInstanceOf(AuthorizationException.class)
+            .hasMessageContaining("tickets.nothing");
+    }
+
     private static RuntimeStatementPolicyValidator validator() {
         LanguageCompiler compiler = new LanguageCompiler();
         ObjectAuthorizationTargetResolver targets = (method, pathMatcher) ->
@@ -116,8 +161,17 @@ class RuntimeStatementPolicyValidatorUnitTest {
         return new RuntimeStatementPolicyValidator(
             new StatementArtifactFactory(compiler, targets),
             new ObjectAuthorizationService(compiler, targets),
-            targets
+            targets,
+            onlyTheTicketsPage()
         );
+    }
+
+    private static UiResourceCatalog onlyTheTicketsPage() {
+        UiResourceCatalog catalog = mock(UiResourceCatalog.class);
+        when(catalog.matchesAny(any(), any())).thenAnswer(call ->
+            call.<UiResourcePattern>getArgument(0).matches("tickets.page")
+        );
+        return catalog;
     }
 
     private static QueryFieldDescriptor descriptor(String field, Class<?> type) {

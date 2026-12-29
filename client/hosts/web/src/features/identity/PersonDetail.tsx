@@ -1,5 +1,8 @@
 "use client";
 
+import { personFields } from "./person-parts.ts";
+import { changeActions, pageActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { useQuery } from "@tanstack/react-query";
 import type { userDetailEnvelope } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -18,6 +21,7 @@ import { AccessList } from "./AccessList.tsx";
 import { OptionalInstant } from "#/features/account/time-zone/Instant.tsx";
 import { DetailField } from "./DetailField.tsx";
 import { PersonSection } from "./PersonSection.tsx";
+import { UIResource } from "#/internal/shared/ui-access/UiResource.tsx";
 import { EffectiveStatements } from "./EffectiveStatements.tsx";
 import { SetPersonPassword } from "./SetPersonPassword.tsx";
 import { PersonAvatar, StatusBadge } from "./PersonParts.tsx";
@@ -35,25 +39,36 @@ function Profile({ person }: { person: PersonDetails }) {
   const columns = useTranslations("people.columns");
   const emails = person.emails ?? [];
 
+  const show = {
+    firstName: useShown(personFields.firstName),
+    lastName: useShown(personFields.lastName),
+    displayName: useShown(personFields.displayName),
+    username: useShown(personFields.username),
+    email: useShown(personFields.email),
+    retainedAt: useShown(personFields.retainedAt),
+  };
+
   return (
     <PersonSection id="person-profile" title={t("profile")}>
       <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-        <DetailField label={columns("firstName")}>{person.firstName || "—"}</DetailField>
-        <DetailField label={columns("lastName")}>{person.lastName || "—"}</DetailField>
-        <DetailField label={t("displayName")}>{person.displayName || "—"}</DetailField>
-        <DetailField label={columns("username")}>{person.username || "—"}</DetailField>
-        <DetailField label={columns("email")} wide>
-          {emails.length > 0 ? (
-            <ul className="space-y-1">
-              {emails.map((email) => (
-                <li key={email}>{email}</li>
-              ))}
-            </ul>
-          ) : (
-            "—"
-          )}
-        </DetailField>
-        {person.status === "RETAINED" && (
+        {show.firstName && <DetailField label={columns("firstName")}>{person.firstName || "—"}</DetailField>}
+        {show.lastName && <DetailField label={columns("lastName")}>{person.lastName || "—"}</DetailField>}
+        {show.displayName && <DetailField label={t("displayName")}>{person.displayName || "—"}</DetailField>}
+        {show.username && <DetailField label={columns("username")}>{person.username || "—"}</DetailField>}
+        {show.email && (
+          <DetailField label={columns("email")} wide>
+            {emails.length > 0 ? (
+              <ul className="space-y-1">
+                {emails.map((email) => (
+                  <li key={email}>{email}</li>
+                ))}
+              </ul>
+            ) : (
+              "—"
+            )}
+          </DetailField>
+        )}
+        {show.retainedAt && person.status === "RETAINED" && (
           <DetailField label={columns("retainedAt")}>
             <OptionalInstant at={person.retainedAt} />
           </DetailField>
@@ -89,6 +104,11 @@ export function PersonDetail({
   const sdk = useSDK();
 
   const errorText = useErrorText();
+  const showDisplayName = useShown(personFields.displayName);
+  const showUsername = useShown(personFields.username);
+  const showStatus = useShown(personFields.status);
+  const canEdit = useShown(pageActions.editPerson);
+  const canSetPassword = useShown(changeActions.setPassword);
 
   // Never reuse a cached person: access can change between visits.
   const resource = useQuery({
@@ -137,30 +157,40 @@ export function PersonDetail({
   }
 
   const person = resource.data.data;
+  // Only what may be shown names the person, in the heading, the address bar and the dialogs.
+  const displayName = showDisplayName ? (person.displayName ?? undefined) : undefined;
+  const username = showUsername ? (person.username ?? undefined) : undefined;
+  const name = displayName ?? username;
 
   return (
     <article aria-label={t("workspace")} className="min-w-0 space-y-6">
-      {renderTitle?.({ title: person.displayName ?? person.username ?? undefined, loading: false })}
+      {renderTitle?.({ title: name, loading: false })}
       <header className="flex flex-wrap items-center gap-4 sm:gap-5">
-        <PersonAvatar person={person} className="size-16 shrink-0 text-xl" />
+        <PersonAvatar person={{ ...person, displayName, username }} className="size-16 shrink-0 text-xl" />
         <div className="min-w-0 flex-1 basis-48">
-          <h1 className="text-3xl font-bold tracking-tight break-words">{person.displayName ?? "—"}</h1>
+          <h1 className="text-3xl font-bold tracking-tight break-words">{name ?? t("workspace")}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p className="font-mono text-sm break-words text-muted-foreground">{person.username ?? "—"}</p>
-            <StatusBadge status={person.status} />
+            {showUsername && <p className="font-mono text-sm break-words text-muted-foreground">{username ?? "—"}</p>}
+            {showStatus && <StatusBadge status={person.status} />}
           </div>
         </div>
-        {person.status === "ACTIVE" && <SetPersonPassword id={id} name={person.displayName ?? person.username ?? ""} />}
-        {person.status !== "RETAINED" && (
+        {canSetPassword && person.status === "ACTIVE" && <SetPersonPassword id={id} name={name ?? ""} />}
+        {canEdit && person.status !== "RETAINED" && (
           <Link href={editPersonPath(id)} className={formLinkVariants("outline") + " w-full sm:w-auto"}>
             <Pencil />
             {t("edit")}
           </Link>
         )}
       </header>
-      <Profile person={person} />
-      <Access person={person} />
-      <EffectiveStatements id={id} />
+      <UIResource id="people.detail.profile" label="Profile of a person" context="instance">
+        <Profile person={person} />
+      </UIResource>
+      <UIResource id="people.detail.access" label="Access of a person" context="instance">
+        <Access person={person} />
+      </UIResource>
+      <UIResource id="people.detail.effective-statements" label="Effective Statements of a person" context="instance">
+        <EffectiveStatements id={id} />
+      </UIResource>
     </article>
   );
 }

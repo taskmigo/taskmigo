@@ -1,5 +1,6 @@
 "use client";
 
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { formLinkVariants } from "@taskmigo/ui/Form";
 import { Pencil } from "lucide-react";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { AccessList } from "../AccessList.tsx";
 import { DetailField } from "../DetailField.tsx";
 import { PersonSection } from "../PersonSection.tsx";
-import { useAccessPlace, useAccessResourcePaths } from "./access-place.ts";
+import { useAccessPlace, useAccessResourceParts, useAccessResourcePaths } from "./access-place.ts";
 import { useAccessResource } from "./access-resource-queries.ts";
 import { accessAssignments, accessKinds, type AccessResource, type AccessResourceKind } from "./access-resource.ts";
 import { AccessResourceBoundary, AccessResourceIcon, ManagedBadge, type RenderTitle } from "./AccessResourceParts.tsx";
@@ -18,6 +19,10 @@ function Details({ kind, id, data }: { kind: AccessResourceKind; id: string; dat
   const labels = useAssignmentLabels(kind);
   const paths = useAccessResourcePaths(kind);
   const { readOnly } = useAccessPlace();
+  const parts = useAccessResourceParts(kind);
+  const canEdit = useShown(parts.edit);
+  const showDetails = useShown(parts.details);
+  const showAccess = useShown(parts.access);
 
   return (
     <article aria-label={t(`${kind}.detail`)} className="min-w-0 space-y-6">
@@ -30,35 +35,39 @@ function Details({ kind, id, data }: { kind: AccessResourceKind; id: string; dat
             {data.managed && <ManagedBadge />}
           </div>
         </div>
-        {!data.managed && !readOnly && (
+        {canEdit && !data.managed && !readOnly && (
           <Link href={paths.edit(id)} className={formLinkVariants("outline") + " w-full sm:w-auto"}>
             <Pencil />
             {t("edit")}
           </Link>
         )}
       </header>
-      <PersonSection id="resource-details" title={t("details")}>
-        <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-          <DetailField label={t("name")}>{data.displayName}</DetailField>
-          <DetailField label={t("code")}>{data.code}</DetailField>
-          <DetailField label={t("description")} wide>
-            <span className="whitespace-pre-line">{data.description || "—"}</span>
-          </DetailField>
-        </dl>
-        {data.managed && <p className="mt-6 text-sm text-muted-foreground">{t("managedNote")}</p>}
-      </PersonSection>
-      <PersonSection id="resource-access" title={t("access")}>
-        <p className="mb-4 text-sm text-muted-foreground">{t(`${kind}.accessNote`)}</p>
-        <AccessList
-          searchLabel={t(`${kind}.search`)}
-          sides={accessAssignments[kind].map((assignment) => ({
-            kind: accessKinds[assignment],
-            label: labels(assignment).name,
-            assigned: data.assigned[assignment],
-            inherited: data.inherited[assignment],
-          }))}
-        />
-      </PersonSection>
+      {showDetails && (
+        <PersonSection id="resource-details" title={t("details")}>
+          <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+            <DetailField label={t("name")}>{data.displayName}</DetailField>
+            <DetailField label={t("code")}>{data.code}</DetailField>
+            <DetailField label={t("description")} wide>
+              <span className="whitespace-pre-line">{data.description || "—"}</span>
+            </DetailField>
+          </dl>
+          {data.managed && <p className="mt-6 text-sm text-muted-foreground">{t("managedNote")}</p>}
+        </PersonSection>
+      )}
+      {showAccess && (
+        <PersonSection id="resource-access" title={t("access")}>
+          <p className="mb-4 text-sm text-muted-foreground">{t(`${kind}.accessNote`)}</p>
+          <AccessList
+            searchLabel={t(`${kind}.search`)}
+            sides={accessAssignments[kind].map((assignment) => ({
+              kind: accessKinds[assignment],
+              label: labels(assignment).name,
+              assigned: data.assigned[assignment],
+              inherited: data.inherited[assignment],
+            }))}
+          />
+        </PersonSection>
+      )}
     </article>
   );
 }

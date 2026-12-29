@@ -518,7 +518,9 @@
     "playground": "Statement playground",
     "organizationTitle": "Quy tắc của Organization",
     "organizationSubtitle": "Các Statement chỉ có hiệu lực trong Organization này.",
-    "add": "Thêm quy tắc"
+    "add": "Thêm quy tắc",
+    "target": "Đối tượng",
+    "matchesNothing": "Không khớp gì"
   },
   "statementPlayground": {
     "title": "Statement playground",
@@ -600,7 +602,9 @@
       "roleNotHeld": "User này không có Role nào đã chọn nên Statement nháp không áp dụng.",
       "otherAccessScope": "Bản nháp không áp dụng ở nơi yêu cầu này được quyết định.",
       "targetMismatch": "Statement nháp không áp dụng cho API này.",
-      "actionOnly": "Input không có object nên chỉ kiểm tra quyền gọi API."
+      "actionOnly": "Input không có object nên chỉ kiểm tra quyền gọi API.",
+      "noUiAllow": "Không có câu lệnh Allow nào khớp thành phần này.",
+      "partMismatch": "Bản nháp không áp dụng cho thành phần này."
     },
     "source": {
       "title": "Nhận từ ({count})",
@@ -620,7 +624,8 @@
       "username": "Tên user giả",
       "roles": "Mã các Role",
       "groups": "Mã các Group",
-      "id": "Không bắt buộc, là principal.id"
+      "id": "Không bắt buộc, là principal.id",
+      "resource": "Thành phần giao diện cần hiện"
     },
     "suggest": {
       "usedByDraft": "Statement đang dùng",
@@ -682,7 +687,9 @@
       "notNullable": "\"{name}\" luôn có giá trị.",
       "templateNotFound": "Không có Ticket Template {name}.",
       "notInTemplate": "{template} không có field này. Ticket thật sẽ là null.",
-      "unknownOption": "Không có trong {template}. Chọn: {options}"
+      "unknownOption": "Không có trong {template}. Chọn: {options}",
+      "resourceNotFound": "Không có thành phần giao diện nào mang tên này được quyết định ở đây.",
+      "notWithResource": "Bỏ {name}: đầu vào về một thành phần chỉ có người dùng và tài nguyên."
     },
     "ticket": {
       "title": "Lấy từ Ticket",
@@ -717,7 +724,11 @@
       "every_project": "Mọi Project",
       "everywhere": "Mọi nơi"
     },
-    "testedIn": "Các request được thử trong {name}."
+    "testedIn": "Các request được thử trong {name}.",
+    "resource": "Tài nguyên",
+    "part": "Thành phần",
+    "pickPart": "Chọn thành phần",
+    "searchParts": "Tìm thành phần"
   },
   "aclLog": {
     "title": "Nhật ký ACL",
@@ -775,7 +786,8 @@
       "saveFailed": "Không lưu được cài đặt",
       "loadFailed": "Không tải được cài đặt",
       "loading": "Đang tải…",
-      "retry": "Thử lại"
+      "retry": "Thử lại",
+      "days": "{days} ngày"
     }
   },
   "organizations": {
@@ -921,7 +933,8 @@
       "title": "Ticket",
       "create": "Tạo Ticket",
       "subjectPlural": "Ticket",
-      "defaultSort": "Mặc định: Cập nhật, mới nhất trước."
+      "defaultSort": "Mặc định: Cập nhật, mới nhất trước.",
+      "hiddenCriteria": "Bộ lọc hoặc cách sắp xếp dùng trường bạn không được xem nên không được áp dụng."
     },
     "workspace": {
       "properties": "Thuộc tính",
@@ -942,7 +955,8 @@
       "cancel": "Huỷ",
       "saving": "Đang lưu…",
       "save": "Lưu thay đổi",
-      "titleLabel": "Tiêu đề"
+      "titleLabel": "Tiêu đề",
+      "hiddenRequired": "Ticket này có trường bắt buộc mà bạn không được xem. Hãy nhờ quản trị viên cấp quyền."
     },
     "create": {
       "failed": "Không thể tạo Ticket",
@@ -957,7 +971,8 @@
       "titleLabel": "Tiêu đề",
       "ticketType": "Loại Ticket",
       "chooseType": "Chọn một loại",
-      "status": "Trạng thái"
+      "status": "Trạng thái",
+      "hiddenRequired": "Ticket này có trường bắt buộc mà bạn không được xem. Hãy nhờ quản trị viên cấp quyền."
     },
     "fields": {
       "yes": "Có",
@@ -1447,6 +1462,12 @@
     "starting": "Đang khởi động Taskmigo…",
     "connecting": "Đang kết nối không gian làm việc…"
   },
+  "uiAccess": {
+    "failed": "Không tải được một số phần của trang này.",
+    "outdated": "Taskmigo đã được cập nhật. Tải lại để dùng phiên bản mới nhất.",
+    "reload": "Tải lại",
+    "denied": "Bạn không có quyền truy cập trang này."
+  },
   "ui": {
     "close": "Đóng",
     "pagination": {
@@ -1707,7 +1728,7 @@
     "adding": "Đang thêm…",
     "cancel": "Huỷ",
     "failed": "Chưa thêm được quy tắc",
-    "rejected": "Hãy kiểm tra mã, đường dẫn API và điều kiện.",
+    "rejected": "Kiểm tra mã, đối tượng và điều kiện.",
     "forbidden": "Bạn không được phép thêm quy tắc ở đây.",
     "codeTaken": "Mã này đã được một quy tắc khác sử dụng.",
     "unconfirmed": "Chưa rõ kết quả. Hãy xem danh sách trước khi thử lại."

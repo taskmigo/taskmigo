@@ -21,7 +21,7 @@ import type {
   UpdateTicketTypeRequest,
   UserDetail,
 } from "#/generated/models.ts";
-
+import uiManifest from "../../../server/apps/web/src/main/resources/ui/ui-resources.json" with { type: "json" };
 import {
   type AccessResources,
   groupDetail,
@@ -509,6 +509,17 @@ interface Information {
   params: Record<string, unknown>;
 }
 
+/** Every custom Field of the fixtures, on every screen that decides it: a query or the history may name it alone. */
+const customFieldKeys = new Set([
+  ...visualQueryFields.map(({ path }) => path),
+  "legacyNote",
+  ...dateTimeRegistry.map(({ key }) => key),
+  ...[historicalTemplate, ...types.flatMap(({ currentTemplate }) => currentTemplate ?? [])].flatMap(({ fields }) =>
+    (fields ?? []).map(({ key }) => key),
+  ),
+]);
+const customFieldParts = uiManifest.families.flatMap(({ id }) => [...customFieldKeys].map((key) => `${id}.${key}`));
+
 export function createWorkspaceHandlers() {
   const scopedTypes = new Map<string, TicketType[]>();
   const scopedTickets = new Map<string, Ticket[]>();
@@ -569,6 +580,23 @@ export function createWorkspaceHandlers() {
       : undefined;
 
   return [
+    // Everything of the asked access scope is shown, but the parts about Organizations and their access only where the
+    // account manages them.
+    http.get("/api/v0/ui-access", ({ request }) => {
+      const context = new URL(request.url).searchParams.has("organizationId") ? "organization" : "instance";
+      const shown = (part: { context: string; id: string }) =>
+        part.context === context && (managesOrganizations(request) || !/^organizations?[.-]/.test(part.id));
+
+      return json(
+        success({
+          manifestVersion: uiManifest.version,
+          allowed: [
+            ...uiManifest.resources.filter(shown).map((part) => part.id),
+            ...(context === "organization" ? customFieldParts : []),
+          ],
+        }),
+      );
+    }),
     http.get("/api/v0/me/organizations", ({ request }) =>
       json(success(managesOrganizations(request) ? organizations : organizations.slice(0, 1))),
     ),

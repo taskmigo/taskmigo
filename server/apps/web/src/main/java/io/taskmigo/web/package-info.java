@@ -20,6 +20,8 @@
         "authorization :: role-use-cases",
         "authorization :: statement",
         "authorization :: statement-use-cases",
+        "authorization :: ui",
+        "authorization :: ui-use-cases",
         "identity :: user",
         "identity :: user-use-cases",
         "identity :: group",

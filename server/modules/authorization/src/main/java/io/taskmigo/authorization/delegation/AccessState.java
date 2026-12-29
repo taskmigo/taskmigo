@@ -14,11 +14,13 @@ import java.util.UUID;
 ///     while the holders of a Role and the members of a Group may have more than it gives them
 /// @param roleConditions for a Role or Group, the Statements that others may have and whose condition may ask for its
 ///     Roles; empty for a User
+/// @param earlierNames the patterns of renamed parts of the user interface, each with its earlier names
 public record AccessState(
     Map<UUID, String> roles,
     Map<UUID, StatementInfo> statements,
     boolean complete,
-    List<StatementInfo> roleConditions
+    List<StatementInfo> roleConditions,
+    Map<String, List<String>> earlierNames
 ) {
     /// What something has that does not exist, or that nobody has yet.
     public static final AccessState NOTHING = new AccessState(Map.of(), Map.of(), false);
@@ -27,6 +29,17 @@ public record AccessState(
         roles = Map.copyOf(roles);
         statements = Map.copyOf(statements);
         roleConditions = List.copyOf(roleConditions);
+        earlierNames = Map.copyOf(earlierNames);
+    }
+
+    /// Describes something that no renamed part matters to.
+    public AccessState(
+        Map<UUID, String> roles,
+        Map<UUID, StatementInfo> statements,
+        boolean complete,
+        List<StatementInfo> roleConditions
+    ) {
+        this(roles, statements, complete, roleConditions, Map.of());
     }
 
     /// Describes something whose Roles no condition of others asks for.
@@ -43,6 +56,11 @@ public record AccessState(
     public AccessState including(UUID roleId, String code) {
         Map<UUID, String> all = new HashMap<>(this.roles);
         all.put(roleId, code);
-        return new AccessState(all, this.statements, this.complete, this.roleConditions);
+        return new AccessState(all, this.statements, this.complete, this.roleConditions, this.earlierNames);
+    }
+
+    /// Says which parts of the user interface were renamed, so that a Deny of an earlier name still counts.
+    public AccessState withEarlierNames(Map<String, List<String>> names) {
+        return new AccessState(this.roles, this.statements, this.complete, this.roleConditions, names);
     }
 }

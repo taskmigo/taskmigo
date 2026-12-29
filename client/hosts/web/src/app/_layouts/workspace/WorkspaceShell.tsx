@@ -23,9 +23,11 @@ import { OrganizationProvider } from "./OrganizationProvider.tsx";
 import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { BreadcrumbSlot } from "./PageTitle";
 import { isSettingsRoute, overview, settings, type Destination } from "./navigation";
-import { DiscoveryFailure, useWorkspaceAccess, WorkspaceAccessProvider } from "./WorkspaceAccess.tsx";
+import { useDestinations } from "./use-destinations.ts";
+import { WorkspaceUIAccess } from "./WorkspaceUiAccess.tsx";
 import { SdkReady } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
+import { UIAccessNotice } from "#/features/shared/ui-access/UiAccessNotice.tsx";
 
 // The shell frame renders on every sidebar, drawer, theme and breadcrumb change; keep the menu out of those commits.
 const AccountMenu = memo(function AccountMenu({
@@ -112,7 +114,7 @@ const AccountMenu = memo(function AccountMenu({
 function Navigation({ close }: { close?: () => void }) {
   const t = useTranslations("shell");
   const pathname = usePathname();
-  const { items } = useWorkspaceAccess();
+  const { items } = useDestinations();
   const access = items ?? [];
   const settingsAvailable = access.some((item) => "group" in item);
 
@@ -206,13 +208,13 @@ export function WorkspaceShell({
 }) {
   return (
     <OrganizationProvider>
-      <WorkspaceAccessProvider>
+      <WorkspaceUIAccess>
         <AccountDialogProvider name={name} languagePreference={languagePreference}>
           <ShellFrame name={name} navigation={<Navigation />} drawer={<NavigationDrawer name={name} />}>
             {children}
           </ShellFrame>
         </AccountDialogProvider>
-      </WorkspaceAccessProvider>
+      </WorkspaceUIAccess>
     </OrganizationProvider>
   );
 }
@@ -289,7 +291,7 @@ function ShellFrame({
         <main className="w-full p-2 sm:p-4 lg:p-6">
           <BreadcrumbSlot value={titleSlot}>
             <SdkReady fallback={<PagePlaceholder />}>
-              <DiscoveryFailure />
+              <UIAccessNotice />
               <TimeZoneNotice />
               {matchesRoute(pathname, routes.overview) ? children : <ContentCard>{children}</ContentCard>}
             </SdkReady>

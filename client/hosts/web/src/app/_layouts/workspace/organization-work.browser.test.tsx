@@ -13,6 +13,7 @@ import { TicketDetail } from "#/features/ticketing/tickets/TicketDetail.tsx";
 import { Tickets } from "#/features/ticketing/tickets/Tickets.tsx";
 import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
 import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { OrganizationScope } from "./OrganizationScope.tsx";
 
@@ -153,15 +154,17 @@ function Workspace({ children, initial }: { children: ReactNode; initial: { id: 
 function open(screen: ReactNode, readOnly = false) {
   render(
     <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <SDKProvider sdk={sdk as never}>
-          <HostShutdownContext value={() => {}}>
-            <DialogScope>
-              <Workspace initial={{ id: acme, readOnly }}>{screen}</Workspace>
-            </DialogScope>
-          </HostShutdownContext>
-        </SDKProvider>
-      </QueryClientProvider>
+      <AllowedUi>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <SDKProvider sdk={sdk as never}>
+            <HostShutdownContext value={() => {}}>
+              <DialogScope>
+                <Workspace initial={{ id: acme, readOnly }}>{screen}</Workspace>
+              </DialogScope>
+            </HostShutdownContext>
+          </SDKProvider>
+        </QueryClientProvider>
+      </AllowedUi>
     </IntlTestProvider>,
   );
 }

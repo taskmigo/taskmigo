@@ -33,6 +33,11 @@ export function starterSource(request: string) {
   return json({ user: "", request, object: {} }).replace("{}", "{\n    \n  }");
 }
 
+/** An input about a part of the user interface. */
+export function partSource(resource: string) {
+  return json({ user: "", resource });
+}
+
 /** The result to compare with the expected one. A draft that the server refused leaves nothing to compare. */
 export function outcomeOf({ result, draft }: Pick<InputRun, "result" | "draft">): Expected | undefined {
   const decision = draft ? result.withDraft : result.current;

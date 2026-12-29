@@ -1,11 +1,9 @@
 "use client";
 
-import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceAccess.tsx";
+import { pageResources } from "#/app/_layouts/workspace/navigation.ts";
 import { PeopleWithAccess } from "#/features/identity/organization-access/PeopleWithAccess.tsx";
-import { routes } from "#/routes.ts";
+import { useUIAccess } from "#/internal/shared/ui-access/ui-access-context.ts";
 
 export function PeopleWithAccessPageContent() {
-  const { items } = useWorkspaceAccess();
-
-  return <PeopleWithAccess mayFindPeople={!!items?.some(({ href }) => href === routes.people)} />;
+  return <PeopleWithAccess mayFindPeople={useUIAccess(pageResources.people.id) === "allowed"} />;
 }

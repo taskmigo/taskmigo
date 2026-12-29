@@ -5,11 +5,14 @@ import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { fields, operations } from "./playground-fixtures.ts";
 import { StatementPlayground } from "./StatementPlayground.tsx";
 
 afterEach(cleanup);
+
+const part = (id: string, label: string, context: string) => ({ id, label, context });
 
 const ok = <Data,>(data: Data) => ({ ok: true, value: { success: true, data } });
 const role = { id: "r1", name: "Administrator" };
@@ -115,13 +118,15 @@ function open(overrides = {}) {
 
   render(
     <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <SDKProvider sdk={sdk}>
-          <DialogScope>
-            <StatementPlayground />
-          </DialogScope>
-        </SDKProvider>
-      </QueryClientProvider>
+      <AllowedUi>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <SDKProvider sdk={sdk}>
+            <DialogScope>
+              <StatementPlayground />
+            </DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </AllowedUi>
     </IntlTestProvider>,
   );
 
@@ -433,5 +438,71 @@ describe(
         }),
       });
     });
+
+    test(
+      "tests a UI rule with an input that names a part",
+      { meta: { requirement: ["AUTHORIZATION-FR-0021"] } },
+      async () => {
+        const resources = vi.fn(async ({ organizationId }: { organizationId?: string }) =>
+          ok({
+            manifestVersion: "v1",
+            families: [],
+            resources: organizationId
+              ? [part("tickets.page", "Tickets page", "organization")]
+              : [part("people.page", "People page", "instance")],
+          }),
+        );
+
+        const api = open({ uiAccess: { resources } });
+
+        api.run.mockImplementation(async () =>
+          ok({
+            draftError: undefined,
+            statements: [],
+            results: [
+              {
+                problems: [],
+                principal: { id: "0198b1c2-0000-7000-8000-000000000001", username: "ann" },
+                current: { allowed: true, decidedIn: "UI" },
+                withDraft: { allowed: false, decidedIn: "UI" },
+                draftReach: "EVALUATED",
+                objectEvaluated: false,
+                statements: [
+                  {
+                    outcome: "DENIES",
+                    comparesAbsent: false,
+                    decidesCurrent: false,
+                    decidesWithDraft: true,
+                    sources: [],
+                  },
+                ],
+              },
+            ],
+          }),
+        );
+
+        await userEvent.click(page.getByRole("combobox", { name: "Scope" }));
+        await userEvent.click(page.getByRole("option", { name: "UI", exact: true }));
+        await userEvent.click(page.getByRole("combobox", { name: "Part" }));
+        await userEvent.click(page.getByRole("option", { name: "Tickets page · tickets.page" }));
+        await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), 'return principal.username == "ann";');
+        await writeInput("Input 1", '{"user": "ann", "resource": "tickets.page"}');
+        await runAll();
+
+        await expect.element(row("Input 1")).toHaveTextContent("Input 1AllowedNot allowed");
+        await expect.element(page.getByText("The input has no object")).not.toBeInTheDocument();
+
+        expect(api.run).toHaveBeenCalledExactlyOnceWith({
+          draft: {
+            effect: "deny",
+            scope: "ui",
+            resource: "tickets.page",
+            policy: 'return principal.username == "ann";',
+            appliesTo: { kind: "organization", organizationId: standard.id },
+          },
+          inputs: [{ user: "ann", resource: "tickets.page", organizationId: standard.id }],
+        });
+      },
+    );
   },
 );

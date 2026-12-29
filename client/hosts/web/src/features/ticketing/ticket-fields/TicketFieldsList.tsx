@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { createColumnHelper } from "@tanstack/react-table";
 import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
@@ -26,6 +28,7 @@ const columnHelper = createColumnHelper<DataTableFeatures, FieldRow>();
 export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
   const t = useTranslations("ticketFields.list");
   const readOnly = useReadOnlyWork();
+  const canCreate = useShown(changeActions.createTicketField);
   const types = useTranslations("ticketFields.dataTypes");
   const statusLabels = useTranslations("ticketAdministration");
 
@@ -90,6 +93,7 @@ export function TicketFieldsList({ onCreate }: { onCreate: () => void }) {
         title={t("title")}
         description={t("description")}
         action={
+          canCreate &&
           !readOnly && (
             <Button onClick={onCreate}>
               <Plus />

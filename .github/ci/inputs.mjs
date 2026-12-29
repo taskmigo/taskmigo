@@ -114,6 +114,8 @@ export const inputs = {
     "testing/redaction/**",
     // A client test reads the time zones that the server knows.
     "server/modules/identity/src/main/resources/io/taskmigo/identity/user/time-zones.txt",
+    // The server's copy of the UI resources that the client declares must stay the same.
+    "server/apps/web/src/main/resources/ui/ui-resources.json",
     ".github/workflows/client.yaml",
   ],
   // React Doctor reads only client code. Product documents and the other Client gate inputs do not change its result.

@@ -14,6 +14,7 @@ public final class StatementRuleViolation extends RuntimeException {
         FIELD_TOO_LONG,
         DUPLICATE_CODE,
         APPLIES_ELSEWHERE,
+        TARGET_DOES_NOT_FIT,
     }
 
     private final Reason reason;
@@ -50,6 +51,10 @@ public final class StatementRuleViolation extends RuntimeException {
             Reason.FIELD_TOO_LONG,
             field + " must not exceed " + maxLength + " characters"
         );
+    }
+
+    static StatementRuleViolation targetDoesNotFit(String detail) {
+        return new StatementRuleViolation(Reason.TARGET_DOES_NOT_FIT, detail);
     }
 
     static StatementRuleViolation appliesElsewhere() {

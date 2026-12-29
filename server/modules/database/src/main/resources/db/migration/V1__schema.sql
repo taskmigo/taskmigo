@@ -223,8 +223,9 @@ CREATE TABLE statements (
     description VARCHAR(1000),
     effect VARCHAR(16) NOT NULL,
     scope VARCHAR(16) NOT NULL,
-    method VARCHAR(16) NOT NULL,
-    path VARCHAR(2000) NOT NULL,
+    method VARCHAR(16),
+    path VARCHAR(2000),
+    ui_resource VARCHAR(255),
     policy TEXT NOT NULL,
     applicability VARCHAR(16) NOT NULL,
     applicable_scope_id UUID,
@@ -232,7 +233,12 @@ CREATE TABLE statements (
     created_at timestamptz DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamptz DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT ck_statements_effect CHECK (effect IN ('ALLOW', 'DENY')),
-    CONSTRAINT ck_statements_scope CHECK (scope IN ('OBJECT', 'REQUEST', 'DELEGATION')),
+    CONSTRAINT ck_statements_scope CHECK (scope IN ('OBJECT', 'REQUEST', 'DELEGATION', 'UI')),
+    -- A UI Statement selects parts of the user interface; every other one selects an API.
+    CONSTRAINT ck_statements_target CHECK (
+        (scope = 'UI' AND ui_resource IS NOT NULL AND method IS NULL AND path IS NULL)
+        OR (scope <> 'UI' AND ui_resource IS NULL AND method IS NOT NULL AND path IS NOT NULL)
+    ),
     CONSTRAINT ck_statements_policy_nonblank CHECK (btrim(policy) <> ''),
     CONSTRAINT fk_statements_applicable_scope FOREIGN KEY (applicable_scope_id, applicable_scope_type)
         REFERENCES access_scopes(id, scope_type),

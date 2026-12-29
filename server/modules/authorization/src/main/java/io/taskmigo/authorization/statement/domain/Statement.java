@@ -32,7 +32,7 @@ public final class Statement {
         this.description = definition.description();
         this.effect = required(definition.effect(), "effect");
         this.scope = required(definition.scope(), "scope");
-        this.target = StatementTarget.of(definition.method(), definition.path());
+        this.target = StatementTarget.of(this.scope, definition.method(), definition.path(), definition.resource());
         this.policy = StatementPolicy.of(definition.policy());
         this.applicability = this.requiredApplicability(definition);
     }

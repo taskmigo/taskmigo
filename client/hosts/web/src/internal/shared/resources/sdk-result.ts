@@ -23,3 +23,8 @@ export function unwrapSdkResult<T>(result: SdkResult<T>): T {
 
   return result.value;
 }
+
+/** Whether the server refused the signed-in User, as opposed to failing to answer. */
+export function isRefused(error: unknown) {
+  return error instanceof SdkRequestError && error.status === 403;
+}

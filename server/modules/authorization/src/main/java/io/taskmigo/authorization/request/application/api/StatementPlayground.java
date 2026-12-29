@@ -1,5 +1,6 @@
 package io.taskmigo.authorization.request.application.api;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
@@ -8,6 +9,7 @@ import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
+import io.taskmigo.authorization.ui.UiResource;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QuerySchemaView;
 import java.util.List;
@@ -29,19 +31,36 @@ public interface StatementPlayground {
 
     /// A Statement that is not stored.
     ///
+    /// @param method the method of the API it targets, or null for a UI Statement
+    /// @param path the path of the API it targets, or null for a UI Statement
     /// @param applicability where it would count
     /// @param roleIds the Roles that would hold it; when empty, every tested user has it
+    /// @param resource the parts of the user interface it targets, for a Statement of UI scope
     record Draft(
         Effect effect,
         Scope scope,
-        String method,
-        String path,
+        @Nullable String method,
+        @Nullable String path,
         String policy,
         Applicability applicability,
-        Set<UUID> roleIds
+        Set<UUID> roleIds,
+        @Nullable String resource
     ) {
         public Draft {
             roleIds = Set.copyOf(roleIds);
+        }
+
+        /// Defines a draft that targets an API.
+        public Draft(
+            Effect effect,
+            Scope scope,
+            String method,
+            String path,
+            String policy,
+            Applicability applicability,
+            Set<UUID> roleIds
+        ) {
+            this(effect, scope, method, path, policy, applicability, roleIds, null);
         }
     }
 
@@ -49,12 +68,35 @@ public interface StatementPlayground {
     ///
     /// @param assumed what the principal is assumed to have, or null for a stored user
     /// @param resource the resource the request reaches, or null to evaluate only whether the action is permitted
+    /// @param part the part of the user interface asked about, or null for a request to an API
     record Request(
         AuthorizationPrincipal principal,
         @Nullable AssumedAccess assumed,
         AuthorizationRequest action,
-        @Nullable Resource resource
-    ) {}
+        @Nullable Resource resource,
+        @Nullable UiResource part
+    ) {
+        /// Asks about a request to an API.
+        public Request(
+            AuthorizationPrincipal principal,
+            @Nullable AssumedAccess assumed,
+            AuthorizationRequest action,
+            @Nullable Resource resource
+        ) {
+            this(principal, assumed, action, resource, null);
+        }
+
+        /// Asks whether a screen shows a part of the user interface, which is decided without any API request.
+        public static Request ofPart(
+            AuthorizationPrincipal principal,
+            @Nullable AssumedAccess assumed,
+            AccessScope accessScope,
+            UiResource part
+        ) {
+            AuthorizationRequest none = new AuthorizationRequest("", "", Map.of()).in(accessScope);
+            return new Request(principal, assumed, none, null, part);
+        }
+    }
 
     /// A hypothetical resource with untyped attribute values.
     record Resource(QuerySchemaView schema, QueryFieldContext context, Map<String, ?> attributes) {}
@@ -76,7 +118,7 @@ public interface StatementPlayground {
     /// @param current the decision of the current Statements
     /// @param withDraft the decision with the draft added, or null when there is no valid draft
     /// @param draftReach whether the draft took part, or null when there is no valid draft
-    /// @param statements every Statement whose target covers the request
+    /// @param statements every Statement whose target covers the request or part
     record Result(
         List<AttributeProblem> problems,
         @Nullable Decision current,
@@ -115,7 +157,7 @@ public interface StatementPlayground {
         ROLE_NOT_HELD,
         /// The draft does not count in the access scope of the request.
         OTHER_ACCESS_SCOPE,
-        /// The method or path of the draft does not cover the request.
+        /// The target of the draft does not cover the request or part.
         TARGET_MISMATCH,
     }
 

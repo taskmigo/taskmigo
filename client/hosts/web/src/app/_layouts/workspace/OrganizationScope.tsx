@@ -12,6 +12,7 @@ import { AccessPlaceContext } from "#/features/identity/access-resource/access-p
 import { QueryProvider } from "#/internal/runtime/query/QueryProvider.tsx";
 import { SharedQueryClientContext } from "#/internal/runtime/organization/shared-query-client.ts";
 import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
+import { UIAccessRefresher } from "#/internal/shared/ui-access/UiAccessProvider.tsx";
 
 /** Shows work pages with the data of the selected Organization only. */
 export function OrganizationScope({ children }: { children: ReactNode }) {
@@ -70,6 +71,7 @@ function Scope({ id, refresh, children }: { id: string; refresh: (() => void) | 
     <SharedQueryClientContext value={shared}>
       <QueryProvider>
         <SDKProvider sdk={scoped}>
+          <UIAccessRefresher />
           <DialogScope>{children}</DialogScope>
         </SDKProvider>
       </QueryProvider>

@@ -24,6 +24,8 @@ import { discussionKeys, useSendText } from "./discussion-queries";
 import { useProblemText } from "./use-problem-text";
 import { useConfirmDiscard } from "./use-confirm-discard";
 import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
+import { ticketParts } from "#/features/ticketing/tickets/ticket-parts.ts";
 
 /** The user closed the editor, so the button takes focus, also from the closing question. */
 function focusButton(button: HTMLElement | null) {
@@ -58,6 +60,7 @@ export function AddComment({
 }) {
   const t = useTranslations("tickets.discussions.comment");
   const readOnly = useReadOnlyWork();
+  const mayComment = useShown(ticketParts.addComment);
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
   const errorText = useErrorText();
@@ -86,6 +89,11 @@ export function AddComment({
       }
     },
   });
+
+  // An open editor closes too. The page keeps the draft, so it is there again if writing comments comes back.
+  if (!mayComment) {
+    return;
+  }
 
   if (draft === undefined) {
     if (readOnly) {

@@ -6,6 +6,7 @@ import { cleanup, render } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { TicketFieldProperties } from "./ticket-fields/TicketFieldProperties.tsx";
 import { useTicketFields } from "./ticket-fields/ticket-field-queries.ts";
@@ -40,11 +41,13 @@ const severity: FieldDetails = { ...field("severity"), operators: [], sortable: 
 function show(content: ReactNode, sdk: object) {
   render(
     <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient()}>
-        <SDKProvider sdk={sdk as never}>
-          <DialogScope>{content}</DialogScope>
-        </SDKProvider>
-      </QueryClientProvider>
+      <AllowedUi>
+        <QueryClientProvider client={new QueryClient()}>
+          <SDKProvider sdk={sdk as never}>
+            <DialogScope>{content}</DialogScope>
+          </SDKProvider>
+        </QueryClientProvider>
+      </AllowedUi>
     </IntlTestProvider>,
   );
 }

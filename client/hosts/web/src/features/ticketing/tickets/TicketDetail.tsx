@@ -20,6 +20,8 @@ import { isMarkdownDescription, type Ticket, type TicketType } from "#/features/
 import { hasDrafts, initialDiscussions } from "../discussions/discussion-state";
 import { TicketActivity } from "./TicketActivity";
 import { TicketFieldInputs } from "./TicketFieldInputs";
+import { ticketFieldFamilies, ticketParts } from "./ticket-parts.ts";
+import { useTicketFields } from "./use-ticket-fields.ts";
 import {
   hasDateTime,
   initialFieldValues,
@@ -36,6 +38,7 @@ import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 
 function TicketFieldValue({ field, value }: { field: TemplateField; value: unknown }) {
   const label = useLabel();
@@ -83,7 +86,8 @@ function TicketProperties({
 }) {
   const t = useTranslations("tickets.detail");
   const label = useLabel();
-  const description = fields.find((field) => isMarkdownDescription(field));
+  const shown = useTicketFields(ticketFieldFamilies.detail).shown(fields);
+  const description = shown.find((field) => isMarkdownDescription(field));
 
   return (
     <TicketWorkspace
@@ -114,7 +118,7 @@ function TicketProperties({
               </Badge>
             </dd>
           </div>
-          {fields
+          {shown
             .filter((field) => !isMarkdownDescription(field))
             .map((field) => (
               <div key={field.key} className="min-w-0">
@@ -149,6 +153,7 @@ export function TicketDetail({
   });
 
   const [editing, setEditing] = useState(false);
+  const canEdit = useShown(ticketParts.edit);
   // Kept here, so that editing the Ticket in between does not lose an unsent comment.
   const [discussions, setDiscussions] = useState(initialDiscussions);
   useWarnBeforeLeaving(() => hasDrafts(discussions));
@@ -191,7 +196,7 @@ export function TicketDetail({
   return (
     <section aria-label={t("workspace")} className="min-w-0 space-y-6">
       {renderTitle?.({ title: ticket.title, loading: false })}
-      {editing ? (
+      {editing && canEdit ? (
         <TicketEditor
           key={ticket.id}
           ticket={ticket}
@@ -208,7 +213,7 @@ export function TicketDetail({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h1 className="min-w-0 flex-1 text-2xl font-semibold tracking-tight break-words">{ticket.title}</h1>
             {/* The Ticket is read again after a save, or once back online. A form opened before would send the old values. */}
-            {!readOnly && (
+            {!readOnly && canEdit && (
               <Button type="button" disabled={resource.fetchStatus !== "idle"} onClick={() => setEditing(true)}>
                 {t("edit")}
               </Button>
@@ -251,7 +256,10 @@ function TicketEditor({
   const errorText = useErrorText();
   const label = useLabel();
   const mutation = useUpdateTicket(ticket.id);
-  const read = (values: TicketValues) => readTicketPatch(values, fields, ticket, label);
+  const access = useTicketFields(ticketFieldFamilies.edit);
+  const shown = access.shown(fields);
+  const blocked = access.blocked(fields, ticket.customFields);
+  const read = (values: TicketValues) => readTicketPatch(values, shown, ticket, label);
 
   const [defaultValues] = useState<TicketValues>(() => ({
     title: ticket.title,
@@ -285,8 +293,8 @@ function TicketEditor({
       ? (errorText(mutation.error) ?? t("updateFailed"))
       : undefined);
 
-  const timeZone = useFormTimeZone(hasDateTime(fields));
-  const hasDescription = fields.some((field) => isMarkdownDescription(field));
+  const timeZone = useFormTimeZone(hasDateTime(shown));
+  const hasDescription = shown.some((field) => isMarkdownDescription(field));
 
   useWarnBeforeLeaving(() => {
     try {
@@ -301,7 +309,7 @@ function TicketEditor({
     <form.Field name="fields">
       {(field) => (
         <TicketFieldInputs
-          fields={fields}
+          fields={shown}
           values={field.state.value}
           markdown={markdown}
           disabled={saving}
@@ -320,11 +328,16 @@ function TicketEditor({
             <Button type="button" variant="outline" onClick={onCancel} disabled={saving}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={saving || readOnly}>
+            <Button type="submit" disabled={saving || readOnly || blocked || access.loading(fields)}>
               {saving ? t("saving") : t("save")}
             </Button>
           </div>
         </div>
+        {blocked && (
+          <Alert>
+            <AlertTitle>{t("hiddenRequired")}</AlertTitle>
+          </Alert>
+        )}
         {failure && (
           <Alert variant="destructive">
             <AlertTitle>{t("updateFailed")}</AlertTitle>

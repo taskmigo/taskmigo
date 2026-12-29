@@ -743,8 +743,8 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0003` `@WORKSPACE-UI-0005` `@visual` `@medium`
 - [x] WORKSPACE-TC-0046: A failed discovery says so and offers a retry.\
       `@WORKSPACE-UI-0002` `@browser` `@medium`
-- [ ] WORKSPACE-TC-0047: A User without a permission sees no link to that destination, and its address shows no data.\
-      `@WORKSPACE-UI-0002` `@browser` `@high`
+- [x] WORKSPACE-TC-0047: A User to whom no UI Allow shows a destination sees no link to it, also when they may call its operations, and its address shows no data.\
+      `@WORKSPACE-UI-0002` `@AUTHORIZATION-BR-0039` `@browser` `@high`
 - [ ] WORKSPACE-TC-0048: Overview and Settings tell a User without any access apart from a failed discovery.\
       `@WORKSPACE-UI-0003` `@browser` `@medium`
 - [x] WORKSPACE-TC-0049: My account opens over the page, on a phone in place of the drawer, and gives focus back when it closes.\

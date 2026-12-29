@@ -5,20 +5,18 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
-import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.AccessibleScopes;
 import io.taskmigo.organization.application.api.OrganizationService;
 import io.taskmigo.organization.model.OrganizationInfo;
+import io.taskmigo.web.api.support.OrganizationPages;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
 import io.taskmigo.web.api.v0.support.response.ApiResponseFactory;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonErrors;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -37,18 +35,6 @@ import org.springframework.web.bind.annotation.RestController;
 @OpenApiCommonErrors
 @Tag(name = "Organization")
 class AvailableOrganizationController {
-
-    /// An Organization is available when the User may open at least one of its pages.
-    private static final List<AuthorizationRequest> PAGES = Stream.of(
-        "/api/v0/tickets",
-        "/api/v0/ticket-types",
-        "/api/v0/ticket-fields",
-        "/api/v0/groups",
-        "/api/v0/roles",
-        "/api/v0/statements"
-    )
-        .map(path -> new AuthorizationRequest("GET", path, Map.of()))
-        .toList();
 
     private final OrganizationService organizations;
     private final AccessibleScopes accessible;
@@ -83,7 +69,8 @@ class AvailableOrganizationController {
                     UUID.fromString(Objects.requireNonNull(authentication.getToken().getClaimAsString("user_id"))),
                     username == null ? authentication.getName() : username
                 ),
-                PAGES
+                // An Organization is available when the User may open at least one of its pages.
+                OrganizationPages.ANY
             )
             .stream()
             .map(AccessScope::id)

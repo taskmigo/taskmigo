@@ -34,18 +34,23 @@ class StatementOperationQuerySchemaUnitTest {
     @Mock
     private SingularAttribute<StatementEntity, String> path;
 
+    @Mock
+    private SingularAttribute<StatementEntity, String> uiResource;
+
     @BeforeEach
     void configureMetamodel() {
         configure(this.id, "id", UUID.class, false);
         configure(this.code, "code", String.class, false);
         configure(this.description, "description", String.class, true);
-        configure(this.method, "method", String.class, false);
-        configure(this.path, "path", String.class, false);
+        configure(this.method, "method", String.class, true);
+        configure(this.path, "path", String.class, true);
+        configure(this.uiResource, "uiResource", String.class, true);
         StatementEntity_.id = this.id;
         StatementEntity_.code = this.code;
         StatementEntity_.description = this.description;
         StatementEntity_.method = this.method;
         StatementEntity_.path = this.path;
+        StatementEntity_.uiResource = this.uiResource;
     }
 
     @Test

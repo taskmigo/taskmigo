@@ -12,7 +12,7 @@ import { AclLogs, Roles, StatementPlayground, Statements } from "#/modules/autho
 import { TicketDiscussions } from "#/modules/ticketing/ticket-discussions.ts";
 import { Tickets, TicketTypes } from "#/modules/ticketing/ticketing.ts";
 import { Audit, Configuration } from "#/modules/system/system.ts";
-import { Workspace } from "#/modules/workspace/workspace.ts";
+import { UIAccess } from "#/modules/ui-access/ui-access.ts";
 import {
   attachDispatcher,
   createDispatcher,
@@ -46,7 +46,7 @@ export function createDefaultModules(language = new Language()): KernelModules {
     aclLogs: new AclLogs(),
     audit: new Audit(),
     configuration: new Configuration(),
-    workspace: new Workspace(),
+    uiAccess: new UIAccess(),
   };
 }
 

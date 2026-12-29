@@ -1,14 +1,18 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { Organization } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
 import { WorkspaceSettings } from "#/app/(authenticated)/(workspace)/settings/WorkspaceSettings.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
-import { useWorkspaceAccess } from "./WorkspaceAccess.tsx";
+import { WorkspaceOverview } from "#/app/(authenticated)/(workspace)/overview/WorkspaceOverview.tsx";
+import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.generated.ts";
+import { destinations } from "./navigation.ts";
+import { useDestinations } from "./use-destinations.ts";
 import { WorkspaceShell } from "./WorkspaceShell.tsx";
 
 // Navigation styles every link each time it renders.
@@ -38,18 +42,15 @@ vi.mock("next/navigation", () => ({
 }));
 
 const sdk = vi.hoisted(() => ({
+  uiAccess: { get: vi.fn<(input: { organizationId?: string }) => Promise<unknown>>() },
   accountSettings: {
     get: vi.fn(async () => ({
       ok: true,
       value: { success: true, data: { language: "provider", themeColor: "indigo" } },
     })),
   },
-  organizations: { available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] } })) },
-  workspace: {
-    canRead: vi.fn<(input: { destination: string }) => Promise<{ ok: boolean; status: number }>>(async () => ({
-      ok: true,
-      status: 200,
-    })),
+  organizations: {
+    available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] as Organization[] } })),
   },
 }));
 
@@ -61,13 +62,41 @@ vi.mock("#/internal/runtime/connection/SdkConnectionProvider.tsx", () => ({
   SdkReady: ({ children }: ComponentProps<"div">) => children,
 }));
 
+const decisions = (allowed: string[]) => ({
+  ok: true,
+  value: { success: true, data: { manifestVersion: UI_MANIFEST_VERSION, allowed }, meta: {} },
+});
+
+/** Every page of the access scope that is asked about: an Organization, or the Instance. */
+const pagesOf = (organizationId: string | undefined) =>
+  (organizationId ? destinations.organization : destinations.instance).map(({ resource }) => resource.id as string);
+
+/** Two Organizations, so that there is a choice to make. */
+const twoOrganizations: Organization[] = [
+  { id: "00000000-0000-5000-8000-000000000001", key: "Default", name: "Default", status: "ACTIVE" },
+  { id: "11111111-1111-4111-8111-111111111111", key: "Acme", name: "Acme", status: "ACTIVE" },
+];
+
+const offerOrganizations = () =>
+  sdk.organizations.available.mockResolvedValue({ ok: true, value: { success: true, data: twoOrganizations } });
+
+/** The sidebar is hidden without the responsive styles of the host, so read its parts from the document. */
+const sidebarLinks = () => [...document.querySelectorAll("aside nav a")].map((link) => link.getAttribute("aria-label"));
+
+const organizationChoice = () => document.querySelector<HTMLButtonElement>('button[aria-label^="Organization:"]');
+
+beforeEach(() => {
+  sdk.organizations.available.mockResolvedValue({ ok: true, value: { success: true, data: [] } });
+  sdk.uiAccess.get.mockImplementation(async ({ organizationId }) => decisions(pagesOf(organizationId)));
+});
+
 afterEach(cleanup);
 
 const contentRendered = vi.fn();
 
 function Content() {
   contentRendered();
-  const { items } = useWorkspaceAccess();
+  const { items } = useDestinations();
 
   return <p>{items ? "Access loaded" : "Loading access"}</p>;
 }
@@ -75,7 +104,7 @@ function Content() {
 function renderShell(content: ReactNode = <Content />) {
   render(
     <IntlTestProvider>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <HostShutdownContext value={() => {}}>
           <SDKProvider sdk={sdk as never}>
             <DialogScope>
@@ -105,10 +134,10 @@ test("collapsing the sidebar does not re-render navigation or access consumers",
 });
 
 test(
-  "retrying after an incomplete discovery asks again and clears the failure",
+  "retrying after a failed discovery asks again and clears the failure",
   { meta: { testcase: ["WORKSPACE-TC-0046:iP93bSOB"] } },
   async () => {
-    sdk.workspace.canRead.mockResolvedValueOnce({ ok: false, status: 500 });
+    sdk.uiAccess.get.mockResolvedValueOnce({ ok: false, status: 500 });
     renderShell();
     await expect.element(page.getByRole("alert")).toBeVisible();
 
@@ -122,10 +151,8 @@ test(
   "a user who may not manage organizations sees no Organizations in Settings, and no failure",
   { meta: { testcase: ["WORKSPACE-TC-0146:zdpx19kB"], requirement: ["WORKSPACE-FR-0006"] } },
   async () => {
-    const answer = sdk.workspace.canRead.getMockImplementation();
-
-    sdk.workspace.canRead.mockImplementation(async ({ destination }) =>
-      destination === "organizations" ? { ok: false, status: 403 } : { ok: true, status: 200 },
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(pagesOf(organizationId).filter((id) => id !== "organizations.page")),
     );
 
     renderShell(<WorkspaceSettings />);
@@ -135,7 +162,117 @@ test(
     await expect.element(page.getByRole("link", { name: /^Organizations/ })).not.toBeInTheDocument();
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     expect(document.querySelector('button[aria-label^="Organization:"]')).toBeNull();
-    sdk.workspace.canRead.mockImplementation(answer!);
+  },
+);
+
+test(
+  "with everything hidden, the overview, the account, the Organization choice and signing out stay",
+  {
+    meta: {
+      requirement: ["AUTHORIZATION-BR-0039"],
+      testcase: ["ACCESS-TC-0207:U-6CUX0c"],
+    },
+  },
+  async () => {
+    offerOrganizations();
+    sdk.uiAccess.get.mockImplementation(async () => decisions([]));
+    renderShell(<WorkspaceOverview />);
+
+    await expect.element(page.getByText("No workspace resources are available to your account.")).toBeVisible();
+    expect(sidebarLinks()).toEqual(["Overview"]);
+    await expect.poll(organizationChoice).not.toBeNull();
+    organizationChoice()?.click();
+    await expect.element(page.getByRole("dialog").getByText("Acme")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    const menu = page.getByRole("banner").getByRole("button", { name: "Account menu" });
+    await userEvent.click(menu);
+    await expect.element(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "My account" }));
+    const language = page.getByRole("dialog", { name: "Account" }).getByRole("combobox", { name: "Language" });
+    await userEvent.click(language);
+    await expect.element(page.getByRole("option", { name: "Tiếng Việt" })).toBeVisible();
+  },
+);
+
+test(
+  "a group of settings with no page to show leaves no heading",
+  {
+    meta: {
+      requirement: ["AUTHORIZATION-UI-0007", "WORKSPACE-UI-0002"],
+      testcase: ["ACCESS-TC-0205:u-QstR4s", "WORKSPACE-TC-0047:VlxH1S-p"],
+    },
+  },
+  async () => {
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(pagesOf(organizationId).filter((id) => id === "configuration.page")),
+    );
+
+    renderShell(<WorkspaceSettings />);
+
+    await expect.element(page.getByRole("link", { name: /^Configuration/ })).toBeVisible();
+    expect(document.querySelectorAll("main h2")).toHaveLength(1);
+
+    expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual([
+      "/system/configuration",
+    ]);
+
+    expect(sidebarLinks()).toEqual(["Overview", "Settings"]);
+  },
+);
+
+test(
+  "the overview offers only the pages that are shown",
+  {
+    meta: {
+      requirement: ["AUTHORIZATION-BR-0039", "WORKSPACE-UI-0002"],
+      testcase: ["ACCESS-TC-0207:U-6CUX0c", "WORKSPACE-TC-0047:VlxH1S-p"],
+    },
+  },
+  async () => {
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(pagesOf(organizationId).filter((id) => id === "groups.page")),
+    );
+
+    renderShell(<WorkspaceOverview />);
+
+    await expect.element(page.getByRole("link", { name: "Explore team" })).toHaveAttribute("href", "/team/groups");
+    expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual(["/team/groups"]);
+    expect(sidebarLinks()).toEqual(["Overview", "Groups"]);
+  },
+);
+
+test(
+  "with the decisions unreadable, the account, the Organization choice and signing out stay until they are read",
+  {
+    meta: {
+      requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"],
+      testcase: ["ACCESS-TC-0200:EGrj1MkU"],
+    },
+  },
+  async () => {
+    offerOrganizations();
+    sdk.uiAccess.get.mockResolvedValue({ ok: false, status: 500 });
+    renderShell(<WorkspaceOverview />);
+
+    await expect.element(page.getByRole("alert")).toBeVisible();
+    await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(document.querySelectorAll("main a")).toHaveLength(0);
+    expect(sidebarLinks()).toEqual(["Overview"]);
+    await expect.poll(organizationChoice).not.toBeNull();
+
+    const menu = page.getByRole("banner").getByRole("button", { name: "Account menu" });
+    await userEvent.click(menu);
+    await expect.element(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "My account" }));
+    await expect.element(page.getByRole("dialog", { name: "Account" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) => decisions(pagesOf(organizationId)));
+    await userEvent.click(page.getByRole("button", { name: "Try again" }));
+
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await expect.poll(() => document.querySelectorAll("main a").length).toBeGreaterThan(0);
   },
 );
 

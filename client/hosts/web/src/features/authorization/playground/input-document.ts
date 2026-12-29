@@ -1,10 +1,18 @@
-import type { PlaygroundAttribute, PlaygroundInput, PlaygroundOperation, PlaygroundProblem } from "@taskmigo/protocol";
+import type {
+  PlaygroundAttribute,
+  PlaygroundDraft,
+  PlaygroundInput,
+  PlaygroundOperation,
+  PlaygroundProblem,
+} from "@taskmigo/protocol";
 import { findNodeAtLocation, getLocation, getNodeValue, parseTree, type Node, type ParseError } from "jsonc-parser";
 import { referencedKind, type AttributeCatalog, type NamedTemplate, type Suggestion } from "./attributes.ts";
 import { coveredOperations, findOperation, requestMethods, sampleRequest } from "./operations.ts";
 
 const strict = { allowTrailingComma: false, disallowComments: true };
-const rootKeys = ["user", "request", "body", "template", "object"] as const;
+const rootKeys = ["user", "request", "resource", "body", "template", "object"] as const;
+/** What describes a request to an API, which an input about a part of the user interface has none of. */
+const apiKeys = new Set(["request", "body", "object"]);
 type RootKey = (typeof rootKeys)[number];
 const userKeys = ["username", "roles", "groups", "id"] as const;
 type UserKey = (typeof userKeys)[number];
@@ -29,6 +37,8 @@ export type InputIssue = { from: number; to: number } & (
   | { code: "syntax"; problem: SyntaxProblem }
   | { code: "notAnObject" | "requestFormat" | "objectNotSupported" | "userNotFound" | "userNotActive" }
   | { code: "operationNotFound" | "operationNotGoverned" | "accessScopeRefused" | "userFormat" | "codesFormat" }
+  | { code: "resourceNotFound" }
+  | { code: "notWithResource"; name: string }
   | { code: "roleNotFound" | "groupNotFound"; name: string }
   | { code: "missingKey" | "unknownKey" | "duplicateKey" | "unknownAttribute" | "requiredAttribute"; name: string }
   | { code: "wrongType"; expected: PlaygroundAttribute["valueType"] | "OBJECT" }
@@ -101,9 +111,20 @@ export function readInput(source: string): InputDocument {
   const request = parseRequest(stringAt(root, "request"));
   const object = root && findNodeAtLocation(root, ["object"]);
   const body = root && findNodeAtLocation(root, ["body"]);
+  const resource = stringAt(root, "resource")?.trim();
+  const clean = errors.length === 0 && user;
 
-  const readable =
-    errors.length === 0 && user && request && [body, object].every((node) => !node || node.type === "object");
+  const api =
+    clean && request && !resource && [body, object].every((node) => !node || node.type === "object")
+      ? {
+          ...user,
+          ...request,
+          ...(body && { body: getNodeValue(body) as Record<string, unknown> }),
+          ...(object && { object: getNodeValue(object) as Record<string, unknown> }),
+        }
+      : undefined;
+
+  const part = clean && resource && properties(root).every(({ name }) => !apiKeys.has(name));
 
   return {
     source,
@@ -111,14 +132,7 @@ export function readInput(source: string): InputDocument {
     errors,
     template: stringAt(root, "template") || undefined,
     madeUpUser: user?.assumed && { id: user.assumed.id, username: user.user },
-    input: readable
-      ? {
-          ...user,
-          ...request,
-          ...(body && { body: getNodeValue(body) as Record<string, unknown> }),
-          ...(object && { object: getNodeValue(object) as Record<string, unknown> }),
-        }
-      : undefined,
+    input: part ? { ...user, resource } : api,
   };
 }
 
@@ -204,6 +218,8 @@ function madeUpUserIssues(user: Node): InputIssue[] {
 export interface InputKnowledge {
   operations: readonly PlaygroundOperation[];
   catalog: AttributeCatalog;
+  /** The parts of the user interface that an input can ask about. */
+  resources?: readonly { id: string; label: string }[] | undefined;
   /** The Template version the input names, or `missing` when there is none by that name. */
   template?: NamedTemplate | "missing" | undefined;
 }
@@ -277,9 +293,13 @@ export function inspectInput(document: InputDocument, knowledge: InputKnowledge)
     }
   }
 
+  const asksForPart = named.has("resource");
+
   for (const { key, value, name } of entries) {
     if (!rootKeys.some((known) => known === name)) {
       issues.push({ ...range(key), code: "unknownKey", name });
+    } else if (asksForPart && apiKeys.has(name)) {
+      issues.push({ ...range(key), code: "notWithResource", name });
     } else if (name === "user") {
       if (value.type !== "string" && value.type !== "object") {
         issues.push({ ...range(value), code: "userFormat" });
@@ -294,7 +314,7 @@ export function inspectInput(document: InputDocument, knowledge: InputKnowledge)
   }
 
   const opening = { from: root.offset, to: root.offset + 1 };
-  for (const name of ["user", "request"] as const) {
+  for (const name of ["user", asksForPart ? "resource" : "request"] as const) {
     const entry = named.get(name);
     if (!entry || (entry.value.type === "string" && !String(entry.value.value).trim())) {
       issues.push({ ...(entry ? range(entry.value) : opening), code: "missingKey", name });
@@ -312,7 +332,7 @@ export function inspectInput(document: InputDocument, knowledge: InputKnowledge)
 
   const requestNode = named.get("request")?.value;
   const requestText = stringAt(root, "request");
-  if (requestNode && requestText?.trim()) {
+  if (requestNode && requestText?.trim() && !asksForPart) {
     const request = parseRequest(requestText);
 
     if (!request) {
@@ -367,7 +387,8 @@ export function locateProblem(document: InputDocument, problem: PlaygroundProble
     GROUP_NOT_FOUND: { ...codeAt("groups"), code: "groupNotFound", name },
     OPERATION_NOT_FOUND: { ...(at("request") ?? whole), code: "operationNotFound" },
     OPERATION_NOT_GOVERNED: { ...(at("request") ?? whole), code: "operationNotGoverned" },
-    ACCESS_SCOPE_REFUSED: { ...(at("request") ?? whole), code: "accessScopeRefused" },
+    RESOURCE_NOT_FOUND: { ...(at("resource") ?? whole), code: "resourceNotFound" },
+    ACCESS_SCOPE_REFUSED: { ...(at("request") ?? at("resource") ?? whole), code: "accessScopeRefused" },
     OBJECT_NOT_SUPPORTED: { ...objectAt, code: "objectNotSupported" },
     ATTRIBUTE_UNKNOWN: { ...attributeAt, code: "unknownAttribute", name },
     ATTRIBUTE_TYPE: { ...attributeAt, code: "wrongType", expected: problem.expected ?? "STRING" },
@@ -453,7 +474,7 @@ export interface InputWords {
 }
 
 export interface CompletionContext extends InputKnowledge {
-  draft: { method: string; path: string };
+  draft: { method: string; path: string; scope?: PlaygroundDraft["scope"] | undefined };
   /** Attributes the draft reads, with the values it compares them with. */
   use: ReadonlyMap<string, ReadonlySet<string>>;
   words: InputWords;
@@ -479,12 +500,18 @@ function keyCandidates(source: string, slot: Slot, context: CompletionContext): 
   if (slot.path.length === 1) {
     const operation = operationOf(source, context);
 
-    return rootKeys
-      .filter((name) => !present.has(name))
-      .filter((name) => (name !== "template" && name !== "object") || !operation || operation.attributes.length > 0)
-      .filter((name) => name !== "template" || !operation || isTicket(operation))
-      .filter((name) => name !== "body" || operation?.method !== "GET")
-      .map((name) => ({ label: name, detail: context.words.keys[name], insertText: `"${name}": ` }));
+    const asksForPart = present.has("resource") || context.draft.scope === "ui";
+
+    return (
+      rootKeys
+        .filter((name) => !present.has(name))
+        // An input asks either for an API or for a part of the user interface.
+        .filter((name) => (asksForPart ? name === "user" || name === "resource" : name !== "resource"))
+        .filter((name) => (name !== "template" && name !== "object") || !operation || operation.attributes.length > 0)
+        .filter((name) => name !== "template" || !operation || isTicket(operation))
+        .filter((name) => name !== "body" || operation?.method !== "GET")
+        .map((name) => ({ label: name, detail: context.words.keys[name], insertText: `"${name}": ` }))
+    );
   }
   if (slot.path.length === 2 && slot.path[0] === "user") {
     return userKeys
@@ -680,6 +707,13 @@ async function valueCandidates(
             (left, right) =>
               Number(right.section === words.coveredByDraft) - Number(left.section === words.coveredByDraft),
           );
+      }
+      case "resource": {
+        return (context.resources ?? []).map(({ id, label }) => ({
+          label: id,
+          detail: label,
+          insertText: quoted(id),
+        }));
       }
       case "template": {
         const templates = await lookups.templates();

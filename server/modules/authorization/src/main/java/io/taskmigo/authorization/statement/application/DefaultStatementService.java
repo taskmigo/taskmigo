@@ -122,8 +122,9 @@ public class DefaultStatementService implements StatementService {
             .changed("description", null, created.description())
             .changed("effect", null, created.effect())
             .changed("scope", null, created.scope())
-            .changed("method", null, created.target().api().method())
-            .changed("path", null, created.target().api().path())
+            .changed("method", null, created.target().api() == null ? null : created.target().requiredApi().method())
+            .changed("path", null, created.target().api() == null ? null : created.target().requiredApi().path())
+            .changed("resource", null, created.target().ui() == null ? null : created.target().requiredUi().resource())
             .sensitiveChanged("policy", null, created.policy())
             .changed("applicability", null, created.applicability().toString())
             .build();

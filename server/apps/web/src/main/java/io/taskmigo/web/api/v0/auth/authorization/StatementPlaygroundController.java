@@ -1,5 +1,6 @@
 package io.taskmigo.web.api.v0.auth.authorization;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -13,6 +14,7 @@ import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.RequestBodyReader;
 import io.taskmigo.authorization.request.StatementSource;
 import io.taskmigo.authorization.request.UnreadableBodyException;
+import io.taskmigo.authorization.request.application.api.AccessibleScopes;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.role.RoleInfo;
 import io.taskmigo.authorization.role.application.api.RoleAuthorizationService;
@@ -22,6 +24,8 @@ import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementDefinition;
 import io.taskmigo.authorization.statement.StatementInfo;
+import io.taskmigo.authorization.ui.UiResource;
+import io.taskmigo.authorization.ui.application.api.UiResourceCatalog;
 import io.taskmigo.identity.group.GroupInfo;
 import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.user.UserInfo;
@@ -30,6 +34,7 @@ import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QueryFieldDescriptor;
 import io.taskmigo.query.QueryOperator;
+import io.taskmigo.web.api.support.OrganizationPages;
 import io.taskmigo.web.api.support.SelfServiceRoutes;
 import io.taskmigo.web.api.support.query.QueryRequestContextResolver;
 import io.taskmigo.web.api.support.query.ResolvedQueryRequestContext;
@@ -46,6 +51,7 @@ import io.taskmigo.web.security.objectauthorization.ApiRoute;
 import io.taskmigo.web.security.objectauthorization.ApiRouteCatalog;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -96,6 +102,8 @@ class StatementPlaygroundController {
     private final AccessScopeFields fields;
     private final StatementApplicability applicability;
     private final ApiResponseFactory responses;
+    private final UiResourceCatalog parts;
+    private final AccessibleScopes accessible;
 
     StatementPlaygroundController(
         StatementPlayground playground,
@@ -108,7 +116,9 @@ class StatementPlaygroundController {
         AccessScopeSelection scopes,
         AccessScopeFields fields,
         StatementApplicability applicability,
-        ApiResponseFactory responses
+        ApiResponseFactory responses,
+        UiResourceCatalog parts,
+        AccessibleScopes accessible
     ) {
         this.playground = playground;
         this.roles = roles;
@@ -121,6 +131,8 @@ class StatementPlaygroundController {
         this.fields = fields;
         this.applicability = applicability;
         this.responses = responses;
+        this.parts = parts;
+        this.accessible = accessible;
     }
 
     @GetMapping("/operations")
@@ -212,7 +224,8 @@ class StatementPlaygroundController {
                     draft.method(),
                     draft.path(),
                     draft.policy(),
-                    this.applicability.read(draft.appliesTo(), AccessScope.INSTANCE)
+                    this.applicability.read(draft.appliesTo(), AccessScope.INSTANCE),
+                    draft.resource()
                 ),
                 draft.roles(),
                 context.delegation()
@@ -235,7 +248,8 @@ class StatementPlaygroundController {
             draft.path(),
             draft.policy(),
             chosen == null ? Applicability.exact(AccessScope.INSTANCE) : chosen,
-            draft.roles()
+            draft.roles(),
+            draft.resource()
         );
     }
 
@@ -243,7 +257,7 @@ class StatementPlaygroundController {
         Map<UUID, UUID> organizationIds = this.applicability.organizationIds(statements);
         return statements
             .stream()
-            .map(statement -> StatementController.Response.from(statement, organizationIds))
+            .map(statement -> StatementController.Response.from(statement, organizationIds, this.parts))
             .toList();
     }
 
@@ -282,9 +296,11 @@ class StatementPlaygroundController {
         Function<String, Optional<UserInfo>> stored,
         Function<AccessScope, QueryFieldContext> fields
     ) {
-        ApiRoute route = this.routes.find(input.method(), input.path()).orElse(null);
+        String resourceId = input.resource();
+        ApiRoute route =
+            resourceId != null ? null : this.routes.find(input.requiredMethod(), input.requiredPath()).orElse(null);
         // An operation that does not exist is reported after everything about the user, and has no access scope.
-        AccessScope accessScope = route == null ? AccessScope.INSTANCE : this.accessScope(input, route);
+        AccessScope accessScope = this.accessScope(input, route);
         AuthorizationPrincipal principal;
         AssumedAccess assumed = null;
         AssumedUser madeUp = input.assumed();
@@ -318,6 +334,9 @@ class StatementPlaygroundController {
             principal = new AuthorizationPrincipal(madeUp.id(), input.user());
             assumed = new AssumedAccess(Set.copyOf(roleIds.values()), Set.copyOf(groupIds.values()));
         }
+        if (resourceId != null) {
+            return this.part(principal, assumed, accessScope, resourceId);
+        }
         if (route == null) {
             return Prepared.invalid(InputProblem.of(InputProblem.Code.OPERATION_NOT_FOUND));
         }
@@ -344,9 +363,9 @@ class StatementPlaygroundController {
                 assumed,
                 new AuthorizationRequest(
                     accessScope,
-                    input.method(),
-                    input.path(),
-                    this.routes.variables(input.method(), input.path()),
+                    input.requiredMethod(),
+                    input.requiredPath(),
+                    this.routes.variables(input.requiredMethod(), input.requiredPath()),
                     body(input.body())
                 ),
                 resource
@@ -355,14 +374,55 @@ class StatementPlaygroundController {
         );
     }
 
-    /// Finds where the input is decided, or null when a real request would be refused for its selection.
-    private @Nullable AccessScope accessScope(Input input, ApiRoute route) {
+    /// Asks about a part of the user interface where the screens of the user would ask.
+    private Prepared part(
+        AuthorizationPrincipal principal,
+        @Nullable AssumedAccess assumed,
+        @Nullable AccessScope accessScope,
+        String resourceId
+    ) {
+        if (accessScope == null) {
+            return Prepared.invalid(InputProblem.of(InputProblem.Code.ACCESS_SCOPE_REFUSED));
+        }
+        UiResource part = this.parts
+            .resources(accessScope)
+            .stream()
+            .filter(each -> each.id().equals(resourceId))
+            .findFirst()
+            .orElse(null);
+        if (part == null) {
+            return Prepared.invalid(InputProblem.of(InputProblem.Code.RESOURCE_NOT_FOUND));
+        }
+        // The screens of a stored user learn nothing of an Organization that the user cannot open, and name its Fields
+        // only to users who may read them. A made-up user is taken to open it.
+        boolean refused =
+            assumed == null &&
+            !accessScope.isInstance() &&
+            this.accessible
+                .among(
+                    List.of(accessScope),
+                    principal,
+                    this.parts.isFamilyMember(resourceId) ? OrganizationPages.WITH_FIELDS : OrganizationPages.ANY
+                )
+                .isEmpty();
+        if (refused) {
+            return Prepared.invalid(InputProblem.of(InputProblem.Code.ACCESS_SCOPE_REFUSED));
+        }
+        return new Prepared(StatementPlayground.Request.ofPart(principal, assumed, accessScope, part), null);
+    }
+
+    /// Finds where the input is decided, or null when a real request would be refused for its selection. A part of the
+    /// user interface, and an operation that does not exist, have no operation to choose with.
+    private @Nullable AccessScope accessScope(Input input, @Nullable ApiRoute route) {
+        if (route == null && input.resource() == null) {
+            return AccessScope.INSTANCE;
+        }
         return this.scopes
             .resolve(
                 input.organizationId() == null ? null : input.organizationId().toString(),
                 input.projectId() == null ? null : input.projectId().toString(),
-                route.scopes(),
-                input.method()
+                route == null ? ScopeSupport.OPTIONAL_READING : route.scopes(),
+                route == null ? "GET" : input.requiredMethod()
             )
             .orElse(null);
     }
@@ -471,21 +531,32 @@ class StatementPlaygroundController {
         @NotNull @Pattern(regexp = "allow|deny", message = "must be exactly allow or deny") String effect,
         @NotNull
         @Pattern(
-            regexp = "request|object",
-            message = "must be exactly request or object, because only a real change of access is judged for delegation"
+            regexp = "request|object|ui",
+            message = "must be exactly request, object or ui, because only a real change of access is judged for delegation"
         )
         String scope,
-        @NotNull @Size(max = 20) String method,
-        @NotNull @Size(max = 2000) String path,
+        @Size(max = 20) @Nullable String method,
+        @Size(max = 2000) @Nullable String path,
+        @Size(max = 255) @Nullable String resource,
         @NotNull @Size(max = 16_000) String policy,
         @Size(max = 100) @Nullable Set<@NotNull UUID> roleIds,
         @Valid @Nullable AppliesToRequest appliesTo
     ) {
+        @JsonIgnore
+        @AssertTrue(message = "a ui draft has a resource, and every other draft has a method and a path")
+        boolean isTargeted() {
+            return "ui".equals(this.scope)
+                ? this.resource != null && this.method == null && this.path == null
+                : this.resource == null && this.method != null && this.path != null;
+        }
+
         Set<UUID> roles() {
             return this.roleIds == null ? Set.of() : this.roleIds;
         }
     }
 
+    /// An input asks either for an operation or for a part of the user interface.
+    ///
     /// @param user the username, or the id of a stored User
     /// @param assumed makes the user a made-up one with this access instead of a stored User
     /// @param body what the request sends, for conditions that read {@code request.body}
@@ -495,16 +566,33 @@ class StatementPlaygroundController {
     record Input(
         @NotBlank @Size(max = 200) String user,
         @Valid @Nullable AssumedUser assumed,
-        @NotBlank @Pattern(regexp = "GET|POST|PUT|PATCH|DELETE") String method,
-        @NotBlank
+        @Pattern(regexp = "GET|POST|PUT|PATCH|DELETE") @Nullable String method,
         @Pattern(regexp = "/[^?#\\s]*", message = "must be a path without a query")
         @Size(max = 2000)
+        @Nullable
         String path,
+        @Size(min = 1, max = 255) @Nullable String resource,
         @Nullable Map<String, @Nullable Object> body,
         @Nullable Map<String, @Nullable Object> object,
         @Nullable UUID organizationId,
         @Nullable UUID projectId
-    ) {}
+    ) {
+        @JsonIgnore
+        @AssertTrue(message = "an input has either a method and a path, or a resource alone")
+        boolean isTargeted() {
+            return this.resource == null
+                ? this.method != null && this.path != null
+                : this.method == null && this.path == null && this.body == null && this.object == null;
+        }
+
+        String requiredMethod() {
+            return Objects.requireNonNull(this.method);
+        }
+
+        String requiredPath() {
+            return Objects.requireNonNull(this.path);
+        }
+    }
 
     /// @param id what conditions read as {@code principal.id}
     /// @param roles codes of the Roles the user holds directly
@@ -590,6 +678,8 @@ class StatementPlaygroundController {
             ROLE_NOT_FOUND,
             GROUP_NOT_FOUND,
             OPERATION_NOT_FOUND,
+            /// No part of the user interface with this name is decided in the access scope of the input.
+            RESOURCE_NOT_FOUND,
             OPERATION_NOT_GOVERNED,
             /// The operation cannot be decided in the named Organization or Project.
             ACCESS_SCOPE_REFUSED,

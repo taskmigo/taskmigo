@@ -23,6 +23,7 @@ import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { routes } from "#/routes.ts";
 import { attributeCatalog } from "./playground/attributes.ts";
 import { StatementFields, type StatementText } from "./playground/StatementFields.tsx";
+import { useUIResourceOptions } from "./ui-resource-options.ts";
 
 const emptyRule: StatementText & { code: string; description: string } = {
   code: "",
@@ -31,11 +32,14 @@ const emptyRule: StatementText & { code: string; description: string } = {
   scope: "request",
   method: "GET",
   path: "",
+  resource: "",
   policy: "",
 };
 
 const check = ({ value }: { value: typeof emptyRule }) =>
-  value.code.trim() && value.path && value.policy.trim() ? undefined : "blank";
+  value.code.trim() && (value.scope === "ui" ? value.resource : value.path) && value.policy.trim()
+    ? undefined
+    : "blank";
 
 const failures = new Map([
   [400, "rejected"],
@@ -58,7 +62,7 @@ export function CreateAccessRule() {
   const errorText = useErrorText();
   const recoverSession = useSessionRecovery();
   const { release } = useUnsavedChanges();
-  const { readOnly } = useAccessPlace();
+  const { organizationId, readOnly } = useAccessPlace();
   const list = useWorkPath()(routes.organizationRules);
 
   const catalog = useMemo(
@@ -68,13 +72,13 @@ export function CreateAccessRule() {
   );
 
   const creation = useMutation({
-    mutationFn: async ({ method, path, code, description, ...rest }: typeof emptyRule) =>
+    mutationFn: async ({ method, path, resource, code, description, ...rest }: typeof emptyRule) =>
       unwrapSdkResult(
         await sdk.statements.create({
           ...rest,
           code: code.trim(),
           ...(description.trim() && { description: description.trim() }),
-          target: { api: { method, path } },
+          target: rest.scope === "ui" ? { ui: { resource } } : { api: { method, path } },
         }),
       ),
     onSuccess: async () => client.invalidateQueries({ queryKey: ["statements"] }),
@@ -99,6 +103,7 @@ export function CreateAccessRule() {
 
   const { rule, canSubmit } = useSelector(form.store, (state) => ({ rule: state.values, canSubmit: state.canSubmit }));
   const entered = JSON.stringify(rule) !== JSON.stringify(emptyRule);
+  const parts = useUIResourceOptions([organizationId], rule.scope === "ui");
   useWarnBeforeLeaving(() => JSON.stringify(form.state.values) !== JSON.stringify(emptyRule));
 
   function change(patch: Partial<typeof emptyRule>) {
@@ -186,7 +191,7 @@ export function CreateAccessRule() {
         </div>
       </PersonSection>
       <PersonSection id="rule-text" title={t("rule")}>
-        <StatementFields draft={rule} operations={[]} catalog={catalog} onChange={change} />
+        <StatementFields draft={rule} operations={[]} parts={parts} catalog={catalog} onChange={change} />
       </PersonSection>
     </Form>
   );

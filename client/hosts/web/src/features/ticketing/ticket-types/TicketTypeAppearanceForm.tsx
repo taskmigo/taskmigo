@@ -1,5 +1,7 @@
 "use client";
 
+import { changeActions } from "#/features/shared/ui-access/actions.ts";
+import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
@@ -40,7 +42,10 @@ function IconOption({ icon, label }: { icon: TicketTypeIcon; label: string }) {
 export function TicketTypeAppearanceForm({ type }: { type: TicketType }) {
   const t = useTranslations("ticketTypes.appearance");
   const icons = useTranslations("ticketTypes.icons");
-  const readOnly = useReadOnlyWork();
+  const readOnlyWork = useReadOnlyWork();
+  const canEdit = useShown(changeActions.editTicketType);
+  // Without the action the values are shown as in an archived Organization.
+  const readOnly = readOnlyWork || !canEdit;
   const errorText = useErrorText();
   const [saved, setSaved] = useState(() => resolveTicketTypeAppearance(type));
 

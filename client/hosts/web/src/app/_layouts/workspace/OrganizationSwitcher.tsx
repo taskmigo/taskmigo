@@ -17,7 +17,7 @@ import { LifecycleBadge } from "#/features/ticketing/LifecycleBadge.tsx";
 import { workPath } from "#/internal/runtime/organization/work-organization.ts";
 import { routes } from "#/routes.ts";
 import { useOrganizationSelection } from "./OrganizationProvider.tsx";
-import { useWorkspaceAccess } from "./WorkspaceAccess.tsx";
+import { useDestinations } from "./use-destinations.ts";
 
 const compactHidden = "md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden";
 
@@ -31,7 +31,7 @@ export function OrganizationSwitcher({ close }: { close?: (() => void) | undefin
   const t = useTranslations("organizations");
   const [open, setOpen] = useState(false);
   const { available, selected } = useOrganizationSelection();
-  const { items } = useWorkspaceAccess();
+  const { items } = useDestinations();
 
   // In an archived Organization, or one that the User cannot open, it is the way back.
   if (!available?.some(({ id, status }) => id !== selected?.id && status === "ACTIVE")) {

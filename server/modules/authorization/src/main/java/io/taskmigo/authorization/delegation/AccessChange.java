@@ -5,6 +5,7 @@ import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.StatementTargetPaths;
+import io.taskmigo.authorization.ui.UiResourcePattern;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -210,9 +211,41 @@ public final class AccessChange {
             allow.effect() == Effect.ALLOW &&
             allow.scope() == deny.scope() &&
             allow.applicability().meets(deny.applicability()) &&
-            mayCover(allow, method(deny)) &&
-            this.paths.overlap(path(allow), path(deny))
+            this.selectsSomeOf(allow, deny)
         );
+    }
+
+    /// Returns whether an Allow may select something that the Deny of the same scope selects.
+    private boolean selectsSomeOf(StatementInfo allow, StatementInfo deny) {
+        return deny.scope() == Scope.UI
+            ? this.selectsSomeName(names(allow), names(deny))
+            : mayCover(allow, method(deny)) && this.paths.overlap(path(allow), path(deny));
+    }
+
+    /// A Deny of an earlier name also denies the part under its new name.
+    private boolean selectsSomeName(UiResourcePattern allowed, UiResourcePattern denied) {
+        return (
+            allowed.overlaps(denied) ||
+            this.after
+                .earlierNames()
+                .entrySet()
+                .stream()
+                .anyMatch(
+                    renamed ->
+                        allowed.overlaps(UiResourcePattern.parse(renamed.getKey())) &&
+                        renamed
+                            .getValue()
+                            .stream()
+                            .anyMatch(earlier -> denied.overlaps(UiResourcePattern.parse(earlier)))
+                )
+        );
+    }
+
+    /// Returns whether a Statement certainly selects all that the Deny of the same scope selects.
+    private boolean selectsAllOf(StatementInfo other, StatementInfo deny) {
+        return deny.scope() == Scope.UI
+            ? names(other).includes(names(deny))
+            : coversAll(other, method(deny)) && this.paths.includes(path(other), path(deny));
     }
 
     /// Returns whether a remaining Deny certainly refuses all that the lost one refused of an Allow. Conditions are only
@@ -226,8 +259,7 @@ public final class AccessChange {
             (other.accessScope().equals(deny.accessScope()) || !other.policy().contains("(")) &&
             (other.applicability().includes(allow.applicability()) ||
                 other.applicability().includes(deny.applicability())) &&
-            coversAll(other, method(deny)) &&
-            this.paths.includes(path(other), path(deny))
+            this.selectsAllOf(other, deny)
         );
     }
 
@@ -244,11 +276,15 @@ public final class AccessChange {
     }
 
     private static String method(StatementInfo statement) {
-        return statement.target().api().method();
+        return statement.target().requiredApi().method();
     }
 
     private static String path(StatementInfo statement) {
-        return statement.target().api().path();
+        return statement.target().requiredApi().path();
+    }
+
+    private static UiResourcePattern names(StatementInfo statement) {
+        return UiResourcePattern.parse(statement.target().requiredUi().resource());
     }
 
     private static <T> List<T> missingIn(Map<UUID, T> all, Map<UUID, T> known) {

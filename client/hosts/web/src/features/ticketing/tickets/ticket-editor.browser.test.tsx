@@ -4,6 +4,7 @@ import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { TimeZoneSetting } from "#/features/account/TimeZoneSetting.tsx";
 import {
   UnsavedChangesContext,
@@ -94,8 +95,10 @@ function open(screen: "create" | "detail", due = ticket.customFields.due, zone: 
         <SDKProvider sdk={sdk}>
           <UnsavedChangesContext value={{ register, confirmLeave: (leave) => leave(), release: () => checks.clear() }}>
             <DialogScope>
-              <TimeZoneSetting />
-              {screen === "create" ? <CreateTicket /> : <TicketDetail id={id} />}
+              <AllowedUi>
+                <TimeZoneSetting />
+                {screen === "create" ? <CreateTicket /> : <TicketDetail id={id} />}
+              </AllowedUi>
             </DialogScope>
           </UnsavedChangesContext>
         </SDKProvider>

@@ -24,7 +24,14 @@ export interface ConditionInput {
 export function runInput({ source, result }: Pick<InputRun, "source" | "result">): ConditionInput {
   const { input } = readInput(source);
 
-  return { principal: result.principal ?? undefined, request: input, body: input?.body, object: input?.object };
+  const { method, path, body, object } = input ?? {};
+
+  return {
+    principal: result.principal ?? undefined,
+    request: method && path ? { method, path } : undefined,
+    body,
+    object,
+  };
 }
 
 /** What a condition compared, so that a Statement that did not match explains itself. */

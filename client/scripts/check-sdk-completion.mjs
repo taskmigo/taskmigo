@@ -61,7 +61,7 @@ verifyCompletion(
     "statements",
     "audit",
     "configuration",
-    "workspace",
+    "uiAccess",
   ],
   ["missing", "echo", "close", "onTerminated"],
 );
@@ -83,8 +83,8 @@ verifyCompletion(
   ["path", "method"],
 );
 
-verifyCompletion(kernelFile, direct + "sdk.workspace./*caret*/", ["canRead"], ["request"]);
-verifyCompletion(kernelFile, direct + "sdk.workspace.canRead({ /*caret*/ });", ["destination"], ["path"]);
+verifyCompletion(kernelFile, direct + "sdk.uiAccess./*caret*/", ["get", "resources"], ["request"]);
+verifyCompletion(kernelFile, direct + "sdk.uiAccess.get({ /*caret*/ });", ["organizationId"], ["path"]);
 
 verifyCompletion(kernelFile, direct + "sdk.tickets./*caret*/", ["list", "get", "create", "update"], ["request"]);
 
@@ -122,7 +122,7 @@ verifyCompletion(
     "statements",
     "audit",
     "configuration",
-    "workspace",
+    "uiAccess",
   ],
   ["missing", "close", "onTerminated"],
 );

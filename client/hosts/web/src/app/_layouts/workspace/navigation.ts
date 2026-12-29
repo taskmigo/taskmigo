@@ -14,51 +14,102 @@ import {
   UsersRound,
 } from "lucide-react";
 
+import { defineUIResource } from "#/internal/shared/ui-access/define.ts";
 import { matchesRoute, routes } from "#/routes.ts";
+
+/** What must be shown to a User to open each page of the navigation. */
+export const pageResources = {
+  people: defineUIResource({ id: "people.page", label: "People page", context: "instance" }),
+  groups: defineUIResource({ id: "groups.page", label: "Groups page", context: "instance" }),
+  roles: defineUIResource({ id: "roles.page", label: "Roles page", context: "instance" }),
+  accessRules: defineUIResource({ id: "access-rules.page", label: "Access rules page", context: "instance" }),
+  aclLog: defineUIResource({ id: "acl-log.page", label: "ACL log page", context: "instance" }),
+  organizations: defineUIResource({ id: "organizations.page", label: "Organizations page", context: "instance" }),
+  configuration: defineUIResource({ id: "configuration.page", label: "Configuration page", context: "instance" }),
+  auditHistory: defineUIResource({ id: "audit-history.page", label: "Audit history page", context: "instance" }),
+  tickets: defineUIResource({ id: "tickets.page", label: "Tickets page", context: "organization" }),
+  ticketTypes: defineUIResource({ id: "ticket-types.page", label: "Ticket types page", context: "organization" }),
+  ticketFields: defineUIResource({ id: "ticket-fields.page", label: "Ticket fields page", context: "organization" }),
+  organizationPeople: defineUIResource({
+    id: "organization-people.page",
+    label: "People with access page",
+    context: "organization",
+  }),
+  organizationGroups: defineUIResource({
+    id: "organization-groups.page",
+    label: "Organization groups page",
+    context: "organization",
+  }),
+  organizationRoles: defineUIResource({
+    id: "organization-roles.page",
+    label: "Organization roles page",
+    context: "organization",
+  }),
+  organizationRules: defineUIResource({
+    id: "organization-rules.page",
+    label: "Organization access rules page",
+    context: "organization",
+  }),
+  statementPlayground: defineUIResource({
+    id: "statement-playground.page",
+    label: "Statement playground page",
+    context: "instance",
+  }),
+} as const;
 
 /** Pages about the Instance, or about all Organizations. */
 const instanceDestinations = [
-  { label: "people", href: routes.people, capability: "users", icon: Users },
-  { label: "groups", href: routes.groups, capability: "groups", icon: UsersRound },
+  {
+    label: "people",
+    href: routes.people,
+    resource: pageResources.people,
+    icon: Users,
+  },
+  {
+    label: "groups",
+    href: routes.groups,
+    resource: pageResources.groups,
+    icon: UsersRound,
+  },
   {
     label: "roles",
     href: routes.roles,
-    capability: "roles",
+    resource: pageResources.roles,
     icon: ShieldCheck,
     group: "peopleAccess",
   },
   {
     label: "accessRules",
     href: routes.accessRules,
-    capability: "statements",
+    resource: pageResources.accessRules,
     icon: ShieldCheck,
     group: "peopleAccess",
   },
   {
     label: "aclLog",
     href: routes.aclLogs,
-    capability: "aclLogs",
+    resource: pageResources.aclLog,
     icon: ScrollText,
     group: "peopleAccess",
   },
   {
     label: "organizations",
     href: routes.organizations,
-    capability: "organizations",
+    resource: pageResources.organizations,
     icon: Building2,
     group: "system",
   },
   {
     label: "configuration",
     href: routes.configuration,
-    capability: "configuration",
+    resource: pageResources.configuration,
     icon: SlidersHorizontal,
     group: "system",
   },
   {
     label: "auditHistory",
     href: routes.userAuditLogs,
-    capability: "audit",
+    resource: pageResources.auditHistory,
     icon: History,
     group: "system",
   },
@@ -66,46 +117,51 @@ const instanceDestinations = [
 
 /** Pages about the selected Organization. */
 const organizationDestinations = [
-  { label: "tickets", href: routes.tickets, capability: "tickets", icon: ClipboardList },
+  {
+    label: "tickets",
+    href: routes.tickets,
+    resource: pageResources.tickets,
+    icon: ClipboardList,
+  },
   {
     label: "ticketTypes",
     href: routes.ticketTypes,
-    capability: "ticketTypes",
+    resource: pageResources.ticketTypes,
     icon: Layers,
     group: "ticketManagement",
   },
   {
     label: "ticketFields",
     href: routes.ticketFields,
-    capability: "ticketFields",
+    resource: pageResources.ticketFields,
     icon: FileText,
     group: "ticketManagement",
   },
   {
     label: "organizationPeople",
     href: routes.organizationPeople,
-    capability: "grants",
+    resource: pageResources.organizationPeople,
     icon: UserRoundCheck,
     group: "organizationAccess",
   },
   {
     label: "organizationGroups",
     href: routes.organizationGroups,
-    capability: "groups",
+    resource: pageResources.organizationGroups,
     icon: UsersRound,
     group: "organizationAccess",
   },
   {
     label: "organizationRoles",
     href: routes.organizationRoles,
-    capability: "roles",
+    resource: pageResources.organizationRoles,
     icon: ShieldCheck,
     group: "organizationAccess",
   },
   {
     label: "organizationRules",
     href: routes.organizationRules,
-    capability: "statements",
+    resource: pageResources.organizationRules,
     icon: ShieldCheck,
     group: "organizationAccess",
   },

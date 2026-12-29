@@ -9,7 +9,7 @@ import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { visibleStatements, type Statement } from "./effective-statements-view.ts";
 
@@ -21,8 +21,6 @@ const contentId = "person-statements-content";
 /**
  * The effective Statements of one person, as a collapsed card that reads them only when opened.
  *
- * Only System Operators may read them. The server answers everyone else with a refusal, and then the card
- * disappears, so the data is never requested, cached or shown for anyone else.
  */
 export function EffectiveStatements({ id }: { id: string }) {
   const t = useTranslations("people.statements");
@@ -58,10 +56,6 @@ export function EffectiveStatements({ id }: { id: string }) {
     retry: false,
     queryFn: async ({ signal }) => unwrapSdkResult(await sdk.users.effectiveStatements({ id }, { signal })),
   });
-
-  if (resource.isError && resource.error instanceof SdkRequestError && resource.error.status === 403) {
-    return;
-  }
 
   const statements = resource.data?.data.statements;
   const view = visibleStatements(statements ?? [], filters, sorting, pagination);

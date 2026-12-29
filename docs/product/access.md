@@ -49,6 +49,13 @@ Being allowed to call an operation that changes access is not the right to give 
 - **AUTHORIZATION-BR-0037:** What a change gives is judged by its result. The effective Statements of the changed Role, Group or User are compared before and after. For a User the result alone decides: when a removal leaves them with access that a Deny refused before, in any access scope, the change gives that access. A Role or a Group does not know what else its holders have, so taking a Deny from it always counts as giving the access that the Deny refused, also when an Allow goes with it. A Role or a Group that nobody has gives nothing when it loses everything. A condition may ask for Roles; when a change gives or takes a Role that such a condition may mean, the change counts as giving what the Statement allows or as taking away what it denies. For a User, only the Statements they have themselves count: what somebody else may do to them because of their Roles is not compared. A condition may name a Role or a Group by its identity, so this also holds for one that nobody has. A Statement is judged when it is created, also while nobody has it. A change that only takes access away, or changes only names, needs no delegation.
 - **AUTHORIZATION-BR-0038:** A Delegation condition can use the codes of the Roles and Statements that a change gives, whether a given Statement applies outside its own access scope, whether the change passes on more delegation than the User has, and whether it gives access to a named operation in the access scope of the change. A change gives access to an operation also when the User could use a part of it before, such as only reading, or only under a condition. A User passes on more delegation than they have when they give a Delegation Allow that they do not have themselves, or leave out a Delegation Deny that limits them. A condition that cannot be evaluated refuses the change.
 
+### Screen visibility
+
+What a User sees is decided by Statements of **UI scope**, separately from what the User may do.
+
+- **AUTHORIZATION-BR-0039:** A page, navigation entry, section, field or action of the workspace that is protected is shown only when an effective UI Statement allows it and none denies it. Deny by default. Deny wins, and a condition that cannot be evaluated denies, as for every other Statement. Until the decisions of a User in an access scope have been read, and when they cannot be read at all, protected parts stay hidden. While they are read again, and when that fails, the last ones read for that User and access scope stay in force, so what a User is typing is not lost; a change applies with the next successful reading, and a part that it hides closes. Applicability, Role and Group grants and Delegation work as for other Statements. Asking for the decisions of an Organization that the User cannot open ([WORKSPACE-FR-0005](workspace.md#workspace-fr-0005--work-directly-in-an-organization)) is refused like asking for an unknown one. Sign-in, sign-out, the overview, the User's own account settings and language, and the choice of Organization are not protected.
+- **AUTHORIZATION-BR-0040:** Showing something never gives permission for it. A UI Allow does not let a User call an operation or read data that was refused before, and hiding something does not protect its data: the operations and their results are still decided by Request, Object and Delegation Statements.
+
 ### Installed access defaults
 
 The default managed roles of the Instance are Basic User, System Operator and Administrator. Every Organization has the managed Role Organization Administrator, and every Project the managed Role Project Administrator. These are ordinary policy-controlled Roles, not bypass identities. The Global Group has Basic User and every User belongs to it ([USER-BR-0005](people.md#global-membership)); the protected System User has System Operator; admin has Administrator. Basic User lets a Ticket's creator request that Ticket's history in every Organization ([AUDIT-FR-0012](audit.md#audit-fr-0012--browse-ticket-audit-history)). Basic User and Administrator also have the Denies that keep the System Operator Role to System Operators ([AUTHORIZATION-FR-0017](#authorization-fr-0017--give-the-system-operator-role)). Basic User also lets a person list Groups, and of them see only the Global Group, so that **Add person** can show it ([USER-BR-0005](people.md#global-membership)); a manager with a wider grant still sees what that grant permits. Basic User has no other Statements; the Administrator role has a Deny so that it sees history only for Tickets it created. Its description is not evidence of any other allowed operation. See [User registration](people.md#user-fr-0004--register-a-user) for initial membership.
@@ -77,7 +84,7 @@ Changing, deleting and restoring a [comment](tickets.md#ticket-fr-0013--edit-a-c
 
 ### AUTHORIZATION-FR-0010 — Test a draft Statement
 
-An authorized manager tests a draft Statement without storing it or changing anyone's access. A draft has an effect, scope, action target and condition, and optionally the Roles that would receive it; without Roles it applies to every tested User. A test runs one or more inputs. Each input names a User or describes a made-up one, an action, what the request sends when a condition reads it and, when resources matter, the attributes of one resource, which does not have to exist.
+An authorized manager tests a draft Statement without storing it or changing anyone's access. A draft has an effect, scope, action target and condition, and optionally the Roles that would receive it; without Roles it applies to every tested User. A test runs one or more inputs. Each input names a User or describes a made-up one, an action, what the request sends when a condition reads it and, when resources matter, the attributes of one resource, which does not have to exist. An input about the user interface names a part of the workspace in place of the action ([AUTHORIZATION-FR-0021](#authorization-fr-0021--decide-what-a-user-sees)).
 
 For each input, the result is the decision under the current effective Statements and the decision with the draft added. Both equal the decision that the same request would receive. The result lists every Statement that covers the action, whether it allows, denies, does not match or fails, which of them decided, and every Role and Group through which the User receives it. An input without a resource is judged on the action only, and the result says so. A User, action or attribute that does not exist, or a value that does not fit its attribute, is reported on that input and does not stop the other inputs. An invalid draft is reported with its reason, and the current decision is still given.
 
@@ -93,7 +100,7 @@ An authorized manager stores a draft under a unique code and adds it to the chos
 
 The ACL log keeps one entry for every request that access rules decided, whether it was allowed or not. It exists for investigation and never changes a decision, delays the response or makes a request fail. Requests that end before the rules are consulted, such as those of a visitor who is not signed in, have no entry.
 
-An entry contains the time, the User as they were then, the action, the access scope in which it was decided, the result and the Statements that decided it. A request that named an access scope which is refused has no entry, because no rule was asked. It keeps every effective Statement with its content at that time, what it said, and every Role and Group through which the User received it. When the request concerned one resource, the entry keeps the resource attributes that a Statement compared, with their values from before the request changed them. A resource that does not exist and one that is hidden from the User are recorded differently, although the User gets the same answer. For a collection, the entry names the Statements that filtered it.
+An entry contains the time, the User as they were then, the action, the access scope in which it was decided, the result and the Statements that decided it. A request that named an access scope which is refused has no entry, because no rule was asked. It keeps every effective Statement except those of UI scope, which decide no request, with its content at that time, what it said, and every Role and Group through which the User received it. When the request concerned one resource, the entry keeps the resource attributes that a Statement compared, with their values from before the request changed them. A resource that does not exist and one that is hidden from the User are recorded differently, although the User gets the same answer. For a collection, the entry names the Statements that filtered it.
 
 The input is kept with sensitive data masked by the [shared rules](../architecture/redaction.md): full address, request and response headers, cookie names without values, and the request body with its free text hidden.
 
@@ -145,11 +152,23 @@ An access scope exists with its managed Role and at least one administrator, or 
 
 An authorized manager of the Instance chooses where a new Statement applies: in the Instance, in one named Organization or Project, in every Organization, in every Project, or everywhere. Without a choice it applies in the access scope that owns it. A condition can name a custom Ticket Field only when the Statement applies to one named Organization, because every Organization has its own Fields. In an Organization or a Project no other choice is possible, and the attempt is refused. The [playground](#authorization-fr-0010--test-a-draft-statement) tests a draft with its choice, and an input may name the Organization or Project in which it is decided; the Roles and Groups of a made-up User are then those of that access scope. The playground does not judge delegation: a draft of Delegation scope cannot be tested, and an allowed input can still be refused for what it gives. The screen offers every choice except one named Project, which is chosen through the API.
 
+### AUTHORIZATION-FR-0021 — Decide what a User sees
+
+A manager gives a UI Statement an effect, a target and a condition, and creates, tests and grants it like other Statements. Every protected part of the workspace has a stable name of parts joined by dots. A target is one name, or a name in which `*` stands for one part in the middle, or for everything that follows at the end. A target that matches nothing cannot be stored. A stored Statement whose target no longer matches anything is marked in the list and has no effect. The condition may use the identity of the User and Roles; it has no information about an operation or a record. A change of Statements or grants takes effect on the screens of signed-in Users without a new release: at the latest when they open another page, return to the window or make another change. A part that is renamed stays denied for Users whom a Deny of its old name covered, and an Allow of the old name does not carry over. A name is never used again for something else.
+
+### AUTHORIZATION-FR-0022 — Decide every screen on its own
+
+The same information on two screens is decided separately. In particular every custom Ticket Field is decided by its key on each screen that uses it: creating a Ticket, its detail, editing it, its history, filtering and sorting. A new Field needs no release. Screens name the Fields of an Organization only to Users who may read its Tickets, Ticket Types or Ticket Fields. A target that names a Field needs that Field in at least one access scope where the Statement applies. A Field that is hidden where a Ticket is edited keeps its value. A filter or sort that uses a Field hidden there is not applied, and the list says so. When a required Field without a value is hidden on the form that creates or edits a Ticket, the form says why and cannot be submitted.
+
+### AUTHORIZATION-FR-0023 — Give the installed Roles their screens
+
+System Operator sees everything. Administrator, Organization Administrator and Project Administrator see everything that they may also use, and nothing that is kept from them, such as the ACL log and the Statement playground. Basic User sees what a person with no other Role can use, which is the list of Groups. A Role that a manager creates shows nothing until it has UI Allows of its own.
+
 ## User Experience
 
 ### AUTHORIZATION-UI-0001 — Access rules
 
-Settings lists Rule (code), Description, Effect, Scope and Applies to, with readable labels rather than color-only meanings. The page of the Instance is read-only; rules are created in the playground, and other ways to create one and the delete confirmation are tracked in [#449](https://github.com/taskmigo/taskmigo/issues/449).
+Settings lists Rule (code), Description, Effect, Scope, Target and Applies to, with readable labels rather than color-only meanings. The target is the action, or for a UI Statement the name of the part. A UI target that matches nothing is marked **Matches nothing** ([AUTHORIZATION-FR-0021](#authorization-fr-0021--decide-what-a-user-sees)). The page of the Instance is read-only; rules are created in the playground, and other ways to create one and the delete confirmation are tracked in [#449](https://github.com/taskmigo/taskmigo/issues/449).
 
 ### AUTHORIZATION-UI-0002 — Roles
 
@@ -158,6 +177,8 @@ Settings lists Name, Code and Description. The list, its deletion, the details, 
 ### AUTHORIZATION-UI-0003 — Statement playground
 
 Settings opens the playground from Access rules. The page has a draft with the choice where it applies, a list of named inputs beside the JSON of the selected one, and the result of the selected input. The input list shows the current decision, the decision with the draft, and whether it matches the expected decision when one is set. One action runs every input. Decisions read "Allowed" and "Not allowed", never raw condition values.
+
+A draft of UI scope has a target in place of the action, typed or picked like in **Add access rule**, and its inputs name the user and a part of the workspace.
 
 JSON input and the draft condition offer suggestions while typing: Users by name, a made-up User with Role and Group codes, actions the draft covers, resource attributes, the custom Fields of a chosen Ticket Template version including archived ones, and the Options of a Field by label. The chosen Template only guides suggestions and checks; it is not part of the decision. Errors appear at their position. An input may be duplicated or filled from an existing Ticket.
 
@@ -175,21 +196,41 @@ A message about a failed request ends with its Request ID, whatever the cause. I
 
 ### AUTHORIZATION-UI-0006 — Access of an Organization
 
-Settings groups the pages about the access of the selected Organization under **Access in {name}**. Each appears only when the User may open it there. They name the Organization in their address like the pages for work ([WORKSPACE-UI-0010](workspace.md#workspace-ui-0010--switch-the-organization)) and never show anything of the Instance or another Organization.
+Settings groups the pages about the access of the selected Organization under **Access in {name}**. Each appears only when UI Statements show it to the User there ([AUTHORIZATION-BR-0039](#screen-visibility)). They name the Organization in their address like the pages for work ([WORKSPACE-UI-0010](workspace.md#workspace-ui-0010--switch-the-organization)) and never show anything of the Instance or another Organization.
 
 - **People with access** lists the people who have something there, with their Groups and Roles, and searches them. A person opens their direct and inherited Groups and Roles; changes are confirmed like those of a person in [People](people.md). Nobody can edit their own access. **Add person** appears for Users who may list People: it picks one active person and opens the same page.
 - **Organization groups** and **Organization roles** work like Groups and [Roles](#authorization-ui-0002--roles). The managed Role is marked **Built-in**.
-- **Organization access rules** lists the Statements of the Organization. **Add access rule** asks for a code, a description, the effect, the scope, the action and the condition. Its administrators cannot use the playground, so the server checks the rule when it is added and the form keeps every entered value when it is refused.
+- **Organization access rules** lists the Statements of the Organization. **Add access rule** asks for a code, a description, the effect, the scope, the target and the condition. For the UI scope, the target is a typed name or pattern, or a part picked by its label or name. Its administrators cannot use the playground, so the server checks the rule when it is added and the form keeps every entered value when it is refused.
 
 In an archived Organization all of this can be read, and no action that changes it is offered.
 
 Settings: [Desktop](../design/screens/organization-settings/desktop-light.webp), [mobile](../design/screens/organization-settings/mobile-light.webp). People with access: [Desktop](../design/screens/organization-people/desktop-light.webp), [mobile](../design/screens/organization-people/mobile-light.webp). One person: [Desktop](../design/screens/organization-person-access/desktop-light.webp), [mobile](../design/screens/organization-person-access/mobile-light.webp). Roles: [Desktop](../design/screens/organization-roles/desktop-light.webp), [mobile](../design/screens/organization-roles/mobile-light.webp). Add access rule: [Desktop](../design/screens/organization-rule-create/desktop-light.webp), [mobile](../design/screens/organization-rule-create/mobile-light.webp).
+
+### AUTHORIZATION-UI-0007 — Parts that are not shown
+
+A hidden navigation entry, section, field or action leaves no empty place, cannot be focused and has no keyboard shortcut. Opening the address of a hidden page shows that the User has no access to it, the same for every such page, and reveals nothing about it. A page that is shown but whose content is refused says the same in place of the content. While the decisions are read, the page shows its loading state. When they cannot be read, protected parts stay hidden and the User can try again.
 
 Use [shared design](../../DESIGN.md). Navigation visibility is not a permission grant.
 
 ## Acceptance Criteria
 
 AUTHORIZATION-AC-0004, AUTHORIZATION-AC-0005, AUTHORIZATION-AC-0006, AUTHORIZATION-AC-0007, AUTHORIZATION-AC-0008, AUTHORIZATION-AC-0009, AUTHORIZATION-AC-0010, AUTHORIZATION-AC-0011: Verify default-deny, deny precedence, invalid rules, direct/inherited access, cycles, scope restrictions, authorized membership/counts, and fresh effective grants. [Entity Audit](audit.md) is separate from the ACL log.
+
+### AUTHORIZATION-AC-0025 — Two Users see different screens
+
+**Given** two Users may call the same operations and only one has a UI Deny on an action,
+
+**When** both open the same page,
+
+**Then** only the other one sees the action, and both receive the same answer from the operation itself.
+
+### AUTHORIZATION-AC-0026 — Visibility gives no permission
+
+**Given** a User has a UI Allow on an action and no Request Allow for its operation,
+
+**When** the User uses the action or calls the operation directly,
+
+**Then** it is refused and nothing is changed.
 
 ### AUTHORIZATION-AC-0001 — Deny overrides inherited Allow
 
