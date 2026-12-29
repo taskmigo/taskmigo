@@ -18,7 +18,7 @@ import { TicketTemplateEditor } from "./TicketTemplateEditor";
 import { TicketTemplateSnapshot } from "./TicketTemplateSnapshot";
 import { TemplateChangeSummary } from "./TemplateChangeSummary";
 import { panelActions } from "../panel";
-import { ResponsiveDialog } from "../ResponsiveDialog";
+import { ResponsiveDialog } from "#/features/shared/ResponsiveDialog.tsx";
 import {
   draftFromSnapshot,
   serializeField,

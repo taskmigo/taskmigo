@@ -7,6 +7,7 @@ import { page, userEvent } from "vitest/browser";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { AllowedUi, DecidedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { searchServer } from "#/test/search-server.ts";
 import { AccessPlaceContext } from "./access-place.ts";
 import { AccessResourceDetail } from "./AccessResourceDetail.tsx";
 import { AccessResourceList } from "./AccessResourceList.tsx";
@@ -518,5 +519,52 @@ test(
     await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
     await expect.element(dialog.getByText("0 deleted, 1 failed.")).toBeVisible();
     await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toHaveTextContent("Engineering: ");
+  },
+);
+
+const statement = (code: string) => ({ id: code, code, description: "", effect: "ALLOW" });
+
+test(
+  "choices of several pages and searches arrive in the Role form, each once",
+  {
+    meta: { requirement: ["AUTHORIZATION-UI-0002", "USER-UI-0001"], testcase: ["ACCESS-TC-0249:xfcYhq2j"] },
+  },
+  async () => {
+    const codes = Array.from({ length: 18 }, (_, index) => "rule_" + String(index).padStart(2, "0"));
+    const stored = [...codes, "group_read", "ticket_read"].map((code) => statement(code));
+    const role = { ...administratorOwn, statements: { assigned: [statement("ticket_read")], inherited: [] } };
+
+    open(
+      <EditAccessResource kind="roles" id="administrator" />,
+      {},
+      {
+        roles: { get: async () => ok(role) },
+        statements: searchServer(stored, ({ code }) => code),
+      },
+    );
+
+    await userEvent.click(page.getByRole("button", { name: "Add statements" }));
+    const picker = page.getByRole("dialog");
+    const search = picker.getByRole("searchbox");
+    const choice = (code: string) => picker.getByRole("checkbox", { name: new RegExp(code) });
+    await userEvent.click(choice("rule_01"));
+    await userEvent.click(picker.getByRole("button", { name: "Go to next page" }));
+    await userEvent.click(choice("rule_12"));
+    await userEvent.fill(search, "group");
+    await expect.element(choice("rule_12")).not.toBeInTheDocument();
+    await userEvent.click(choice("group_read"));
+    await userEvent.click(choice("group_read"));
+    await expect.element(picker.getByText("3 selected")).toBeVisible();
+    await userEvent.click(choice("group_read"));
+    await userEvent.fill(search, "zzz");
+    await expect.element(picker.getByText("No statements found.")).toBeVisible();
+    await expect.element(picker.getByText("4 selected")).toBeVisible();
+    await userEvent.fill(search, "");
+    await expect.element(choice("rule_01")).toBeChecked();
+    await userEvent.click(picker.getByRole("button", { name: "Done" }));
+
+    await expect.element(picker).not.toBeInTheDocument();
+    const listed = page.getByText(/^(rule_\d+|group_read|ticket_read)$/).elements();
+    expect(listed.map(({ textContent }) => textContent)).toEqual(["ticket_read", "rule_01", "rule_12", "group_read"]);
   },
 );

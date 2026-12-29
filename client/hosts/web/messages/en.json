@@ -324,8 +324,6 @@
         "none": "No statements found."
       },
       "searchPlaceholder": "Search by name or code",
-      "retry": "Try again",
-      "loading": "Loading…",
       "page": "Page {page} of {total}",
       "count": "{count} selected",
       "cancel": "Cancel",
@@ -695,7 +693,6 @@
       "title": "Fill from a Ticket",
       "description": "The Ticket's values replace this input. The Ticket does not change.",
       "search": "Search by title",
-      "loading": "Loading…",
       "none": "No Tickets found."
     },
     "create": {
@@ -1681,6 +1678,10 @@
     "back": "Back to translations",
     "cancel": "Cancel",
     "done": "Done"
+  },
+  "liveSearch": {
+    "searching": "Searching…",
+    "retry": "Try again"
   },
   "organizationAccess": {
     "title": "People with access",

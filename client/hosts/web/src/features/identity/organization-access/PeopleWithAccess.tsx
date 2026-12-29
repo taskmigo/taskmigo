@@ -4,7 +4,6 @@ import { changeActions } from "#/features/shared/ui-access/actions.ts";
 import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import type { AccessReference, GrantHolder } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createColumnHelper, type PaginationState } from "@tanstack/react-table";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
@@ -20,6 +19,7 @@ import { useWorkPath } from "#/internal/runtime/organization/work-organization.t
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { useSearchQuery } from "#/internal/shared/resources/use-search-query.ts";
 import { organizationPersonPath } from "#/routes.ts";
 import { useAccessPlace } from "../access-resource/access-place.ts";
 import { AssignmentPicker } from "../AssignmentPicker.tsx";
@@ -64,6 +64,7 @@ function PersonCell({ person }: { person: GrantHolder }) {
 /** Everybody who was given something in the Organization, with what was assigned to them directly. */
 export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) {
   const t = useTranslations("organizationAccess");
+  const live = useTranslations("liveSearch");
   const sdk = useSDK();
   const errorText = useErrorText();
   const router = useRouter();
@@ -73,19 +74,25 @@ export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) 
   const canChange = useShown(changeActions.changeAccess);
   const [search, setSearch] = useState("");
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 20 });
-  const wanted = search.trim();
 
-  const query = useQuery({
-    queryKey: ["grants", "list", wanted, pagination],
-    gcTime: 0,
-    placeholderData: keepPreviousData,
-    queryFn: async ({ signal }) =>
+  const {
+    term: wanted,
+    data,
+    outdated,
+    searching,
+    error,
+    retry,
+  } = useSearchQuery({
+    queryKey: ["grants", "list", pagination.pageSize],
+    search,
+    page: pagination.pageIndex + 1,
+    read: async (term, signal) =>
       unwrapSdkResult(
         await sdk.grants.list(
           {
             page: pagination.pageIndex + 1,
             pageSize: pagination.pageSize,
-            ...(wanted && { search: wanted }),
+            ...(term && { search: term }),
             accessScope: { organizationId },
           },
           { signal },
@@ -151,35 +158,41 @@ export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) 
           firstPage();
         }}
       />
-      <DataTable
-        columns={columns}
-        data={query.data?.data}
-        subject={{ plural: t("subject") }}
-        status={{ loading: query.isPending, error: errorText(query.error), retry: () => void query.refetch() }}
-        state={{ pagination }}
-        onPaginationChange={setPagination}
-        rowCount={query.data?.meta.pagination?.offset?.totalItems}
-        empty={
-          pagination.pageIndex > 0 ? (
-            <EmptyPage
-              icon={UsersRound}
-              description={t("emptyPage")}
-              onPrevious={() => setPagination((previous) => ({ ...previous, pageIndex: previous.pageIndex - 1 }))}
-              onFirst={firstPage}
-            />
-          ) : (
-            <p className="py-10 text-center text-sm text-muted-foreground">{t(wanted ? "emptySearch" : "empty")}</p>
-          )
-        }
-        renderCard={({ original }) => (
-          <div className="space-y-2 px-4 py-3">
-            <PersonCell person={original} />
-            {original.groups.length + original.roles.length > 0 && (
-              <Names items={[...original.groups, ...original.roles]} />
-            )}
-          </div>
-        )}
-      />
+      <p role="status" className="sr-only">
+        {searching && live("searching")}
+      </p>
+      {/* The pager is inside, so it stays usable and keeps the focus while another page loads. */}
+      <div inert={outdated} className={`transition-opacity ${searching ? "opacity-50" : ""}`}>
+        <DataTable
+          columns={columns}
+          data={data?.data}
+          subject={{ plural: t("subject") }}
+          status={{ loading: searching && !data?.data.length, error: errorText(error), retry }}
+          state={{ pagination }}
+          onPaginationChange={setPagination}
+          rowCount={data?.meta.pagination?.offset?.totalItems}
+          empty={
+            pagination.pageIndex > 0 ? (
+              <EmptyPage
+                icon={UsersRound}
+                description={t("emptyPage")}
+                onPrevious={() => setPagination((previous) => ({ ...previous, pageIndex: previous.pageIndex - 1 }))}
+                onFirst={firstPage}
+              />
+            ) : (
+              <p className="py-10 text-center text-sm text-muted-foreground">{t(wanted ? "emptySearch" : "empty")}</p>
+            )
+          }
+          renderCard={({ original }) => (
+            <div className="space-y-2 px-4 py-3">
+              <PersonCell person={original} />
+              {original.groups.length + original.roles.length > 0 && (
+                <Names items={[...original.groups, ...original.roles]} />
+              )}
+            </div>
+          )}
+        />
+      </div>
     </section>
   );
 }
