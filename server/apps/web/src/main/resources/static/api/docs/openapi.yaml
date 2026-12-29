@@ -96,6 +96,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -407,6 +408,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -648,6 +650,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -828,6 +831,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -1471,6 +1475,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -1796,6 +1801,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -2304,6 +2310,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -4583,6 +4590,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -4943,6 +4951,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -5179,6 +5188,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -5322,6 +5332,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -5390,6 +5401,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
@@ -5600,6 +5612,7 @@ paths:
           format: int32
           default: 1
           description: Page number to retrieve (1-based index)
+          maximum: 21474837
           minimum: 1
       - name: pageSize
         in: query
