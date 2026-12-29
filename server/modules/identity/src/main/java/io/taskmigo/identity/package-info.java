@@ -22,6 +22,8 @@
         "authorization :: subject-resolution",
         "authorization :: subject",
         "authorization :: subject-use-cases",
+        "organization :: organization-model",
+        "organization :: organization-use-cases",
     }
 )
 @NullMarked

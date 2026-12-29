@@ -13,6 +13,8 @@ type HttpResult<T> = { ok: true; value: T } | { ok: false; status: number; reque
 interface HttpOptions<T> {
   readonly signal: AbortSignal;
   readonly schema: { parse(value: unknown): T };
+  /** The Organization to work in; the default Organization when it is missing. */
+  readonly organizationId?: string | undefined;
 }
 
 interface HttpMutationOptions<T> extends HttpOptions<T> {
@@ -62,7 +64,7 @@ export class HttpClient {
   async #request<T>(
     method: HttpMethod,
     path: `/${string}`,
-    { signal, schema, body }: HttpMutationOptions<T>,
+    { signal, schema, organizationId, body }: HttpMutationOptions<T>,
     cancellable = method === "GET",
   ): Promise<HttpResult<T>> {
     signal.throwIfAborted();
@@ -70,6 +72,9 @@ export class HttpClient {
     rpcDebug?.phase(signal, "http.dispatch");
     try {
       const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
+      if (organizationId) {
+        url.searchParams.set("organizationId", organizationId);
+      }
 
       const response = await this.#client(url, {
         method,

@@ -59,12 +59,16 @@ export class Roles implements ContractHandler<RoleContract> {
   }
 }
 
-/** Existing authorized statements read operations. */
+/** Statement operations: search and creation. */
 export class Statements implements ContractHandler<typeof statementsContract> {
   list({ search, ...page }: HandlerInput<(typeof statementsContract)["list"]>, { signal }: HandlerContext) {
     const query = listQuery({ ...page, filterBy: statementFilter(search) });
 
     return http.get(`/statements?${query}`, { signal, schema: statementListEnvelope });
+  }
+
+  create({ accessScope, ...body }: HandlerInput<(typeof statementsContract)["create"]>, { signal }: HandlerContext) {
+    return http.post(inAccessScope("/statements", accessScope), { signal, schema: statementCreationEnvelope, body });
   }
 }
 
@@ -72,8 +76,14 @@ type PlaygroundContract = typeof statementPlaygroundContract;
 
 /** Tests of draft Statements, and creation of a tested draft. */
 export class StatementPlayground implements ContractHandler<PlaygroundContract> {
-  operations(_input: HandlerInput<PlaygroundContract["operations"]>, { signal }: HandlerContext) {
-    return http.get("/statement-playground/operations", { signal, schema: playgroundOperationsEnvelope });
+  operations({ organizationId }: HandlerInput<PlaygroundContract["operations"]>, { signal }: HandlerContext) {
+    return http.get(
+      inAccessScope("/statement-playground/operations", organizationId ? { organizationId } : undefined),
+      {
+        signal,
+        schema: playgroundOperationsEnvelope,
+      },
+    );
   }
 
   run(input: HandlerInput<PlaygroundContract["run"]>, { signal }: HandlerContext) {

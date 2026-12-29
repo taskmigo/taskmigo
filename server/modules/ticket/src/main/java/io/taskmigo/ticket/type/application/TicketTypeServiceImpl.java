@@ -6,6 +6,8 @@ import io.taskmigo.eav.schema.application.EavSchemaVersionInfo;
 import io.taskmigo.eav.schema.domain.EavSchemaStatus;
 import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.foundation.DomainFailureType;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.field.application.TicketFieldMappings;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.api.TicketFieldException;
@@ -43,28 +45,32 @@ public class TicketTypeServiceImpl implements TicketTypeService {
     private final EavSchemaService schemas;
     private final TicketFieldRegistry fields;
     private final EnumOptionIdentity optionIdentity;
+    private final WorkOwnershipService ownership;
     private final Clock clock;
 
     public TicketTypeServiceImpl(
         TicketTypeRepository ticketTypes,
         EavSchemaService schemas,
         TicketFieldRegistry fields,
+        WorkOwnershipService ownership,
         Clock clock
     ) {
         this.ticketTypes = Objects.requireNonNull(ticketTypes);
         this.schemas = Objects.requireNonNull(schemas);
         this.fields = Objects.requireNonNull(fields);
         this.optionIdentity = new EnumOptionIdentity(schemas);
+        this.ownership = Objects.requireNonNull(ownership);
         this.clock = Objects.requireNonNull(clock);
     }
 
     @Override
-    public TicketTypeInfo create(String key, String name, List<TicketFieldSpec> fields) {
-        return this.create(key, name, fields, OklchColor.NEUTRAL, null);
+    public TicketTypeInfo create(OwnershipContext owner, String key, String name, List<TicketFieldSpec> fields) {
+        return this.create(owner, key, name, fields, OklchColor.NEUTRAL, null);
     }
 
     @Override
     public TicketTypeInfo create(
+        OwnershipContext owner,
         String key,
         String name,
         List<TicketFieldSpec> fields,
@@ -72,9 +78,10 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         @Nullable TicketTypeIcon icon
     ) {
         Objects.requireNonNull(color);
+        this.ownership.requireWritable(owner);
         String normalizedKey = requireNonBlank(key, "Ticket Type key");
         String normalizedName = requireNonBlank(name, "Ticket Type name");
-        if (this.ticketTypes.existsByKey(normalizedKey)) {
+        if (this.ticketTypes.existsByKey(owner.organizationId(), normalizedKey)) {
             throw new TicketTypeException(
                 DomainFailureType.CONFLICT,
                 "Ticket Type key already exists: " + normalizedKey
@@ -85,6 +92,7 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         UUID schemaDefinitionId = this.schemas.createDefinition("ticket-type:" + id, normalizedName);
         TicketType type = TicketType.active(
             id,
+            owner.organizationId(),
             normalizedKey,
             normalizedName,
             schemaDefinitionId,
@@ -99,14 +107,14 @@ public class TicketTypeServiceImpl implements TicketTypeService {
 
     @Transactional(readOnly = true)
     @Override
-    public TicketTypeInfo get(UUID id) {
-        return this.toInfo(this.requireType(id));
+    public TicketTypeInfo get(OwnershipContext owner, UUID id) {
+        return this.toInfo(this.requireType(owner, id));
     }
 
     @Transactional(readOnly = true)
     @Override
-    public List<TicketTypeInfo> list() {
-        List<TicketType> types = this.ticketTypes.findAll();
+    public List<TicketTypeInfo> list(OwnershipContext owner) {
+        List<TicketType> types = this.ticketTypes.findAll(owner.organizationId());
         Map<UUID, EavSchemaVersionInfo> current = this.schemas
             .currentVersions(types.stream().map(TicketType::schemaDefinitionId).toList())
             .stream()
@@ -125,19 +133,25 @@ public class TicketTypeServiceImpl implements TicketTypeService {
     }
 
     @Override
-    public TicketTypeInfo update(UUID id, @Nullable String name, @Nullable TicketTypeStatus status) {
-        return this.update(id, name, status, null, null);
+    public TicketTypeInfo update(
+        OwnershipContext owner,
+        UUID id,
+        @Nullable String name,
+        @Nullable TicketTypeStatus status
+    ) {
+        return this.update(owner, id, name, status, null, null);
     }
 
     @Override
     public TicketTypeInfo update(
+        OwnershipContext owner,
         UUID id,
         @Nullable String name,
         @Nullable TicketTypeStatus status,
         @Nullable OklchColor color,
         @Nullable TicketTypeIcon icon
     ) {
-        TicketType current = this.lockType(id);
+        TicketType current = this.lockType(owner, id);
         TicketType updated = current.update(
             name == null ? current.name() : requireNonBlank(name, "Ticket Type name"),
             status == null ? current.status() : status,
@@ -151,11 +165,12 @@ public class TicketTypeServiceImpl implements TicketTypeService {
 
     @Override
     public TicketTemplateInfo createTemplate(
+        OwnershipContext owner,
         UUID ticketTypeId,
         UUID expectedTemplateVersionId,
         List<TicketFieldSpec> fields
     ) {
-        TicketType type = this.lockType(ticketTypeId);
+        TicketType type = this.lockType(owner, ticketTypeId);
         EavSchemaVersionInfo current = this.requireCurrent(type);
         if (!current.id().equals(expectedTemplateVersionId)) {
             throw new TicketTypeException(
@@ -175,7 +190,7 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         List<EavFieldSpec> resolved = List.copyOf(Objects.requireNonNull(fields))
             .stream()
             .sorted(Comparator.comparing(TicketFieldSpec::fieldId))
-            .map(field -> this.toEavField(field, base.get(field.fieldId())))
+            .map(field -> this.toEavField(type.organizationId(), field, base.get(field.fieldId())))
             .toList();
         EavSchemaVersionInfo draft = this.schemas.createDraft(type.schemaDefinitionId());
         this.schemas.replaceDraftFields(type.schemaDefinitionId(), draft.id(), resolved);
@@ -186,8 +201,8 @@ public class TicketTypeServiceImpl implements TicketTypeService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<TicketTemplateInfo> listTemplates(UUID ticketTypeId) {
-        TicketType type = this.requireType(ticketTypeId);
+    public List<TicketTemplateInfo> listTemplates(OwnershipContext owner, UUID ticketTypeId) {
+        TicketType type = this.requireType(owner, ticketTypeId);
         return this.schemas
             .listVersions(type.schemaDefinitionId())
             .stream()
@@ -197,8 +212,8 @@ public class TicketTypeServiceImpl implements TicketTypeService {
 
     @Transactional(readOnly = true)
     @Override
-    public TicketTemplateInfo getTemplate(UUID ticketTypeId, UUID versionId) {
-        TicketType type = this.requireType(ticketTypeId);
+    public TicketTemplateInfo getTemplate(OwnershipContext owner, UUID ticketTypeId, UUID versionId) {
+        TicketType type = this.requireType(owner, ticketTypeId);
         return toTemplateInfo(this.schemas.version(type.schemaDefinitionId(), Objects.requireNonNull(versionId)));
     }
 
@@ -208,16 +223,17 @@ public class TicketTypeServiceImpl implements TicketTypeService {
             .orElseThrow(() -> new IllegalStateException("Ticket Type has no active template"));
     }
 
-    private TicketType lockType(UUID id) {
+    private TicketType lockType(OwnershipContext owner, UUID id) {
+        this.ownership.requireWritable(owner);
         return this.ticketTypes
-            .lockById(id)
+            .lockById(owner.organizationId(), id)
             .orElseThrow(() -> new TicketTypeException(DomainFailureType.NOT_FOUND, "Unknown Ticket Type"));
     }
 
-    private TicketType requireType(UUID id) {
+    private TicketType requireType(OwnershipContext owner, UUID id) {
         Objects.requireNonNull(id);
         return this.ticketTypes
-            .findById(id)
+            .findById(owner.organizationId(), id)
             .orElseThrow(() -> new TicketTypeException(DomainFailureType.NOT_FOUND, "Unknown Ticket Type"));
     }
 
@@ -225,9 +241,9 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         return this.clock.instant().truncatedTo(ChronoUnit.MILLIS);
     }
 
-    private EavFieldSpec toEavField(TicketFieldSpec field, @Nullable EavFieldSpec base) {
+    private EavFieldSpec toEavField(UUID organizationId, TicketFieldSpec field, @Nullable EavFieldSpec base) {
         // The registry lock also serializes activations that publish option keys of the same field.
-        TicketFieldRegistry.Entry entry = this.requireActiveField(field.fieldId());
+        TicketFieldRegistry.Entry entry = this.requireActiveField(organizationId, field.fieldId());
         Map<String, Object> constraints =
             entry.dataType() == TicketFieldType.ENUM
                 ? this.optionIdentity.resolve(entry, field.constraints(), base)
@@ -235,16 +251,16 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         return new EavFieldSpec(
             entry.id(),
             entry.key(),
-            field.labels() == null ? entry.labels() : new LocalizedLabel(field.labels()),
+            field.labels() == null ? entry.labels() : LocalizedLabel.entered(field.labels()),
             TicketFieldMappings.toEavType(entry.dataType()),
             field.required(),
             constraints
         );
     }
 
-    private TicketFieldRegistry.Entry requireActiveField(UUID fieldId) {
+    private TicketFieldRegistry.Entry requireActiveField(UUID organizationId, UUID fieldId) {
         TicketFieldRegistry.Entry entry = this.fields
-            .lockById(fieldId)
+            .lockById(organizationId, fieldId)
             .orElseThrow(() ->
                 new TicketFieldException(DomainFailureType.NOT_FOUND, "Unknown Ticket field: " + fieldId)
             );

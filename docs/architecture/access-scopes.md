@@ -37,20 +37,23 @@ flowchart LR
 
 A request names the scope in the query parameters `organizationId` and `projectId`. Without them the operation belongs to the Instance.
 
-- **A handler opts in** with an [`@SelectedAccessScope`](../../server/apps/web/src/main/java/io/taskmigo/web/security/accessscope/SelectedAccessScope.java) parameter. An operation without it refuses every selection, so a new operation cannot answer from the Instance by mistake.
+- **Work needs no selection.** A handler with a [`@SelectedOrganization`](../../server/apps/web/src/main/java/io/taskmigo/web/security/accessscope/SelectedOrganization.java) parameter is decided in the default Organization without one, and refuses a Project.
+- **Any other handler opts in** with an [`@SelectedAccessScope`](../../server/apps/web/src/main/java/io/taskmigo/web/security/accessscope/SelectedAccessScope.java) parameter. An operation without either refuses every selection, so a new operation cannot answer from the Instance by mistake.
 - **The selection is read from the raw query**, before the controller. An empty, repeated or contradicting value is refused.
 - **Every refused selection looks the same**, and like a request without permission. An unknown Organization can therefore not be told from one without access.
-- **An archived Project can only be read.**
+- **An archived scope can only be read.** Changing its access rules is refused like missing permission. A change of work in an archived Organization passes the decision and is then refused as a conflict, so that a person who may work there learns why.
 
 ## Deciding
 
 A Statement counts when the User has it, directly or not, and it applies to the selected scope. Only the Instance can own a Statement that applies elsewhere, so what the User has in a third scope never counts. Request and Object decisions then work as before, with Deny first. A condition that asks for Roles sees those of the scope that owns the Statement, so two Roles with the same code cannot be mistaken for each other.
 
+The Organizations that a User can open are those in which one of the lists of work or access rules would be allowed. [`AccessibleScopes`](../../server/modules/authorization/src/main/java/io/taskmigo/authorization/request/application/api/AccessibleScopes.java) decides these requests with the same rules as real ones, from Statements that are read once for all Organizations.
+
 ## Giving access
 
 Being allowed to change a Role, Group or User is not enough to give access with it.
 
-1. The operation locks the row of the scope in `access_scopes`, so that no other change of its access rules can come between the comparison and the change.
+1. The operation locks the row of the scope in `access_scopes`, so that no other change of its access rules can come between the comparison and the change. It then takes the shared lock on the row of the Organization that owns the scope and refuses, like missing permission, when that Organization is archived ([`AccessChangeGuard`](../../server/modules/authorization/src/main/java/io/taskmigo/authorization/delegation/application/api/AccessChangeGuard.java)). The request was accepted before the transaction began, so only this second check closes the gap to a concurrent archiving. Every operation of the API that gives or changes access goes through this lock, always in the order scope, Organization, User. Provisioning, migration and deleting a User do not.
 2. It reads what the changed Role, Group or User has before and after the change, through every inherited path.
 3. [`AccessDelegation`](../../server/modules/authorization/src/main/java/io/taskmigo/authorization/delegation/AccessDelegation.java) decides in the same transaction. A refusal undoes the change.
 
@@ -69,8 +72,8 @@ The comparison never gives the benefit of the doubt, because a caller could use 
 
 ## Setting up
 
-[`AccessScopeProvisioningService`](../../server/modules/identity/src/main/java/io/taskmigo/identity/provisioning/application/api/AccessScopeProvisioningService.java) registers a scope, creates its managed Role and Statements, and gives that Role to the named Users. Whoever creates an Organization or a Project calls it in the same transaction. Every migration restores the managed Role and Statements of all scopes and changes no grant.
+[`AccessScopeProvisioningService`](../../server/modules/identity/src/main/java/io/taskmigo/identity/provisioning/application/api/AccessScopeProvisioningService.java) registers a scope, creates its managed Role and Statements, and gives that Role to the named Users. Creating an Organization calls it in the same transaction through the port [`OrganizationAccessSetup`](../../server/modules/organization/src/main/java/io/taskmigo/organization/application/api/OrganizationAccessSetup.java), so the Organization module knows nothing of Roles. Creating a Project will do the same. Every migration restores the managed Role and Statements of all scopes and changes no grant.
 
 ## Not covered yet
 
-Tickets and their configuration still belong to the Instance. Their operations refuse a selection until they are owned by a scope themselves.
+Projects have access scopes but no work and no screens ([#703](https://github.com/taskmigo/taskmigo/issues/703)). People are found by those who may list the Users of the Instance; an Organization cannot invite somebody itself ([#704](https://github.com/taskmigo/taskmigo/issues/704)).

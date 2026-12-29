@@ -9,15 +9,24 @@ VALUES ('retention.user', 'P30D'), ('retention.comment', '7');
 CREATE TABLE organizations (
     id UUID PRIMARY KEY,
     organization_key VARCHAR(100) NOT NULL,
-    name VARCHAR(200) NOT NULL,
+    -- The limit of 200 counts user-perceived characters, which the application checks.
+    name TEXT NOT NULL,
+    parent_id UUID REFERENCES organizations(id),
     created_at timestamptz(3) NOT NULL,
+    archived_at timestamptz(3),
     CONSTRAINT uk_organizations_key UNIQUE (organization_key),
+    CONSTRAINT ck_organizations_parent CHECK (parent_id <> id),
+    CONSTRAINT ck_organizations_archive_time CHECK (archived_at IS NULL OR archived_at >= created_at),
+    CONSTRAINT ck_organizations_default_active CHECK (
+        id <> '00000000-0000-5000-8000-000000000001' OR archived_at IS NULL
+    ),
     CONSTRAINT ck_organizations_key CHECK (
         organization_key = lower(btrim(organization_key))
         AND organization_key ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
     ),
     CONSTRAINT ck_organizations_name CHECK (btrim(name) <> '')
 );
+CREATE INDEX ix_organizations_parent_id ON organizations(parent_id);
 
 CREATE TABLE projects (
     id UUID PRIMARY KEY,
@@ -564,10 +573,12 @@ CREATE INDEX ix_eav_field_values_enum_values ON eav_field_values USING GIN (enum
 
 CREATE TABLE ticket_field_registry (
     id UUID PRIMARY KEY,
-    field_key VARCHAR(200) NOT NULL UNIQUE,
+    organization_id UUID NOT NULL REFERENCES organizations(id),
+    field_key VARCHAR(200) NOT NULL,
     labels JSONB NOT NULL,
     data_type VARCHAR(16) NOT NULL,
     status VARCHAR(16) NOT NULL,
+    CONSTRAINT uk_ticket_field_registry_organization_key UNIQUE (organization_id, field_key),
     CONSTRAINT ck_ticket_field_registry_key CHECK (field_key ~ '^[A-Za-z][A-Za-z0-9_]*$'),
     CONSTRAINT ck_ticket_field_registry_labels CHECK ((btrim(labels ->> 'en') <> '') IS TRUE),
     CONSTRAINT ck_ticket_field_registry_status CHECK (status IN ('ACTIVE', 'ARCHIVED')),
@@ -578,6 +589,7 @@ CREATE TABLE ticket_field_registry (
 
 CREATE TABLE ticket_types (
     id UUID PRIMARY KEY,
+    organization_id UUID NOT NULL REFERENCES organizations(id),
     type_key VARCHAR(200) NOT NULL,
     name VARCHAR(200) NOT NULL,
     status VARCHAR(16) NOT NULL,
@@ -586,7 +598,8 @@ CREATE TABLE ticket_types (
     schema_definition_id UUID NOT NULL REFERENCES eav_schema_definitions(id) ON DELETE RESTRICT,
     created_at timestamptz(3) NOT NULL,
     updated_at timestamptz(3) NOT NULL,
-    CONSTRAINT uk_ticket_types_key UNIQUE (type_key),
+    CONSTRAINT uk_ticket_types_organization_key UNIQUE (organization_id, type_key),
+    CONSTRAINT uk_ticket_types_id_organization_id UNIQUE (id, organization_id),
     CONSTRAINT uk_ticket_types_schema_definition UNIQUE (schema_definition_id),
     CONSTRAINT ck_ticket_types_key_nonblank CHECK (btrim(type_key) <> ''),
     CONSTRAINT ck_ticket_types_name_nonblank CHECK (btrim(name) <> ''),
@@ -597,7 +610,8 @@ CREATE TABLE ticket_types (
 
 CREATE TABLE tickets (
     id UUID PRIMARY KEY,
-    ticket_type_id UUID NOT NULL REFERENCES ticket_types(id) ON DELETE RESTRICT,
+    organization_id UUID NOT NULL REFERENCES organizations(id),
+    ticket_type_id UUID NOT NULL,
     schema_instance_id UUID NOT NULL REFERENCES eav_schema_instances(id) ON DELETE RESTRICT,
     title VARCHAR(500) NOT NULL,
     status VARCHAR(100) NOT NULL,
@@ -606,11 +620,15 @@ CREATE TABLE tickets (
     updated_at timestamptz(3) NOT NULL,
     version BIGINT DEFAULT 0 NOT NULL,
     CONSTRAINT uk_tickets_schema_instance UNIQUE (schema_instance_id),
+    -- A Ticket never uses a Type of another Organization.
+    CONSTRAINT fk_tickets_ticket_type FOREIGN KEY (ticket_type_id, organization_id)
+        REFERENCES ticket_types(id, organization_id) ON DELETE RESTRICT,
     CONSTRAINT ck_tickets_title_nonblank CHECK (btrim(title) <> ''),
     CONSTRAINT ck_tickets_status_nonblank CHECK (btrim(status) <> ''),
     CONSTRAINT ck_tickets_version CHECK (version >= 0)
 );
 CREATE INDEX ix_tickets_ticket_type_id ON tickets(ticket_type_id);
+CREATE INDEX ix_tickets_organization_id ON tickets(organization_id, id);
 CREATE INDEX ix_tickets_status_id ON tickets(status, id);
 CREATE INDEX ix_tickets_created_at_id ON tickets(created_at, id);
 

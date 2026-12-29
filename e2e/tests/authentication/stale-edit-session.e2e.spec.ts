@@ -36,6 +36,8 @@ test.describe("Session loss during editing", () => {
           await expect(other.getByRole("heading", { name: title, exact: true })).toBeVisible();
           await other.getByRole("button", { name: "Edit ticket" }).click();
           await other.getByLabel("Title", { exact: true }).fill("Must not persist");
+          // A page read that is answered after the sign-out sends the tab to sign in, so let the page finish loading.
+          await other.waitForLoadState("networkidle");
           return { url, before };
         });
 

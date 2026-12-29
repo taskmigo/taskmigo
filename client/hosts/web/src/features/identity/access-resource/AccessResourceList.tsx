@@ -17,8 +17,9 @@ import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { EmptyPage } from "../PeopleEmpty.tsx";
+import { useAccessPlace, useAccessResourcePaths } from "./access-place.ts";
 import { useDeleteAccessResources } from "./access-resource-queries.ts";
-import { accessResources, type AccessResourceKind } from "./access-resource.ts";
+import type { AccessResourceKind } from "./access-resource.ts";
 import { AccessResourceIcon, accessResourceIcons, ManagedBadge } from "./AccessResourceParts.tsx";
 
 type Row = {
@@ -35,15 +36,13 @@ const columnHelper = createColumnHelper<DataTableFeatures, Row>();
 const deletableIds = (rows: readonly Row[]) => rows.flatMap(({ id, managed }) => (id && !managed ? [id] : []));
 
 function ResourceName({ kind, row }: { kind: AccessResourceKind; row: Row }) {
+  const { detail } = useAccessResourcePaths(kind);
   const name = row.displayName ?? "—";
 
   return (
     <span className="flex min-w-0 items-center gap-2 font-medium">
       {row.id ? (
-        <Link
-          href={accessResources[kind].detail(row.id)}
-          className="min-w-0 truncate rounded-sm hover:underline focus-visible:underline"
-        >
+        <Link href={detail(row.id)} className="min-w-0 truncate rounded-sm hover:underline focus-visible:underline">
           {name}
         </Link>
       ) : (
@@ -63,6 +62,8 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 20 });
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const { open, isOpen } = useDialogs();
+  const { create } = useAccessResourcePaths(kind);
+  const { organizationId, readOnly } = useAccessPlace();
 
   const query = useQuery({
     queryKey: [kind, "list", pagination],
@@ -74,8 +75,8 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
   });
 
   const rows: Row[] | undefined = query.data?.data;
-  const deletable = useMemo(() => deletableIds(rows ?? []), [rows]);
-  const items = (rows ?? []).filter(({ id, managed }) => id && !managed && selected.has(id));
+  const deletable = useMemo(() => (readOnly ? [] : deletableIds(rows ?? [])), [rows, readOnly]);
+  const items = readOnly ? [] : (rows ?? []).filter(({ id, managed }) => id && !managed && selected.has(id));
 
   const columns = useMemo(() => {
     const allChecked = deletable.length > 0 && deletable.every((id) => selected.has(id));
@@ -144,27 +145,29 @@ export function AccessResourceList({ kind }: { kind: AccessResourceKind }) {
   return (
     <section className="space-y-4">
       <ListHeading
-        title={t(`${kind}.title`)}
-        description={t(`${kind}.subtitle`)}
+        title={t(organizationId ? `${kind}.organizationTitle` : `${kind}.title`)}
+        description={t(organizationId ? `${kind}.organizationSubtitle` : `${kind}.subtitle`)}
         action={
-          <div className="ml-auto flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className={
-                "h-9 min-h-9 gap-2 px-3 text-sm pointer-coarse:min-h-11" +
-                (items.length > 0 ? " border-destructive text-destructive hover:bg-destructive/10" : "")
-              }
-              disabled={items.length === 0 || isOpen}
-              onClick={() => void deleteSelected()}
-            >
-              {t("delete")}
-            </Button>
-            <Link href={accessResources[kind].create} className={formLinkVariants()}>
-              <Plus />
-              {t(`${kind}.add`)}
-            </Link>
-          </div>
+          !readOnly && (
+            <div className="ml-auto flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className={
+                  "h-9 min-h-9 gap-2 px-3 text-sm pointer-coarse:min-h-11" +
+                  (items.length > 0 ? " border-destructive text-destructive hover:bg-destructive/10" : "")
+                }
+                disabled={items.length === 0 || isOpen}
+                onClick={() => void deleteSelected()}
+              >
+                {t("delete")}
+              </Button>
+              <Link href={create} className={formLinkVariants()}>
+                <Plus />
+                {t(`${kind}.add`)}
+              </Link>
+            </div>
+          )
         }
       />
       <DataTable
@@ -217,7 +220,8 @@ function RowCheckbox({
 }) {
   const t = useTranslations("accessResources");
   const { id, managed, displayName } = row;
-  const locked = !id || managed === true;
+  const { readOnly } = useAccessPlace();
+  const locked = !id || managed === true || readOnly;
 
   return (
     <Checkbox

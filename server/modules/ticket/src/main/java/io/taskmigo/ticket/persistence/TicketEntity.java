@@ -19,6 +19,9 @@ class TicketEntity {
     @Id
     private UUID id;
 
+    @Column(name = "organization_id", nullable = false, updatable = false)
+    private UUID organizationId;
+
     @Column(name = "ticket_type_id", nullable = false)
     private UUID ticketTypeId;
 
@@ -49,6 +52,7 @@ class TicketEntity {
 
     TicketEntity(Ticket ticket) {
         this.id = ticket.id();
+        this.organizationId = ticket.organizationId();
         this.ticketTypeId = ticket.ticketTypeId();
         this.schemaInstanceId = ticket.schemaInstanceId();
         this.title = ticket.title();
@@ -62,6 +66,7 @@ class TicketEntity {
     void update(Ticket ticket) {
         if (
             !this.id.equals(ticket.id()) ||
+            !this.organizationId.equals(ticket.organizationId()) ||
             !this.ticketTypeId.equals(ticket.ticketTypeId()) ||
             !this.schemaInstanceId.equals(ticket.schemaInstanceId()) ||
             !this.createdBy.equals(ticket.createdBy()) ||
@@ -82,6 +87,7 @@ class TicketEntity {
         long persistedVersion = this.version == null ? 0 : this.version;
         return new Ticket(
             this.id,
+            this.organizationId,
             this.ticketTypeId,
             this.schemaInstanceId,
             this.title,

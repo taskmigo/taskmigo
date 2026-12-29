@@ -22,21 +22,57 @@ Unauthenticated visitors may reach Home and sign-in. Authenticated active Users 
 
 ### WORKSPACE-BR-0001 — Own work at an Organization or Project
 
-One Taskmigo Instance is one application deployment, not a tenant. An Organization is the top-level business owner. A Project belongs to exactly one Organization. Organization and Project keys are stable machine identities of one to 100 lowercase ASCII letters or digits separated by single hyphens; input is trimmed and lowercased before validation. Organization keys are unique in the Instance. Project keys are unique within one Organization and may be reused in another Organization. Names are display values and may be changed independently of keys. V1 has no nested Organizations.
+One Taskmigo Instance is one application deployment, not a tenant. An Organization is a business owner of work: a startup, a company, a subsidiary or a group of companies all use the same Organization. An Instance has any number of Organizations, arranged as described in [WORKSPACE-BR-0003](#workspace-br-0003--arrange-organizations-in-a-hierarchy). A Project belongs to exactly one Organization. Organization and Project keys are stable machine identities of one to 100 lowercase ASCII letters or digits separated by single hyphens; input is trimmed and lowercased before validation. Organization keys are unique in the Instance, also across archived Organizations. Project keys are unique within one Organization and may be reused in another Organization. Names are display values and may be changed independently of keys.
 
 ### WORKSPACE-BR-0002 — Keep Organization and Project permissions separate
 
-An Organization and each Project independently own their work, membership assignments, access rules, roles, configuration and applicable domain resources. User accounts, credentials, sessions and system-wide settings belong to the Taskmigo Instance. Sharing a User identity or the deployment does not share permissions. Membership or administration in one scope grants no access to its parent, child or sibling scopes unless the User receives a separate explicit grant there.
+This is the approved model; memberships follow with [#704](https://github.com/taskmigo/taskmigo/issues/704) and Projects with [#703](https://github.com/taskmigo/taskmigo/issues/703). An Organization and each Project independently own their work, membership assignments, access rules, roles, configuration and applicable domain resources. User accounts, credentials, sessions and system-wide settings belong to the Taskmigo Instance. Sharing a User identity or the deployment does not share permissions. Membership or administration in one scope grants no access to its parent, child or sibling scopes unless the User receives a separate explicit grant there.
 
 [Access control](access.md#access-scopes) defines how access rules of the Instance and of a scope work together.
 
 An authorized Organization administrator may create and archive or restore Projects and provision their initial Project administrators. That authority does not grant access to Project work. A Project administrator acts only within that Project. The creator of a Project receives a Project administrator grant when they are named as one of its first administrators and may be; no Organization membership, other Project grant, resource or setting is copied into the new Project. Any capability-specific Project defaults are provisioned inside that Project.
+
+### WORKSPACE-BR-0003 — Arrange Organizations in a hierarchy
+
+An Organization is a root or has exactly one parent Organization. A hierarchy has at most five levels, and a root is level one. An Organization is never its own ancestor. Archived Organizations count as levels.
+
+The hierarchy describes how companies relate. It passes on nothing: an Organization inherits no work, Field, Type, Template, permission or membership from its parent, and its work never appears in the lists, searches or counts of another Organization.
+
+### WORKSPACE-BR-0004 — Keep the work of each Organization apart
+
+Every Ticket, Ticket Field, Ticket Type and Template belongs to exactly one Organization and stays there. Discussions, comments, values and history follow their Ticket. Field and Type keys are unique within one Organization, so two Organizations may use the same key for unrelated definitions. A Ticket uses a Type of its own Organization, and a Template uses Fields of its own Organization. A new Organization starts without Fields, Types and Tickets.
+
+Every Organization also has its own Groups, Roles, access rules and grants, and access to its work is decided there ([AUTHORIZATION-BR-0034](access.md#access-scopes)). A role in a parent, in another Organization or in the Instance gives none by itself. User accounts, credentials, sessions, account settings, People, the ACL log and system configuration stay shared by the Instance. Work that existed before Organizations could be managed belongs to the default Organization.
 
 ## Functional Requirements
 
 ### WORKSPACE-FR-0001 — Select and validate a work scope
 
 After sign-in, a User selects an accessible Organization and, when needed, one of its Projects in the workspace. Sign-in remains instance-wide and does not select an Organization. Existing unscoped workspace flows continue to operate in the deterministic default Organization. A scoped link or operation names its Organization and optional Project explicitly, and navigation keeps that selection. A selected scope never grants permission by itself. Before each operation, the system checks that the Organization and Project exist, that the Project belongs to that Organization, and that the User currently has permission in the exact selected scope. Revoked permission stops later reads and changes, including from an already open page. Missing required scope, unknown scope, mismatched parent and denied access are refused; none falls back to the default Organization or another Project, and the user-facing result does not reveal whether an inaccessible scope exists.
+
+### WORKSPACE-FR-0003 — Create, rename and move Organizations
+
+An authorized manager lists all Organizations of the Instance, views one, creates one as a root or under a parent, renames it, moves it under another parent and detaches it to become a root. This is a permission of the Instance. It gives no access to the work or the access rules of any Organization. A name has 1 to 200 characters as defined in [GENERAL-FR-0001](general.md#general-fr-0001--support-unicode-text), counted after it is normalized and checked as [GENERAL-FR-0006](general.md#general-fr-0006--normalize-and-check-names-that-people-read) says, and may repeat. The key is chosen at creation and never changes.
+
+Creating an Organization names at least one ACTIVE User as its administrator and sets up its access as described in [AUTHORIZATION-FR-0019](access.md#authorization-fr-0019--set-up-an-access-scope). The creator receives nothing unless they are named, and neither do the administrators of the parent. An administrator who is unknown, not ACTIVE or the protected System User is refused with one and the same reason, and nothing is created.
+
+Moving an Organization takes everything below it along. Identity, key, work and history stay the same. A move is refused when the new parent is the Organization itself, one of its descendants, unknown or archived, or when any Organization would end up below level five. Creating under such a parent is refused for the same reasons. When people reorganize at the same time, the result still follows [WORKSPACE-BR-0003](#workspace-br-0003--arrange-organizations-in-a-hierarchy); a move that no longer fits is refused. A refused change leaves every Organization as it was, and a change of an active Organization to its current name or parent changes nothing.
+
+### WORKSPACE-FR-0004 — Archive and restore Organizations
+
+An authorized manager archives an Organization that has no active child, and restores it later. The default Organization is never archived, and no Organization is deleted.
+
+An archived Organization keeps its identity, place, work and history. Users who may read its work or access rules still can. Every change to it, its work or its access rules is refused: renaming, moving, adding a child, creating or changing Tickets, discussions, Fields, Types and Templates, and adding, editing, deleting or restoring comments. A deleted comment is still removed when its [retention time](tickets.md#ticket-fr-0015--keep-deleted-comments-only-for-the-retention-time) ends, because that deadline was fixed at its deletion. Its access rules are those that belong to the Organization itself. A rule of the Instance that names or applies to an archived Organization belongs to the Instance, so it can still be created and deleted. Restoring needs an active parent or no parent. Archiving an archived Organization or restoring an active one changes nothing. Work that is saved while the Organization is being archived is either completely kept or refused.
+
+### WORKSPACE-FR-0005 — Work directly in an Organization
+
+A User manages Tickets, discussions, Ticket Fields, Ticket Types and Templates in the selected Organization with the same rules as before ([Tickets](tickets.md)). A Project is not needed. A resource of another Organization is treated as unknown, also when its identity is given directly. Filters, sorting, counts, expression suggestions and access rules use only the Fields and work of the selected Organization; an access rule that names a Field which that Organization does not have, or has with another type, cannot be evaluated there and therefore refuses access, whether it is an Allow or a Deny ([Effective permissions](access.md#effective-permissions)).
+
+A User sees which Organizations they can open: those in which they may list Tickets, Ticket Types, Ticket Fields, Groups, Roles or access rules, also archived ones. The parent of such an Organization is named only when the User can open it too. An Organization that the User cannot open and one that does not exist are refused alike, so nobody learns that it exists. Losing the last permission takes the Organization out of the list at once.
+
+### WORKSPACE-FR-0006 — Organizations are part of every installation
+
+Organizations are a core capability and no optional feature. Every installation has the default Organization. An authorized User creates more of them without changing a setting or restarting, and a workspace with a single Organization stays as simple as before ([WORKSPACE-UI-0010](#workspace-ui-0010--switch-the-organization)). No setting, page or deployment option turns Organizations off; access rules alone decide who may use what.
 
 ### WORKSPACE-FR-0002 — Provision and archive Projects
 
@@ -100,7 +136,7 @@ The Time zone setting shows the current time zone with its offset and the time i
 
 ### WORKSPACE-UI-0005 — Settings
 
-Separate administration from everyday work. Group permitted destinations under Ticket management (Ticket types and Ticket fields), People & access (Roles and Access rules), and System (Configuration and Audit history), with descriptive links. Spacious responsive layout, neutral surfaces, loading and no available settings distinct. [Desktop](../design/screens/settings/desktop-light.webp), [mobile](../design/screens/settings/mobile-light.webp). Configuration also holds the [retention time of deleted comments](tickets.md#ticket-fr-0015--keep-deleted-comments-only-for-the-retention-time), shown only to users allowed to read it. Owning capability documents define permitted actions.
+Separate administration from everyday work. Group permitted destinations under Ticket management (Ticket types and Ticket fields), Access in {Organization} ([AUTHORIZATION-UI-0006](access.md#authorization-ui-0006--access-of-an-organization)), People & access (Roles and Access rules), and System (Organizations, Configuration and Audit history), with descriptive links. Spacious responsive layout, neutral surfaces, loading and no available settings distinct. [Desktop](../design/screens/settings/desktop-light.webp), [mobile](../design/screens/settings/mobile-light.webp). Configuration also holds the [retention time of deleted comments](tickets.md#ticket-fr-0015--keep-deleted-comments-only-for-the-retention-time), shown only to users allowed to read it. Owning capability documents define permitted actions.
 
 ### WORKSPACE-UI-0006 — Content Card
 
@@ -123,6 +159,24 @@ If the connection fails, the line says Unable to connect to workspace, without t
 When the user never chose a time zone and the device uses a supported one other than UTC, workspace pages show one message above their content that blocks nothing: Your device uses Asia/Ho_Chi_Minh. Show times in this time zone? It offers Use Asia/Ho_Chi_Minh and Keep UTC. Either answer is saved as the user's time zone, so the message does not return on any device; choosing a time zone in Account ends it too. It names the place by its current name, also when the device reports an old one, and does not appear when the device reports a technical name. A failed save keeps the message with the reason.
 
 The same place says that times are shown in UTC when the user's time zone cannot be read, with Try again, or when it is no longer supported.
+
+### WORKSPACE-UI-0010 — Switch the Organization
+
+When a User can open another active Organization than the selected one, the navigation shows the selected one above the destinations. When only one is available to the User there is nothing to choose, so the navigation shows no switcher; Settings still offers [Organizations](#workspace-ui-0011--organizations) to Users who may list them, and the switcher appears as soon as the User can open a second active one. In an archived Organization, or one that the User cannot open, the switcher is the way back. Opening it lists the active Organizations that the User can open as an indented hierarchy with their names, marks the selected one and offers a search by name or key. Organizations with the same parent are ordered by name. An archived Organization appears only while it is selected or searched for, and is marked Archived. **Manage organizations** leads to the settings page and appears only for Users who may list Organizations. On the compact rail the control shows only an icon with the name of the Organization as its accessible name.
+
+Choosing an Organization opens its Tickets. The address of every Ticket, Ticket type and Ticket field page names the Organization by its stable identity, so a copied link opens the same scope; an address without one means the default Organization. Moving between these pages keeps the selection. Pages that belong to no Organization, such as Overview, People and Settings, keep the last selection of the tab, and the switcher shows it, so Ticket types opened from Settings are those of the Organization that the switcher names. Reloading such a page returns to the default Organization, or for a User who cannot open that one, to the first one that they can. The navigation shows the pages that the User may open in the selected Organization. Unsaved changes are protected as described in [WORKSPACE-UI-0007](#workspace-ui-0007--warn-before-losing-unsaved-changes). Data of the previous Organization is never shown under the new one, not even while loading.
+
+In an archived Organization, the work pages say above their content that it is archived and read-only, and offer no action that creates or changes work. An address with an unknown Organization shows the same message as a page that the User may not see.
+
+Open switcher: [Desktop](../design/screens/organization-switcher/desktop-light.webp), [mobile](../design/screens/organization-switcher/mobile-light.webp). Archived Organization: [Desktop](../design/screens/organization-archived/desktop-light.webp), [mobile](../design/screens/organization-archived/mobile-light.webp).
+
+### WORKSPACE-UI-0011 — Organizations
+
+Settings offers **Organizations** under System to Users who may list them. The page lists every Organization as an indented hierarchy with name, key and status, ordered by name below the same parent, and distinguishes loading, failure with retry and populated states. **New organization** opens a dialog with name, key, parent and administrators. The creator is suggested as the administrator, except the System User, which cannot be one. The suggestion can be replaced by any other active people, but at least one is needed; the dialog says that only administrators have access from the start. In it, the key follows the name until the user edits it: without accents, in lowercase, with a hyphen for every other run of characters, and at most 100 characters. A name without any usable letter or digit leaves the key empty.
+
+Each Organization has the actions Open tickets for Users who can open it, Rename, Move, View history and Archive or Restore. Move offers **No parent** and only the Organizations that can become its parent. The default Organization has no Archive. Archive asks for confirmation and says that the work becomes read-only. When an action is refused, the dialog stays open with the reason and the entered values. History shows newest first who changed what and when, and names a parent as it is called now. Compact screens keep the hierarchy readable without horizontal scrolling.
+
+Page: [Desktop](../design/screens/organizations/desktop-light.webp), [mobile](../design/screens/organizations/mobile-light.webp). Create: [Desktop](../design/screens/organization-create/desktop-light.webp), [mobile](../design/screens/organization-create/mobile-light.webp). History: [Desktop](../design/screens/organization-history/desktop-light.webp), [mobile](../design/screens/organization-history/mobile-light.webp).
 
 Use common color roles, typography, readable text/icons, visible focus and accessible progress/error/empty feedback. New actions require approved business behavior; evaluate both themes and five desktop/tablet/mobile sizes.
 
@@ -205,3 +259,35 @@ AUTHENTICATION-AC-0002, AUTHENTICATION-AC-0003, AUTHENTICATION-AC-0004, AUTHENTI
 **When** each lifecycle action succeeds,
 
 **Then** the Project starts active with an explicit administrator grant for each named User and no copied Organization grants or resources. Archiving retains its identity and history, keeps authorized reads available, refuses resource, membership, access-rule and configuration changes, and restoration reopens the same Project.
+
+### WORKSPACE-AC-0006 — Refuse a cycle and a sixth level
+
+**Given** Organizations in a chain of five levels and a separate root with one child,
+
+**When** a manager moves the first of the chain below one of its descendants, or moves the separate root below level four of the chain,
+
+**Then** each move is refused and every Organization keeps its parent. Two moves made at the same time that together would form a cycle leave at most one of them in place.
+
+### WORKSPACE-AC-0007 — Reorganize without losing work
+
+**Given** an Organization with Tickets and two levels below it,
+
+**When** a manager moves it under another root and later detaches it,
+
+**Then** its identity, key, Tickets and everything below it are unchanged, and its history lists both moves with the previous and the new parent.
+
+### WORKSPACE-AC-0008 — Keep an archived Organization readable
+
+**Given** an Organization with Tickets, Types and an active child,
+
+**When** a manager archives it,
+
+**Then** this is refused until the child is archived or moved away. Once archived, authorized reads of its work succeed, every change to it or its work is refused without a partial result, and restoring makes the same work editable again.
+
+### WORKSPACE-AC-0009 — Isolate work between Organizations
+
+**Given** a parent, its child and an unrelated root, each with a Field and a Type under the same keys and with Tickets,
+
+**When** a User lists, searches, counts, reads, changes or discusses work in one of them, also with the identity of a Ticket, Type, Template or Field of another,
+
+**Then** only resources of the selected Organization are returned or changed, and the foreign identity gives the same result as an unknown one.

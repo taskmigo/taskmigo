@@ -13,6 +13,8 @@ import io.taskmigo.eav.value.application.EavInstanceService;
 import io.taskmigo.eav.value.application.EavInstanceView;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.foundation.OffsetPage;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.ticket.application.api.TicketInfo;
@@ -48,6 +50,7 @@ public class TicketServiceImpl implements TicketService {
     private final TicketRepository tickets;
     private final TicketQueryRepository queries;
     private final AuditRecorder audits;
+    private final WorkOwnershipService ownership;
     private final Clock clock;
 
     public TicketServiceImpl(
@@ -57,6 +60,7 @@ public class TicketServiceImpl implements TicketService {
         TicketRepository tickets,
         TicketQueryRepository queries,
         AuditRecorder audits,
+        WorkOwnershipService ownership,
         Clock clock
     ) {
         this.ticketTypes = Objects.requireNonNull(ticketTypes);
@@ -65,11 +69,13 @@ public class TicketServiceImpl implements TicketService {
         this.tickets = Objects.requireNonNull(tickets);
         this.queries = Objects.requireNonNull(queries);
         this.audits = Objects.requireNonNull(audits);
+        this.ownership = Objects.requireNonNull(ownership);
         this.clock = Objects.requireNonNull(clock);
     }
 
     @Override
     public UUID create(
+        OwnershipContext owner,
         UUID ticketTypeId,
         String title,
         String status,
@@ -83,8 +89,9 @@ public class TicketServiceImpl implements TicketService {
         requireNonBlank(title, "Ticket title");
         requireNonBlank(status, "Ticket status");
 
+        this.ownership.requireWritable(owner);
         TicketType type = this.ticketTypes
-            .lockForCreation(ticketTypeId)
+            .lockForCreation(owner.organizationId(), ticketTypeId)
             .orElseThrow(() -> new TicketTypeException(DomainFailureType.NOT_FOUND, "Unknown Ticket Type"));
         if (!type.isCreationEligible()) {
             throw new TicketTypeException(DomainFailureType.CONFLICT, "Retired Ticket Types cannot create new Tickets");
@@ -109,7 +116,9 @@ public class TicketServiceImpl implements TicketService {
         }
 
         UUID id = UUID.randomUUID();
-        this.tickets.save(Ticket.create(id, type.id(), instance.id(), title, status, actorId, this.now()));
+        this.tickets.save(
+            Ticket.create(id, type.organizationId(), type.id(), instance.id(), title, status, actorId, this.now())
+        );
         this.audits.record(AUDIT_ENTITY_TYPE, id, AuditOperation.CREATE, () ->
             creationChanges(type.id(), instance, title, status)
         );
@@ -119,6 +128,7 @@ public class TicketServiceImpl implements TicketService {
     @Transactional(readOnly = true)
     @Override
     public OffsetPage<TicketInfo> list(
+        OwnershipContext owner,
         int page,
         int perPage,
         @Nullable UUID ticketTypeId,
@@ -127,17 +137,28 @@ public class TicketServiceImpl implements TicketService {
     ) {
         Objects.requireNonNull(query);
         Objects.requireNonNull(authorization);
-        OffsetPage<Ticket> result = this.queries.list(page, perPage, ticketTypeId, query, authorization);
-        return new OffsetPage<>(this.toInfos(result.items()), result.totalItems(), result.totalPages());
+        OffsetPage<Ticket> result = this.queries.list(
+            owner.organizationId(),
+            page,
+            perPage,
+            ticketTypeId,
+            query,
+            authorization
+        );
+        return new OffsetPage<>(
+            this.toInfos(owner.organizationId(), result.items()),
+            result.totalItems(),
+            result.totalPages()
+        );
     }
 
     /// Loads Types and instances for the whole page at once so statements do not grow with the page size.
-    private List<TicketInfo> toInfos(List<Ticket> page) {
+    private List<TicketInfo> toInfos(UUID organizationId, List<Ticket> page) {
         if (page.isEmpty()) {
             return List.of();
         }
         Map<UUID, TicketType> types = this.ticketTypes
-            .findAllById(page.stream().map(Ticket::ticketTypeId).distinct().toList())
+            .findAllById(organizationId, page.stream().map(Ticket::ticketTypeId).distinct().toList())
             .stream()
             .collect(Collectors.toMap(TicketType::id, Function.identity()));
         Map<UUID, EavInstanceView> views = this.instances.getAll(page.stream().map(Ticket::schemaInstanceId).toList());
@@ -158,12 +179,13 @@ public class TicketServiceImpl implements TicketService {
     @Transactional(readOnly = true)
     @Override
     public TicketInfo read(
+        OwnershipContext owner,
         UUID ticketId,
         ObjectAuthorizationPredicate<TicketInfo> authorization,
         QueryFieldContext context
     ) {
-        Ticket ticket = this.requireAuthorized(ticketId, authorization, context);
-        TicketType type = this.requireType(ticket.ticketTypeId());
+        Ticket ticket = this.requireAuthorized(owner, ticketId, authorization, context);
+        TicketType type = this.requireType(ticket);
         EavInstanceView instance = this.instances.get(ticket.schemaInstanceId());
         requireOwnedInstance(type, instance);
         return toInfo(ticket, instance);
@@ -172,23 +194,26 @@ public class TicketServiceImpl implements TicketService {
     @Transactional(readOnly = true)
     @Override
     public void requireHistoryAccess(
+        OwnershipContext owner,
         UUID ticketId,
         ObjectAuthorizationPredicate<TicketInfo> historyAuthorization,
         QueryFieldContext context
     ) {
-        this.requireAuthorized(ticketId, historyAuthorization, context);
+        this.requireAuthorized(owner, ticketId, historyAuthorization, context);
     }
 
     @Override
     public TicketInfo update(
+        OwnershipContext owner,
         UUID ticketId,
         TicketPatch patch,
         ObjectAuthorizationPredicate<TicketInfo> authorization,
         QueryFieldContext context
     ) {
         Objects.requireNonNull(patch);
-        Ticket ticket = this.requireAuthorized(ticketId, authorization, context);
-        TicketType type = this.requireType(ticket.ticketTypeId());
+        this.ownership.requireWritable(owner);
+        Ticket ticket = this.requireAuthorized(owner, ticketId, authorization, context);
+        TicketType type = this.requireType(ticket);
 
         String title = patch.title() == null ? ticket.title() : patch.title();
         String status = patch.status() == null ? ticket.status() : patch.status();
@@ -265,6 +290,7 @@ public class TicketServiceImpl implements TicketService {
     }
 
     private Ticket requireAuthorized(
+        OwnershipContext owner,
         UUID ticketId,
         ObjectAuthorizationPredicate<TicketInfo> authorization,
         QueryFieldContext context
@@ -273,13 +299,13 @@ public class TicketServiceImpl implements TicketService {
         Objects.requireNonNull(authorization);
         Objects.requireNonNull(context);
         return this.queries
-            .findAuthorized(ticketId, authorization, context)
+            .findAuthorized(owner.organizationId(), ticketId, authorization, context)
             .orElseThrow(() -> new IllegalArgumentException("Unknown or unauthorized Ticket"));
     }
 
-    private TicketType requireType(UUID id) {
+    private TicketType requireType(Ticket ticket) {
         return this.ticketTypes
-            .findById(Objects.requireNonNull(id))
+            .findById(ticket.organizationId(), ticket.ticketTypeId())
             .orElseThrow(() -> new IllegalArgumentException("Unknown Ticket Type"));
     }
 

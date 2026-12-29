@@ -73,7 +73,7 @@ test("registry operations cross the native channel and use only the existing BFF
   vi.stubGlobal("fetch", fetcher);
   const sdk = open();
 
-  await expect(sdk.ticketFields.list()).resolves.toEqual({
+  await expect(sdk.ticketFields.list({})).resolves.toEqual({
     ok: true,
     value: {
       success: true,
@@ -199,7 +199,7 @@ test("cancellation reaches the actual BFF request signal", async () => {
   vi.stubGlobal("fetch", fetcher);
   const sdk = open();
   const controller = new AbortController();
-  const pending = sdk.ticketFields.list({ signal: controller.signal });
+  const pending = sdk.ticketFields.list({}, { signal: controller.signal });
   const rejection = expect(pending).rejects.toMatchObject({ name: "AbortError" });
 
   await expect.poll(() => requestSignal).toBeDefined();

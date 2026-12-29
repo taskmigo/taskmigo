@@ -3,6 +3,8 @@
 import type { AccountSettingsChange } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { use } from "react";
+import { SharedQueryClientContext } from "#/internal/runtime/organization/shared-query-client.ts";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 
 const accountSettingsKey = ["account", "settings"] as const;
@@ -10,12 +12,15 @@ const accountSettingsKey = ["account", "settings"] as const;
 export function useAccountSettings() {
   const sdk = useSDK();
 
-  return useQuery({
-    queryKey: accountSettingsKey,
-    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.accountSettings.get({ signal })).data,
-    staleTime: Number.POSITIVE_INFINITY,
-    retry: false,
-  });
+  return useQuery(
+    {
+      queryKey: accountSettingsKey,
+      queryFn: async ({ signal }) => unwrapSdkResult(await sdk.accountSettings.get({ signal })).data,
+      staleTime: Number.POSITIVE_INFINITY,
+      retry: false,
+    },
+    use(SharedQueryClientContext),
+  );
 }
 
 export function useChangeAccountSettings() {

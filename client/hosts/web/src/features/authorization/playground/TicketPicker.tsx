@@ -12,9 +12,11 @@ import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 /** Picks a Ticket whose attributes replace the resource of an input. The Ticket itself is only read. */
 export function TicketPicker({
+  organizationId,
   onPick,
   dialog,
 }: {
+  organizationId: string;
   /** Uses the Ticket and resolves to whether it could. */
   onPick: (id: string) => Promise<boolean>;
   dialog: DialogControl;
@@ -25,11 +27,14 @@ export function TicketPicker({
   const [search, setSearch] = useState("");
 
   const query = useQuery({
-    queryKey: ["statementPlayground", "tickets", search.trim()],
+    queryKey: ["statementPlayground", "tickets", organizationId, search.trim()],
     gcTime: 0,
     queryFn: async ({ signal }) =>
       unwrapSdkResult(
-        await sdk.tickets.list({ page: 1, pageSize: 10, ...(search.trim() && { search: search.trim() }) }, { signal }),
+        await sdk.tickets.list(
+          { page: 1, pageSize: 10, organizationId, ...(search.trim() && { search: search.trim() }) },
+          { signal },
+        ),
       ).data,
   });
 

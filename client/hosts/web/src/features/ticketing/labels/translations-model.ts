@@ -4,6 +4,9 @@ import type { LocalizedLabels } from "@taskmigo/protocol";
 
 export const maximumLabelLength = 200;
 
+/** The server reads no longer entry. */
+const maximumEnteredUnits = 4000;
+
 /** One translatable text: the field label, or the label of the ENUM option with the given key. */
 export interface TranslationTarget {
   id: string;
@@ -12,7 +15,13 @@ export interface TranslationTarget {
 }
 
 export function validLabel(text: string) {
-  return text.trim().length > 0 && countCharacters(text) <= maximumLabelLength;
+  // The limit applies to the text the server stores, which composes it and leaves single spaces.
+  const stored = text
+    .normalize("NFC")
+    .replaceAll(/\p{White_Space}+/gu, " ")
+    .replaceAll(/^ | $/g, "");
+
+  return stored.length > 0 && text.length <= maximumEnteredUnits && countCharacters(stored) <= maximumLabelLength;
 }
 
 function translated(labels: LocalizedLabels, language: string) {

@@ -23,6 +23,7 @@ import {
 import { discussionKeys, useSendText } from "./discussion-queries";
 import { useProblemText } from "./use-problem-text";
 import { useConfirmDiscard } from "./use-confirm-discard";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 /** The user closed the editor, so the button takes focus, also from the closing question. */
 function focusButton(button: HTMLElement | null) {
@@ -56,6 +57,7 @@ export function AddComment({
   onAdded: () => void;
 }) {
   const t = useTranslations("tickets.discussions.comment");
+  const readOnly = useReadOnlyWork();
   const sdk = useSDK();
   const recoverSession = useSessionRecovery();
   const errorText = useErrorText();
@@ -86,6 +88,10 @@ export function AddComment({
   });
 
   if (draft === undefined) {
+    if (readOnly) {
+      return;
+    }
+
     const focus = closed === "cancelled" ? focusButton : focusIdleButton;
 
     return (
@@ -135,6 +141,7 @@ function CommentForm({
   onCancel: () => void;
 }) {
   const t = useTranslations("tickets.discussions.comment");
+  const readOnly = useReadOnlyWork();
   const discard = useTranslations("tickets.discussions.discard");
   const problemText = useProblemText();
   const confirmDiscard = useConfirmDiscard();
@@ -179,7 +186,7 @@ function CommentForm({
         <Button type="button" variant="outline" disabled={saving} onClick={() => void cancel()}>
           {t("cancel")}
         </Button>
-        <Button type="submit" disabled={saving}>
+        <Button type="submit" disabled={saving || readOnly}>
           {saving ? t("saving") : t("submit")}
         </Button>
       </div>

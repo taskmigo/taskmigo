@@ -186,9 +186,27 @@ export const grantsDetailEnvelope = resourceEnvelope(
   z.object({ userId: z.string(), groups: accessSet, roles: accessSet }),
 );
 
+/** A person with the Groups and Roles assigned to them directly in one Organization or Project. */
+const grantHolder = z.object({
+  userId: z.string(),
+  username: z.string(),
+  displayName: z.string(),
+  groups: z.array(accessReference),
+  roles: z.array(accessReference),
+});
+
+export type GrantHolder = z.infer<typeof grantHolder>;
+
+export const grantHolderListEnvelope = resourceEnvelope(z.array(grantHolder));
+
 const grantsSelection = z.strictObject({ userId: resourceId, accessScope });
 
 export const grantsContract = defineService({
+  /** Everybody who has something there directly, or only the given person. */
+  list: {
+    input: offsetPage.extend({ search: z.string().optional(), userId: resourceId.optional(), accessScope }),
+    output: httpResult(grantHolderListEnvelope),
+  },
   get: { input: grantsSelection, output: httpResult(grantsDetailEnvelope) },
   /** Omitted lists stay as they are; a present one replaces the direct assignments there. */
   update: {

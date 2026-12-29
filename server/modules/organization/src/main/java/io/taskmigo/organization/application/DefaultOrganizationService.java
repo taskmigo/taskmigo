@@ -4,6 +4,7 @@ import io.taskmigo.organization.application.api.OrganizationService;
 import io.taskmigo.organization.domain.Organization;
 import io.taskmigo.organization.domain.OrganizationKey;
 import io.taskmigo.organization.model.OrganizationInfo;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,12 +29,19 @@ public class DefaultOrganizationService implements OrganizationService {
         return this.organizations.findByKey(OrganizationKey.of(key)).map(DefaultOrganizationService::info);
     }
 
-    private static OrganizationInfo info(Organization organization) {
+    @Override
+    public List<OrganizationInfo> list() {
+        return this.organizations.findAll().stream().map(DefaultOrganizationService::info).toList();
+    }
+
+    static OrganizationInfo info(Organization organization) {
         return new OrganizationInfo(
             organization.id(),
             organization.key().value(),
             organization.name(),
-            organization.createdAt()
+            organization.parentId(),
+            organization.createdAt(),
+            organization.archivedAt()
         );
     }
 }

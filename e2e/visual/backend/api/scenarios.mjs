@@ -27,6 +27,7 @@ import {
   tickets,
   types,
 } from "./fixtures.ts";
+import { grantHolders, grantsOf, organizationAccess, organizationHistory, organizations } from "./organizations.ts";
 import { playgroundOperations, runPlayground } from "./statement-playground.ts";
 import { createDiscussionHandlers } from "./ticket-discussions.ts";
 import {
@@ -543,7 +544,46 @@ export function createWorkspaceHandlers() {
   };
   const settingsFor = (request) => settingsWith(scopedTimeZones.get(scopeOf(request)) ?? initialTimeZone(request));
 
+  // Elsewhere the account only works in the default Organization, and neither manages Organizations nor access there.
+  const managesOrganizations = (request) => scopeOf(request)?.startsWith("organizations:") === true;
+  const inOrganizations = (request, answer) =>
+    managesOrganizations(request) ? json(answer()) : json({ error: "Forbidden" }, { status: 403 });
+  const inOrganization = (answer) => (information) =>
+    new URL(information.request.url).searchParams.has("organizationId")
+      ? inOrganizations(information.request, () => answer(information))
+      : undefined;
+
   return [
+    http.get("/api/v0/me/organizations", ({ request }) =>
+      json(success(managesOrganizations(request) ? organizations : organizations.slice(0, 1))),
+    ),
+    http.get("/api/v0/organizations", ({ request }) => inOrganizations(request, () => success(organizations))),
+    http.get("/api/v0/organizations/:id/history", ({ request }) =>
+      inOrganizations(request, () => pageOf(organizationHistory, new URL(request.url).searchParams)),
+    ),
+    // A handler without an answer leaves the request to the next one, which answers for the Instance.
+    http.get(
+      "/api/v0/grants/users",
+      inOrganization(({ request }) => {
+        const query = new URL(request.url).searchParams;
+        const id = query.get("filterBy")?.match(/object\.id == "([^"]+)"/)?.[1];
+
+        return pageOf(
+          grantHolders.filter(({ userId }) => !id || userId === id),
+          query,
+        );
+      }),
+    ),
+    http.get(
+      "/api/v0/grants/users/:id",
+      inOrganization(({ params }) => success(grantsOf(params.id))),
+    ),
+    ...["groups", "roles", "statements"].map((kind) =>
+      http.get(
+        "/api/v0/" + kind,
+        inOrganization(({ request }) => pageOf(organizationAccess[kind], new URL(request.url).searchParams)),
+      ),
+    ),
     ...createDiscussionHandlers({ people, signedInUserId, pageOf, success, scopeOf }),
     http.get("/api/v0/me/settings", ({ request }) =>
       scopeOf(request)?.startsWith("ticket-date-time-locked:")

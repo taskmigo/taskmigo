@@ -2,6 +2,7 @@ package io.taskmigo.identity.membership.application.api;
 
 import io.taskmigo.authorization.core.AccessScope;
 import java.util.Collection;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -14,4 +15,7 @@ public interface MembershipService {
 
     /// Returns the Groups of one access scope to which the User belongs directly.
     Set<UUID> groupsForUser(AccessScope accessScope, UUID userId);
+
+    /// Returns the direct Groups of one access scope for every User who belongs to any of them.
+    Map<UUID, Set<UUID>> groupsByUser(AccessScope accessScope);
 }

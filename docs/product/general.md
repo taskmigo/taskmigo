@@ -23,7 +23,7 @@ Every user who enters or reads text in Taskmigo. These requirements add no permi
 
 ### GENERAL-FR-0001 — Support Unicode text
 
-Taskmigo supports Unicode 17.0 for all text that users enter. A character is what a person perceives as one character, as defined by the Unicode 17.0 extended grapheme cluster rules, so an emoji, an accented letter, a flag or a joined emoji sequence is one character. Every minimum or maximum text length and every character count shown to users measures text this way.
+Taskmigo supports Unicode 17.0 for all text that users enter. A character is what a person perceives as one character, as defined by the Unicode 17.0 extended grapheme cluster rules, so an emoji, an accented letter, a flag or a joined emoji sequence is one character. Every minimum or maximum text length and every character count shown to users measures text this way. Names that people read follow [GENERAL-FR-0006](#general-fr-0006--normalize-and-check-names-that-people-read).
 
 ### GENERAL-FR-0002 — Display in the user's language
 
@@ -53,6 +53,40 @@ Every date and time is entered in the time zone of the account, by the same rule
 - **Open forms:** A form keeps the time zone that applied when its first date and time input appeared, until it is saved or closed. Changing the time zone of the account meanwhile changes neither the form nor its label.
 - **Unchanged values:** A value that is not changed, or is entered again as the same moment, keeps its exact stored moment.
 - **Failure:** While the time zone loads, or when it cannot be read, a date and time shows its stored value but cannot be changed. The other values can still be changed and saved. When the account's time zone is no longer supported, times are entered in UTC.
+
+### GENERAL-FR-0006 — Normalize and check names that people read
+
+Organization names, Ticket Field labels and ENUM option labels follow one Unicode 17.0 policy. It is Taskmigo's own profile: it borrows rules from Unicode normalization, RFC 5892 and Unicode Technical Standard #39, and claims conformance to neither RFC 8266 nor UTS #39. It does not apply to keys or other identifiers, which keep their own stricter rules.
+
+A name is normalized when it is entered, and only the normalized name is stored and shown:
+
+- spaces, tabs and line breaks around it are removed;
+- every space of any kind, also a single no-break or narrow no-break space, becomes an ordinary one, and several in a row become one;
+- it gets Unicode normalization form C. Letter case, full-width and other compatibility characters and digits of every writing system stay as entered. Form C does replace the few characters that Unicode treats as the very same as another one, such as the compatibility ideograph U+FA19 with `神`.
+
+Every writing system, mixed scripts, mixed digit systems, punctuation, symbols and emoji are accepted, and names that look alike are not refused for that. A normalized name is refused when:
+
+- it has a line break inside, or another control character;
+- it shows nothing: it has no letter, number, punctuation mark or symbol that takes visible place (a number sign drawn around digits, such as the Arabic end of ayah, is none of these), whatever invisible characters, fillers, combining marks or selectors it holds;
+- it holds, anywhere, a blank Braille pattern (U+2800), a Hangul or other filler letter, a private-use or unassigned code point, an unpaired surrogate, or an invisible character outside the places below;
+- a combining mark has no character before it (a space does not count), the same nonspacing or enclosing mark comes twice in a row, or more than four such marks come in a row, counted on the decomposed name (normalization form D);
+- the entry is longer than 4,000 UTF-16 code units.
+
+Invisible characters are accepted only where they change what is written:
+
+| Character                               | Accepted                                                                                                                                                                      |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zero-width joiner (U+200D)              | After or directly before a virama, before a Khmer consonant shifter, between two emoji, or beside a letter that joins on that side, as in Arabic                              |
+| Zero-width non-joiner (U+200C)          | After or directly before a virama, before a Khmer consonant shifter, or between letters that join                                                                             |
+| Variation selector                      | Where it makes a sequence that Unicode defines, as a standardized or emoji variation sequence; an ideographic selector after a Han ideograph; U+180F after a Mongolian letter |
+| Tag characters                          | In the emoji flags of England, Scotland and Wales                                                                                                                             |
+| Combining grapheme joiner (U+034F)      | Between a character and a combining mark                                                                                                                                      |
+| Mongolian vowel separator (U+180E)      | Between Mongolian letters                                                                                                                                                     |
+| Format controls of Egyptian hieroglyphs | After a hieroglyph or another such control                                                                                                                                    |
+
+The blanks of Egyptian hieroglyphs (U+13441, U+13442) and the Khitan filler (U+16FE4) are part of how their scripts write, so they stay beside visible characters; alone they show nothing.
+
+So a zero-width space, a soft hyphen, a word joiner, a direction mark and a byte order mark are refused inside a name, also where a language would use one of them.
 
 ## Acceptance Criteria
 

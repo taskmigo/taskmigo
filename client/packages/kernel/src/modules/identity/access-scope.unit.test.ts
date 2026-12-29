@@ -94,6 +94,28 @@ describe("Access scope selection", { meta: { requirement: ["AUTHORIZATION-FR-001
     expect(bodies).toEqual([...sent, ...sent]);
   });
 
+  it("lists who has something in the Project, by name or for one person", async () => {
+    const { sdk, requests } = open([{ userId: id, username: "ada", displayName: "Ada", groups: [], roles: [] }]);
+
+    await expect(sdk.grants.list({ ...page, search: ' a" ', accessScope })).resolves.toMatchObject({
+      ok: true,
+      value: { data: [{ userId: id }] },
+    });
+
+    await sdk.grants.list({ ...page, userId: id, accessScope });
+
+    const filters = requests.map((request) => new URL(request.replace("GET ", "https://t")).searchParams);
+
+    expect(filters.map((query) => query.get("filterBy"))).toEqual([
+      String.raw`contains(object.username, "a\"") || contains(object.firstName, "a\"") || contains(object.lastName, "a\"")`,
+      `object.id == "${id}"`,
+    ]);
+
+    for (const query of filters) {
+      expect(query.toString()).toContain(inProject);
+    }
+  });
+
   it("reads and replaces what a person has in the Project", async () => {
     const { sdk, requests, bodies } = open(grants);
 

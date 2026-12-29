@@ -13,6 +13,10 @@ public final class OrganizationRuleViolation extends RuntimeException {
         INVALID_KEY,
         INVALID_NAME,
         INVALID_LIFECYCLE,
+        /// The requested parent does not exist.
+        UNKNOWN_PARENT,
+        /// The place or state that others have now does not allow the change.
+        CONFLICTING_STATE,
     }
 
     private final Reason reason;
@@ -41,7 +45,50 @@ public final class OrganizationRuleViolation extends RuntimeException {
         return new OrganizationRuleViolation(Reason.INVALID_NAME, field + " is required");
     }
 
+    static OrganizationRuleViolation disallowedName(String field) {
+        return new OrganizationRuleViolation(Reason.INVALID_NAME, field + " holds characters that a name cannot use");
+    }
+
     static OrganizationRuleViolation invalidLifecycle() {
         return new OrganizationRuleViolation(Reason.INVALID_LIFECYCLE, "Project archive time precedes its creation");
+    }
+
+    static OrganizationRuleViolation tooLongName(String field, int maximum) {
+        return new OrganizationRuleViolation(
+            Reason.INVALID_NAME,
+            field + " must have at most " + maximum + " characters"
+        );
+    }
+
+    static OrganizationRuleViolation unknownParent() {
+        return new OrganizationRuleViolation(Reason.UNKNOWN_PARENT, "Unknown parent Organization");
+    }
+
+    static OrganizationRuleViolation archivedParent() {
+        return conflict("The parent Organization is archived");
+    }
+
+    static OrganizationRuleViolation cycle() {
+        return conflict("An Organization cannot be below itself");
+    }
+
+    static OrganizationRuleViolation tooDeep(int levels) {
+        return conflict("Organizations can have at most " + levels + " levels");
+    }
+
+    static OrganizationRuleViolation activeChild() {
+        return conflict("The Organization has an active child Organization");
+    }
+
+    static OrganizationRuleViolation defaultOrganization() {
+        return conflict("The default Organization cannot be archived");
+    }
+
+    static OrganizationRuleViolation archived() {
+        return conflict("The Organization is archived");
+    }
+
+    private static OrganizationRuleViolation conflict(String detail) {
+        return new OrganizationRuleViolation(Reason.CONFLICTING_STATE, detail);
     }
 }

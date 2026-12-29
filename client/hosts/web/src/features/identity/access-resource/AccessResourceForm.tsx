@@ -16,7 +16,7 @@ import { AccessList, type InheritedEntry } from "../AccessList.tsx";
 import { AssignmentPicker, type AssignmentKind } from "../AssignmentPicker.tsx";
 import { PersonSection } from "../PersonSection.tsx";
 import { updateBody, valuesComplete, type AccessResourceValues } from "./access-resource-form.ts";
-import { accessKinds, accessResources, type AccessResourceKind } from "./access-resource.ts";
+import { accessAssignments, accessKinds, type AccessResourceKind } from "./access-resource.ts";
 import { AccessResourceIcon } from "./AccessResourceParts.tsx";
 import { useAssignmentLabels } from "./use-assignment-labels.ts";
 
@@ -39,6 +39,7 @@ export function AccessResourceForm({
   cancelHref,
   pending,
   failure,
+  blocked,
   onChange,
   onSubmit,
 }: {
@@ -52,6 +53,8 @@ export function AccessResourceForm({
   cancelHref: string;
   pending: boolean;
   failure?: { title: string; description?: string | undefined } | undefined;
+  /** Says why nothing can be saved, while what was entered stays on the page. */
+  blocked?: string | undefined;
   onChange?: () => void;
   onSubmit: (values: AccessResourceValues) => void;
 }) {
@@ -106,13 +109,22 @@ export function AccessResourceForm({
             </Link>
             <form.Subscribe selector={(state) => state.canSubmit}>
               {(canSubmit) => (
-                <Button type="submit" className="flex-1 sm:flex-none" disabled={!canSubmit || pending}>
+                <Button
+                  type="submit"
+                  className="flex-1 sm:flex-none"
+                  disabled={!canSubmit || pending || blocked !== undefined}
+                >
                   {submitLabel}
                 </Button>
               )}
             </form.Subscribe>
           </div>
         </header>
+        {blocked !== undefined && (
+          <Alert>
+            <AlertTitle>{blocked}</AlertTitle>
+          </Alert>
+        )}
         {failure && (
           <Alert variant="destructive">
             <AlertTitle>{failure.title}</AlertTitle>
@@ -180,7 +192,7 @@ export function AccessResourceForm({
             searchLabel={t(`${kind}.search`)}
             retained={retained}
             disabled={pending}
-            sides={accessResources[kind].assignments.map((assignment) => ({
+            sides={accessAssignments[kind].map((assignment) => ({
               kind: accessKinds[assignment],
               label: labels(assignment).name,
               assigned: values[assignment],

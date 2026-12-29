@@ -4,12 +4,14 @@ import { httpResult, resourceEnvelope } from "#/contracts/resource.ts";
 
 export const workspaceDestination = z.enum([
   "tickets",
+  "organizations",
   "users",
   "groups",
   "ticketTypes",
   "ticketFields",
   "roles",
   "statements",
+  "grants",
   "configuration",
   "aclLogs",
   "audit",
@@ -22,7 +24,8 @@ export const workspaceProbeEnvelope = resourceEnvelope(z.unknown()).transform(()
 
 export const workspaceContract = defineService({
   canRead: {
-    input: z.strictObject({ destination: workspaceDestination }),
+    /** Without an Organization, the destination is that of the Instance, and work is that of the default Organization. */
+    input: z.strictObject({ destination: workspaceDestination, organizationId: z.uuid().optional() }),
     output: httpResult(z.literal(true)),
   },
 });

@@ -4,12 +4,12 @@ import io.taskmigo.audit.application.privacy.AuditPrivacyService;
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.value.application.EavInstanceService;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
 import io.taskmigo.ticket.application.TicketAttributeSource;
 import io.taskmigo.ticket.application.TicketQueryFieldCatalog;
 import io.taskmigo.ticket.application.TicketQueryRepository;
 import io.taskmigo.ticket.application.TicketRepository;
 import io.taskmigo.ticket.application.TicketServiceImpl;
-import io.taskmigo.ticket.application.api.TicketQueryFieldSnapshotScope;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.discussion.application.CommentAttributeSource;
 import io.taskmigo.ticket.discussion.application.CommentPurgeServiceImpl;
@@ -25,7 +25,6 @@ import io.taskmigo.ticket.type.application.TicketTypeRepository;
 import io.taskmigo.ticket.type.application.TicketTypeServiceImpl;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import java.time.Clock;
-import java.util.function.Supplier;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -34,25 +33,27 @@ import org.springframework.context.annotation.Configuration;
 class TicketConfiguration {
 
     @Bean
-    TicketQueryFieldCatalog ticketQueryFieldCatalog(
-        TicketFieldRegistry fields,
-        ObjectProvider<TicketQueryFieldSnapshotScope> scope
-    ) {
-        return new TicketQueryFieldCatalog(fields, scope.getIfAvailable(() -> Supplier::get));
+    TicketQueryFieldCatalog ticketQueryFieldCatalog(TicketFieldRegistry fields) {
+        return new TicketQueryFieldCatalog(fields);
     }
 
     @Bean
-    TicketFieldService ticketFieldService(TicketFieldRegistry fields, EavSchemaService schemas) {
-        return new TicketFieldServiceImpl(fields, schemas);
+    TicketFieldService ticketFieldService(
+        TicketFieldRegistry fields,
+        EavSchemaService schemas,
+        WorkOwnershipService ownership
+    ) {
+        return new TicketFieldServiceImpl(fields, schemas, ownership);
     }
 
     @Bean
     TicketTypeService ticketTypeService(
         TicketTypeRepository repository,
         EavSchemaService schemas,
-        TicketFieldRegistry fields
+        TicketFieldRegistry fields,
+        WorkOwnershipService ownership
     ) {
-        return new TicketTypeServiceImpl(repository, schemas, fields, Clock.systemUTC());
+        return new TicketTypeServiceImpl(repository, schemas, fields, ownership, Clock.systemUTC());
     }
 
     @Bean
@@ -62,18 +63,29 @@ class TicketConfiguration {
         EavInstanceService instances,
         TicketRepository tickets,
         TicketQueryRepository queries,
-        AuditRecorder audits
+        AuditRecorder audits,
+        WorkOwnershipService ownership
     ) {
-        return new TicketServiceImpl(ticketTypes, schemas, instances, tickets, queries, audits, Clock.systemUTC());
+        return new TicketServiceImpl(
+            ticketTypes,
+            schemas,
+            instances,
+            tickets,
+            queries,
+            audits,
+            ownership,
+            Clock.systemUTC()
+        );
     }
 
     @Bean
     TicketDiscussionService ticketDiscussionService(
         TicketQueryRepository tickets,
         TicketDiscussionRepository discussions,
-        AuditRecorder audits
+        AuditRecorder audits,
+        WorkOwnershipService ownership
     ) {
-        return new TicketDiscussionServiceImpl(tickets, discussions, audits, Clock.systemUTC());
+        return new TicketDiscussionServiceImpl(tickets, discussions, audits, ownership, Clock.systemUTC());
     }
 
     @Bean
@@ -95,7 +107,11 @@ class TicketConfiguration {
     }
 
     @Bean
-    TicketAttributeSource ticketAttributeSource(TicketRepository tickets, EavInstanceService instances) {
-        return new TicketAttributeSource(tickets, instances);
+    TicketAttributeSource ticketAttributeSource(
+        TicketRepository tickets,
+        EavInstanceService instances,
+        TicketQueryFieldCatalog fields
+    ) {
+        return new TicketAttributeSource(tickets, instances, fields);
     }
 }

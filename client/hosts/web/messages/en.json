@@ -28,7 +28,12 @@
       "accessRules": "Access rules",
       "configuration": "Configuration",
       "auditHistory": "Audit history",
-      "aclLog": "ACL log"
+      "aclLog": "ACL log",
+      "organizations": "Organizations",
+      "organizationPeople": "People with access",
+      "organizationGroups": "Organization groups",
+      "organizationRoles": "Organization roles",
+      "organizationRules": "Organization access rules"
     },
     "breadcrumb": "breadcrumb"
   },
@@ -63,7 +68,13 @@
     "group": "Group",
     "addGroup": "Add group",
     "role": "Role",
-    "addRole": "Add role"
+    "addRole": "Add role",
+    "organizations": "Organizations",
+    "organizationPeople": "People with access",
+    "organizationGroups": "Organization groups",
+    "organizationRoles": "Organization roles",
+    "organizationRules": "Organization access rules",
+    "addRule": "Add access rule"
   },
   "account": {
     "title": "Account",
@@ -145,7 +156,8 @@
     "groups": {
       "ticketManagement": "Ticket management",
       "peopleAccess": "People & access",
-      "system": "System"
+      "system": "System",
+      "organizationAccess": "Organization access"
     },
     "descriptions": {
       "ticketTypes": "Define the kinds of tickets your team tracks. Manage templates within each type.",
@@ -154,8 +166,14 @@
       "accessRules": "Manage authorization statements and permissions.",
       "configuration": "Manage application settings.",
       "auditHistory": "Inspect user change history.",
-      "aclLog": "See why requests were allowed or refused."
-    }
+      "aclLog": "See why requests were allowed or refused.",
+      "organizations": "Arrange the companies and teams that own work.",
+      "organizationPeople": "Choose who works in the organization and what they may do.",
+      "organizationGroups": "Give several people the same roles in the organization.",
+      "organizationRoles": "Combine access rules of the organization into roles.",
+      "organizationRules": "Define what roles of the organization allow or refuse."
+    },
+    "accessIn": "Access in {name}"
   },
   "home": {
     "signIn": "Sign in",
@@ -312,7 +330,15 @@
       "count": "{count} selected",
       "cancel": "Cancel",
       "done": "Done",
-      "loop": "Contains this one"
+      "loop": "Contains this one",
+      "people": {
+        "title": "Choose people",
+        "description": "Choose one or more people.",
+        "selected": "Selected people",
+        "search": "Search people",
+        "none": "No people found."
+      },
+      "searchPeople": "Search by name or username"
     },
     "detail": {
       "workspace": "Person details",
@@ -422,7 +448,9 @@
         "cancel": "Cancel",
         "deleting": "Deleting…",
         "delete": "Delete"
-      }
+      },
+      "organizationTitle": "Organization groups",
+      "organizationSubtitle": "Groups that give access in this organization only."
     },
     "roles": {
       "title": "Roles",
@@ -465,8 +493,11 @@
         "cancel": "Cancel",
         "deleting": "Deleting…",
         "delete": "Delete"
-      }
-    }
+      },
+      "organizationTitle": "Organization roles",
+      "organizationSubtitle": "Roles that give access in this organization only."
+    },
+    "readOnlyNote": "The organization is archived, so its access rules cannot be changed."
   },
   "accessRules": {
     "rule": "Rule",
@@ -484,7 +515,10 @@
     },
     "title": "Access rules",
     "subtitle": "Authorization statements defined for this workspace.",
-    "playground": "Statement playground"
+    "playground": "Statement playground",
+    "organizationTitle": "Organization access rules",
+    "organizationSubtitle": "Statements that count in this organization only.",
+    "add": "Add access rule"
   },
   "statementPlayground": {
     "title": "Statement playground",
@@ -663,13 +697,6 @@
       "unassigned": "No Role is chosen, so it applies to nobody until it is assigned.",
       "code": "Code",
       "description": "Description",
-      "appliesTo": {
-        "label": "Applies to",
-        "instance": "This Instance",
-        "every_organization": "Every Organization",
-        "every_project": "Every Project",
-        "everywhere": "Everywhere"
-      },
       "cancel": "Cancel",
       "submit": "Create",
       "creating": "Creating…",
@@ -680,7 +707,17 @@
         "roleBuiltIn": "A chosen Role is built in and cannot be changed. Nothing was created.",
         "unconfirmed": "The result is unknown. Check Access rules before you try again."
       }
-    }
+    },
+    "appliesTo": {
+      "label": "Applies to",
+      "instance": "This Instance",
+      "organization": "Only {name}",
+      "defaultOrganization": "Only the default Organization",
+      "every_organization": "Every Organization",
+      "every_project": "Every Project",
+      "everywhere": "Everywhere"
+    },
+    "testedIn": "Requests are tested in {name}."
   },
   "aclLog": {
     "title": "ACL log",
@@ -739,6 +776,120 @@
       "loadFailed": "Unable to load the setting",
       "loading": "Loading…",
       "retry": "Try again"
+    }
+  },
+  "organizations": {
+    "title": "Organizations",
+    "description": "Companies and teams that own their own tickets, ticket types and ticket fields.",
+    "unknown": "Unknown organization",
+    "below": "in {name}",
+    "readOnly": "This organization is archived. Its work is read-only.",
+    "loading": "Loading organizations…",
+    "failed": "Unable to load organizations",
+    "columns": {
+      "name": "Name",
+      "key": "Key",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived"
+    },
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "close": "Close",
+    "switcher": {
+      "label": "Organization: {name}",
+      "title": "Switch organization",
+      "search": "Search by name or key",
+      "empty": "No matching organizations",
+      "manage": "Manage organizations"
+    },
+    "actions": {
+      "menu": "Actions for {name}",
+      "open": "Open tickets",
+      "rename": "Rename",
+      "move": "Move",
+      "history": "View history",
+      "archive": "Archive",
+      "restore": "Restore"
+    },
+    "form": {
+      "name": "Name",
+      "key": "Key",
+      "keyHelp": "Lowercase letters, digits and single hyphens. The key cannot be changed after creation.",
+      "parent": "Parent organization",
+      "noParent": "No parent",
+      "searchParent": "Search organizations",
+      "administrators": "Administrators",
+      "administratorsHelp": "They manage the work and the access of the organization. You have no access to its work unless you are one of them.",
+      "chooseAdministrators": "Choose administrators",
+      "pickAdministrators": "Choose active people who administer the organization.",
+      "removeAdministrator": "Remove {name}",
+      "you": "You"
+    },
+    "create": {
+      "title": "New organization",
+      "description": "It starts without ticket fields, ticket types and tickets.",
+      "submit": "Create organization",
+      "pending": "Creating…",
+      "failed": "The organization was not created"
+    },
+    "rename": {
+      "title": "Rename {name}",
+      "description": "The key and everything that belongs to the organization stay the same.",
+      "submit": "Save name",
+      "pending": "Saving…",
+      "failed": "The organization was not renamed"
+    },
+    "move": {
+      "title": "Move {name}",
+      "description": "Everything below the organization moves with it. Its work stays the same.",
+      "submit": "Move organization",
+      "pending": "Moving…",
+      "failed": "The organization was not moved"
+    },
+    "archive": {
+      "title": "Archive {name}?",
+      "description": "Its tickets, ticket types and ticket fields become read-only. You can restore it later.",
+      "submit": "Archive organization",
+      "pending": "Archiving…",
+      "failed": "The organization was not archived"
+    },
+    "restore": {
+      "title": "Restore {name}?",
+      "description": "Its work can be changed again.",
+      "submit": "Restore organization",
+      "pending": "Restoring…",
+      "failed": "The organization was not restored"
+    },
+    "failure": {
+      "keyTaken": "Another organization already has this key.",
+      "place": "The chosen parent can no longer be used. It may be archived, below this organization or too deep.",
+      "archived": "The organization is archived.",
+      "activeChild": "Archive or move the active organizations below it first.",
+      "archivedParent": "Restore or change its parent first.",
+      "forbidden": "You do not have permission to make this change.",
+      "rejected": "The server rejected the submitted values. Review them and try again.",
+      "missing": "This organization no longer exists or is unavailable.",
+      "unconfirmed": "The change could not be confirmed. Review the list before trying again."
+    },
+    "history": {
+      "title": "History of {name}",
+      "description": "Changes to the name, the parent and the status, newest first.",
+      "loading": "Loading history…",
+      "failed": "Unable to load history",
+      "empty": "No changes were recorded.",
+      "pagination": "History pages",
+      "fields": {
+        "key": "Key",
+        "name": "Name",
+        "parentId": "Parent",
+        "status": "Status"
+      },
+      "none": "None",
+      "changedTo": "changed to"
     }
   },
   "tickets": {
@@ -1509,5 +1660,56 @@
     "back": "Back to translations",
     "cancel": "Cancel",
     "done": "Done"
+  },
+  "organizationAccess": {
+    "title": "People with access",
+    "subtitle": "Everyone with groups or roles assigned to them in this organization.",
+    "subject": "people",
+    "search": "Search people",
+    "empty": "Nobody has access in this organization yet.",
+    "emptySearch": "No matching people.",
+    "emptyPage": "This page has no people.",
+    "add": "Add person",
+    "pick": "Choose who gets access. You assign groups and roles next.",
+    "person": "Person",
+    "groups": "Groups",
+    "roles": "Roles",
+    "unnamed": "Unknown person",
+    "editTitle": "Access of {name}",
+    "note": "These groups and roles count in this organization only. Inherited entries refresh after you save.",
+    "own": "You cannot change your own access.",
+    "none": "Without any group or role, a person loses all access they have in this organization.",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "loading": "Loading access…",
+    "loadFailed": "Unable to load this access",
+    "retry": "Try again",
+    "unavailableTitle": "This access is not available",
+    "unavailableDescription": "The person does not exist or you do not have access to this information.",
+    "pickGroups": "Choose groups of this organization.",
+    "pickRoles": "Choose roles of this organization.",
+    "addGroups": "Add groups",
+    "addRoles": "Add roles",
+    "saveInvalid": "A selected group or role no longer exists. Nothing was saved.",
+    "saveRefused": "You are not allowed to give or take this access. Nothing was saved.",
+    "saveUnavailable": "The access of this person cannot be changed. Nothing was saved.",
+    "saveFailed": "Unable to save the changes. Nothing was saved."
+  },
+  "ruleForm": {
+    "title": "Add access rule",
+    "subtitle": "The rule counts in this organization only, for everyone who gets it through a role.",
+    "details": "Details",
+    "code": "Code",
+    "description": "Description",
+    "codeNote": "At least 6 letters, digits, \"_\" or \"-\". It identifies the rule.",
+    "rule": "Rule",
+    "submit": "Add access rule",
+    "adding": "Adding…",
+    "cancel": "Cancel",
+    "failed": "The access rule was not added",
+    "rejected": "Check the code, the API path and the condition.",
+    "forbidden": "You are not allowed to add access rules here.",
+    "codeTaken": "Another access rule already has this code.",
+    "unconfirmed": "The result is unknown. Check the list before you try again."
   }
 }

@@ -1,4 +1,4 @@
-import type { TicketHistoryChange } from "@taskmigo/protocol";
+import type { HistoryChange } from "@taskmigo/protocol";
 
 /** How a recorded value is shown; an absent value is never confused with empty text, zero or false. */
 export type HistoryValue = { kind: "absent" } | { kind: "empty" } | { kind: "text"; text: string };
@@ -21,7 +21,7 @@ export function describeValue(value: unknown): HistoryValue {
 const longTextLength = 80;
 
 /** Multiline or lengthy text is compared as a unified diff; everything else as before → after. */
-export function isLongText(change: Pick<TicketHistoryChange, "before" | "after">) {
+export function isLongText(change: Pick<HistoryChange, "before" | "after">) {
   return [change.before, change.after].some(
     (value) => typeof value === "string" && (value.includes("\n") || value.length > longTextLength),
   );

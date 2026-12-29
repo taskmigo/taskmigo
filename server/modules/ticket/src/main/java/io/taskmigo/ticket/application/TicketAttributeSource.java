@@ -2,6 +2,7 @@ package io.taskmigo.ticket.application;
 
 import io.taskmigo.authorization.object.ObjectAttributeSource;
 import io.taskmigo.eav.value.application.EavInstanceService;
+import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.ticket.discussion.application.CommentAttributeSource;
 import io.taskmigo.ticket.domain.Ticket;
@@ -18,10 +19,16 @@ public class TicketAttributeSource implements ObjectAttributeSource {
 
     private final TicketRepository tickets;
     private final EavInstanceService instances;
+    private final TicketQueryFieldCatalog fields;
 
-    public TicketAttributeSource(TicketRepository tickets, EavInstanceService instances) {
+    public TicketAttributeSource(
+        TicketRepository tickets,
+        EavInstanceService instances,
+        TicketQueryFieldCatalog fields
+    ) {
         this.tickets = Objects.requireNonNull(tickets);
         this.instances = Objects.requireNonNull(instances);
+        this.fields = Objects.requireNonNull(fields);
     }
 
     @Override
@@ -35,8 +42,11 @@ public class TicketAttributeSource implements ObjectAttributeSource {
 
     @Transactional(readOnly = true, propagation = Propagation.REQUIRES_NEW)
     @Override
-    public Optional<Map<String, Object>> read(UUID id) {
-        return this.tickets.findById(id).map(this::attributes);
+    public Optional<Map<String, Object>> read(UUID id, QueryFieldContext context) {
+        return this.fields
+            .organizationId(context)
+            .flatMap(organizationId -> this.tickets.findById(organizationId, id))
+            .map(this::attributes);
     }
 
     private Map<String, Object> attributes(Ticket ticket) {

@@ -11,7 +11,7 @@ const recoveringClients = new WeakSet<QueryClient>();
 export function recoverExpiredSession(
   error: unknown,
   client: QueryClient,
-  pathname: string,
+  returnTo: string,
   navigate: (url: string) => void,
   close?: () => void,
 ) {
@@ -24,7 +24,7 @@ export function recoverExpiredSession(
   recoveringClients.add(client);
   close?.();
   client.clear();
-  navigate(signInPath(pathname));
+  navigate(signInPath(returnTo));
 
   return true;
 }
@@ -38,7 +38,7 @@ export function useSessionRecovery() {
       recoverExpiredSession(
         error,
         client,
-        globalThis.location.pathname,
+        globalThis.location.pathname + globalThis.location.search,
         (url) => globalThis.location.replace(url),
         close,
       ),

@@ -55,6 +55,15 @@ public class JpaRoleQueryRepository implements RoleQueryRepository {
     }
 
     @Override
+    public Set<UUID> ownedBy(AccessScope accessScope) {
+        return this.roles
+            .findAll(ofScope(accessScope))
+            .stream()
+            .map(RoleEntity::id)
+            .collect(Collectors.toUnmodifiableSet());
+    }
+
+    @Override
     public Set<UUID> owned(AccessScope accessScope, Collection<UUID> ids) {
         return ids.isEmpty()
             ? Set.of()
@@ -130,7 +139,7 @@ public class JpaRoleQueryRepository implements RoleQueryRepository {
         Specification<RoleEntity> clientFilter = this.queryBinder.bind(query.predicate());
         Specification<RoleEntity> ordering = JpaQuerySortSpecifications.bind(query, this.listSchema);
         var result = this.roles.findAll(
-            ownedBy(accessScope).and(JpaQuerySpecifications.authorized(authorizationSpec, clientFilter)).and(ordering),
+            ofScope(accessScope).and(JpaQuerySpecifications.authorized(authorizationSpec, clientFilter)).and(ordering),
             pageable
         );
         return new OffsetPage<>(
@@ -161,10 +170,10 @@ public class JpaRoleQueryRepository implements RoleQueryRepository {
         ObjectAuthorizationPredicateBinder<RoleInfo, RoleEntity> binder
     ) {
         Specification<RoleEntity> target = (root, query, builder) -> builder.equal(root.get(RoleEntity_.id), id);
-        return this.roles.findOne(target.and(ownedBy(accessScope)).and(binder.bind(authorization)));
+        return this.roles.findOne(target.and(ofScope(accessScope)).and(binder.bind(authorization)));
     }
 
-    private static Specification<RoleEntity> ownedBy(AccessScope accessScope) {
+    private static Specification<RoleEntity> ofScope(AccessScope accessScope) {
         return (root, _, builder) -> builder.equal(root.get(RoleEntity_.accessScopeId), accessScope.id());
     }
 

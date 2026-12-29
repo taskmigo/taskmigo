@@ -8,6 +8,7 @@ import { InvalidSessionError, type AuthorizationClient, type Session, type User 
 type AuthorizationState = { version: string; state: string; nonce: string; codeVerifier: string };
 type SessionState = { version: string; accessToken: string; refreshToken: string; idToken: string };
 type Tokens = client.TokenEndpointResponse & client.TokenEndpointResponseHelpers;
+type UserClaims = { id: string; userId: string | undefined; name: string | undefined; locale: string | undefined };
 
 export interface OpenIdClientConfig {
   issuer: URL;
@@ -106,11 +107,12 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
     }
 
     return this.#createSession(tokens, {
-      user: OpenIdAuthorizationClient.#user(
-        subject,
-        OpenIdAuthorizationClient.#claimString(claims, "name"),
-        OpenIdAuthorizationClient.#claimString(claims, "locale"),
-      ),
+      user: OpenIdAuthorizationClient.#user({
+        id: subject,
+        userId: OpenIdAuthorizationClient.#claimString(claims, "user_id"),
+        name: OpenIdAuthorizationClient.#claimString(claims, "name"),
+        locale: OpenIdAuthorizationClient.#claimString(claims, "locale"),
+      }),
       refreshToken: tokens.refresh_token,
       idToken: tokens.id_token,
     });
@@ -136,11 +138,12 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
     const claims = tokens.claims();
 
     return this.#createSession(tokens, {
-      user: OpenIdAuthorizationClient.#user(
-        OpenIdAuthorizationClient.#claimString(claims, "sub") ?? session.user.id,
-        OpenIdAuthorizationClient.#claimString(claims, "name") ?? session.user.name,
-        OpenIdAuthorizationClient.#claimString(claims, "locale") ?? session.user.locale,
-      ),
+      user: OpenIdAuthorizationClient.#user({
+        id: OpenIdAuthorizationClient.#claimString(claims, "sub") ?? session.user.id,
+        userId: OpenIdAuthorizationClient.#claimString(claims, "user_id") ?? session.user.userId,
+        name: OpenIdAuthorizationClient.#claimString(claims, "name") ?? session.user.name,
+        locale: OpenIdAuthorizationClient.#claimString(claims, "locale") ?? session.user.locale,
+      }),
       refreshToken: tokens.refresh_token ?? previous.refreshToken,
       idToken: tokens.id_token ?? previous.idToken,
     });
@@ -226,7 +229,7 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
     return Date.now() + expiresIn * 1000;
   }
 
-  static #claimString(claims: unknown, name: "sub" | "name" | "locale"): string | undefined {
+  static #claimString(claims: unknown, name: "sub" | "user_id" | "name" | "locale"): string | undefined {
     if (typeof claims !== "object" || claims === null || !Object.hasOwn(claims, name)) {
       return;
     }
@@ -235,9 +238,10 @@ export class OpenIdAuthorizationClient implements AuthorizationClient {
     return typeof value === "string" && value.length > 0 ? value : undefined;
   }
 
-  static #user(id: string, name: string | undefined, locale: string | undefined): User {
+  static #user({ id, userId, name, locale }: UserClaims): User {
     return {
       id,
+      ...(userId === undefined ? {} : { userId }),
       ...(name === undefined ? {} : { name }),
       ...(locale === undefined ? {} : { locale }),
     };

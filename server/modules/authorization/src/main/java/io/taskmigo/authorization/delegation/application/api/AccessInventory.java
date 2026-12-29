@@ -10,6 +10,8 @@ import java.util.UUID;
 /// Whoever changes access locks the access scope first, reads the state, makes the change and reads the state again.
 public interface AccessInventory {
     /// Lets no other transaction change access in the access scope before this one ends.
+    ///
+    /// @throws io.taskmigo.authorization.delegation.AccessDelegationException when nobody may change its access now
     void lock(AccessScope accessScope);
 
     /// Returns what a Role of the access scope gives. A Role that does not exist gives nothing.

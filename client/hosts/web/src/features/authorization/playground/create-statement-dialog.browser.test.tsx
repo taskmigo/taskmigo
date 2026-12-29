@@ -73,7 +73,7 @@ test(
     expect(createStatement).toHaveBeenLastCalledWith({
       code: "ticket_deny",
       description: "Blocks reading.",
-      statement: { ...draft, appliesTo: { kind: "instance" } },
+      statement: draft,
     });
   },
 );

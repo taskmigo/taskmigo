@@ -23,6 +23,7 @@ import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.TargetInfo;
 import io.taskmigo.language.LanguageCompiler;
+import io.taskmigo.query.QueryFieldContext;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -323,7 +324,7 @@ class RequestAuthorizationServiceUnitTest {
             new StatementArtifactFactory(
                 new LanguageCompiler(),
                 ObjectAuthorizationTargetResolver.all(List.of())
-            ).build(statements, "GET", "/api/v0/users"),
+            ).build(statements, "GET", "/api/v0/users", QueryFieldContext.empty()),
             Map.of("request", Map.of("method", "GET"))
         );
 

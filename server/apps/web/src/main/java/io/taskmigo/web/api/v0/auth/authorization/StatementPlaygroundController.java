@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.object.AccessScopeFields;
 import io.taskmigo.authorization.request.AssumedAccess;
 import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
@@ -26,6 +27,7 @@ import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.identity.user.UserStatus;
 import io.taskmigo.identity.user.application.api.UserService;
+import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QueryFieldDescriptor;
 import io.taskmigo.query.QueryOperator;
 import io.taskmigo.web.api.support.SelfServiceRoutes;
@@ -38,6 +40,8 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
 import io.taskmigo.web.security.accessscope.AccessScopeSelection;
+import io.taskmigo.web.security.accessscope.ScopeSupport;
+import io.taskmigo.web.security.accessscope.SelectedAccessScope;
 import io.taskmigo.web.security.objectauthorization.ApiRoute;
 import io.taskmigo.web.security.objectauthorization.ApiRouteCatalog;
 import jakarta.servlet.http.HttpServletRequest;
@@ -89,6 +93,7 @@ class StatementPlaygroundController {
     private final ApiRouteCatalog routes;
     private final QueryRequestContextResolver contexts;
     private final AccessScopeSelection scopes;
+    private final AccessScopeFields fields;
     private final StatementApplicability applicability;
     private final ApiResponseFactory responses;
 
@@ -101,6 +106,7 @@ class StatementPlaygroundController {
         ApiRouteCatalog routes,
         QueryRequestContextResolver contexts,
         AccessScopeSelection scopes,
+        AccessScopeFields fields,
         StatementApplicability applicability,
         ApiResponseFactory responses
     ) {
@@ -112,6 +118,7 @@ class StatementPlaygroundController {
         this.routes = routes;
         this.contexts = contexts;
         this.scopes = scopes;
+        this.fields = fields;
         this.applicability = applicability;
         this.responses = responses;
     }
@@ -119,15 +126,26 @@ class StatementPlaygroundController {
     @GetMapping("/operations")
     @Operation(
         summary = "List the operations and object attributes that Statements can govern",
+        description = "Lists the custom Fields only of a selected Organization, because each one has its own.",
         operationId = "listPlaygroundOperations"
     )
     @ResponseStatus(HttpStatus.OK)
-    ResponseEntity<ApiResponse<Operations, ApiResponse.BasicMeta>> operations() {
+    ResponseEntity<ApiResponse<Operations, ApiResponse.BasicMeta>> operations(
+        @SelectedAccessScope AccessScope accessScope
+    ) {
+        QueryFieldContext fields = this.fields.in(accessScope);
         List<GovernedOperation> operations = this.routes
             .routes()
             .stream()
             .filter(route -> !SelfServiceRoutes.contains(route.path()))
-            .map(route -> new GovernedOperation(route.method(), route.path(), this.attributes(route)))
+            .map(route ->
+                new GovernedOperation(
+                    route.method(),
+                    route.path(),
+                    OrganizationSelection.of(route.scopes()),
+                    this.attributes(route, fields)
+                )
+            )
             .toList();
         return this.responses.ok(
             new Operations(operations),
@@ -229,14 +247,14 @@ class StatementPlaygroundController {
             .toList();
     }
 
-    private List<Attribute> attributes(ApiRoute route) {
+    private List<Attribute> attributes(ApiRoute route, QueryFieldContext fields) {
         if (route.operation() == null) {
             return List.of();
         }
-        ResolvedQueryRequestContext context = this.contexts.resolveOperation(route.operation());
-        return context
+        return this.contexts
+            .resolveOperation(route.operation(), fields)
             .schema()
-            .fields(context.queryContext())
+            .fields(fields)
             .stream()
             .map(Attribute::from)
             .sorted(Comparator.comparing(Attribute::path))
@@ -246,14 +264,14 @@ class StatementPlaygroundController {
     /// Reads what the inputs have in common only once.
     private List<Prepared> prepare(List<Input> inputs) {
         Map<String, Optional<UserInfo>> stored = new HashMap<>();
-        Map<String, ResolvedQueryRequestContext> resolved = new HashMap<>();
+        Map<AccessScope, QueryFieldContext> fields = new HashMap<>();
         return inputs
             .stream()
             .map(input ->
                 this.prepare(
                     input,
                     reference -> stored.computeIfAbsent(reference, this::user),
-                    operation -> resolved.computeIfAbsent(operation, this.contexts::resolveOperation)
+                    accessScope -> fields.computeIfAbsent(accessScope, this.fields::in)
                 )
             )
             .toList();
@@ -262,7 +280,7 @@ class StatementPlaygroundController {
     private Prepared prepare(
         Input input,
         Function<String, Optional<UserInfo>> stored,
-        Function<String, ResolvedQueryRequestContext> resolved
+        Function<AccessScope, QueryFieldContext> fields
     ) {
         ApiRoute route = this.routes.find(input.method(), input.path()).orElse(null);
         // An operation that does not exist is reported after everything about the user, and has no access scope.
@@ -314,7 +332,10 @@ class StatementPlaygroundController {
             if (route.operation() == null) {
                 return Prepared.invalid(InputProblem.of(InputProblem.Code.OBJECT_NOT_SUPPORTED));
             }
-            ResolvedQueryRequestContext context = resolved.apply(route.operation());
+            ResolvedQueryRequestContext context = this.contexts.resolveOperation(
+                route.operation(),
+                fields.apply(accessScope)
+            );
             resource = new StatementPlayground.Resource(context.schema(), context.queryContext(), input.object());
         }
         return new Prepared(
@@ -393,7 +414,33 @@ class StatementPlaygroundController {
     record Operations(List<GovernedOperation> operations) {}
 
     @Schema(name = "PlaygroundOperation")
-    record GovernedOperation(String method, String path, List<Attribute> attributes) {}
+    record GovernedOperation(
+        String method,
+        String path,
+        @Schema(description = "Whether a request can or must name the Organization that decides about it")
+        OrganizationSelection organization,
+        List<Attribute> attributes
+    ) {}
+
+    /// Whether a request can name an Organization.
+    enum OrganizationSelection {
+        /// It is always decided in the Instance.
+        NONE,
+        /// Without an Organization, it is decided in the Instance.
+        OPTIONAL,
+        REQUIRED,
+        /// Without an Organization, it is decided in the default one.
+        DEFAULT;
+
+        static OrganizationSelection of(ScopeSupport support) {
+            return switch (support) {
+                case NONE -> NONE;
+                case OPTIONAL, OPTIONAL_READING -> OPTIONAL;
+                case REQUIRED -> REQUIRED;
+                case WORK -> DEFAULT;
+            };
+        }
+    }
 
     /// Describes one attribute of {@code object}.
     ///

@@ -34,7 +34,7 @@ class JpaTicketTypeRepositoryAdapter implements TicketTypeRepository {
             } catch (ConstraintViolationException exception) {
                 if (
                     "23505".equals(exception.getSQLState()) &&
-                    "uk_ticket_types_key".equals(exception.getConstraintName())
+                    "uk_ticket_types_organization_key".equals(exception.getConstraintName())
                 ) {
                     throw new TicketTypeException(
                         DomainFailureType.CONFLICT,
@@ -52,32 +52,40 @@ class JpaTicketTypeRepositoryAdapter implements TicketTypeRepository {
     }
 
     @Override
-    public Optional<TicketType> findById(UUID id) {
-        return this.repository.findById(id).map(TicketTypeEntity::toDomain);
+    public Optional<TicketType> findById(UUID organizationId, UUID id) {
+        return this.repository.findByIdAndOrganizationId(id, organizationId).map(TicketTypeEntity::toDomain);
     }
 
     @Override
-    public List<TicketType> findAllById(Collection<UUID> ids) {
-        return this.repository.findAllById(ids).stream().map(TicketTypeEntity::toDomain).toList();
+    public List<TicketType> findAllById(UUID organizationId, Collection<UUID> ids) {
+        return this.repository
+            .findAllByOrganizationIdAndIdIn(organizationId, ids)
+            .stream()
+            .map(TicketTypeEntity::toDomain)
+            .toList();
     }
 
     @Override
-    public Optional<TicketType> lockById(UUID id) {
-        return this.repository.findFirstById(id).map(TicketTypeEntity::toDomain);
+    public Optional<TicketType> lockById(UUID organizationId, UUID id) {
+        return this.repository.findFirstByIdAndOrganizationId(id, organizationId).map(TicketTypeEntity::toDomain);
     }
 
     @Override
-    public Optional<TicketType> lockForCreation(UUID id) {
-        return this.repository.findOneById(id).map(TicketTypeEntity::toDomain);
+    public Optional<TicketType> lockForCreation(UUID organizationId, UUID id) {
+        return this.repository.findOneByIdAndOrganizationId(id, organizationId).map(TicketTypeEntity::toDomain);
     }
 
     @Override
-    public boolean existsByKey(String key) {
-        return this.repository.existsByKey(key);
+    public boolean existsByKey(UUID organizationId, String key) {
+        return this.repository.existsByOrganizationIdAndKey(organizationId, key);
     }
 
     @Override
-    public List<TicketType> findAll() {
-        return this.repository.findAll().stream().map(TicketTypeEntity::toDomain).toList();
+    public List<TicketType> findAll(UUID organizationId) {
+        return this.repository
+            .findAllByOrganizationId(organizationId)
+            .stream()
+            .map(TicketTypeEntity::toDomain)
+            .toList();
     }
 }

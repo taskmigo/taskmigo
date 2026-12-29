@@ -13,7 +13,7 @@ public class DefaultAuditQueryService implements AuditQueryService {
 
     private static final Set<String> SUPPORTED_ENTITY_TYPES = Set.of("user");
 
-    private static final Set<String> ENTITY_HISTORY_TYPES = Set.of("ticket");
+    private static final Set<String> ENTITY_HISTORY_TYPES = Set.of("organization", "ticket");
 
     private final AuditLogStore logs;
 

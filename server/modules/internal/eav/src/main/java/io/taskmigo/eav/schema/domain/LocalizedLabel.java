@@ -1,6 +1,7 @@
 package io.taskmigo.eav.schema.domain;
 
 import io.taskmigo.foundation.GraphemeCount;
+import io.taskmigo.foundation.HumanName;
 import io.taskmigo.foundation.SupportedLanguages;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -25,6 +26,14 @@ public record LocalizedLabel(Map<String, String> values) {
         return new LocalizedLabel(Map.of(SupportedLanguages.DEFAULT, text));
     }
 
+    /// Creates a label from text that a person enters: each text is normalized and checked like every name that people
+    /// read. Stored labels are read with the constructor, so that reading them cannot fail on these rules.
+    public static LocalizedLabel entered(Map<String, ? extends @Nullable String> values) {
+        Map<String, String> normalized = new LinkedHashMap<>();
+        values.forEach((language, text) -> normalized.put(language, enteredText(language, text)));
+        return new LocalizedLabel(normalized);
+    }
+
     /// Returns the default-language text.
     public String defaultText() {
         return Objects.requireNonNull(this.values.get(SupportedLanguages.DEFAULT));
@@ -33,8 +42,22 @@ public record LocalizedLabel(Map<String, String> values) {
     /// Applies per-language changes: an omitted language is kept, and a null or blank translation is removed.
     public LocalizedLabel patch(Map<String, ? extends @Nullable String> changes) {
         Map<String, String> patched = new LinkedHashMap<>(this.values);
-        changes.forEach((language, text) -> patched.put(language, text == null ? "" : text));
+        changes.forEach((language, text) -> patched.put(language, text == null ? "" : enteredText(language, text)));
         return new LocalizedLabel(patched);
+    }
+
+    private static String enteredText(String language, @Nullable String text) {
+        if (text == null || HumanName.isBlank(text)) {
+            return "";
+        }
+        if (HumanName.isTooLongToRead(text)) {
+            throw new IllegalArgumentException("EAV label in language '" + language + "' is too long");
+        }
+        return HumanName.normalize(text).orElseThrow(() ->
+            new IllegalArgumentException(
+                "EAV label in language '" + language + "' holds characters that a name cannot use"
+            )
+        );
     }
 
     private static Map<String, String> normalize(Map<String, String> values) {

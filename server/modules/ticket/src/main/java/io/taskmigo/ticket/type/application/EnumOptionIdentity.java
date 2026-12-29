@@ -3,6 +3,7 @@ package io.taskmigo.ticket.type.application;
 import io.taskmigo.eav.schema.application.EavFieldSpec;
 import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.schema.domain.EavEnumOption;
+import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.type.application.api.TicketTypeException;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -25,6 +27,7 @@ final class EnumOptionIdentity {
 
     private static final String OPTIONS = "options";
     private static final String REUSE = "reuse";
+    private static final String LABELS = "labels";
 
     private final EavSchemaService schemas;
 
@@ -44,7 +47,7 @@ final class EnumOptionIdentity {
         Set<String> reused = new HashSet<>();
         List<@Nullable Object> options = new ArrayList<>();
         for (Object option : requested) {
-            options.add(withoutReuse(option, reused));
+            options.add(withEnteredLabels(withoutReuse(option, reused)));
         }
         Map<String, Object> resolved = new HashMap<>(constraints);
         resolved.put(OPTIONS, options);
@@ -89,6 +92,23 @@ final class EnumOptionIdentity {
             }
         });
         return remaining;
+    }
+
+    /// The labels of an option are entered by a person. An option of another shape is left for the schema to refuse.
+    private static @Nullable Object withEnteredLabels(@Nullable Object option) {
+        if (!(option instanceof Map<?, ?> declared) || !(declared.get(LABELS) instanceof Map<?, ?> labels)) {
+            return option;
+        }
+        Map<String, String> texts = new LinkedHashMap<>();
+        for (Map.Entry<?, ?> label : labels.entrySet()) {
+            if (!(label.getKey() instanceof String language) || !(label.getValue() instanceof String text)) {
+                return option;
+            }
+            texts.put(language, text);
+        }
+        Map<@Nullable Object, @Nullable Object> entered = new HashMap<>(declared);
+        entered.put(LABELS, LocalizedLabel.entered(texts).values());
+        return entered;
     }
 
     private static Set<String> keys(List<EavEnumOption> options) {

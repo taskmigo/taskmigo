@@ -46,6 +46,14 @@ export function subscribeLocalSession(
   transport.subscribe(session, listener, signal);
 }
 
+/** Let another view of a language service receive the messages of the sessions that the service opened. */
+export function shareLocalSessions(language: SdkClient["language"], view: SdkClient["language"]) {
+  const transport = subscriptions.get(language);
+  if (transport) {
+    subscriptions.set(view, transport);
+  }
+}
+
 /** Create a typed client for explicit contracts using an existing SDK-side MessagePort. */
 export function createContractClient<C extends ServiceContracts>(
   definitions: C,

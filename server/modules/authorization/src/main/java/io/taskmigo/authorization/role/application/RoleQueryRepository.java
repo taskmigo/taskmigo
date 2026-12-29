@@ -16,6 +16,9 @@ import java.util.UUID;
 
 /// Reads Role projections and existence state without hydrating command aggregates.
 public interface RoleQueryRepository {
+    /// Returns every Role of the access scope.
+    Set<UUID> ownedBy(AccessScope accessScope);
+
     /// Returns the Roles among the ids that belong to the access scope.
     Set<UUID> owned(AccessScope accessScope, Collection<UUID> ids);
 

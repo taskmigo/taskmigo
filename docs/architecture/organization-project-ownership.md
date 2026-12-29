@@ -12,17 +12,17 @@ tags:
 
 ## Decision
 
-One Taskmigo Instance is one deployment. Organization and Project are business ownership boundaries within that deployment; they are not tenants. V1 supports Organizations as roots and Projects as children. Nested Organizations, tenant routing, database-per-Project, and independent deployments are outside this model.
+One Taskmigo Instance is one deployment. Organization and Project are business ownership boundaries within that deployment; they are not tenants. Organizations form a hierarchy of at most five levels, and a Project belongs to one Organization. The hierarchy describes how companies relate and carries no ownership, permission or data. Tenant routing, database-per-Project, and independent deployments are outside this model.
 
-The Organization module owns Organization and Project aggregates and their persistence contracts. The migration application owns first-install and historical upgrade orchestration. Flyway in the database module owns the schema. Web and SDK expose no Project resource endpoints in this foundation step.
+The Organization module owns Organization and Project aggregates, the rules of the hierarchy, the check whether an owner accepts changes, and their persistence contracts. The migration application owns first-install and historical upgrade orchestration. Flyway in the database module owns the schema. Web and SDK manage Organizations and their work ([Addressing](#authorization-and-addressing)) and expose no Project endpoints yet.
 
 ## Ownership identity
 
 Organization and Project have stable UUID identities and canonical keys of one to 100 lowercase ASCII letters or digits separated by single hyphens. Inputs are trimmed and lowercased before validation. Organization keys are unique in the Instance. A Project key is unique inside its Organization; the same key can exist in another Organization. Project names are display values and are not identifiers.
 
-The default Organization uses the fixed ID 00000000-0000-5000-8000-000000000001, key default, and display name Default Organization. Migration ensures exactly that Organization exists and does not create a Project.
+The default Organization uses the fixed ID 00000000-0000-5000-8000-000000000001, key default, and display name Default Organization. Migration ensures that this Organization exists, keeps its changed name and parent, and does not create a Project.
 
-Future scope-owned tables use organization_id as a required foreign key and project_id as an optional foreign key. A null project_id means Organization-owned data. When it is present, a composite foreign key (project_id, organization_id) references (id, organization_id) on projects; this prevents a Project from being paired with the wrong Organization. Groups, Roles, Statements and grants are the exception: the Instance owns some of them too, so they refer to an [access scope](access-scopes.md#ownership) instead. Child records inherit the owner of their root resource and cannot be reassigned independently. Ownership is fixed at creation in V1; hard deletion and cross-scope transfer are unsupported.
+Scope-owned tables use organization_id as a required foreign key. Tickets, Ticket Fields and Ticket Types have it, their registry keys are unique per organization_id, and a composite foreign key (ticket_type_id, organization_id) prevents a Ticket from using a Type of another Organization. Projects will add project_id as an optional foreign key, and a null project_id then means Organization-owned data. When it is present, a composite foreign key (project_id, organization_id) references (id, organization_id) on projects; this prevents a Project from being paired with the wrong Organization. Child records inherit the owner of their root resource and cannot be reassigned independently. Ownership is fixed at creation in V1; hard deletion and cross-scope transfer are unsupported.
 
 ### Alternatives considered
 
@@ -34,7 +34,7 @@ Future scope-owned tables use organization_id as a required foreign key and proj
 
 Each resource-owning module must apply the chosen foreign keys, carry owner context through child records, and use scope predicates in every query and authorization path. The database proves owner existence and parent consistency; it does not replace ACL checks.
 
-OwnershipContext is the immutable shape for one Organization ID and an optional Project ID. It is not proof of authorization: its record constructor and factories can accept arbitrary IDs. Request adapters must never deserialize caller input into it. The web application resolves a selected Organization and Project, verifies their parent relationship and the Project's lifecycle, and decides the request in that [access scope](access-scopes.md#selecting-a-scope) before an operation runs.
+OwnershipContext is the immutable shape for one Organization ID and an optional Project ID. It says who owns work and is no proof of authorization. Web turns the access scope in which a request was decided into it, so work can only be reached in the Organization whose access rules allowed it, and request adapters never deserialize caller input into it. Every operation of the Ticket module takes it as a parameter, so no operation can forget the owner, and the module checks once more inside each changing transaction that the owner accepts changes.
 
 ## Resource ownership inventory
 
@@ -43,19 +43,40 @@ OwnershipContext is the immutable shape for one Organization ID and an optional 
 | Organization or Project | Tickets and their comments, attachments, history and custom values; Ticket Fields, Types, Templates and versions; scope configuration; Groups, Roles, membership assignments and Statements; business audit and ACL log entries |
 | Taskmigo Instance       | User accounts and credentials, service identities, OAuth clients and browser sessions; System User and managed runtime configuration; schema, database infrastructure, and system-wide retention policy                         |
 
+Today Tickets, discussions, comments, custom values, Ticket Fields, Types and Templates belong to an Organization. Groups, Roles, Statements and grants belong to an [access scope](access-scopes.md), and an entry of the ACL log names the one in which the request was decided. Membership assignments follow with [#704](https://github.com/taskmigo/taskmigo/issues/704).
+
 Identity records remain shared. A User's membership assignment is scope-owned and does not imply membership in another scope. An Organization or Project does not gain access merely because an underlying identity or deployment resource is shared. A resource's association and all query, search, aggregate, history and audit paths must use the same owner context.
 
 ## Authorization and addressing
 
 Scope ownership is a mandatory predicate in addition to the existing Request and Object authorization decisions. The Authorization Statement enum Scope means REQUEST, OBJECT or DELEGATION; it does not identify an Organization or Project. [Access scopes](access-scopes.md) describes how the access rules of an Organization or a Project are selected and decided. Scope selection is resolved before the resource operation and checked with current ACL rules.
 
-An Organization administrator can create, archive, restore and provision initial Project administrators. That administrative authority does not grant permission to read or mutate Project work. Project administrators act only within their Project. No permission inheritance crosses Organization and Project boundaries in V1.
+An Organization administrator can create, archive and restore Projects and provision their initial administrators. That administrative authority does not grant permission to read or mutate Project work. Project administrators act only within their Project. No permission inheritance crosses Organization and Project boundaries in V1.
 
-Existing unscoped workspace operations resolve to the default Organization to preserve current behavior. A future scoped API addresses the Organization and, when applicable, the Project explicitly. Missing required scope, unknown owner, a Project paired with another Organization, and denied access all fail closed; unauthorized scope identity is not disclosed. Invalid scope never falls back to an Organization, another Project, or the default Organization. The operations for Groups, Roles, Statements and grants accept a scope; operations of resources that are not owned by a scope yet refuse one.
+### Addressing an Organization
+
+The Organization is addressed by the query parameter organizationId on the existing work routes. Without it, a request works in the default Organization, so existing clients keep working. A handler declares that it works in an Organization with a parameter `@SelectedOrganization OwnershipContext`. Its access is then decided in the [access scope](access-scopes.md#selecting-a-scope) of that Organization, before the handler runs, and the parameter holds exactly the Organization of that decision. An unknown, malformed or repeated selection gives the same 403 as missing permission and never falls back to the default Organization.
+
+| Choice                                    | Decision and consequence                                                                                                                                    |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Path prefix `/organizations/{id}/tickets` | Rejected because Statements match on paths: an existing Deny on `/tickets` would not match, and the default Organization would need a second set of routes. |
+| Request header                            | Rejected because the scope would be missing from links, logs and the ACL log, and a cache could mix the answers of two Organizations.                       |
+| Selected Organization in the session      | Rejected because two browser tabs would share it, and a late change could be stored in the wrong Organization.                                              |
+| Query parameter `organizationId`          | Chosen: a Statement names the same action in every Organization, the address names the scope, and each request stands alone.                                |
+
+Object Statements can name Ticket Fields. The authorization module asks for the Fields of an access scope through its port `AccessScopeFields`, which the Ticket module implements, so a policy is compiled for the Organization in which the request is decided. A Statement can be created with a custom Field only when it applies to that one Organization. A policy that names a Field which the Organization does not have, or has with another type, cannot be evaluated and refuses access. The ACL log keeps the context of each request and explains the decision with the same Fields.
+
+### In the browser
+
+The address of a work page names the Organization, so links, tabs and the browser history keep their scope. The SDK adds the identity to every call about work and about access rules (`withOrganization`), so no feature can forget it. Pages about access always select one, also the default Organization, because without a selection these calls mean the Instance. Work outside the default Organization has a query cache of its own, which ends with the selection. Data of one Organization can therefore not appear in another one, not even for a moment or from a late answer.
 
 ## Lifecycle
 
-Organizations are roots and are not hard-deleted or archived in V1. Projects start active. Creation gives the named Users, and nobody else, an explicit Project-administrator grant and provisions only the Project's declared defaults inside that Project; it copies no Organization membership, grant, resource, role, access rule or configuration. The creator gets access to the Project only when they are one of the named Users. That lifecycle authority does not grant access to Project work.
+Organizations are never deleted. An Organization without an active child can be archived and restored, except for the default Organization. An archived one, and its work, stays readable and refuses every change.
+
+All changes of Organizations take a lock on the row of the default Organization, because it always exists. The checks for cycles, levels and archived parents therefore see a hierarchy that nobody else is changing, on any number of servers. A change of work or of access rules takes a shared lock on the row of its own Organization, so archiving waits for what is being saved, and later changes are refused. Changes of work never wait for each other. Work in the default Organization takes no lock, because it cannot be archived.
+
+Projects start active. Creation gives the creator an explicit Project-administrator grant and provisions only the Project's declared defaults inside that Project; it copies no Organization membership, grant, resource, role, access rule or configuration. An authorized Organization administrator may provision additional initial Project administrators. That lifecycle authority does not grant access to Project work.
 
 An authorized Organization administrator can archive and restore a Project. Archiving retains identity, resources, ACL and history. Users who retain read permission may read archived Project data, but resource, membership, ACL and configuration mutations are refused while archived. Projects and their resources cannot be transferred or deleted in V1.
 
@@ -65,6 +86,6 @@ This change amends V1__schema.sql while the application is pre-release. Earlier 
 
 ## Delivery boundaries
 
-The Organization module exposes domain models, query contracts, the immutable ownership-context shape and default-Organization provisioning to trusted application consumers. #701 defines the context preconditions but does not resolve untrusted selections, construct a trusted context at runtime, or make a Project ID sufficient authorization. #702 resolves the selected scope at runtime and validates current access rules before operations consume it. #703 owns Project lifecycle and initial membership provisioning. Resource association, scoped endpoint addressing and UI selection remain in their dependent resource tickets. No Project resource endpoint is exposed before scoped authorization and owner checks are implemented and verified.
+[#713](https://github.com/taskmigo/taskmigo/issues/713) owns the hierarchy, archiving, addressing, the Ticket module's isolation and access to it, on top of the access scopes of [#702](https://github.com/taskmigo/taskmigo/issues/702). [#704](https://github.com/taskmigo/taskmigo/issues/704) owns memberships. [#703](https://github.com/taskmigo/taskmigo/issues/703) owns Project lifecycle, initial membership provisioning and Project-owned work; the Ticket module refuses a Project as owner until then. No Project resource endpoint is exposed before scoped authorization and owner checks are implemented and verified.
 
 Source owners: [server module graph](../../server/settings.gradle.kts), [Flyway schema](../../server/modules/database/src/main/resources/db/migration/V1__schema.sql), [migration pipeline](../../server/apps/migration/src/main/java/io/taskmigo/migration/MigrationPipeline.java), and [migration lifecycle](migration-lifecycle.md).

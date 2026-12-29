@@ -23,6 +23,7 @@ import {
 import { useUpdateTicketType } from "./ticket-type-queries";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 const editableValues = ({ name, status }: ManagedTicketType) => ({ name, status });
 const statusValues = ["ACTIVE", "RETIRED"] satisfies TypeStatus[];
@@ -34,6 +35,7 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
   const statuses = statusValues.map((value) => ({ value, label: names(value) }));
   const errorText = useErrorText();
   const [saved, setSaved] = useState(initial);
+  const readOnly = useReadOnlyWork();
   const { confirm, isOpen: confirming } = useDialogs();
 
   const mutation = useUpdateTicketType(saved.id, (updated) => {
@@ -60,6 +62,7 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
   const changed = useSelector(form.store, (state) => !state.isDefaultValue);
   const canSubmit = useSelector(form.store, (state) => state.canSubmit);
   const saving = mutation.isPending;
+  const locked = saving || confirming || readOnly;
   const failure = mutation.isError && !isExpiredSession(mutation.error);
   useWarnBeforeLeaving(() => !form.state.isDefaultValue);
 
@@ -106,7 +109,7 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
                   id="type-name"
                   value={field.state.value}
                   required
-                  disabled={saving || confirming}
+                  disabled={locked}
                   onChange={(event) => field.handleChange(event.target.value)}
                 />
               </div>
@@ -119,7 +122,7 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
                 <Select
                   items={statuses}
                   value={field.state.value}
-                  disabled={saving || confirming}
+                  disabled={locked}
                   onValueChange={(value) => {
                     const parsed = typeStatus.safeParse(value);
                     if (parsed.success) {
@@ -160,21 +163,23 @@ export function TicketTypeSettings({ initial }: { initial: ManagedTicketType }) 
             </AlertDescription>
           </Alert>
         )}
-        <div className={panelActions}>
-          <Button
-            variant="outline"
-            disabled={!changed || saving}
-            onClick={() => {
-              form.reset();
-              mutation.reset();
-            }}
-          >
-            {t("cancel")}
-          </Button>
-          <Button type="submit" disabled={!changed || !canSubmit || saving}>
-            {saving ? t("saving") : t("save")}
-          </Button>
-        </div>
+        {!readOnly && (
+          <div className={panelActions}>
+            <Button
+              variant="outline"
+              disabled={!changed || saving}
+              onClick={() => {
+                form.reset();
+                mutation.reset();
+              }}
+            >
+              {t("cancel")}
+            </Button>
+            <Button type="submit" disabled={!changed || !canSubmit || saving}>
+              {saving ? t("saving") : t("save")}
+            </Button>
+          </div>
+        )}
       </Form>
       <TicketTypeAppearanceForm type={saved} />
     </div>

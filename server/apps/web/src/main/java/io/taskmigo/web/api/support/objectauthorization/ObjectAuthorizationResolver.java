@@ -3,6 +3,7 @@ package io.taskmigo.web.api.support.objectauthorization;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
 import io.taskmigo.authorization.request.AuthorizationContext;
+import io.taskmigo.authorization.request.AuthorizationEvidence;
 import io.taskmigo.web.api.support.query.QueryRequestContextResolver;
 import io.taskmigo.web.api.support.query.ResolvedQueryRequestContext;
 import io.taskmigo.web.request.RequestRecording;
@@ -54,7 +55,8 @@ public final class ObjectAuthorizationResolver {
     /// @param context the request authorization already granted for that operation
     /// @param operation the query operation of that route
     public <Q> ResolvedObjectAuthorization<Q> resolve(AuthorizationContext context, String operation) {
-        return this.authorize(context, this.queryContexts.resolveOperation(operation));
+        AuthorizationEvidence evidence = Objects.requireNonNull(context.evidence());
+        return this.authorize(context, this.queryContexts.resolveOperation(operation, evidence.fields()));
     }
 
     private <Q> ResolvedObjectAuthorization<Q> authorize(

@@ -16,6 +16,7 @@ import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.language.FunctionCalls;
+import io.taskmigo.query.QueryFieldContext;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -86,7 +87,9 @@ final class HeldDelegation implements JudgedDelegation {
             }
             try {
                 if (StatementArtifactFactory.covers(statement, this.request.method(), this.request.path())) {
-                    verdicts.add(this.verdict(this.artifacts.build(statement), roots, change));
+                    verdicts.add(
+                        this.verdict(this.artifacts.build(statement, QueryFieldContext.empty()), roots, change)
+                    );
                 }
             } catch (AuthorizationException exception) {
                 verdicts.add(new Verdict(statement, false, String.valueOf(exception.getMessage())));
@@ -142,7 +145,7 @@ final class HeldDelegation implements JudgedDelegation {
     /// A Statement that cannot be read keeps nobody away for certain.
     private boolean isAlwaysTrue(StatementInfo statement) {
         try {
-            return this.artifacts.build(statement).policy().constantBoolean().orElse(false);
+            return this.artifacts.build(statement, QueryFieldContext.empty()).policy().constantBoolean().orElse(false);
         } catch (AuthorizationException _) {
             return false;
         }

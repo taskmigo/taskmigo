@@ -1,13 +1,15 @@
 "use client";
 
-import type { PlaygroundDraft } from "@taskmigo/protocol";
+import { defaultOrganizationId, type PlaygroundDraft } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
+import { useQuery } from "@tanstack/react-query";
 import { Alert, AlertDescription } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { getNodeValue } from "jsonc-parser";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
+import { availableOrganizationsQuery } from "#/features/organization/organization-queries.ts";
 import { ListHeading } from "#/internal/shared/resources/ListHeading.tsx";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
@@ -24,16 +26,54 @@ import { policyUse } from "./policy-assist.ts";
 import { ResultSection } from "./ResultSection.tsx";
 import { TicketPicker } from "./TicketPicker.tsx";
 
-const emptyDraft: DraftModel = { effect: "deny", scope: "object", method: "GET", path: "", policy: "", roles: [] };
+/** Places that need no identity. One Project is chosen through the API. */
+const otherPlaces = ["instance", "every_organization", "every_project", "everywhere"] as const;
+
+const emptyDraft: DraftModel = {
+  effect: "deny",
+  scope: "object",
+  method: "GET",
+  path: "",
+  policy: "",
+  roles: [],
+  place: defaultOrganizationId,
+};
+
+function appliesTo(place: string): NonNullable<PlaygroundDraft["appliesTo"]> {
+  const kind = otherPlaces.find((other) => other === place);
+
+  return kind ? { kind } : { kind: "organization", organizationId: place };
+}
 
 /** What the server gets. A draft without a target and a condition is not there yet. */
-function draftOf({ roles, ...draft }: DraftModel): PlaygroundDraft | undefined {
+function draftOf({ roles, place, ...draft }: DraftModel): PlaygroundDraft | undefined {
   return draft.path && draft.policy.trim()
-    ? { ...draft, ...(roles.length > 0 && { roleIds: roles.map(({ id }) => id) }) }
+    ? { ...draft, appliesTo: appliesTo(place), ...(roles.length > 0 && { roleIds: roles.map(({ id }) => id) }) }
     : undefined;
 }
 
 const isTicketAction = (path: string) => path.startsWith("/api/v0/tickets");
+
+/** The Organizations that a Statement can apply to, and the other places. */
+function usePlaces() {
+  const t = useTranslations("statementPlayground");
+  const { data: available = [] } = useQuery(availableOrganizationsQuery(useSDK()));
+
+  const organizations = available
+    .filter(({ status }) => status === "ACTIVE")
+    .map(({ id, name }) => ({ value: id, label: t("appliesTo.organization", { name }) }));
+
+  return {
+    names: new Map(available.map(({ id, name }) => [id, name])),
+    places: [
+      ...(organizations.some(({ value }) => value === defaultOrganizationId)
+        ? []
+        : [{ value: defaultOrganizationId, label: t("appliesTo.defaultOrganization") }]),
+      ...organizations,
+      ...otherPlaces.map((value) => ({ value, label: t(`appliesTo.${value}`) })),
+    ],
+  };
+}
 
 let created = 0;
 const nextId = () => "input-" + ++created;
@@ -44,9 +84,13 @@ export function StatementPlayground() {
   const { open } = useDialogs();
   const errorText = useErrorText();
   const sdk = useSDK();
-  const { query: operationsQuery, load: loadOperations } = usePlaygroundOperations();
-  const operations = useMemo(() => operationsQuery.data ?? [], [operationsQuery.data]);
   const [model, setModel] = useState(emptyDraft);
+  const { places, names } = usePlaces();
+  const { organizationId } = appliesTo(model.place);
+  // Work without a chosen Organization belongs to the default one.
+  const workIn = organizationId ?? defaultOrganizationId;
+  const { query: operationsQuery, load: loadOperations } = usePlaygroundOperations(workIn);
+  const operations = useMemo(() => operationsQuery.data ?? [], [operationsQuery.data]);
 
   const [inputs, setInputs] = useState<readonly DraftInput[]>(() => [
     { id: nextId(), name: t("inputNumber", { number: 1 }), source: starterSource(""), expected: undefined },
@@ -73,7 +117,14 @@ export function StatementPlayground() {
   const use = useMemo(() => policyUse(model.policy), [model.policy]);
   const selected = inputs.find(({ id }) => id === selectedId) ?? inputs[0];
   const document = useMemo(() => readInput(selected?.source ?? ""), [selected?.source]);
-  const { catalog, lookups, template, nameTemplate } = usePlaygroundReferences(document.template);
+
+  const selection =
+    document.input && findOperation(operations, document.input.method, document.input.path)?.organization;
+
+  const { catalog, lookups, template, nameTemplate } = usePlaygroundReferences(document.template, {
+    organizationId: workIn,
+    decidedIn: selection && selection !== "NONE" ? (selection === "DEFAULT" ? workIn : organizationId) : undefined,
+  });
 
   if (!selected) {
     return;
@@ -124,8 +175,10 @@ export function StatementPlayground() {
 
     const runnable = inputs.flatMap(({ id, source }) => {
       const { input } = readInput(source);
+      const operation = input && findOperation(operations, input.method, input.path);
+      const selects = organizationId && operation && operation.organization !== "NONE";
 
-      return input ? [{ id, source, input }] : [];
+      return input ? [{ id, source, input: { ...input, ...(selects && { organizationId }) } }] : [];
     });
 
     if (runnable.length === 0) {
@@ -157,7 +210,7 @@ export function StatementPlayground() {
   async function fillFromTicket(id: string) {
     // The picker can open before the actions are there.
     const actions = await loadOperations();
-    const detail = unwrapSdkResult(await sdk.tickets.get({ id })).data;
+    const detail = unwrapSdkResult(await sdk.tickets.get({ id, organizationId: workIn })).data;
     const { input: current, root } = readInput(selected?.source ?? "");
     const edited = (root && (getNodeValue(root) as { user?: unknown } | undefined)) ?? {};
     const covered = coveredOperations(actions, model);
@@ -224,7 +277,15 @@ export function StatementPlayground() {
           <AlertDescription>{failure}</AlertDescription>
         </Alert>
       )}
-      <DraftSection draft={model} error={draftError} operations={operations} catalog={catalog} onChange={changeDraft} />
+      <DraftSection
+        draft={model}
+        error={draftError}
+        places={places}
+        testedIn={organizationId && names.get(organizationId)}
+        operations={operations}
+        catalog={catalog}
+        onChange={changeDraft}
+      />
       <InputsSection
         states={states}
         selected={selected}
@@ -252,7 +313,7 @@ export function StatementPlayground() {
           setInputs(inputs.filter(({ id }) => id !== selected.id));
           setSelectedId((inputs[index + 1] ?? inputs[index - 1])?.id);
         }}
-        onFromTicket={() => void open(TicketPicker, { onPick: fillFromTicket })}
+        onFromTicket={() => void open(TicketPicker, { organizationId: workIn, onPick: fillFromTicket })}
         onRun={() => void runAll()}
       />
       {run?.result.current && (

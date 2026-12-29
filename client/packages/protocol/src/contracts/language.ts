@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { httpResult, resourceEnvelope } from "#/contracts/resource.ts";
+import { httpResult, organizationScope, resourceEnvelope } from "#/contracts/resource.ts";
 import { languageMessage } from "#/contracts/language-session.ts";
 import { defineService } from "#/define-service.ts";
 
@@ -45,7 +45,7 @@ export const languageContext = z.enum([
 ]);
 export type LanguageContext = z.infer<typeof languageContext>;
 
-const contextInput = z.strictObject({ context: languageContext });
+const contextInput = organizationScope.extend({ context: languageContext });
 const revision = z.string().regex(/^[a-f0-9]{64}$/);
 
 const analysis = z.object({

@@ -1,0 +1,581 @@
+import type { Organization } from "@taskmigo/protocol";
+import { SDKProvider, useSDK } from "@taskmigo/sdk-react";
+import { DialogScope } from "@taskmigo/ui/Dialogs";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, render } from "@testing-library/react";
+import { useSyncExternalStore, type ReactNode } from "react";
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { OrganizationList } from "#/features/organization/OrganizationList.tsx";
+import { refreshOrganizations } from "#/features/organization/organization-queries.ts";
+import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
+import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
+import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
+import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
+import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { OrganizationProvider } from "./OrganizationProvider.tsx";
+import { OrganizationScope } from "./OrganizationScope.tsx";
+import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
+import { useWorkspaceAccess, WorkspaceAccessProvider } from "./WorkspaceAccess.tsx";
+
+/** Stands in for the address bar, because a component test has no Next.js router. */
+const address = vi.hoisted(() => {
+  // next/link reads build-time variables that only the Next.js compiler replaces.
+  Object.assign(globalThis, { process: { env: {} } });
+  const listeners = new Set<() => void>();
+
+  return {
+    current: "/work/ticket-fields",
+    go(next: string) {
+      this.current = next;
+      for (const listener of listeners) {
+        listener();
+      }
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+
+      return () => listeners.delete(listener);
+    },
+  };
+});
+
+const useAddress = () =>
+  useSyncExternalStore(
+    (listener) => address.subscribe(listener),
+    () => address.current,
+  );
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => useAddress().split("?")[0],
+  useSearchParams: () => new URLSearchParams(useAddress().split("?")[1]),
+}));
+
+// Links lead to the stand-in address bar, because following one would leave the test page.
+globalThis.addEventListener("click", (event) => {
+  const link = event.target instanceof Element && event.target.closest("a");
+  if (link) {
+    event.preventDefault();
+    address.go(link.getAttribute("href")!);
+  }
+});
+
+const ok = (data: unknown) => ({ ok: true, value: { success: true, data, meta: {} } });
+
+const organization = (key: string, id: string, change: Partial<Organization> = {}): Organization => ({
+  id,
+  key,
+  name: key,
+  status: "ACTIVE",
+  ...change,
+});
+
+const standard = organization("Default", "00000000-0000-5000-8000-000000000001");
+const acme = organization("Acme", "11111111-1111-4111-8111-111111111111");
+const vietnam = organization("Vietnam", "22222222-2222-4222-8222-222222222222", { parentId: acme.id });
+const old = organization("Old", "33333333-3333-4333-8333-333333333333", { status: "ARCHIVED" });
+
+const names = new Map([undefined, standard, acme, vietnam, old].map((item) => [item?.id, item?.name ?? "Default"]));
+
+/** The Fields of an Organization are named after it. */
+const fieldsOf = (id?: string) => {
+  const name = names.get(id);
+
+  return name ? ok([{ id: name, key: name, labels: { en: name } }]) : { ok: false, status: 404 };
+};
+
+interface Probe {
+  destination: string;
+  organizationId?: string;
+}
+
+const sdk = {
+  groups: {},
+  roles: {},
+  statements: {},
+  grants: {},
+  language: {},
+  tickets: {},
+  ticketTypes: {},
+  ticketDiscussions: {},
+  ticketFields: {
+    create: vi.fn<(input: { organizationId?: string }) => Promise<unknown>>(),
+    list: vi.fn(async ({ organizationId }: { organizationId?: string }) => fieldsOf(organizationId)),
+  },
+  organizations: { available: vi.fn(async () => ok([vietnam, old, standard, acme])) },
+  workspace: { canRead: vi.fn<(input: Probe) => Promise<{ ok: boolean; status: number }>>() },
+};
+
+vi.mock("#/internal/runtime/connection/SdkConnectionProvider.tsx", () => ({
+  useConnection: () => ({ status: "ready", sdk }),
+}));
+
+vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ recoverExpiredSession: () => false }));
+
+beforeEach(() => {
+  address.go("/work/ticket-fields");
+  sdk.workspace.canRead.mockReset().mockImplementation(async () => ({ ok: true, status: 200 }));
+  sdk.ticketFields.list.mockImplementation(async ({ organizationId }) => fieldsOf(organizationId));
+  sdk.organizations.available.mockReset().mockImplementation(async () => ok([vietnam, old, standard, acme]));
+});
+
+afterEach(cleanup);
+
+/** Reads Ticket Fields as every work page does. */
+function Work() {
+  const errorText = useErrorText();
+  const readOnly = useReadOnlyWork();
+  const fields = useTicketFields();
+  const sdk = useSDK();
+  const create = async () => sdk.ticketFields.create({ key: "new", labels: { en: "New" }, dataType: "STRING" });
+
+  return (
+    <main>
+      {fields.isPending && <p role="status">Loading work</p>}
+      {fields.isError && <p role="alert">{errorText(fields.error)}</p>}
+      {fields.data?.data.map((field) => (
+        <p key={field.id}>Field of {field.labels.en}</p>
+      ))}
+      {!readOnly && (
+        <button type="button" onClick={() => void create()}>
+          Create
+        </button>
+      )}
+    </main>
+  );
+}
+
+/** Shows the pages that the User can open. */
+function Menu() {
+  const { items = [] } = useWorkspaceAccess();
+
+  return (
+    <nav>
+      {items.map(({ href, label }) => (
+        <WorkLink key={href} href={href}>
+          {label}
+        </WorkLink>
+      ))}
+    </nav>
+  );
+}
+
+function open(extra?: ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+  render(
+    <IntlTestProvider>
+      <QueryClientProvider client={client}>
+        <SDKProvider sdk={sdk as never}>
+          <HostShutdownContext value={() => {}}>
+            <DialogScope>
+              <OrganizationProvider>
+                <WorkspaceAccessProvider>
+                  <OrganizationSwitcher />
+                  <Menu />
+                  {extra ?? (
+                    <OrganizationScope>
+                      <Work />
+                    </OrganizationScope>
+                  )}
+                </WorkspaceAccessProvider>
+              </OrganizationProvider>
+            </DialogScope>
+          </HostShutdownContext>
+        </SDKProvider>
+      </QueryClientProvider>
+    </IntlTestProvider>,
+  );
+
+  return client;
+}
+
+const switcher = (name: string) => page.getByRole("button", { name: `Organization: ${name}`, exact: true });
+const choices = page.getByRole("list", { name: "Organizations" });
+const work = (name: string) => page.getByText(`Field of ${name}`);
+
+const listed = () =>
+  choices
+    .getByRole("link")
+    .elements()
+    .map((element) => element.textContent);
+
+const meta = { requirement: ["WORKSPACE-UI-0010"] };
+
+test(
+  "choosing an organization opens its tickets and reads only its work",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0160:z-WaPtpl"] } },
+  async () => {
+    open();
+    await expect.element(work("Default")).toBeVisible();
+
+    await userEvent.click(switcher("Default"));
+    await expect.poll(listed).toEqual(["Acme", "Vietnamin Acme", "Default"]);
+    await expect.element(choices.getByRole("link", { name: "Default" })).toHaveAttribute("aria-current", "true");
+    await userEvent.click(choices.getByRole("link", { name: /^Vietnam/ }));
+
+    await expect.element(work("Vietnam")).toBeVisible();
+    await expect.element(work("Default")).not.toBeInTheDocument();
+    await expect.element(switcher("Vietnam")).toBeVisible();
+    await expect.element(choices).not.toBeInTheDocument();
+    expect(address.current).toBe(`/work/tickets?organization=${vietnam.id}`);
+    expect(sdk.ticketFields.list.mock.lastCall?.[0]).toEqual({ organizationId: vietnam.id });
+  },
+);
+
+test(
+  "work of the previous organization never appears, also when its answer is late",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0150:QlqqVI96"] } },
+  async () => {
+    const late = Promise.withResolvers<ReturnType<typeof fieldsOf>>();
+    const next = Promise.withResolvers<ReturnType<typeof fieldsOf>>();
+    sdk.ticketFields.list.mockImplementation(async ({ organizationId }) => (organizationId ? next : late).promise);
+    open();
+    await expect.element(page.getByText("Loading work")).toBeVisible();
+
+    act(() => address.go(`/work/ticket-fields?organization=${acme.id}`));
+    late.resolve(fieldsOf());
+    await expect.poll(() => sdk.ticketFields.list.mock.lastCall?.[0]).toEqual({ organizationId: acme.id });
+    await expect.element(page.getByText("Loading work")).toBeVisible();
+    await expect.element(work("Default")).not.toBeInTheDocument();
+
+    next.resolve(fieldsOf(acme.id));
+    await expect.element(work("Acme")).toBeVisible();
+    await expect.element(work("Default")).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "a change that was sent before switching stays in its own organization",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0153:TbFV-h_N"] } },
+  async () => {
+    const answer = Promise.withResolvers<unknown>();
+    sdk.ticketFields.create.mockReturnValue(answer.promise);
+    address.go(`/work/ticket-fields?organization=${acme.id}`);
+    open();
+    await expect.element(work("Acme")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Create" }));
+
+    act(() => address.go(`/work/ticket-fields?organization=${vietnam.id}`));
+    await expect.element(work("Vietnam")).toBeVisible();
+    answer.resolve(fieldsOf(acme.id));
+
+    await expect.element(work("Acme")).not.toBeInTheDocument();
+
+    expect(sdk.ticketFields.create.mock.calls).toEqual([
+      [expect.objectContaining({ organizationId: acme.id }), undefined],
+    ]);
+
+    expect(address.current).toContain(vietnam.id);
+  },
+);
+
+test(
+  "a search finds archived organizations too and names their place",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0160:z-WaPtpl"] } },
+  async () => {
+    open();
+    await userEvent.click(switcher("Default"));
+    const search = page.getByRole("searchbox", { name: "Search by name or key" });
+
+    await userEvent.fill(search, "o");
+    await expect.poll(listed).toEqual(["OldArchived"]);
+    await userEvent.fill(search, "viet");
+    await expect.element(choices.getByText("in Acme")).toBeVisible();
+    await userEvent.fill(search, "nothing");
+    await expect.element(page.getByText("No matching organizations")).toBeVisible();
+  },
+);
+
+test(
+  "an archived organization is read-only and stays in the list while selected",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0160:z-WaPtpl"] } },
+  async () => {
+    address.go(`/work/ticket-fields?organization=${old.id}`);
+    open();
+
+    await expect.element(page.getByText("This organization is archived. Its work is read-only.")).toBeVisible();
+    await expect.element(work("Old")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Create" })).not.toBeInTheDocument();
+    await userEvent.click(switcher("Old"));
+    await expect.element(choices.getByRole("link", { name: /^Old/ })).toHaveAttribute("aria-current", "true");
+  },
+);
+
+test.each([
+  ["unknown", "44444444-4444-4444-8444-444444444444"],
+  ["malformed", "acme"],
+  ["repeated", `${acme.id}&organization=${acme.id}`],
+])(
+  "an address with an %s organization shows no work",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0163:zzNpa8dS"] } },
+  async (_, selection) => {
+    address.go(`/work/ticket-fields?organization=${selection}`);
+    open();
+
+    await expect.element(page.getByRole("alert")).toHaveTextContent("You do not have access to this resource.");
+    await expect.element(switcher("Unknown organization")).toBeVisible();
+    await expect.element(work("Default")).not.toBeInTheDocument();
+  },
+);
+
+// Late answers of an idle page would send it to sign-in after the User signed out in another tab.
+test("a work page checks its pages without waiting for the list of organizations", { meta }, async () => {
+  sdk.organizations.available.mockImplementation(async () => Promise.withResolvers<never>().promise);
+  open();
+
+  await expect
+    .poll(() => sdk.workspace.canRead.mock.calls.map(([probe]) => probe.organizationId))
+    .toContain(standard.id);
+});
+
+test("pages of the whole installation keep the last selection", { meta }, async () => {
+  address.go(`/work/ticket-fields?organization=${acme.id}`);
+  open();
+  await expect.element(switcher("Acme")).toBeVisible();
+
+  act(() => address.go("/settings"));
+  await expect.element(switcher("Acme")).toBeVisible();
+
+  act(() => address.go("/work/ticket-fields"));
+  await expect.element(switcher("Default")).toBeVisible();
+});
+
+test(
+  "the menu offers the pages of the selected organization beside those of the installation",
+  {
+    meta: {
+      testcase: ["WORKSPACE-TC-0146:zdpx19kB"],
+      requirement: ["WORKSPACE-FR-0006", "WORKSPACE-UI-0002"],
+    },
+  },
+  async () => {
+    // May manage Groups of the Instance, work in the default Organization and give access in Acme.
+    sdk.workspace.canRead.mockImplementation(async ({ destination, organizationId }) => {
+      const readable =
+        (organizationId === undefined && destination === "groups") ||
+        (organizationId === standard.id && destination === "tickets") ||
+        (organizationId === acme.id && destination === "grants");
+
+      return { ok: readable, status: readable ? 200 : 403 };
+    });
+
+    open();
+    const menu = page.getByRole("navigation");
+
+    const pages = () =>
+      menu
+        .getByRole("link")
+        .elements()
+        .map((link) => link.textContent);
+
+    await expect.poll(pages).toEqual(["tickets", "groups"]);
+    await userEvent.click(switcher("Default"));
+    await expect.element(page.getByRole("link", { name: "Manage organizations" })).not.toBeInTheDocument();
+    await userEvent.click(choices.getByRole("link", { name: "Acme", exact: true }));
+
+    await expect.poll(pages).toEqual(["organizationPeople", "groups"]);
+
+    await expect
+      .element(menu.getByRole("link", { name: "organizationPeople" }))
+      .toHaveAttribute("href", `/work/access/people?organization=${acme.id}`);
+
+    await expect.element(menu.getByRole("link", { name: "groups" })).toHaveAttribute("href", "/team/groups");
+  },
+);
+
+test(
+  "a user without access to the default organization starts in one that they can open",
+  {
+    meta: {
+      testcase: ["WORKSPACE-TC-0147:IpDrnUV2"],
+      requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0006"],
+    },
+  },
+  async () => {
+    sdk.organizations.available.mockImplementation(async () => ok([old, acme]));
+    address.go("/overview");
+    open();
+
+    await expect
+      .element(page.getByRole("link", { name: "tickets" }))
+      .toHaveAttribute("href", `/work/tickets?organization=${acme.id}`);
+
+    await expect.element(page.getByRole("button", { name: /^Organization:/ })).not.toBeInTheDocument();
+    const probed = sdk.workspace.canRead.mock.calls.map(([{ organizationId }]) => organizationId);
+    expect(new Set(probed)).toEqual(new Set([undefined, acme.id]));
+
+    act(() => address.go("/work/ticket-fields"));
+    await expect.element(switcher("Unknown organization")).toBeVisible();
+  },
+);
+
+test(
+  "the switcher is hidden while there is only one organization, and appears with a second one",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0148:orYQBdCG"] } },
+  async () => {
+    sdk.organizations.available.mockImplementation(async () => ok([standard, old]));
+    const client = open();
+
+    await expect.element(work("Default")).toBeVisible();
+    await expect.poll(() => client.isFetching()).toBe(0);
+    await expect.element(page.getByRole("button", { name: /^Organization:/ })).not.toBeInTheDocument();
+
+    sdk.organizations.available.mockImplementation(async () => ok([standard, old, acme]));
+    await act(async () => refreshOrganizations(client));
+    await expect.element(switcher("Default")).toBeVisible();
+  },
+);
+
+test.each([
+  ["an archived", old.id, "Old"],
+  ["an unknown", "44444444-4444-4444-8444-444444444444", "Unknown organization"],
+])(
+  "the switcher leads back from %s organization, also when it is the only choice",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0149:2H_FLFXe"] } },
+  async (_, id, name) => {
+    sdk.organizations.available.mockImplementation(async () => ok([standard, old]));
+    address.go(`/work/ticket-fields?organization=${id}`);
+    open();
+
+    await userEvent.click(switcher(name));
+    await userEvent.click(choices.getByRole("link", { name: "Default" }));
+    await expect.element(work("Default")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /^Organization:/ })).not.toBeInTheDocument();
+  },
+);
+
+const keyboardCase = { meta: { ...meta, testcase: ["WORKSPACE-TC-0175:SO_OMCsr"] } };
+
+test("the switcher works with the keyboard and gives the focus back", keyboardCase, async () => {
+  open();
+  await expect.element(switcher("Default")).toBeVisible();
+  (switcher("Default").element() as HTMLElement).focus();
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("searchbox")).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+
+  await expect.element(choices).not.toBeInTheDocument();
+  await expect.element(switcher("Default")).toHaveFocus();
+  // The compact rail shows the icon alone, so the name has to be read out.
+  await expect.element(switcher("Default")).toHaveAttribute("title", "Default");
+});
+
+async function chooseAction(name: string, action: string) {
+  await userEvent.click(page.getByRole("button", { name: `Actions for ${name}`, exact: true }));
+  await userEvent.click(page.getByRole("button", { name: action, exact: true }));
+}
+
+test(
+  "the switcher shows a change of an organization without a reload",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0172:gSHCutbN"] } },
+  async () => {
+    let all = [standard, acme];
+
+    const change = (next: Partial<Organization>) => {
+      all = all.map((item) => (item.id === acme.id ? { ...item, ...next } : item));
+
+      return ok(all[1]);
+    };
+
+    sdk.organizations.available.mockImplementation(async () => ok(all));
+
+    Object.assign(sdk.organizations, {
+      list: async () => ok(all),
+      history: async () => ok([]),
+      rename: async ({ name }: { name: string }) => change({ name }),
+      archive: async () => change({ status: "ARCHIVED" }),
+    });
+
+    onTestFinished(() => {
+      for (const name of ["list", "history", "rename", "archive"] as const) {
+        delete (sdk.organizations as Record<string, unknown>)[name];
+      }
+    });
+
+    address.go("/settings/organizations");
+    open(<OrganizationList viewer={{ id: "ada", username: "ada", name: "Ada" }} />);
+
+    await chooseAction("Acme", "Rename");
+    await userEvent.fill(page.getByRole("dialog").getByRole("textbox", { name: "Name" }), "Globex");
+    await userEvent.click(page.getByRole("button", { name: "Save name" }));
+    await userEvent.click(switcher("Default"));
+    await expect.poll(listed).toEqual(["Default", "Globex"]);
+    await userEvent.keyboard("{Escape}");
+    await expect.element(choices).not.toBeInTheDocument();
+
+    await chooseAction("Globex", "Archive");
+    await userEvent.click(page.getByRole("button", { name: "Archive organization" }));
+
+    // With one active Organization left, there is nothing to switch to.
+    await expect.element(page.getByRole("button", { name: /^Organization:/ })).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "the switcher shows a created, moved or restored organization without a reload",
+  { meta: { ...meta, testcase: ["WORKSPACE-TC-0190:h9vKfo7r"] } },
+  async () => {
+    let all = [standard, acme, old];
+
+    const change = (id: string, next: Partial<Organization>) => {
+      all = all.map((item) => (item.id === id ? { ...item, ...next } : item));
+
+      return ok(all.find((item) => item.id === id));
+    };
+
+    sdk.organizations.available.mockImplementation(async () => ok(all));
+
+    Object.assign(sdk.organizations, {
+      list: async () => ok(all),
+      create: async ({ name, key }: { name: string; key: string }) => {
+        const created = organization(name, "44444444-4444-4444-8444-444444444444", { key });
+        all = [...all, created];
+
+        return ok(created);
+      },
+      move: async ({ id, parentId }: { id: string; parentId: string }) => change(id, { parentId }),
+      restore: async ({ id }: { id: string }) => change(id, { status: "ACTIVE" }),
+    });
+
+    onTestFinished(() => {
+      for (const name of ["list", "create", "move", "restore"] as const) {
+        delete (sdk.organizations as Record<string, unknown>)[name];
+      }
+    });
+
+    address.go("/settings/organizations");
+    open(<OrganizationList viewer={{ id: "ada", username: "ada", name: "Ada" }} />);
+
+    const inSwitcher = async () => {
+      await userEvent.click(switcher("Default"));
+
+      return choices.getByRole("link");
+    };
+
+    await userEvent.click(page.getByRole("button", { name: "New organization" }));
+    const form = page.getByRole("dialog", { name: "New organization" });
+    await userEvent.fill(form.getByRole("textbox", { name: "Name" }), "Paris");
+    await userEvent.click(form.getByRole("button", { name: "Create organization" }));
+    await expect.element(form).not.toBeInTheDocument();
+    await inSwitcher();
+    await expect.poll(listed).toEqual(expect.arrayContaining(["Paris"]));
+    await userEvent.keyboard("{Escape}");
+
+    await chooseAction("Paris", "Move");
+    await userEvent.click(page.getByRole("combobox", { name: "Parent organization" }));
+    await userEvent.click(page.getByRole("option", { name: "Acme" }));
+    await userEvent.click(page.getByRole("button", { name: "Move organization" }));
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    await inSwitcher();
+    await expect.element(choices.getByText("in Acme")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    await chooseAction("Old", "Restore");
+    await userEvent.click(page.getByRole("button", { name: "Restore organization" }));
+    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+    await inSwitcher();
+    await expect.poll(listed).toEqual(expect.arrayContaining(["Old"]));
+  },
+);

@@ -12,21 +12,24 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/// Stores Ticket-wide field definitions independently of template versions.
+/// Stores the field definitions of each Organization independently of template versions.
+///
+/// Every operation names the owning Organization, and a field of another one is reported as absent.
 public interface TicketFieldRegistry {
     @SuppressWarnings("NullableProblems")
-    Optional<Entry> findByKey(String key);
+    Optional<Entry> findByKey(UUID organizationId, String key);
 
     @SuppressWarnings("NullableProblems")
-    Optional<Entry> findById(UUID id);
+    Optional<Entry> findById(UUID organizationId, UUID id);
 
-    List<Entry> findAll();
+    @SuppressWarnings("NullableProblems")
+    List<Entry> findAll(UUID organizationId);
 
     /// Locks an identity for template attachment or lifecycle mutation until transaction completion.
     @SuppressWarnings("NullableProblems")
-    Optional<Entry> lockById(UUID id);
+    Optional<Entry> lockById(UUID organizationId, UUID id);
 
-    /// Inserts a new identity; duplicate IDs and keys must be rejected.
+    /// Inserts a new identity; duplicate IDs and keys within the Organization must be rejected.
     @SuppressWarnings("NullableProblems")
     void insert(Entry entry);
 
@@ -34,7 +37,14 @@ public interface TicketFieldRegistry {
     void update(Entry entry);
 
     /// The canonical key and data type shared by every template using this field.
-    record Entry(UUID id, String key, LocalizedLabel labels, TicketFieldType dataType, TicketFieldStatus status) {
+    record Entry(
+        UUID id,
+        UUID organizationId,
+        String key,
+        LocalizedLabel labels,
+        TicketFieldType dataType,
+        TicketFieldStatus status
+    ) {
         private static final Pattern KEY_PATTERN = Pattern.compile("[A-Za-z][A-Za-z0-9_]*");
 
         private static final Set<String> RESERVED_KEYS = Set.of(
@@ -66,6 +76,7 @@ public interface TicketFieldRegistry {
 
         public Entry {
             Objects.requireNonNull(id);
+            Objects.requireNonNull(organizationId);
             Objects.requireNonNull(key);
             Objects.requireNonNull(labels);
             Objects.requireNonNull(dataType);

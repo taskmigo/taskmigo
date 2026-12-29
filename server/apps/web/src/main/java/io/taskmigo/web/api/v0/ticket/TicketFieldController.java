@@ -3,6 +3,7 @@ package io.taskmigo.web.api.v0.ticket;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.field.application.api.RegisteredTicketField;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
@@ -13,10 +14,10 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
+import io.taskmigo.web.security.accessscope.SelectedOrganization;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -52,19 +53,22 @@ class TicketFieldController {
 
     @PostMapping(value = "/ticket-fields", consumes = MediaType.APPLICATION_JSON_VALUE)
     @Operation(summary = "Register a shared Ticket field")
+    @OpenApiNotFound
     @OpenApiConflict
     @OpenApiUnsupportedMediaType
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<RegisteredTicketField, ApiResponse.BasicMeta>> create(
+        @SelectedOrganization OwnershipContext owner,
         @Valid @RequestBody CreateRequest request
     ) {
         RegisteredTicketField field = this.fields.create(
+            owner,
             Objects.requireNonNull(request.key()),
             Objects.requireNonNull(request.labels()),
             Objects.requireNonNull(request.dataType())
         );
         return this.responses.created(
-            URI.create("/api/v0/ticket-fields/" + field.id()),
+            WorkLocations.of(owner, "/ticket-fields/" + field.id()),
             field,
             "resource.ticket-field.created",
             "Ticket field created"
@@ -73,17 +77,23 @@ class TicketFieldController {
 
     @GetMapping("/ticket-fields")
     @Operation(summary = "List registered Ticket fields and query capabilities")
+    @OpenApiNotFound
     @ResponseStatus(HttpStatus.OK)
-    ResponseEntity<ApiResponse<List<RegisteredTicketField>, ApiResponse.BasicMeta>> list() {
-        return this.responses.ok(this.fields.list(), "resource.ticket-field.listed", "Ticket fields listed");
+    ResponseEntity<ApiResponse<List<RegisteredTicketField>, ApiResponse.BasicMeta>> list(
+        @SelectedOrganization OwnershipContext owner
+    ) {
+        return this.responses.ok(this.fields.list(owner), "resource.ticket-field.listed", "Ticket fields listed");
     }
 
     @GetMapping("/ticket-fields/{fieldId}")
     @Operation(summary = "Get a registered Ticket field")
     @OpenApiNotFound
     @ResponseStatus(HttpStatus.OK)
-    ResponseEntity<ApiResponse<RegisteredTicketField, ApiResponse.BasicMeta>> get(@PathVariable UUID fieldId) {
-        return this.responses.ok(this.fields.get(fieldId), "resource.ticket-field.read", "Ticket field read");
+    ResponseEntity<ApiResponse<RegisteredTicketField, ApiResponse.BasicMeta>> get(
+        @PathVariable UUID fieldId,
+        @SelectedOrganization OwnershipContext owner
+    ) {
+        return this.responses.ok(this.fields.get(owner, fieldId), "resource.ticket-field.read", "Ticket field read");
     }
 
     @PatchMapping(value = "/ticket-fields/{fieldId}", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -94,10 +104,11 @@ class TicketFieldController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<RegisteredTicketField, ApiResponse.BasicMeta>> update(
         @PathVariable UUID fieldId,
+        @SelectedOrganization OwnershipContext owner,
         @Valid @RequestBody UpdateRequest request
     ) {
         return this.responses.ok(
-            this.fields.update(fieldId, request.labels(), request.status()),
+            this.fields.update(owner, fieldId, request.labels(), request.status()),
             "resource.ticket-field.updated",
             "Ticket field updated"
         );

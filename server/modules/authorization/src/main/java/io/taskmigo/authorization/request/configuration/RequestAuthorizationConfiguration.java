@@ -1,15 +1,19 @@
 package io.taskmigo.authorization.request.configuration;
 
 import io.micrometer.observation.ObservationRegistry;
+import io.taskmigo.authorization.object.AccessScopeFields;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
+import io.taskmigo.authorization.request.application.api.AccessibleScopes;
 import io.taskmigo.authorization.request.application.api.EffectiveStatementDisplay;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.authorization.request.application.api.StatementPlayground;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementSourceResolver;
+import io.taskmigo.authorization.request.application.resolution.HeldStatementResolver;
+import io.taskmigo.authorization.request.application.service.AccessibleScopesService;
 import io.taskmigo.authorization.request.application.service.EffectiveStatementDisplayService;
 import io.taskmigo.authorization.request.application.service.RequestAuthorizationService;
 import io.taskmigo.authorization.request.application.service.RuntimeStatementPolicyValidator;
@@ -28,9 +32,14 @@ class RequestAuthorizationConfiguration {
     @Bean
     StatementArtifactFactory statementArtifactFactory(
         LanguageCompiler compiler,
-        ObjectAuthorizationTargetResolver targetResolver
+        ObjectAuthorizationTargetResolver targetResolver,
+        ObjectProvider<AccessScopeFields> fields
     ) {
-        return new StatementArtifactFactory(compiler, targetResolver);
+        return new StatementArtifactFactory(
+            compiler,
+            targetResolver,
+            fields.getIfAvailable(() -> AccessScopeFields.NONE)
+        );
     }
 
     @Bean
@@ -55,6 +64,15 @@ class RequestAuthorizationConfiguration {
             roles,
             observations.getIfAvailable(() -> ObservationRegistry.NOOP)
         );
+    }
+
+    @Bean
+    AccessibleScopes accessibleScopes(
+        HeldStatementResolver statements,
+        StatementArtifactFactory artifacts,
+        EffectiveRoleResolver roles
+    ) {
+        return new AccessibleScopesService(statements, artifacts, roles);
     }
 
     @Bean

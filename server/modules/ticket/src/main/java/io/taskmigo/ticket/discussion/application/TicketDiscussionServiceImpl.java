@@ -6,6 +6,8 @@ import io.taskmigo.audit.model.AuditOperation;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.foundation.GraphemeCount;
 import io.taskmigo.foundation.OffsetPage;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.application.TicketQueryRepository;
 import io.taskmigo.ticket.discussion.application.api.CommentAccess;
 import io.taskmigo.ticket.discussion.application.api.CommentInfo;
@@ -39,17 +41,20 @@ public class TicketDiscussionServiceImpl implements TicketDiscussionService {
     private final TicketQueryRepository tickets;
     private final TicketDiscussionRepository discussions;
     private final AuditRecorder audits;
+    private final WorkOwnershipService ownership;
     private final Clock clock;
 
     public TicketDiscussionServiceImpl(
         TicketQueryRepository tickets,
         TicketDiscussionRepository discussions,
         AuditRecorder audits,
+        WorkOwnershipService ownership,
         Clock clock
     ) {
         this.tickets = Objects.requireNonNull(tickets);
         this.discussions = Objects.requireNonNull(discussions);
         this.audits = Objects.requireNonNull(audits);
+        this.ownership = Objects.requireNonNull(ownership);
         this.clock = Objects.requireNonNull(clock);
     }
 
@@ -82,6 +87,7 @@ public class TicketDiscussionServiceImpl implements TicketDiscussionService {
         Objects.requireNonNull(actorId);
         requireText(title, "Discussion title", MAX_TITLE_LENGTH);
         requireText(description, "Discussion description", MAX_TEXT_LENGTH);
+        this.ownership.requireWritable(visibility.owner());
         this.requireVisible(ticketId, visibility);
         UUID id = UUID.randomUUID();
         this.discussions.insert(Discussion.start(id, ticketId, title, description, actorId, this.now()));
@@ -123,6 +129,7 @@ public class TicketDiscussionServiceImpl implements TicketDiscussionService {
     public UUID addComment(UUID ticketId, UUID discussionId, String body, UUID actorId, TicketVisibility visibility) {
         Objects.requireNonNull(actorId);
         requireText(body, "Comment", MAX_TEXT_LENGTH);
+        this.ownership.requireWritable(visibility.owner());
         this.requireVisible(ticketId, visibility);
         Discussion discussion = this.discussions
             .lock(ticketId, discussionId)
@@ -148,8 +155,10 @@ public class TicketDiscussionServiceImpl implements TicketDiscussionService {
 
     @Transactional(readOnly = true)
     @Override
-    public CommentLocation locate(UUID commentId) {
-        return this.discussions.locateComment(commentId).orElseThrow(TicketDiscussionServiceImpl::unknownComment);
+    public CommentLocation locate(OwnershipContext owner, UUID commentId) {
+        return this.discussions
+            .locateComment(owner.organizationId(), commentId)
+            .orElseThrow(TicketDiscussionServiceImpl::unknownComment);
     }
 
     @Transactional(readOnly = true)
@@ -249,11 +258,11 @@ public class TicketDiscussionServiceImpl implements TicketDiscussionService {
     /// Locks the comment and requires that it belongs to the discussion and that the caller may change it.
     private Comment lockForChange(CommentTarget target, CommentAccess access) {
         // A comment of a hidden Ticket answers like an unknown one.
-        var visibility = target.visibility();
-        if (this.tickets.findAuthorized(target.ticketId(), visibility.predicate(), visibility.context()).isEmpty()) {
+        if (!this.visible(target.ticketId(), target.visibility())) {
             throw unknownComment();
         }
         this.requireDiscussion(target.ticketId(), target.discussionId(), target.visibility());
+        this.ownership.requireWritable(target.visibility().owner());
         Comment comment = this.discussions
             .lockComment(target.commentId())
             .filter(found -> found.discussionId().equals(target.discussionId()))
@@ -278,9 +287,16 @@ public class TicketDiscussionServiceImpl implements TicketDiscussionService {
     }
 
     private void requireVisible(UUID ticketId, TicketVisibility visibility) {
-        if (this.tickets.findAuthorized(ticketId, visibility.predicate(), visibility.context()).isEmpty()) {
+        if (!this.visible(ticketId, visibility)) {
             throw new TicketDiscussionException(DomainFailureType.NOT_FOUND, "Unknown or unauthorized Ticket");
         }
+    }
+
+    private boolean visible(UUID ticketId, TicketVisibility visibility) {
+        UUID organizationId = visibility.owner().organizationId();
+        return this.tickets
+            .findAuthorized(organizationId, ticketId, visibility.predicate(), visibility.context())
+            .isPresent();
     }
 
     private Discussion requireDiscussion(UUID ticketId, UUID discussionId, TicketVisibility visibility) {

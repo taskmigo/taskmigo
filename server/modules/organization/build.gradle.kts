@@ -11,6 +11,9 @@ dependencies {
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.re2j)
 
+    api(project(":modules:foundation:core"))
+    implementation(project(":modules:audit"))
+
     testImplementation(platform(libs.spring.boot.bom))
     testImplementation(project(":modules:database"))
     testImplementation(project(":testing:postgres"))

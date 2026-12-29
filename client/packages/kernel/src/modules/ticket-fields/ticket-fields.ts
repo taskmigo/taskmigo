@@ -13,25 +13,31 @@ const detailSchema = fieldDetailEnvelope.transform(({ data }) => data);
 
 /** Ticket Field Registry operations backed by the existing authorized BFF routes. */
 export class TicketFields implements ContractHandler<Contract> {
-  list(_input: HandlerInput<Contract["list"]>, { signal }: HandlerContext) {
-    return http.get("/ticket-fields", { signal, schema: fieldListEnvelope });
+  list({ organizationId }: HandlerInput<Contract["list"]>, { signal }: HandlerContext) {
+    return http.get("/ticket-fields", { signal, organizationId, schema: fieldListEnvelope });
   }
 
-  get({ id }: HandlerInput<Contract["get"]>, { signal }: HandlerContext) {
-    return http.get(`/ticket-fields/${encodeURIComponent(id)}`, { signal, schema: detailSchema });
+  get({ organizationId, id }: HandlerInput<Contract["get"]>, { signal }: HandlerContext) {
+    return http.get(`/ticket-fields/${encodeURIComponent(id)}`, { signal, organizationId, schema: detailSchema });
   }
 
-  create(input: HandlerInput<Contract["create"]>, { signal }: HandlerContext) {
-    return http.post("/ticket-fields", { signal, schema: detailSchema, body: input });
+  create({ organizationId, ...input }: HandlerInput<Contract["create"]>, { signal }: HandlerContext) {
+    return http.post("/ticket-fields", { signal, organizationId, schema: detailSchema, body: input });
   }
 
-  updateLabels({ id, labels }: HandlerInput<Contract["updateLabels"]>, { signal }: HandlerContext) {
-    return http.patch(`/ticket-fields/${encodeURIComponent(id)}`, { signal, schema: detailSchema, body: { labels } });
-  }
-
-  archive({ id }: HandlerInput<Contract["archive"]>, { signal }: HandlerContext) {
+  updateLabels({ organizationId, id, labels }: HandlerInput<Contract["updateLabels"]>, { signal }: HandlerContext) {
     return http.patch(`/ticket-fields/${encodeURIComponent(id)}`, {
       signal,
+      organizationId,
+      schema: detailSchema,
+      body: { labels },
+    });
+  }
+
+  archive({ organizationId, id }: HandlerInput<Contract["archive"]>, { signal }: HandlerContext) {
+    return http.patch(`/ticket-fields/${encodeURIComponent(id)}`, {
+      signal,
+      organizationId,
       schema: detailSchema,
       body: { status: "ARCHIVED" },
     });

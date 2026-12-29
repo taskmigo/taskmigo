@@ -10,12 +10,15 @@ import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
+import io.taskmigo.identity.provisioning.application.api.AccessScopeProvisioningService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
 import io.taskmigo.ticket.type.application.api.TicketFieldSpec;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
+import io.taskmigo.web.api.v0.testing.DefaultOrganizationAccess;
 import io.taskmigo.web.api.v0.testing.DirectStatements;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateGroupRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateRoleRequest;
@@ -35,6 +38,7 @@ import java.util.stream.IntStream;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -48,6 +52,10 @@ import tools.jackson.databind.json.JsonMapper;
 
 class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
 
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
+
+    private static final String OPERATIONS =
+        "/api/v0/statement-playground/operations?organizationId=" + OWNER.organizationId();
     private static final String RUNS = "/api/v0/statement-playground/runs";
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
@@ -56,6 +64,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
     private final TicketService tickets;
     private final EffectiveStatementResolver effectiveStatements;
     private final SubjectGrantAssignmentService grants;
+    private final AccessScopeProvisioningService access;
     private final JdbcTemplate jdbc;
     private final Statistics statistics;
 
@@ -65,6 +74,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
         TicketService tickets,
         EffectiveStatementResolver effectiveStatements,
         SubjectGrantAssignmentService grants,
+        AccessScopeProvisioningService access,
         JdbcTemplate jdbc,
         EntityManagerFactory entityManagerFactory
     ) {
@@ -73,9 +83,16 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
         this.tickets = tickets;
         this.effectiveStatements = effectiveStatements;
         this.grants = grants;
+        this.access = access;
         this.jdbc = jdbc;
         this.statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         this.statistics.setStatisticsEnabled(true);
+    }
+
+    /// Tickets belong to an Organization, so rules about them count there.
+    @BeforeEach
+    void setUpDefaultOrganization() {
+        DefaultOrganizationAccess.setUp(this.access, this.api());
     }
 
     /**
@@ -349,7 +366,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
     @DisplayName("reads shared data once for all inputs of a run")
     void shouldKeepQueryCountWhenInputsShareUserAndOperation() {
         // Arrange
-        this.ticketFields.create("severity", Map.of("en", "Severity"), TicketFieldType.ENUM);
+        this.ticketFields.create(OWNER, "severity", Map.of("en", "Severity"), TicketFieldType.ENUM);
         Map<String, Object> draft = draft(
             "deny",
             "object",
@@ -398,8 +415,8 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
     @DisplayName("reads the ticket field registry once per request")
     void shouldReadFieldRegistryOnceWhenHandlingOneRequest() {
         // Arrange
-        String operations = "/api/v0/statement-playground/operations";
-        this.ticketFields.create("severity", Map.of("en", "Severity"), TicketFieldType.ENUM);
+        String operations = OPERATIONS;
+        this.ticketFields.create(OWNER, "severity", Map.of("en", "Severity"), TicketFieldType.ENUM);
         Map<String, Object> draft = draft(
             "deny",
             "object",
@@ -417,7 +434,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
         long creating = this.fieldsLoadedBy(() ->
             this.api().postJson("/api/v0/statement-playground/statements", creation("read-once", List.of()))
         );
-        this.ticketFields.create("impact", Map.of("en", "Impact"), TicketFieldType.STRING);
+        this.ticketFields.create(OWNER, "impact", Map.of("en", "Impact"), TicketFieldType.STRING);
         JsonNode afterwards = json(this.api().get(operations)).path("data").path("operations");
 
         // Assert
@@ -561,12 +578,10 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
     @DisplayName("lists governed operations and their attributes")
     void shouldListGovernedOperationsWhenEditorAsks() {
         // Arrange
-        this.ticketFields.create("severity", Map.of("en", "Severity"), TicketFieldType.ENUM);
+        this.ticketFields.create(OWNER, "severity", Map.of("en", "Severity"), TicketFieldType.ENUM);
 
         // Act
-        JsonNode operations = json(this.api().get("/api/v0/statement-playground/operations"))
-            .path("data")
-            .path("operations");
+        JsonNode operations = json(this.api().get(OPERATIONS)).path("data").path("operations");
 
         // Assert
         assertThat(attribute(operations, "GET", "/api/v0/tickets", "createdBy").path("valueType").asString()).isEqualTo(
@@ -633,7 +648,12 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
         String policy,
         List<UUID> roleIds
     ) {
+        Map<String, Object> appliesTo = path.startsWith("/api/v0/tickets")
+            ? Map.of("kind", "organization", "organizationId", OWNER.organizationId())
+            : Map.of("kind", "instance");
         return Map.of(
+            "appliesTo",
+            appliesTo,
             "effect",
             effect,
             "scope",
@@ -721,6 +741,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
         multiple.put("multiple", true);
         return this.ticketTypes
             .create(
+                OWNER,
                 "every-field",
                 "Every field",
                 List.of(
@@ -738,7 +759,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private TicketFieldSpec field(String key, TicketFieldType type, Map<String, Object> constraints) {
         return new TicketFieldSpec(
-            this.ticketFields.create(key, Map.of("en", key), type).id(),
+            this.ticketFields.create(OWNER, key, Map.of("en", key), type).id(),
             null,
             false,
             constraints
@@ -748,7 +769,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
     private void seedTicket(UUID typeId, String title, Map<String, ?> customFields) {
         AuditContexts.call(
             AuditContext.system("test", AuditExecutor.test("web-test"), AuditCause.job("seed-ticket")),
-            () -> this.tickets.create(typeId, title, "OPEN", customFields, this.systemUserId(), null)
+            () -> this.tickets.create(OWNER, typeId, title, "OPEN", customFields, this.systemUserId(), null)
         );
     }
 
@@ -763,7 +784,7 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
                     "object",
                     new StatementTarget(new StatementApiTarget("GET", "/api/v0/tickets")),
                     policy
-                )
+                ).inOrganization(OWNER.organizationId().toString())
             );
         DirectStatements.replace(this.grants, this.systemUserId(), List.of(id));
     }

@@ -54,10 +54,12 @@ class JpaTicketQueryRepositoryAdapter implements TicketQueryRepository {
 
     @Override
     public Optional<Ticket> findAuthorized(
+        UUID organizationId,
         UUID id,
         ObjectAuthorizationPredicate<TicketInfo> authorization,
         QueryFieldContext context
     ) {
+        Objects.requireNonNull(organizationId);
         Objects.requireNonNull(id);
         Objects.requireNonNull(authorization);
         Objects.requireNonNull(context);
@@ -65,29 +67,33 @@ class JpaTicketQueryRepositoryAdapter implements TicketQueryRepository {
             Specification<TicketEntity> target = (root, query, builder) ->
                 builder.equal(root.get(TicketEntity_.id), id);
             Specification<TicketEntity> authorizationSpec = this.singleAuthorization(model, authorization, context);
-            return this.repository.findOne(target.and(authorizationSpec)).map(TicketEntity::toDomain);
+            return this.repository
+                .findOne(ownerScope(organizationId).and(target).and(authorizationSpec))
+                .map(TicketEntity::toDomain);
         }
         if (authorization.isAlwaysFalse()) {
             return Optional.empty();
         }
         if (authorization.isAlwaysTrue()) {
-            return this.repository.findById(id).map(TicketEntity::toDomain);
+            return this.repository.findByIdAndOrganizationId(id, organizationId).map(TicketEntity::toDomain);
         }
         throw new IllegalArgumentException("Unsupported Ticket Object Authorization Predicate implementation");
     }
 
     @Override
     public OffsetPage<Ticket> list(
+        UUID organizationId,
         int page,
         int perPage,
         @Nullable UUID ticketTypeId,
         ListQuerySpec<TicketInfo> query,
         ObjectAuthorizationPredicate<TicketInfo> authorization
     ) {
+        Objects.requireNonNull(organizationId);
         Objects.requireNonNull(query);
         Objects.requireNonNull(authorization);
         Specification<TicketEntity> authorizationSpec = this.listAuthorization(authorization, query.context());
-        Specification<TicketEntity> scope = typeScope(ticketTypeId);
+        Specification<TicketEntity> scope = ownerScope(organizationId).and(typeScope(ticketTypeId));
         Specification<TicketEntity> clientFilter = this.bindFilter(query);
         Specification<TicketEntity> ordering = this.sorting(query);
         Sort pageableSort = query.sorting().isEmpty() ? Sort.by(Sort.Direction.ASC, "id") : Sort.unsorted();
@@ -158,6 +164,11 @@ class JpaTicketQueryRepositoryAdapter implements TicketQueryRepository {
             );
             return builder.conjunction();
         };
+    }
+
+    /// Restricts every query, on top of authorization, to the Tickets of the owner.
+    private static Specification<TicketEntity> ownerScope(UUID organizationId) {
+        return (root, query, builder) -> builder.equal(root.get(TicketEntity_.organizationId), organizationId);
     }
 
     private static Specification<TicketEntity> typeScope(@Nullable UUID ticketTypeId) {

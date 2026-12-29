@@ -7,6 +7,7 @@ import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.discussion.application.api.CommentPurgeService;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
@@ -34,6 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 class TicketCommentLifecycleApiIntegrationTest extends ApiIntegrationTestSupport {
 
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final String RETENTION = "/api/v0/configuration/comment-retention";
 
@@ -283,10 +285,10 @@ class TicketCommentLifecycleApiIntegrationTest extends ApiIntegrationTestSupport
     }
 
     private Comment comment(String body) {
-        UUID type = this.ticketTypes.create("comment-" + UUID.randomUUID(), "Type", List.of()).id();
+        UUID type = this.ticketTypes.create(OWNER, "comment-" + UUID.randomUUID(), "Type", List.of()).id();
         UUID ticket = AuditContexts.call(
             AuditContext.system("test", AuditExecutor.test("web-test"), AuditCause.job("seed-ticket")),
-            () -> this.tickets.create(type, "Ticket", "OPEN", Map.of(), this.systemUserId(), null)
+            () -> this.tickets.create(OWNER, type, "Ticket", "OPEN", Map.of(), this.systemUserId(), null)
         );
         String discussions = "/api/v0/tickets/" + ticket + "/discussions";
         String discussion =
@@ -330,7 +332,7 @@ class TicketCommentLifecycleApiIntegrationTest extends ApiIntegrationTestSupport
                     scope,
                     new StatementTarget(new StatementApiTarget(method, path)),
                     policy
-                )
+                ).everywhere()
             );
         DirectStatements.replace(this.grants, this.systemUserId(), List.of(statement));
     }

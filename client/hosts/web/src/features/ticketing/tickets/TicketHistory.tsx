@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import type { TicketHistoryChange, TicketHistoryEvent } from "@taskmigo/protocol";
+import type { HistoryChange, HistoryEvent } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
@@ -107,7 +107,7 @@ function HistoryEvent({
   open,
   onToggle,
 }: {
-  event: TicketHistoryEvent;
+  event: HistoryEvent;
   fields: TemplateField[];
   open: boolean;
   onToggle: () => void;
@@ -151,7 +151,7 @@ function HistoryEvent({
   );
 }
 
-function HistoryChange({ change, fields }: { change: TicketHistoryChange; fields: TemplateField[] }) {
+function HistoryChange({ change, fields }: { change: HistoryChange; fields: TemplateField[] }) {
   const t = useTranslations("tickets.history");
   const resolve = useLabel();
   const field = templateFieldOf(change.field, fields);

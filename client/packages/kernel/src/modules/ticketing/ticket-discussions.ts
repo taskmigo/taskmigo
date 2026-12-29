@@ -23,54 +23,67 @@ const commentPath = (commentId: string) => `/ticket-comments/${encodeURIComponen
 
 /** Discussions of one Ticket and the comments in them. */
 export class TicketDiscussions implements ContractHandler<Contract> {
-  list({ ticketId, order, ...page }: HandlerInput<Contract["list"]>, { signal }: HandlerContext) {
+  list({ organizationId, ticketId, order, ...page }: HandlerInput<Contract["list"]>, { signal }: HandlerContext) {
     return http.get(`${discussionsPath(ticketId)}?${pageQuery(page)}&order=${order}`, {
       signal,
+      organizationId,
       schema: discussionListEnvelope,
     });
   }
 
-  get(input: HandlerInput<Contract["get"]>, { signal }: HandlerContext) {
-    return http.get(discussionPath(input), { signal, schema: discussionEnvelope });
+  get({ organizationId, ...discussion }: HandlerInput<Contract["get"]>, { signal }: HandlerContext) {
+    return http.get(discussionPath(discussion), { signal, organizationId, schema: discussionEnvelope });
   }
 
-  create({ ticketId, ...body }: HandlerInput<Contract["create"]>, { signal }: HandlerContext) {
-    return http.post(discussionsPath(ticketId), { signal, schema: discussionCreationEnvelope, body });
+  create({ organizationId, ticketId, ...body }: HandlerInput<Contract["create"]>, { signal }: HandlerContext) {
+    return http.post(discussionsPath(ticketId), { signal, organizationId, schema: discussionCreationEnvelope, body });
   }
 
   listComments(
-    { page, pageSize, order, ...discussion }: HandlerInput<Contract["listComments"]>,
+    { organizationId, page, pageSize, order, ...discussion }: HandlerInput<Contract["listComments"]>,
     { signal }: HandlerContext,
   ) {
     return http.get(`${discussionPath(discussion)}/comments?${pageQuery({ page, pageSize })}&order=${order}`, {
       signal,
+      organizationId,
       schema: discussionCommentListEnvelope,
     });
   }
 
-  addComment({ body, ...discussion }: HandlerInput<Contract["addComment"]>, { signal }: HandlerContext) {
+  addComment(
+    { organizationId, body, ...discussion }: HandlerInput<Contract["addComment"]>,
+    { signal }: HandlerContext,
+  ) {
     return http.post(`${discussionPath(discussion)}/comments`, {
       signal,
+      organizationId,
       schema: discussionCreationEnvelope,
       body: { body },
     });
   }
 
-  editComment({ commentId, ...body }: HandlerInput<Contract["editComment"]>, { signal }: HandlerContext) {
-    return http.patch(commentPath(commentId), { signal, schema: commentChangeEnvelope, body });
+  editComment(
+    { organizationId, commentId, ...body }: HandlerInput<Contract["editComment"]>,
+    { signal }: HandlerContext,
+  ) {
+    return http.patch(commentPath(commentId), { signal, organizationId, schema: commentChangeEnvelope, body });
   }
 
-  deleteComment({ commentId }: HandlerInput<Contract["deleteComment"]>, { signal }: HandlerContext) {
-    return http.delete(commentPath(commentId), { signal, schema: commentChangeEnvelope });
+  deleteComment({ organizationId, commentId }: HandlerInput<Contract["deleteComment"]>, { signal }: HandlerContext) {
+    return http.delete(commentPath(commentId), { signal, organizationId, schema: commentChangeEnvelope });
   }
 
-  restoreComment({ commentId }: HandlerInput<Contract["restoreComment"]>, { signal }: HandlerContext) {
-    return http.post(`${commentPath(commentId)}/restore`, { signal, schema: commentChangeEnvelope });
+  restoreComment({ organizationId, commentId }: HandlerInput<Contract["restoreComment"]>, { signal }: HandlerContext) {
+    return http.post(`${commentPath(commentId)}/restore`, { signal, organizationId, schema: commentChangeEnvelope });
   }
 
-  listRevisions({ commentId, ...discussion }: HandlerInput<Contract["listRevisions"]>, { signal }: HandlerContext) {
+  listRevisions(
+    { organizationId, commentId, ...discussion }: HandlerInput<Contract["listRevisions"]>,
+    { signal }: HandlerContext,
+  ) {
     return http.get(`${discussionPath(discussion)}/comments/${encodeURIComponent(commentId)}/revisions`, {
       signal,
+      organizationId,
       schema: commentRevisionListEnvelope,
     });
   }

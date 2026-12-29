@@ -20,5 +20,7 @@ public interface ObjectAuthorization {
     );
 
     /// Validates an Object Statement independently against every route schema governed by its target.
-    void validatePolicy(String policy, String method, String path);
+    ///
+    /// @param fields the runtime fields that the policy may name
+    void validatePolicy(String policy, String method, String path, QueryFieldContext fields);
 }

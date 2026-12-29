@@ -8,6 +8,12 @@ export const offsetPage = z.strictObject({
 
 export type OffsetPage = z.infer<typeof offsetPage>;
 
+/**
+ * Selects the Organization that the work belongs to; the default Organization when it is missing. Only the backend
+ * decides whether the Organization exists and may be used.
+ */
+export const organizationScope = z.strictObject({ organizationId: z.uuid().optional() });
+
 const meta = z.object({
   pagination: z
     .object({

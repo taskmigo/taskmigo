@@ -1,11 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { createContext, Fragment, useContext } from "react";
 import { createPortal } from "react-dom";
 import { BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator } from "@taskmigo/ui/Breadcrumb";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
+import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { routes } from "#/routes.ts";
 
 /** The header breadcrumb list the workspace shell provides for the current page. */
@@ -36,7 +36,13 @@ export type PageName =
   | "aclLog"
   | "aclLogEntry"
   | "auditHistory"
-  | "configuration";
+  | "configuration"
+  | "organizations"
+  | "organizationPeople"
+  | "organizationGroups"
+  | "organizationRoles"
+  | "organizationRules"
+  | "addRule";
 
 export interface BreadcrumbParent {
   page: PageName;
@@ -68,13 +74,13 @@ export function PageTitle({
   return createPortal(
     <>
       <BreadcrumbItem className="hidden sm:inline-flex">
-        <BreadcrumbLink render={<Link href={routes.overview} />}>{t("workspace")}</BreadcrumbLink>
+        <BreadcrumbLink render={<WorkLink href={routes.overview} />}>{t("workspace")}</BreadcrumbLink>
       </BreadcrumbItem>
       <BreadcrumbSeparator className="hidden sm:block" />
       {parents.map((parent) => (
         <Fragment key={parent.href}>
           <BreadcrumbItem>
-            <BreadcrumbLink render={<Link href={parent.href} />}>{t(parent.page)}</BreadcrumbLink>
+            <BreadcrumbLink render={<WorkLink href={parent.href} />}>{t(parent.page)}</BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
         </Fragment>

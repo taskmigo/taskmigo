@@ -55,7 +55,7 @@ class FoundationPackageArchitectureUnitTest {
      * Verifies that adding a new Foundation primitive requires an explicit dependency-floor ownership decision.
      *
      * Given: all production types directly owned by Foundation Core.
-     * Expect: only the approved cross-capability failure, pagination, language and text length contracts live at the dependency floor.
+     * Expect: only the approved cross-capability failure, pagination, language, text length and name contracts live at the dependency floor.
      */
     @Test
     @DisplayName("keeps Foundation Core limited to approved dependency-floor contracts")
@@ -65,6 +65,7 @@ class FoundationPackageArchitectureUnitTest {
             DomainException.class.getName(),
             DomainFailureType.class.getName(),
             GraphemeCount.class.getName(),
+            HumanName.class.getName(),
             OffsetPage.class.getName(),
             SupportedLanguages.class.getName()
         );

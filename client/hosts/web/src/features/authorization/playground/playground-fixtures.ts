@@ -21,16 +21,17 @@ const ticketAttributes = [
 
 /** A small API: Tickets have custom Fields, Users share only `status`, and creating a Role has no resource. */
 export const operations: PlaygroundOperation[] = [
-  { method: "GET", path: "/api/v0/tickets", attributes: ticketAttributes },
-  { method: "PATCH", path: "/api/v0/tickets/{ticketId}", attributes: ticketAttributes },
+  { method: "GET", path: "/api/v0/tickets", organization: "DEFAULT", attributes: ticketAttributes },
+  { method: "PATCH", path: "/api/v0/tickets/{ticketId}", organization: "DEFAULT", attributes: ticketAttributes },
   {
     method: "GET",
     path: "/api/v0/users",
+    organization: "NONE",
     attributes: [attribute("status", "STRING"), attribute("username", "STRING")],
   },
-  { method: "GET", path: "/api/v0/users/search", attributes: [] },
-  { method: "GET", path: "/api/v0/users/{id}", attributes: [attribute("username", "STRING")] },
-  { method: "POST", path: "/api/v0/roles", attributes: [] },
+  { method: "GET", path: "/api/v0/users/search", organization: "NONE", attributes: [] },
+  { method: "GET", path: "/api/v0/users/{id}", organization: "NONE", attributes: [attribute("username", "STRING")] },
+  { method: "POST", path: "/api/v0/roles", organization: "OPTIONAL", attributes: [] },
 ];
 
 const option = (key: string, en: string) => ({ key, labels: { en } });

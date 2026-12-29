@@ -27,6 +27,8 @@ export function renderContext(html, csrf, failed, passwordChange = false) {
 
 export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory, networkLogPath }) {
   const accountId = "preview-user";
+  // The identity of the same User in the API fixture.
+  const userId = "00000000-0000-4000-8000-000000000001";
   const provider = new Provider(issuer, {
     clients: [
       {
@@ -44,7 +46,7 @@ export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory, 
       short: { secure: false },
       long: { secure: false },
     },
-    claims: { openid: ["sub"], profile: ["name"] },
+    claims: { openid: ["sub", "user_id"], profile: ["name"] },
     conformIdTokenClaims: false,
     issueRefreshToken: () => true,
     pkce: { required: () => true },
@@ -65,7 +67,7 @@ export function createAuthorizationFixture({ issuer, webOrigin, assetDirectory, 
     },
     async findAccount(_ctx, id) {
       if (id !== accountId) return undefined;
-      return { accountId, claims: async () => ({ sub: accountId, name: "Preview User" }) };
+      return { accountId, claims: async () => ({ sub: accountId, user_id: userId, name: "Preview User" }) };
     },
   });
   const app = express();

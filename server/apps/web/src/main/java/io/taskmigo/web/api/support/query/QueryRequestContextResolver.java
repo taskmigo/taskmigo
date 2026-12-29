@@ -46,13 +46,16 @@ public final class QueryRequestContextResolver {
             throw new IllegalStateException("current handler must declare @QueryOperation");
         }
 
-        ResolvedQueryRequestContext resolved = this.resolveOperation(operation.value());
+        QueryFieldContext fields = this.contexts.resolve(operation.value(), new ServletWebRequest(this.request));
+        ResolvedQueryRequestContext resolved = this.resolveOperation(operation.value(), fields);
         this.request.setAttribute(ATTRIBUTE, resolved);
         return resolved;
     }
 
     /// Resolves an explicitly selected, already authorized server-owned Query operation.
-    public ResolvedQueryRequestContext resolveOperation(String operation) {
+    ///
+    /// @param fields the runtime fields of the access scope in which that operation was authorized
+    public ResolvedQueryRequestContext resolveOperation(String operation, QueryFieldContext fields) {
         List<QuerySchemaView> matches = this.schemas
             .stream()
             .filter(candidate -> candidate.operation().equals(operation))
@@ -63,7 +66,6 @@ public final class QueryRequestContextResolver {
             );
         }
 
-        QueryFieldContext queryContext = this.contexts.resolve(operation, new ServletWebRequest(this.request));
-        return new ResolvedQueryRequestContext(matches.getFirst(), queryContext);
+        return new ResolvedQueryRequestContext(matches.getFirst(), fields);
     }
 }

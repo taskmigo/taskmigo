@@ -187,6 +187,10 @@ Requirements: [access.md](../../docs/product/access.md).
       `@AUTHORIZATION-FR-0018` `@USER-BR-0004` `@integration` `@high`
 - [x] ACCESS-TC-0125: Giving a Role in an Organization to a suspended or disabled person or to the System User is refused as for a person that does not exist, also for a System Operator.\
       `@AUTHORIZATION-FR-0018` `@integration` `@high`
+- [x] ACCESS-TC-0169: The list of people with access in an Organization has exactly the Users with a direct Group or Role there, page by page and by name, and is refused elsewhere and in the Instance.\
+      `@AUTHORIZATION-FR-0018` `@integration` `@high`
+- [x] ACCESS-TC-0164: Somebody who is not ACTIVE is not in the list of people with access, even while a grant of theirs is still stored.\
+      `@AUTHORIZATION-FR-0018` `@integration` `@medium`
 - [ ] ACCESS-TC-0126: Reading the grants of a suspended or disabled person or of the System User in an Organization or a Project answers as for a person that does not exist.\
       `@AUTHORIZATION-FR-0018` `@integration` `@medium`
 - [x] ACCESS-TC-0127: A deleted person receives no grant in an Organization.\
@@ -244,6 +248,33 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] ACCESS-TC-0150: The ACL log entry of a request in an Organization keeps the Statements of the Instance and of the Organization that decided, also when they have the same code.\
       `@AUTHORIZATION-FR-0012` `@integration` `@medium`
 
+## Screens for the access of an Organization
+
+- [x] ACCESS-TC-0170: Every request of these pages names the selected Organization, whatever the page passes.\
+      `@AUTHORIZATION-UI-0006` `@AUTHORIZATION-FR-0018` `@unit` `@high`
+- [x] ACCESS-TC-0171: People with access shows their Groups and Roles and leads to the page of a person, and a User who may find people adds another one.\
+      `@AUTHORIZATION-UI-0006` `@browser` `@high`
+- [x] ACCESS-TC-0172: Saving the access of a person sends only what changed, after a confirmation that names what is lost, and a refusal keeps the entries.\
+      `@AUTHORIZATION-UI-0006` `@browser` `@high`
+- [x] ACCESS-TC-0173: The own access and access in an archived Organization can be read and not edited.\
+      `@AUTHORIZATION-UI-0006` `@WORKSPACE-FR-0004` `@browser` `@high`
+- [x] ACCESS-TC-0174: A person whose name the manager may not know is shown without it, and one who does not exist reads as not available.\
+      `@AUTHORIZATION-UI-0006` `@browser` `@medium`
+- [x] ACCESS-TC-0175: An access rule is added to the Organization, and a refused one keeps every entered value.\
+      `@AUTHORIZATION-UI-0006` `@AUTHORIZATION-BR-0030` `@browser` `@high`
+- [x] ACCESS-TC-0176: The rules of an Organization do not offer the playground to a User who may not use it.\
+      `@AUTHORIZATION-UI-0006` `@browser` `@medium`
+- [x] ACCESS-TC-0163: The rules of an Organization offer the playground to a User who may use it.\
+      `@AUTHORIZATION-UI-0006` `@browser` `@low`
+- [x] ACCESS-TC-0168: While a new access rule is being saved, changing a value neither hides the result of that save nor lets the rule be sent again.\
+      `@AUTHORIZATION-UI-0006` `@browser` `@medium`
+- [x] ACCESS-TC-0165: The form of a Group, Role or access rule that was open when its Organization was archived keeps every entered value when the save is refused, and says why.\
+      `@AUTHORIZATION-UI-0006` `@WORKSPACE-FR-0004` `@browser` `@medium`
+- [x] ACCESS-TC-0166: The address for a new Group, Role or access rule of an archived Organization offers no way to add one.\
+      `@AUTHORIZATION-UI-0006` `@WORKSPACE-FR-0004` `@browser` `@low`
+- [x] ACCESS-TC-0177: An Organization Administrator gives a new Role with a new rule to a person, who can then do exactly that in the Organization.\
+      `@AUTHORIZATION-UI-0006` `@e2e` `@high`
+
 ## Setting up an access scope
 
 - [x] ACCESS-TC-0151: A setup that names nobody, or somebody who is not ACTIVE, stores no access scope, Role, Statement or grant.\
@@ -259,16 +290,16 @@ Requirements: [access.md](../../docs/product/access.md).
 
 - [x] ACCESS-TC-0155: Each choice is stored and read back as chosen. In an Organization or a Project every choice except its own access scope is refused, also for a System Operator, and nothing is stored.\
       `@AUTHORIZATION-FR-0020` `@integration` `@high`
-- [ ] ACCESS-TC-0156: The choice made when a draft is stored from the playground is the one that is sent, for each choice offered, and it stays after a refused save.\
-      `@AUTHORIZATION-FR-0020` `@browser` `@medium`
+- [x] ACCESS-TC-0156: The choice of a draft in the playground is the one that is tested and stored, and a named Organization is offered by name unless it is archived.\
+      `@AUTHORIZATION-FR-0020` `@AUTHORIZATION-UI-0003` `@browser` `@medium`
 - [x] ACCESS-TC-0157: A Statement for an Organization that does not exist, or for a Project of another Organization, is refused and not stored.\
       `@AUTHORIZATION-FR-0020` `@integration` `@medium`
 - [x] ACCESS-TC-0158: In the playground, a draft with a choice and an input that names an Organization or a Project get the decision that the real request receives there.\
       `@AUTHORIZATION-FR-0020` `@AUTHORIZATION-FR-0010` `@integration` `@medium`
 - [x] ACCESS-TC-0159: A draft of Delegation scope is refused by the playground with a reason, and nothing is stored.\
       `@AUTHORIZATION-FR-0020` `@integration` `@low`
-- [ ] ACCESS-TC-0160: Storing a draft starts with This Instance, offers the four choices, sends the chosen one, and keeps the choice when it is refused.\
-      `@AUTHORIZATION-UI-0003` `@browser` `@medium`
+- [x] ACCESS-TC-0167: Inputs about work or access are decided in the chosen Organization, and those about the Instance never name one.\
+      `@AUTHORIZATION-UI-0003` `@AUTHORIZATION-FR-0020` `@browser` `@medium`
 - [ ] ACCESS-TC-0161: Access rules shows in words where each rule applies, for every possible choice and in every interface language.\
       `@AUTHORIZATION-UI-0001` `@browser` `@medium`
 

@@ -5,6 +5,7 @@ import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { TicketActivity } from "../tickets/TicketActivity.tsx";
 import { initialDiscussions } from "./discussion-state.ts";
@@ -214,13 +215,15 @@ function Activity() {
   );
 }
 
-function open(server: ReturnType<typeof createServer>) {
+function open(server: ReturnType<typeof createServer>, readOnly = false) {
   render(
     <IntlTestProvider>
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <SDKProvider sdk={server.sdk as never}>
           <DialogScope>
-            <Activity />
+            <WorkOrganizationContext value={{ readOnly }}>
+              <Activity />
+            </WorkOrganizationContext>
           </DialogScope>
         </SDKProvider>
       </QueryClientProvider>
@@ -570,6 +573,25 @@ test(
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
     await expect.element(comments.first()).toHaveTextContent("Comment 21.");
     expect(server.sdk.accountSettings.change).not.toHaveBeenCalled();
+  },
+);
+
+test(
+  "an archived organization shows its comments without offering a change",
+  { meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0004"], testcase: ["WORKSPACE-TC-0161:G88fkhNN"] } },
+  async () => {
+    const server = createServer([discussion("one", "Rollback")], ["Deleted", "Kept"]);
+    // The answer is older than the archiving, so it still names what the reader could do.
+    await server.sdk.ticketDiscussions.deleteComment({ commentId: "c0" });
+    open(server, true);
+
+    await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+    await expect.element(comments.first()).toHaveTextContent("Kept");
+    expect(comments.elements()).toHaveLength(2);
+
+    for (const name of ["Edit", "Delete", "Restore", "Write a comment"]) {
+      await expect.element(button(name)).not.toBeInTheDocument();
+    }
   },
 );
 

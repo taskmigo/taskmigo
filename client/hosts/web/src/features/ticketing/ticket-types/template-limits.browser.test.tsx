@@ -10,6 +10,7 @@ import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { settingsIn, testZones, type TestZone } from "#/test/time-zones.ts";
 import { typePlainly } from "#/test/type-plainly.ts";
 import { TicketTemplateActivation } from "./TicketTemplateActivation.tsx";
+import { TicketTemplateHistory } from "./TicketTemplateHistory.tsx";
 import { TicketTypesManagement } from "./TicketTypesManagement.tsx";
 
 const push = vi.hoisted(() => {
@@ -310,5 +311,92 @@ describe(
         expect(create.mock.calls[0]?.[0].fields).not.toMatchObject([{ constraints: { minimum: expect.anything() } }]);
       },
     );
+  },
+);
+
+describe(
+  "labels of a new Template version",
+  { meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] } },
+  () => {
+    const label = page.getByRole("textbox", { name: /^Field label/ });
+
+    async function activateWith(text: string) {
+      await edit("due");
+      await userEvent.fill(label, text);
+      await review();
+      await userEvent.click(button("Activate version 2"));
+    }
+
+    test("a refused label stays with its reason", { meta: { testcase: ["TICKETS-TC-0108:7qnh4ygl"] } }, async () => {
+      activate.mockResolvedValueOnce({ ok: false, status: 400, requestId: "r-1" });
+      open("Asia/Ho_Chi_Minh");
+      await activateWith("d\u200Bue");
+
+      await expect.element(page.getByRole("alert")).toBeVisible();
+      await userEvent.click(button("Edit d\u200Bue"));
+      await expect.element(label).toHaveValue("d\u200Bue");
+    });
+
+    test("a label is measured as it will be stored", { meta: { testcase: ["TICKETS-TC-0103:FBOq_NUn"] } }, async () => {
+      const long = `${"a".repeat(100)}  ${"b".repeat(99)} `;
+      open("Asia/Ho_Chi_Minh");
+      await activateWith(long);
+
+      await expect.poll(constraints).toMatchObject([[{ labels: { en: long } }, {}]]);
+    });
+  },
+);
+
+describe(
+  "an activated Template version",
+  { meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] } },
+  () => {
+    test("shows its labels as stored", { meta: { testcase: ["TICKETS-TC-0099:WMB5J3UR"] } }, async () => {
+      const first = { ...version, activatedAt: "2026-12-20T00:00:00Z" };
+
+      const second = {
+        ...first,
+        id: "v2",
+        version: 2,
+        fields: [{ ...version.fields[0]!, labels: { en: "Due date, as stored" } }],
+      };
+
+      const stored = [first];
+
+      const sdk = {
+        ticketTypes: {
+          listTemplates: async () => ok([...stored]),
+          getTemplate: async ({ templateVersionId }: { templateVersionId: string }) =>
+            ok(stored.find(({ id }) => id === templateVersionId)),
+          createTemplate: async () => {
+            stored.splice(0, 1, { ...first, status: "SUPERSEDED" }, second);
+
+            return ok(second);
+          },
+        },
+        ticketFields: { list: async () => ok([registered("due", "DATETIME"), registered("day", "DATE")]) },
+        accountSettings: { get: async () => ok(settingsIn("Asia/Ho_Chi_Minh")), timeZones: async () => ok(testZones) },
+      };
+
+      render(
+        <IntlTestProvider>
+          <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+            <SDKProvider sdk={sdk as never}>
+              <DialogScope>
+                <TicketTemplateHistory ticketTypeId="t1" />
+              </DialogScope>
+            </SDKProvider>
+          </QueryClientProvider>
+        </IntlTestProvider>,
+      );
+
+      await userEvent.click(button("Create new version"));
+      await edit("due");
+      await userEvent.fill(page.getByRole("textbox", { name: /^Field label/ }), "Due  date");
+      await review();
+      await userEvent.click(button("Activate version 2"));
+
+      await expect.element(page.getByText("Due date, as stored", { exact: true }).first()).toBeVisible();
+    });
   },
 );

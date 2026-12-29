@@ -10,14 +10,15 @@ import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { FormInput } from "@taskmigo/ui/Form";
 import { Label } from "@taskmigo/ui/Label";
 import { Plus } from "lucide-react";
-import Link from "next/link";
 import { createColumnHelper } from "@tanstack/react-table";
 import type { ticketTypeListEnvelope } from "@taskmigo/protocol";
 import type { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import { Form } from "#/internal/shared/Form.tsx";
+import { useReadOnlyWork, useWorkPath } from "#/internal/runtime/organization/work-organization.ts";
 import { ticketTypePath } from "#/routes.ts";
 import { knownMessage } from "#/internal/shared/known-message.ts";
 import { useSDK } from "@taskmigo/sdk-react";
@@ -45,10 +46,12 @@ const requireKeyAndName = ({ value }: { value: typeof emptyType }) =>
 const columnHelper = createColumnHelper<DataTableFeatures, TicketTypeRow>();
 
 function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
+  const workPath = useWorkPath();
   const t = useTranslations("ticketTypes.create");
   const failures = useTranslations("ticketTypes.failure");
   const errorText = useErrorText();
   const router = useRouter();
+  const readOnly = useReadOnlyWork();
   const registry = useTicketFields();
   const mutation = useCreateTicketType();
   const { release } = useUnsavedChanges();
@@ -64,7 +67,7 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
           {
             onSuccess: (created) => {
               release();
-              router.push(ticketTypePath(created.id));
+              router.push(workPath(ticketTypePath(created.id)));
             },
           },
         )
@@ -159,7 +162,7 @@ function CreateTypeForm({ onCancel }: { onCancel: () => void }) {
           <Button variant="outline" disabled={saving} onClick={onCancel}>
             {t("cancel")}
           </Button>
-          <Button type="submit" disabled={!canSubmit || !selectionUsable || saving}>
+          <Button type="submit" disabled={!canSubmit || !selectionUsable || saving || readOnly}>
             {saving ? t("creating") : t("title")}
           </Button>
         </div>
@@ -179,6 +182,7 @@ export function TicketTypesManagement() {
 
 function TicketTypeList({ onCreate }: { onCreate: () => void }) {
   const errorText = useErrorText();
+  const readOnly = useReadOnlyWork();
   const t = useTranslations("ticketTypes.list");
   const statusLabels = useTranslations("ticketAdministration");
 
@@ -194,12 +198,12 @@ function TicketTypeList({ onCreate }: { onCreate: () => void }) {
             cellClassName: "max-w-0 w-full whitespace-normal wrap-anywhere md:w-1/2",
           },
           cell: ({ row }) => (
-            <Link
+            <WorkLink
               className="inline-flex min-h-11 max-w-full items-center text-primary hover:underline"
               href={ticketTypePath(row.original.id)}
             >
               <TicketTypeBadge type={row.original} surface="card" />
-            </Link>
+            </WorkLink>
           ),
         }),
         columnHelper.accessor("key", {
@@ -228,7 +232,7 @@ function TicketTypeList({ onCreate }: { onCreate: () => void }) {
   const query = useQuery({
     queryKey: ["ticketTypes"],
     gcTime: 0,
-    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({ signal })),
+    queryFn: async ({ signal }) => unwrapSdkResult(await sdk.ticketTypes.list({}, { signal })),
   });
 
   return (
@@ -237,10 +241,12 @@ function TicketTypeList({ onCreate }: { onCreate: () => void }) {
         title={t("title")}
         description={t("description")}
         action={
-          <Button onClick={onCreate}>
-            <Plus />
-            {t("create")}
-          </Button>
+          !readOnly && (
+            <Button onClick={onCreate}>
+              <Plus />
+              {t("create")}
+            </Button>
+          )
         }
       />
       <AdministrationTable

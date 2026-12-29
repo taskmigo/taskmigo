@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.taskmigo.authorization.core.AuthorizationException;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.object.application.service.ObjectAuthorizationService;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.language.LanguageCompiler;
 import io.taskmigo.query.QueryFieldContext;
@@ -51,7 +52,9 @@ class RuntimeStatementPolicyValidatorUnitTest {
     @DisplayName("accepts statements that authorization can evaluate")
     void shouldAcceptStatementWhenAuthorizationCanEvaluateIt(Scope scope, String path, String policy) {
         // Act + Assert
-        assertThatCode(() -> this.validator.validate(scope, "GET", path, policy)).doesNotThrowAnyException();
+        assertThatCode(() ->
+            this.validator.validate(scope, "GET", path, policy, Applicability.ALL)
+        ).doesNotThrowAnyException();
     }
 
     /**
@@ -90,7 +93,7 @@ class RuntimeStatementPolicyValidatorUnitTest {
         String reason
     ) {
         // Act + Assert
-        assertThatThrownBy(() -> this.validator.validate(scope, "GET", path, policy))
+        assertThatThrownBy(() -> this.validator.validate(scope, "GET", path, policy, Applicability.ALL))
             .isInstanceOf(AuthorizationException.class)
             .hasMessageContaining(reason);
     }

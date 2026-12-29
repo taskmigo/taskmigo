@@ -5,6 +5,8 @@ import io.taskmigo.eav.schema.application.EavSchemaService;
 import io.taskmigo.eav.schema.domain.EavEnumOption;
 import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.foundation.DomainFailureType;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.field.application.api.RegisteredTicketField;
 import io.taskmigo.ticket.field.application.api.TicketFieldException;
 import io.taskmigo.ticket.field.application.api.TicketFieldOption;
@@ -25,22 +27,35 @@ public class TicketFieldServiceImpl implements TicketFieldService {
 
     private final TicketFieldRegistry registry;
     private final EavSchemaService schemas;
+    private final WorkOwnershipService ownership;
 
-    public TicketFieldServiceImpl(TicketFieldRegistry registry, EavSchemaService schemas) {
+    public TicketFieldServiceImpl(
+        TicketFieldRegistry registry,
+        EavSchemaService schemas,
+        WorkOwnershipService ownership
+    ) {
         this.registry = Objects.requireNonNull(registry);
         this.schemas = Objects.requireNonNull(schemas);
+        this.ownership = Objects.requireNonNull(ownership);
     }
 
     @Override
-    public RegisteredTicketField create(String key, Map<String, String> labels, TicketFieldType dataType) {
+    public RegisteredTicketField create(
+        OwnershipContext owner,
+        String key,
+        Map<String, String> labels,
+        TicketFieldType dataType
+    ) {
+        this.ownership.requireWritable(owner);
         TicketFieldRegistry.Entry entry = new TicketFieldRegistry.Entry(
             UUID.randomUUID(),
+            owner.organizationId(),
             key,
-            new LocalizedLabel(labels),
+            LocalizedLabel.entered(labels),
             dataType,
             TicketFieldStatus.ACTIVE
         );
-        if (this.registry.findByKey(key).isPresent()) {
+        if (this.registry.findByKey(owner.organizationId(), key).isPresent()) {
             throw new TicketFieldException(DomainFailureType.CONFLICT, "Ticket field key already exists: " + key);
         }
         this.registry.insert(entry);
@@ -49,18 +64,18 @@ public class TicketFieldServiceImpl implements TicketFieldService {
 
     @Transactional(readOnly = true)
     @Override
-    public RegisteredTicketField get(UUID id) {
+    public RegisteredTicketField get(OwnershipContext owner, UUID id) {
         return this.toInfo(
             this.registry
-                .findById(id)
+                .findById(owner.organizationId(), id)
                 .orElseThrow(() -> new TicketFieldException(DomainFailureType.NOT_FOUND, "Unknown Ticket field: " + id))
         );
     }
 
     @Transactional(readOnly = true)
     @Override
-    public List<RegisteredTicketField> list() {
-        List<TicketFieldRegistry.Entry> entries = this.registry.findAll();
+    public List<RegisteredTicketField> list(OwnershipContext owner) {
+        List<TicketFieldRegistry.Entry> entries = this.registry.findAll(owner.organizationId());
         Map<UUID, List<EavEnumOption>> published = this.publishedOptions(entries);
         return entries
             .stream()
@@ -71,12 +86,14 @@ public class TicketFieldServiceImpl implements TicketFieldService {
 
     @Override
     public RegisteredTicketField update(
+        OwnershipContext owner,
         UUID id,
         @Nullable Map<String, ? extends @Nullable String> labels,
         @Nullable TicketFieldStatus status
     ) {
+        this.ownership.requireWritable(owner);
         TicketFieldRegistry.Entry previous = this.registry
-            .lockById(id)
+            .lockById(owner.organizationId(), id)
             .orElseThrow(() -> new TicketFieldException(DomainFailureType.NOT_FOUND, "Unknown Ticket field: " + id));
         TicketFieldStatus nextStatus = status == null ? previous.status() : status;
         if (previous.status() == TicketFieldStatus.ARCHIVED && nextStatus != TicketFieldStatus.ARCHIVED) {
@@ -87,6 +104,7 @@ public class TicketFieldServiceImpl implements TicketFieldService {
         }
         TicketFieldRegistry.Entry entry = new TicketFieldRegistry.Entry(
             previous.id(),
+            previous.organizationId(),
             previous.key(),
             labels == null ? previous.labels() : previous.labels().patch(labels),
             previous.dataType(),

@@ -115,7 +115,12 @@ class ObjectAuthorizationRuntimeContextUnitTest {
         return new AuthorizationOperation(
             new AuthorizationSnapshot(
                 UUID.randomUUID(),
-                artifacts.build(List.of(new EffectiveStatement(statement)), "GET", "/api/v0/tickets"),
+                artifacts.build(
+                    List.of(new EffectiveStatement(statement)),
+                    "GET",
+                    "/api/v0/tickets",
+                    QueryFieldContext.empty()
+                ),
                 Map.of()
             ),
             "GET",

@@ -7,6 +7,7 @@ import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
@@ -34,6 +35,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
+
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
@@ -447,16 +450,16 @@ class TicketDiscussionApiIntegrationTest extends ApiIntegrationTestSupport {
                     scope,
                     new StatementTarget(new StatementApiTarget(method, path)),
                     policy
-                )
+                ).everywhere()
             );
         DirectStatements.replace(this.grants, this.systemUserId(), List.of(statement));
     }
 
     private UUID ticket(String title) {
-        UUID type = this.ticketTypes.create("discussion-" + UUID.randomUUID(), "Type", List.of()).id();
+        UUID type = this.ticketTypes.create(OWNER, "discussion-" + UUID.randomUUID(), "Type", List.of()).id();
         return AuditContexts.call(
             AuditContext.system("test", AuditExecutor.test("web-test"), AuditCause.job("seed-ticket")),
-            () -> this.tickets.create(type, title, "OPEN", Map.of(), this.systemUserId(), null)
+            () -> this.tickets.create(OWNER, type, title, "OPEN", Map.of(), this.systemUserId(), null)
         );
     }
 

@@ -76,27 +76,28 @@ public final class ObjectAuthorizationService implements ObjectAuthorization {
     }
 
     @Override
-    public void validatePolicy(String policy, String method, String path) {
+    public void validatePolicy(String policy, String method, String path, QueryFieldContext fields) {
         StatementTargetPathMatcher pathMatcher = StatementTargetPathMatcher.compile(path);
         List<QuerySchemaView> applicable = this.targetResolver.applicable(method, pathMatcher);
         if (applicable.isEmpty()) {
             throw new AuthorizationException("Object Statement target matches no registered object schema route");
         }
         for (QuerySchemaView schema : applicable) {
-            this.validatePolicy(policy, schema);
+            this.validatePolicy(policy, schema, fields);
         }
     }
 
-    private void validatePolicy(String policy, QuerySchemaView schema) {
+    private void validatePolicy(String policy, QuerySchemaView schema, QueryFieldContext fields) {
         try {
             CompiledSource compiled = this.compiler.compile(
                 policy,
-                AuthorizationEmbeddedLanguageSchemas.object(schema),
+                AuthorizationEmbeddedLanguageSchemas.object(List.of(schema), fields),
                 AuthorizationCompilationProfile.objectPolicy()
             );
             ObjectAuthorizationExpressionValidator.validate(
                 compiled.map(LanguageObjectAuthorizationExpressionVisitor.INSTANCE),
-                schema
+                schema,
+                fields
             );
         } catch (EmbeddedLanguageException exception) {
             throw new AuthorizationException(

@@ -742,6 +742,13 @@
         "TKT-925": ["PEOPLE-TC-0083"],
         "TKT-926": ["PEOPLE-TC-0084"]
       }
+    },
+    {
+      "issue": 713,
+      "reason": "The playground no longer starts a draft with This Instance and offers four choices; ACCESS-TC-0167 states where inputs are decided now.",
+      "ids": {
+        "ACCESS-TC-0160": ["ACCESS-TC-0167"]
+      }
     }
   ]
 }

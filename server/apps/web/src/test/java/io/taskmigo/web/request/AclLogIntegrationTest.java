@@ -11,12 +11,15 @@ import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.authorization.log.application.api.AclLogPrivacy;
 import io.taskmigo.authorization.log.application.api.AclLogRetention;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
+import io.taskmigo.identity.provisioning.application.api.AccessScopeProvisioningService;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
 import io.taskmigo.ticket.type.application.api.TicketFieldSpec;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
+import io.taskmigo.web.api.v0.testing.DefaultOrganizationAccess;
 import io.taskmigo.web.api.v0.testing.DirectStatements;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateGroupRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateRoleRequest;
@@ -35,6 +38,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -49,6 +53,8 @@ import tools.jackson.databind.json.JsonMapper;
 @TestPropertySource(properties = "taskmigo.acl-log.recording=true")
 class AclLogIntegrationTest extends ApiIntegrationTestSupport {
 
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
+
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Duration PATIENCE = Duration.ofSeconds(15);
 
@@ -56,6 +62,7 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
     private final TicketFieldService ticketFields;
     private final TicketService tickets;
     private final SubjectGrantAssignmentService grants;
+    private final AccessScopeProvisioningService access;
     private final AclLogRetention retention;
     private final AclLogPrivacy privacy;
     private final JdbcTemplate jdbc;
@@ -66,6 +73,7 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
         TicketFieldService ticketFields,
         TicketService tickets,
         SubjectGrantAssignmentService grants,
+        AccessScopeProvisioningService access,
         AclLogRetention retention,
         AclLogPrivacy privacy,
         JdbcTemplate jdbc,
@@ -75,10 +83,16 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
         this.ticketFields = ticketFields;
         this.tickets = tickets;
         this.grants = grants;
+        this.access = access;
         this.retention = retention;
         this.privacy = privacy;
         this.jdbc = jdbc;
         this.connections = connections;
+    }
+
+    @BeforeEach
+    void setUpDefaultOrganization() {
+        DefaultOrganizationAccess.setUp(this.access, this.api());
     }
 
     /// Entries are written in order, so once the last request is stored the background writer is idle.
@@ -593,19 +607,23 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
             .toList();
     }
 
-    /// Creates a Statement and adds it to what the system User already has directly.
+    /// Creates a Statement and adds it to what the system User already has directly. One about Tickets counts in the default
+    /// Organization.
     private UUID grant(String effect, String scope, String method, String path, String policy) {
+        CreateStatementRequest statement = new CreateStatementRequest(
+            effect + "-" + UUID.randomUUID(),
+            null,
+            effect,
+            scope,
+            new StatementTarget(new StatementApiTarget(method, path)),
+            policy
+        );
         UUID id = this.api()
             .statements()
             .create(
-                new CreateStatementRequest(
-                    effect + "-" + UUID.randomUUID(),
-                    null,
-                    effect,
-                    scope,
-                    new StatementTarget(new StatementApiTarget(method, path)),
-                    policy
-                )
+                path.startsWith("/api/v0/tickets")
+                    ? statement.inOrganization(OWNER.organizationId().toString())
+                    : statement
             );
         List<@Nullable UUID> direct = this.jdbc.queryForList(
             "select statement_id from subject_statement_bindings where subject_id = ?",
@@ -618,13 +636,13 @@ class AclLogIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     private UUID ticket(String title, int score) {
-        UUID field = this.ticketFields.create("score", Map.of("en", "Score"), TicketFieldType.NUMBER).id();
+        UUID field = this.ticketFields.create(OWNER, "score", Map.of("en", "Score"), TicketFieldType.NUMBER).id();
         UUID type = this.ticketTypes
-            .create("scored", "Scored", List.of(new TicketFieldSpec(field, null, false, Map.of())))
+            .create(OWNER, "scored", "Scored", List.of(new TicketFieldSpec(field, null, false, Map.of())))
             .id();
         return AuditContexts.call(
             AuditContext.system("test", AuditExecutor.test("web-test"), AuditCause.job("seed-ticket")),
-            () -> this.tickets.create(type, title, "OPEN", Map.of("score", score), this.systemUserId(), null)
+            () -> this.tickets.create(OWNER, type, title, "OPEN", Map.of("score", score), this.systemUserId(), null)
         );
     }
 

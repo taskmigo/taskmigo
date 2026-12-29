@@ -12,6 +12,8 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.object.AccessScopeFields;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
@@ -21,13 +23,13 @@ import io.taskmigo.migration.install.ticket.TicketSeedDefinition;
 import io.taskmigo.migration.install.ticket.TicketSeedLoader;
 import io.taskmigo.migration.reconciliation.ReconciliationExecutor;
 import io.taskmigo.migration.upgrade.UpgradeStep;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.organization.provisioning.application.api.OrganizationProvisioningService;
 import io.taskmigo.query.QuerySchemaView;
 import io.taskmigo.testing.postgres.PostgresDatabaseReset;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import io.taskmigo.ticket.application.api.TicketInfo;
 import io.taskmigo.ticket.application.api.TicketPatch;
-import io.taskmigo.ticket.application.api.TicketQueryFieldContexts;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.type.application.api.TicketTypeException;
 import io.taskmigo.ticket.type.application.api.TicketTypeService;
@@ -75,11 +77,13 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 class FirstTicketAtomicInstallationIntegrationTest {
 
+    private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
+
     private final MigrationPipeline migration;
     private final TicketSeedLoader seeds;
     private final TicketTypeService types;
     private final TicketService tickets;
-    private final TicketQueryFieldContexts fields;
+    private final AccessScopeFields fields;
     private final RequestAuthorization requestAuthorization;
     private final ObjectAuthorization objectAuthorization;
     private final List<QuerySchemaView> schemas;
@@ -96,7 +100,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         TicketSeedLoader seeds,
         TicketTypeService types,
         TicketService tickets,
-        TicketQueryFieldContexts fields,
+        AccessScopeFields fields,
         RequestAuthorization requestAuthorization,
         ObjectAuthorization objectAuthorization,
         List<QuerySchemaView> schemas,
@@ -226,18 +230,22 @@ class FirstTicketAtomicInstallationIntegrationTest {
     @Tag("requirement:INSTALLATION-AC-0003")
     @DisplayName("rolls back the entire first installation when the seed Type conflicts")
     void shouldRollbackFailedSeed() {
-        var existing = this.types.create("task", "Existing Type", List.of());
+        this.jdbc.update(
+            "insert into organizations (id, organization_key, name, created_at) values (?, 'default', 'Existing', now())",
+            OrganizationProvisioningService.DEFAULT_ORGANIZATION_ID
+        );
+        var existing = this.types.create(OWNER, "task", "Existing Type", List.of());
         assertThatThrownBy(() -> this.migration.migrate()).isInstanceOf(TicketTypeException.class);
 
         assertThat(this.jdbc.queryForObject("select count(*) from users", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from roles", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from statements", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from oauth2_registered_client", Long.class)).isZero();
-        assertThat(this.jdbc.queryForObject("select count(*) from organizations", Long.class)).isZero();
+        assertThat(this.jdbc.queryForObject("select name from organizations", String.class)).isEqualTo("Existing");
         assertThat(this.jdbc.queryForObject("select count(*) from audit_logs", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from ticket_field_registry", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from tickets", Long.class)).isZero();
-        assertThat(this.types.list()).containsExactly(existing);
+        assertThat(this.types.list(OWNER)).containsExactly(existing);
         assertThat(this.jdbc.queryForObject("select count(*) from migration_history", Long.class)).isZero();
         assertThat(this.jdbc.queryForObject("select count(*) from installation_state", Long.class)).isZero();
     }
@@ -321,7 +329,7 @@ class FirstTicketAtomicInstallationIntegrationTest {
         UUID fieldId = Objects.requireNonNull(
             this.jdbc.queryForObject("select id from ticket_field_registry", UUID.class)
         );
-        assertThat(this.types.list())
+        assertThat(this.types.list(OWNER))
             .hasSize(2)
             .allSatisfy(type ->
                 assertThat(type.currentTemplate().fields())
@@ -535,9 +543,14 @@ class FirstTicketAtomicInstallationIntegrationTest {
         UUID userId = Objects.requireNonNull(
             this.jdbc.queryForObject("select id from users where username = ?", UUID.class, username)
         );
+        AccessScope accessScope = AccessScope.organization(OWNER.organizationId());
         var decision = this.requestAuthorization.authorize(
             new AuthorizationPrincipal(userId, username),
-            new AuthorizationRequest("PATCH", "/api/v0/tickets/" + ticketId, Map.of("ticketId", ticketId.toString()))
+            new AuthorizationRequest(
+                "PATCH",
+                "/api/v0/tickets/" + ticketId,
+                Map.of("ticketId", ticketId.toString())
+            ).in(accessScope)
         );
         assertThat(decision.granted()).isTrue();
         var schema = this.schemas
@@ -545,12 +558,13 @@ class FirstTicketAtomicInstallationIntegrationTest {
             .filter(value -> value.operation().equals("tickets.update"))
             .findFirst()
             .orElseThrow();
-        var context = this.fields.snapshot();
+        var context = this.fields.in(accessScope);
         var predicate = this.objectAuthorization.<TicketInfo>authorize(decision.context(), schema, context);
         var updated = AuditContexts.call(
             AuditContext.system("test", AuditExecutor.test("migration-test"), AuditCause.job("ticket-update")),
             () ->
                 this.tickets.update(
+                    OWNER,
                     ticketId,
                     new TicketPatch("Edited by " + username, null, Map.of()),
                     predicate,

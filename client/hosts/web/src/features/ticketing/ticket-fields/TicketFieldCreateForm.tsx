@@ -10,6 +10,7 @@ import type { LocalizedLabels } from "@taskmigo/protocol";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Form } from "#/internal/shared/Form.tsx";
+import { useReadOnlyWork, useWorkPath } from "#/internal/runtime/organization/work-organization.ts";
 import { ticketFieldPath } from "#/routes.ts";
 import {
   fieldDataType,
@@ -26,11 +27,13 @@ import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useUnsavedChanges, useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 
 export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
+  const workPath = useWorkPath();
   const t = useTranslations("ticketFields.create");
   const types = useTranslations("ticketFields.dataTypes");
   const failures = useTranslations("ticketFields.failure");
   const errorText = useErrorText();
   const options = fieldDataType.options.map((value) => ({ value, label: types(value) }));
+  const readOnly = useReadOnlyWork();
   const router = useRouter();
   const mutation = useCreateTicketField();
   const { release } = useUnsavedChanges();
@@ -59,7 +62,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
             // Skipped when the user has left meanwhile.
             onSuccess: (created) => {
               release();
-              router.push(ticketFieldPath(created.id));
+              router.push(workPath(ticketFieldPath(created.id)));
             },
           },
         );
@@ -159,7 +162,7 @@ export function TicketFieldCreateForm({ onCancel }: { onCancel: () => void }) {
               <Button type="button" variant="outline" disabled={saving} onClick={onCancel}>
                 {t("cancel")}
               </Button>
-              <Button type="submit" disabled={!canSubmit || saving}>
+              <Button type="submit" disabled={!canSubmit || saving || readOnly}>
                 {saving ? t("creating") : t("title")}
               </Button>
             </div>

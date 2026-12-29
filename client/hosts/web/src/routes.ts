@@ -7,6 +7,13 @@ export const routes = {
   newTicket: "/work/tickets/new",
   ticketTypes: "/work/ticket-types",
   ticketFields: "/work/ticket-fields",
+  organizationPeople: "/work/access/people",
+  organizationGroups: "/work/access/groups",
+  newOrganizationGroup: "/work/access/groups/new",
+  organizationRoles: "/work/access/roles",
+  newOrganizationRole: "/work/access/roles/new",
+  organizationRules: "/work/access/rules",
+  newOrganizationRule: "/work/access/rules/new",
   people: "/team/people",
   newPerson: "/team/people/new",
   groups: "/team/groups",
@@ -16,6 +23,7 @@ export const routes = {
   accessRules: "/access/rules",
   statementPlayground: "/access/rules/playground",
   aclLogs: "/access/logs",
+  organizations: "/system/organizations",
   configuration: "/system/configuration",
   userAuditLogs: "/system/audit-logs/users",
   settings: "/settings",
@@ -31,4 +39,5 @@ export const aclLogPath = (id: string) => routes.aclLogs + "/" + encodeURICompon
 export const ticketPath = (id: string) => routes.tickets + "/" + encodeURIComponent(id);
 export const ticketFieldPath = (id: string) => routes.ticketFields + "/" + encodeURIComponent(id);
 export const ticketTypePath = (id: string) => routes.ticketTypes + "/" + encodeURIComponent(id);
+export const organizationPersonPath = (id: string) => routes.organizationPeople + "/" + encodeURIComponent(id);
 export const matchesRoute = (pathname: string, route: string) => pathname === route || pathname.startsWith(route + "/");

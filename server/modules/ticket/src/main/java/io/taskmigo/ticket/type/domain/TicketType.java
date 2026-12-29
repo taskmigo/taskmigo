@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 /// Represents a stable Ticket Type identity that owns one generic schema definition.
 public record TicketType(
     UUID id,
+    UUID organizationId,
     String key,
     String name,
     TicketTypeStatus status,
@@ -19,6 +20,7 @@ public record TicketType(
 ) {
     public TicketType {
         Objects.requireNonNull(id);
+        Objects.requireNonNull(organizationId);
         key = requireNonBlank(key, "Ticket Type key");
         name = requireNonBlank(name, "Ticket Type name");
         Objects.requireNonNull(status);
@@ -30,13 +32,21 @@ public record TicketType(
     }
 
     /// Creates a Ticket Type that is immediately eligible for new Ticket creation.
-    public static TicketType active(UUID id, String key, String name, UUID schemaDefinitionId, Instant now) {
-        return active(id, key, name, schemaDefinitionId, now, OklchColor.NEUTRAL, null);
+    public static TicketType active(
+        UUID id,
+        UUID organizationId,
+        String key,
+        String name,
+        UUID schemaDefinitionId,
+        Instant now
+    ) {
+        return active(id, organizationId, key, name, schemaDefinitionId, now, OklchColor.NEUTRAL, null);
     }
 
     /// Creates an eligible Type with a nonnull color and the supplied or default icon.
     public static TicketType active(
         UUID id,
+        UUID organizationId,
         String key,
         String name,
         UUID schemaDefinitionId,
@@ -46,6 +56,7 @@ public record TicketType(
     ) {
         return new TicketType(
             id,
+            organizationId,
             key,
             name,
             TicketTypeStatus.ACTIVE,
@@ -72,6 +83,7 @@ public record TicketType(
     ) {
         return new TicketType(
             this.id,
+            this.organizationId,
             this.key,
             name,
             status,

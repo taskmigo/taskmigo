@@ -153,6 +153,8 @@ test.describe("Access rejection and recovery", () => {
           await expect(other.getByRole("heading", { name: fixture.title, exact: true })).toBeVisible();
           await other.getByRole("button", { name: "Edit ticket" }).click();
           await other.getByLabel("Title", { exact: true }).fill("Stale session change");
+          // A page read that is answered after the sign-out sends the tab to sign in, so let the page finish loading.
+          await other.waitForLoadState("networkidle");
           return fixture;
         });
 

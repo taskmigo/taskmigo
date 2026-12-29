@@ -7,6 +7,79 @@ info:
 security:
 - taskmigoOAuth: []
 paths:
+  /api/v0/organizations/{organizationId}/parent:
+    put:
+      tags:
+      - Organization
+      summary: Move an Organization with everything below it
+      description: "Without a parent, the Organization becomes a root."
+      operationId: moveOrganization
+      parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoveOrganizationRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOrganizationInfoBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/users:
     get:
       tags:
@@ -422,6 +495,13 @@ paths:
           type:
           - string
           - "null"
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -447,6 +527,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "406":
           description: Not Acceptable
         "422":
@@ -466,6 +552,14 @@ paths:
       - Ticket
       summary: Create a Ticket
       operationId: create_1
+      parameters:
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -535,6 +629,13 @@ paths:
       - name: ticketId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
         schema:
           type: string
           format: uuid
@@ -626,6 +727,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -665,6 +773,12 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "406":
           description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "415":
           description: Unsupported Media Type
         "422":
@@ -695,6 +809,13 @@ paths:
       - name: discussionId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
         schema:
           type: string
           format: uuid
@@ -792,6 +913,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -831,6 +959,12 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "406":
           description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "415":
           description: Unsupported Media Type
         "422":
@@ -851,6 +985,14 @@ paths:
       - Ticket Type
       summary: List Ticket Types
       operationId: list_2
+      parameters:
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -876,6 +1018,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "406":
           description: Not Acceptable
         "422":
@@ -895,6 +1043,14 @@ paths:
       - Ticket Type
       summary: Create a Ticket Type
       operationId: create_2
+      parameters:
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -967,6 +1123,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -1021,6 +1184,13 @@ paths:
       - name: ticketTypeId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
         schema:
           type: string
           format: uuid
@@ -1089,6 +1259,14 @@ paths:
       - Ticket Field
       summary: List registered Ticket fields and query capabilities
       operationId: list_3
+      parameters:
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -1114,6 +1292,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "406":
           description: Not Acceptable
         "422":
@@ -1133,6 +1317,14 @@ paths:
       - Ticket Field
       summary: Register a shared Ticket field
       operationId: create_3
+      parameters:
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -1160,6 +1352,12 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "403":
           description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
           content:
             application/json:
               schema:
@@ -1196,6 +1394,13 @@ paths:
       - name: commentId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
         schema:
           type: string
           format: uuid
@@ -1769,12 +1974,262 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organizations:
+    get:
+      tags:
+      - Organization
+      summary: "List all Organizations, including archived ones"
+      operationId: listOrganizations
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListOrganizationInfoBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    post:
+      tags:
+      - Organization
+      summary: Create an Organization with its first administrators
+      description: "Only the named administrators have access to its work and access\
+        \ rules, not its creator."
+      operationId: createOrganization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrganizationRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOrganizationInfoBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organizations/{organizationId}/restore:
+    post:
+      tags:
+      - Organization
+      summary: Restore an archived Organization
+      operationId: restoreOrganization
+      parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOrganizationInfoBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organizations/{organizationId}/archive:
+    post:
+      tags:
+      - Organization
+      summary: Archive an Organization
+      description: The Organization must have no active child. It and its work stay
+        readable and accept no change.
+      operationId: archiveOrganization
+      parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOrganizationInfoBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/language/analyze:
     post:
       tags:
       - Language
       summary: Analyze an expression against an authorized list Query Schema
       operationId: analyze
+      parameters:
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -1802,6 +2257,12 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "403":
           description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
           content:
             application/json:
               schema:
@@ -2223,6 +2684,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -2280,6 +2748,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -2319,6 +2794,12 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "406":
           description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "415":
           description: Unsupported Media Type
         "422":
@@ -2343,6 +2824,13 @@ paths:
       - name: ticketTypeId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
         schema:
           type: string
           format: uuid
@@ -2403,6 +2891,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       requestBody:
         content:
           application/json:
@@ -2442,6 +2937,12 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "406":
           description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "415":
           description: Unsupported Media Type
         "422":
@@ -2466,6 +2967,13 @@ paths:
       - name: fieldId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
         schema:
           type: string
           format: uuid
@@ -2523,6 +3031,13 @@ paths:
       - name: fieldId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
         schema:
           type: string
           format: uuid
@@ -2598,6 +3113,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -2658,6 +3180,13 @@ paths:
       - name: commentId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
         schema:
           type: string
           format: uuid
@@ -3034,6 +3563,135 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organizations/{organizationId}:
+    get:
+      tags:
+      - Organization
+      summary: Get an Organization
+      operationId: readOrganization
+      parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOrganizationInfoBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    patch:
+      tags:
+      - Organization
+      summary: Rename an Organization
+      operationId: renameOrganization
+      parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameOrganizationRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOrganizationInfoBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/me/settings:
     get:
       tags:
@@ -3383,7 +4041,7 @@ paths:
         in: query
         description: "Decides the request in this Organization, or in one of its Projects,\
           \ instead of the Instance."
-        required: true
+        required: false
         schema:
           type: string
           format: uuid
@@ -3454,7 +4112,7 @@ paths:
         in: query
         description: "Decides the request in this Organization, or in one of its Projects,\
           \ instead of the Instance."
-        required: true
+        required: false
         schema:
           type: string
           format: uuid
@@ -3782,6 +4440,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       - name: page
         in: query
         description: Page number to retrieve (1-based index)
@@ -3809,7 +4474,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ApiResponseListTicketHistoryEventOffsetMeta"
+                $ref: "#/components/schemas/ApiResponseListHistoryEventOffsetMeta"
         "400":
           description: Bad Request
           content:
@@ -3864,6 +4529,13 @@ paths:
       - name: discussionId
         in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
         schema:
           type: string
           format: uuid
@@ -3937,6 +4609,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -4001,6 +4680,13 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -4051,7 +4737,24 @@ paths:
       tags:
       - Statement playground
       summary: List the operations and object attributes that Statements can govern
+      description: "Lists the custom Fields only of a selected Organization, because\
+        \ each one has its own."
       operationId: listPlaygroundOperations
+      parameters:
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -4073,6 +4776,85 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "403":
           description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organizations/{organizationId}/history:
+    get:
+      tags:
+      - Organization
+      summary: List an Organization's audit history
+      operationId: listOrganizationHistory
+      parameters:
+      - name: organizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        description: Page number to retrieve (1-based index)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number to retrieve (1-based index)
+          minimum: 1
+      - name: pageSize
+        in: query
+        description: Number of items per page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          description: Number of items per page
+          maximum: 100
+          minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListHistoryEventOffsetMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
           content:
             application/json:
               schema:
@@ -4137,6 +4919,52 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/me/organizations:
+    get:
+      tags:
+      - Organization
+      summary: "List the Organizations that the signed-in user can open, including\
+        \ archived ones"
+      operationId: listAvailableOrganizations
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAvailableOrganizationBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/language/schema:
     get:
       tags:
@@ -4149,6 +4977,20 @@ paths:
         required: true
         schema:
           type: string
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -4156,6 +4998,150 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseQueryLanguageSchemaBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/grants/users:
+    get:
+      tags:
+      - Grant
+      summary: List the users who have something in an organization or project
+      operationId: listScopedUserGrants
+      parameters:
+      - name: page
+        in: query
+        description: Page number to retrieve (1-based index)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number to retrieve (1-based index)
+          minimum: 1
+      - name: pageSize
+        in: query
+        description: Number of items per page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          description: Number of items per page
+          maximum: 100
+          minimum: 1
+      - name: filterBy
+        in: query
+        description: Filter expression using the Taskmigo FilterBy DSL.
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          description: Filter expression using the Taskmigo FilterBy DSL.
+        x-filter-by:
+          firstName:
+          - EQ
+          - NE
+          - CONTAINS
+          id:
+          - EQ
+          - NE
+          lastName:
+          - EQ
+          - NE
+          - CONTAINS
+          retainedAt:
+          - EQ
+          - NE
+          - GT
+          - GTE
+          - LT
+          - LTE
+          status:
+          - EQ
+          - NE
+          username:
+          - EQ
+          - NE
+          - CONTAINS
+      - name: sortBy
+        in: query
+        description: Sort fields in priority order. Prefix a field with '-' for descending
+          order; ascending is the default. Repeat the parameter for multiple fields.
+        required: false
+        schema:
+          type: array
+          description: Sort fields in priority order. Prefix a field with '-' for
+            descending order; ascending is the default. Repeat the parameter for multiple
+            fields.
+          items:
+            type: string
+            description: Sort fields in priority order. Prefix a field with '-' for
+              descending order; ascending is the default. Repeat the parameter for
+              multiple fields.
+        x-sort-by:
+        - firstName
+        - id
+        - lastName
+        - retainedAt
+        - status
+        - username
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListScopedGrantHolderOffsetMeta"
         "400":
           description: Bad Request
           content:
@@ -4783,6 +5769,69 @@ components:
       required:
       - code
       - text
+    MoveOrganizationRequest:
+      type: object
+      properties:
+        parentId:
+          type: string
+          format: uuid
+          description: "The new parent, or null to make the Organization a root"
+    ApiResponseOrganizationInfoBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/OrganizationInfo"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    OrganizationInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+          description: "The Organization directly above, or null for a root"
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - ARCHIVED
+        createdAt:
+          type: string
+          format: date-time
+        archivedAt:
+          type: string
+          format: date-time
     CreateUserRequest:
       type: object
       properties:
@@ -5672,6 +6721,28 @@ components:
       required:
       - code
       - displayName
+    CreateOrganizationRequest:
+      type: object
+      properties:
+        key:
+          type: string
+          description: "Lowercase letters, digits and single hyphens; it never changes"
+          example: acme-vietnam
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+          description: The Organization directly above; omit it for a root
+        administratorIds:
+          type: array
+          description: The active Users who administer it from the start
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+      required:
+      - administratorIds
     LanguageAnalysisRequest:
       type: object
       properties:
@@ -5988,6 +7059,11 @@ components:
             type: string
             format: uuid
           uniqueItems: true
+    RenameOrganizationRequest:
+      type: object
+      properties:
+        name:
+          type: string
     ChangeUserSettingsRequest:
       type: object
       properties:
@@ -6610,7 +7686,7 @@ components:
           $ref: "#/components/schemas/TicketInfo"
         template:
           $ref: "#/components/schemas/TicketTemplateVersion"
-    ApiResponseListTicketHistoryEventOffsetMeta:
+    ApiResponseListHistoryEventOffsetMeta:
       type: object
       properties:
         success:
@@ -6636,7 +7712,7 @@ components:
           - "null"
           description: Response payload
           items:
-            $ref: "#/components/schemas/TicketHistoryEvent"
+            $ref: "#/components/schemas/HistoryEvent"
       required:
       - data
       - error
@@ -6644,7 +7720,7 @@ components:
       - meta
       - statusCode
       - success
-    TicketHistoryActor:
+    HistoryActor:
       type: object
       properties:
         id:
@@ -6657,7 +7733,7 @@ components:
           enum:
           - USER
           - SYSTEM
-    TicketHistoryChange:
+    HistoryChange:
       type: object
       properties:
         field:
@@ -6666,7 +7742,7 @@ components:
         after: {}
         sensitive:
           type: boolean
-    TicketHistoryEvent:
+    HistoryEvent:
       type: object
       properties:
         id:
@@ -6679,14 +7755,14 @@ components:
           - UPDATE
           - DELETE
         actor:
-          $ref: "#/components/schemas/TicketHistoryActor"
+          $ref: "#/components/schemas/HistoryActor"
         occurredAt:
           type: string
           format: date-time
         changes:
           type: array
           items:
-            $ref: "#/components/schemas/TicketHistoryChange"
+            $ref: "#/components/schemas/HistoryChange"
     ApiResponseListTicketDiscussionSummaryOffsetMeta:
       type: object
       properties:
@@ -7124,6 +8200,15 @@ components:
           type: string
         path:
           type: string
+        organization:
+          type: string
+          description: Whether a request can or must name the Organization that decides
+            about it
+          enum:
+          - NONE
+          - OPTIONAL
+          - REQUIRED
+          - DEFAULT
         attributes:
           type: array
           items:
@@ -7285,6 +8370,40 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/StatementInherited"
+    ApiResponseListOrganizationInfoBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/OrganizationInfo"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
     ApiResponseListTimeZoneOptionBasicMeta:
       type: object
       properties:
@@ -7333,6 +8452,60 @@ components:
           type: integer
           format: int32
           description: UTC offset in seconds at this moment
+    ApiResponseListAvailableOrganizationBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/AvailableOrganization"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    AvailableOrganization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+          description: "The Organization directly above, or null when it is not available\
+            \ or there is none"
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - ARCHIVED
     ApiResponseQueryLanguageSchemaBasicMeta:
       type: object
       properties:
@@ -7495,6 +8668,60 @@ components:
           $ref: "#/components/schemas/AccessSet"
         roles:
           $ref: "#/components/schemas/AccessSet"
+    ApiResponseListScopedGrantHolderOffsetMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/OffsetMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/ScopedGrantHolder"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    ScopedGrantHolder:
+      type: object
+      description: A User with the Groups and Roles assigned to them directly in one
+        Organization or Project.
+      properties:
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessReference"
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessReference"
     ApiResponseScopedUserGrantsBasicMeta:
       type: object
       properties:

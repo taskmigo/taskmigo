@@ -2,13 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { useUnsavedChanges } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { emptyValues } from "./access-resource-form.ts";
+import { useAccessPlace, useAccessResourcePaths } from "./access-place.ts";
 import { useCreateAccessResource } from "./access-resource-queries.ts";
-import { accessResources, type AccessResourceKind } from "./access-resource.ts";
+import type { AccessResourceKind } from "./access-resource.ts";
 import { AccessResourceForm } from "./AccessResourceForm.tsx";
 
 export function CreateAccessResource({ kind }: { kind: AccessResourceKind }) {
@@ -20,7 +23,10 @@ export function CreateAccessResource({ kind }: { kind: AccessResourceKind }) {
   const mutation = useCreateAccessResource(kind);
   // Stays set after success, until the list opens.
   const saving = mutation.isPending || mutation.isSuccess;
-  const { list } = accessResources[kind];
+  const { list } = useAccessResourcePaths(kind);
+  const { readOnly } = useAccessPlace();
+  // What was entered when the Organization was archived stays on the page.
+  const [edited, setEdited] = useState(false);
   const status = mutation.error instanceof SdkRequestError ? mutation.error.status : undefined;
 
   // What the user can correct; any other failure keeps the general text.
@@ -39,6 +45,14 @@ export function CreateAccessResource({ kind }: { kind: AccessResourceKind }) {
         }
       : undefined;
 
+  if (readOnly && !edited) {
+    return (
+      <Alert>
+        <AlertTitle>{t("readOnlyNote")}</AlertTitle>
+      </Alert>
+    );
+  }
+
   return (
     <AccessResourceForm
       kind={kind}
@@ -49,7 +63,11 @@ export function CreateAccessResource({ kind }: { kind: AccessResourceKind }) {
       cancelHref={list}
       pending={saving}
       failure={failure}
-      onChange={() => mutation.reset()}
+      blocked={readOnly ? t("readOnlyNote") : undefined}
+      onChange={() => {
+        setEdited(true);
+        mutation.reset();
+      }}
       onSubmit={(values) =>
         mutation.mutate(values, {
           onSuccess: () => {

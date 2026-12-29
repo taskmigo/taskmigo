@@ -7,4 +7,5 @@ export {
   type SdkClient,
   type SdkServices,
 } from "#/create-sdk.ts";
+export { withOrganization } from "#/with-organization.ts";
 export { SdkError, type ClientOptions, type OperationOptions, type SdkErrorCode } from "#/transport/client.ts";

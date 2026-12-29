@@ -91,8 +91,21 @@ export const statement = z.object({
 
 export const statementListEnvelope = resourceEnvelope(z.array(statement));
 
+const statementCreation = z.strictObject({
+  accessScope: accessScope.optional(),
+  code: z.string().min(1),
+  description: z.string().optional(),
+  effect: z.enum(["allow", "deny"]),
+  scope: z.enum(["request", "object", "delegation"]),
+  target: z.strictObject({ api: z.strictObject({ method: z.string(), path: z.string() }) }),
+  policy: z.string(),
+});
+
+export const statementCreationEnvelope = resourceEnvelope(z.object({ id: z.string().min(1) }));
+
 export const statementsContract = defineService({
   list: { input: assignablePage, output: httpResult(statementListEnvelope) },
+  create: { input: statementCreation, output: httpResult(statementCreationEnvelope) },
 });
 
 const attributeType = z.enum(["STRING", "NUMBER", "BOOLEAN", "DATE", "DATETIME", "UUID", "ENUM"]);
@@ -111,6 +124,8 @@ const playgroundAttribute = z.object({
 const playgroundOperation = z.object({
   method: z.string(),
   path: z.string(),
+  /** Whether a request can name an Organization. `DEFAULT` means the default Organization without one. */
+  organization: z.enum(["NONE", "OPTIONAL", "REQUIRED", "DEFAULT"]),
   attributes: z.array(playgroundAttribute),
 });
 
@@ -233,10 +248,12 @@ export const playgroundRunEnvelope = resourceEnvelope(
   }),
 );
 
-export const statementCreationEnvelope = resourceEnvelope(z.object({ id: z.string().min(1) }));
-
 export const statementPlaygroundContract = defineService({
-  operations: { output: httpResult(playgroundOperationsEnvelope) },
+  /** Lists the custom Fields only of the given Organization, because each one has its own. */
+  operations: {
+    input: z.strictObject({ organizationId: z.uuid().optional() }),
+    output: httpResult(playgroundOperationsEnvelope),
+  },
   /** Read-only: a test stores nothing and changes nobody's access. */
   run: {
     input: z.strictObject({ draft: playgroundDraft.optional(), inputs: z.array(playgroundInput).min(1).max(50) }),

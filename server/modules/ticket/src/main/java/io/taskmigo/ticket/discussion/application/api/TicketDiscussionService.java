@@ -1,6 +1,7 @@
 package io.taskmigo.ticket.discussion.application.api;
 
 import io.taskmigo.foundation.OffsetPage;
+import io.taskmigo.organization.model.OwnershipContext;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -8,7 +9,8 @@ import java.util.UUID;
 /// Defines how people discuss a Ticket.
 ///
 /// Every operation fails with `NOT_FOUND` when the Ticket is unknown or not visible to the caller, or when the
-/// discussion does not belong to it, without telling these cases apart. Texts are limited in user-perceived characters.
+/// discussion does not belong to it, without telling these cases apart. Adding text
+/// fails with `CONFLICT` while the owner of the Ticket is archived. Texts are limited in user-perceived characters.
 public interface TicketDiscussionService {
     /// Longest title of a discussion.
     int MAX_TITLE_LENGTH = 200;
@@ -43,8 +45,8 @@ public interface TicketDiscussionService {
     /// Adds a comment, which becomes the latest activity of its discussion, and returns its identity.
     UUID addComment(UUID ticketId, UUID discussionId, String body, UUID actorId, TicketVisibility visibility);
 
-    /// Finds where a comment belongs, without checking who asks; every change checks that itself.
-    CommentLocation locate(UUID commentId);
+    /// Finds where a comment of the owner belongs, without checking who asks; every change checks that itself.
+    CommentLocation locate(OwnershipContext owner, UUID commentId);
 
     /// Tells which of these comments the access reaches.
     Set<UUID> reachable(List<UUID> commentIds, CommentAccess access);

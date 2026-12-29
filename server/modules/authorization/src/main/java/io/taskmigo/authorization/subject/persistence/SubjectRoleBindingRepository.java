@@ -13,6 +13,8 @@ public interface SubjectRoleBindingRepository extends JpaRepository<SubjectRoleB
 
     List<SubjectRoleBindingEntity> findAllBySubjectTypeAndSubjectIdIn(String subjectType, Collection<UUID> subjectIds);
 
+    List<SubjectRoleBindingEntity> findAllBySubjectTypeAndRoleIdIn(String subjectType, Collection<UUID> roleIds);
+
     boolean existsByRoleId(UUID roleId);
 
     @SuppressWarnings("checkstyle:SpringDataQuery")

@@ -4,6 +4,7 @@ import io.taskmigo.identity.user.AuthenticationInfo;
 import io.taskmigo.identity.user.SystemUser;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.migration.install.InstallStep;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.application.api.TicketService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.type.application.api.TicketFieldSpec;
@@ -15,7 +16,8 @@ import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/// Creates ordinary Ticket configuration and optional example data only on first installation.
+/// Creates ordinary Ticket configuration and optional example data in the default Organization, only on first
+/// installation.
 @Component
 final class TicketBootstrapStep implements InstallStep {
 
@@ -41,10 +43,11 @@ final class TicketBootstrapStep implements InstallStep {
 
     @Override
     public void execute() {
+        OwnershipContext owner = OwnershipContext.defaultOrganization();
         var seed = this.seeds.load();
         Map<String, UUID> fieldIds = new HashMap<>();
         for (var field : seed.ticketFields()) {
-            fieldIds.put(field.key(), this.fields.create(field.key(), field.labels(), field.type()).id());
+            fieldIds.put(field.key(), this.fields.create(owner, field.key(), field.labels(), field.type()).id());
         }
 
         Map<String, TicketTypeInfo> createdTypes = new HashMap<>();
@@ -61,7 +64,7 @@ final class TicketBootstrapStep implements InstallStep {
                     )
                 )
                 .toList();
-            createdTypes.put(type.key(), this.types.create(type.key(), type.name(), templateFields));
+            createdTypes.put(type.key(), this.types.create(owner, type.key(), type.name(), templateFields));
         }
 
         if (!this.seeds.examplesEnabled() || seed.tickets().isEmpty()) {
@@ -78,6 +81,7 @@ final class TicketBootstrapStep implements InstallStep {
                 "Unknown seed Ticket Type: " + ticket.type()
             );
             this.tickets.create(
+                owner,
                 type.id(),
                 ticket.title(),
                 ticket.status(),

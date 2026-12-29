@@ -90,7 +90,7 @@ class AuthorizationServerConfiguration {
     OAuth2TokenCustomizer<JwtEncodingContext> principalClaims(UserService userService, UserLanguageService languages) {
         return context -> {
             if (new OAuth2TokenType(OidcParameterNames.ID_TOKEN).equals(context.getTokenType())) {
-                localeClaim(context, userService, languages);
+                idTokenClaims(context, userService, languages);
                 return;
             }
             if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
@@ -136,9 +136,10 @@ class AuthorizationServerConfiguration {
         };
     }
 
-    /// Reports the language a User chose on their account as the standard OIDC `locale` claim. A User who follows the
-    /// sign-in provider gets no claim, so the web application falls back to the browser's language.
-    private static void localeClaim(
+    /// Identifies the signed-in User to the client, whose ID token subject is only the sign-in username, and reports the
+    /// language they chose on their account as the standard OIDC `locale` claim. A User who follows the sign-in
+    /// provider gets no `locale` claim, so the web application falls back to the browser's language.
+    private static void idTokenClaims(
         JwtEncodingContext context,
         UserService userService,
         UserLanguageService languages
@@ -150,8 +151,12 @@ class AuthorizationServerConfiguration {
         userService
             .findForAuthentication(authorization.getPrincipalName())
             .filter(user -> user.active())
-            .map(user -> languages.find(user.id()))
-            .filter(language -> !UserLanguageService.PROVIDER.equals(language))
-            .ifPresent(language -> context.getClaims().claim("locale", language));
+            .ifPresent(user -> {
+                context.getClaims().claim("user_id", user.id().toString());
+                var language = languages.find(user.id());
+                if (!UserLanguageService.PROVIDER.equals(language)) {
+                    context.getClaims().claim("locale", language);
+                }
+            });
     }
 }

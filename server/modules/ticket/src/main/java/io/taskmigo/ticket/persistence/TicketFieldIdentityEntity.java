@@ -24,7 +24,10 @@ class TicketFieldIdentityEntity {
     @Id
     private UUID id;
 
-    @Column(name = "field_key", nullable = false, unique = true, updatable = false, length = 200)
+    @Column(name = "organization_id", nullable = false, updatable = false)
+    private UUID organizationId;
+
+    @Column(name = "field_key", nullable = false, updatable = false, length = 200)
     private String key;
 
     @JdbcTypeCode(SqlTypes.JSON)
@@ -43,6 +46,7 @@ class TicketFieldIdentityEntity {
 
     TicketFieldIdentityEntity(TicketFieldRegistry.Entry entry) {
         this.id = entry.id();
+        this.organizationId = entry.organizationId();
         this.key = entry.key();
         this.labels = new LinkedHashMap<>(entry.labels().values());
         this.dataType = entry.dataType();
@@ -50,8 +54,13 @@ class TicketFieldIdentityEntity {
     }
 
     void update(TicketFieldRegistry.Entry entry) {
-        if (!this.id.equals(entry.id()) || !this.key.equals(entry.key()) || this.dataType != entry.dataType()) {
-            throw new IllegalArgumentException("Ticket field identity and data type cannot change");
+        if (
+            !this.id.equals(entry.id()) ||
+            !this.organizationId.equals(entry.organizationId()) ||
+            !this.key.equals(entry.key()) ||
+            this.dataType != entry.dataType()
+        ) {
+            throw new IllegalArgumentException("Ticket field identity, owner and data type cannot change");
         }
         this.labels = new LinkedHashMap<>(entry.labels().values());
         this.status = entry.status();
@@ -60,6 +69,7 @@ class TicketFieldIdentityEntity {
     TicketFieldRegistry.Entry toEntry() {
         return new TicketFieldRegistry.Entry(
             this.id,
+            this.organizationId,
             this.key,
             new LocalizedLabel(this.labels),
             this.dataType,

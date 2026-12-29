@@ -3,6 +3,7 @@ package io.taskmigo.authorization.request.persistence;
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatementResolver;
+import io.taskmigo.authorization.request.application.resolution.HeldStatementResolver;
 import io.taskmigo.authorization.role.application.RoleEffectiveStatementRepository;
 import io.taskmigo.authorization.statement.persistence.StatementEntity;
 import io.taskmigo.authorization.statement.persistence.StatementRepository;
@@ -21,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /// Resolves authoritative effective Statements through bounded persistence reads after resolving opaque subjects.
 @Service
-public class JpaEffectiveStatementResolver implements EffectiveStatementResolver {
+public class JpaEffectiveStatementResolver implements EffectiveStatementResolver, HeldStatementResolver {
 
     private final EffectiveSubjectResolver subjects;
     private final SubjectGrantRepository grants;
@@ -50,6 +51,12 @@ public class JpaEffectiveStatementResolver implements EffectiveStatementResolver
             .filter(statement -> statement.applicability().covers(accessScope))
             .map(EffectiveStatement::new)
             .toList();
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ, propagation = Propagation.REQUIRES_NEW)
+    @Override
+    public List<EffectiveStatement> resolveEverywhere(UUID userId) {
+        return this.resolveEntities(userId).stream().map(StatementEntity::info).map(EffectiveStatement::new).toList();
     }
 
     private List<StatementEntity> resolveEntities(UUID principalId) {

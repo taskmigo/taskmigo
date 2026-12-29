@@ -56,6 +56,8 @@ export {
   groupsContract,
   grantsContract,
   grantsDetailEnvelope,
+  grantHolderListEnvelope,
+  type GrantHolder,
   type AccessScope,
   type SortRule,
 } from "#/contracts/identity.ts";
@@ -87,6 +89,14 @@ export {
   type PlaygroundStatement,
   type PlaygroundStatementResult,
 } from "#/contracts/authorization.ts";
+export { historyEnvelope, historyEvent, type HistoryChange, type HistoryEvent } from "#/contracts/history.ts";
+export {
+  defaultOrganizationId,
+  organizationsContract,
+  organizationListEnvelope,
+  organizationEnvelope,
+  type Organization,
+} from "#/contracts/organizations.ts";
 export {
   userAuditLogListEnvelope,
   configurationEnvelope,
@@ -103,10 +113,6 @@ export {
   managedTicketType,
   ticketSort,
   ticketListEnvelope,
-  ticketHistoryEnvelope,
-  ticketHistoryEvent,
-  type TicketHistoryChange,
-  type TicketHistoryEvent,
   ticketEnvelope,
   ticketCreationEnvelope,
   ticketDetailEnvelope,

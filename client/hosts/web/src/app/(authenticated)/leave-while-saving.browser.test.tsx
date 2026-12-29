@@ -291,7 +291,7 @@ describe.for([
 
   test(
     "does not disturb the page the user left for",
-    { meta: { testcase: ["WORKSPACE-TC-0074:SlrQ55q5"] } },
+    { meta: { testcase: ["WORKSPACE-TC-0074:SlrQ55q5", "WORKSPACE-TC-0153:TbFV-h_N"] } },
     async () => {
       const { answer } = await send();
       await leave();

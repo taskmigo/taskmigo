@@ -98,21 +98,24 @@ public class WebDatabaseTestConfiguration {
             "system_tickets_list_full_access",
             "GET",
             "/api/v0/tickets",
-            "true"
+            "true",
+            Applicability.ALL
         );
         UUID ticketReadAccess = objectStatement(
             authorization,
             "system_tickets_read_full_access",
             "GET",
             "/api/v0/tickets/.*",
-            "true"
+            "true",
+            Applicability.ALL
         );
         UUID ticketUpdateAccess = objectStatement(
             authorization,
             "system_tickets_update_full_access",
             "PATCH",
             "/api/v0/tickets/.*",
-            "true"
+            "true",
+            Applicability.ALL
         );
         UUID userDelete = objectStatement(
             authorization,
@@ -210,6 +213,17 @@ public class WebDatabaseTestConfiguration {
         String path,
         String policy
     ) {
+        return objectStatement(authorization, code, method, path, policy, Applicability.exact(AccessScope.INSTANCE));
+    }
+
+    private static UUID objectStatement(
+        AuthorizationProvisioningService authorization,
+        String code,
+        String method,
+        String path,
+        String policy,
+        Applicability applicability
+    ) {
         return authorization
             .reconcileStatement(
                 AccessScope.INSTANCE,
@@ -220,7 +234,8 @@ public class WebDatabaseTestConfiguration {
                     Scope.OBJECT,
                     method,
                     path,
-                    policy
+                    policy,
+                    applicability
                 )
             )
             .id();

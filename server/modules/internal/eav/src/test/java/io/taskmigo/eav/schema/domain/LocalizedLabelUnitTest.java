@@ -52,4 +52,29 @@ class LocalizedLabelUnitTest {
         clearedDefault.put("en", null);
         assertThatThrownBy(() -> label.patch(clearedDefault)).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Tag("requirement:GENERAL-FR-0006")
+    @Tag("testcase:TICKETS-TC-0106:A2OXY0fg")
+    @Test
+    @DisplayName("measures an entered label after normalization and treats spaces only as no translation")
+    void shouldMeasureNormalizedTextWhenLabelIsEntered() {
+        // Arrange
+        String emoji = "\uD83D\uDC69\u200D\uD83D\uDC69\u200D\uD83D\uDC67".repeat(LocalizedLabel.MAX_LENGTH);
+        String doubled = "a".repeat(100) + "  " + "b".repeat(99);
+        Map<String, @Nullable String> cleared = new LinkedHashMap<>();
+        cleared.put("en", "Severity");
+        cleared.put("vi", "\u00a0\t ");
+        cleared.put("ja", null);
+
+        // Act + Assert
+        assertThat(LocalizedLabel.entered(Map.of("en", "  " + emoji + " ")).defaultText()).isEqualTo(emoji);
+        assertThat(LocalizedLabel.entered(Map.of("en", doubled)).defaultText()).hasSize(200);
+        assertThat(LocalizedLabel.entered(cleared).values()).isEqualTo(Map.of("en", "Severity"));
+        assertThatThrownBy(() -> LocalizedLabel.entered(Map.of("en", doubled + "b"))).isInstanceOf(
+            IllegalArgumentException.class
+        );
+        assertThatThrownBy(() ->
+            LocalizedLabel.entered(Map.of("en", "Severity" + " ".repeat(3_993)))
+        ).hasMessageContaining("too long");
+    }
 }

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineService } from "#/define-service.ts";
-import { httpResult, offsetPage, resourceEnvelope } from "#/contracts/resource.ts";
+import { httpResult, offsetPage, organizationScope, resourceEnvelope } from "#/contracts/resource.ts";
 
 const resourceId = z
   .string()
@@ -67,34 +67,36 @@ export const discussionCreationEnvelope = resourceEnvelope(z.object({ id: resour
 export const commentRevisionListEnvelope = resourceEnvelope(z.array(commentRevision));
 export const commentChangeEnvelope = resourceEnvelope(z.unknown());
 
-const discussionId = z.strictObject({ ticketId: resourceId, discussionId: resourceId });
+const ticketInput = organizationScope.extend({ ticketId: resourceId });
+const discussionInput = ticketInput.extend({ discussionId: resourceId });
+const commentInput = organizationScope.extend({ commentId: resourceId });
 
 export const ticketDiscussionsContract = defineService({
   list: {
-    input: offsetPage.extend({ ticketId: resourceId, order: sortOrder }),
+    input: offsetPage.extend({ ...ticketInput.shape, order: sortOrder }),
     output: httpResult(discussionListEnvelope),
   },
-  get: { input: discussionId, output: httpResult(discussionEnvelope) },
+  get: { input: discussionInput, output: httpResult(discussionEnvelope) },
   create: {
-    input: z.strictObject({ ticketId: resourceId, title: z.string().min(1), description: z.string().min(1) }),
+    input: ticketInput.extend({ title: z.string().min(1), description: z.string().min(1) }),
     output: httpResult(discussionCreationEnvelope),
   },
   listComments: {
-    input: offsetPage.extend({ ...discussionId.shape, order: sortOrder }),
+    input: offsetPage.extend({ ...discussionInput.shape, order: sortOrder }),
     output: httpResult(discussionCommentListEnvelope),
   },
   addComment: {
-    input: discussionId.extend({ body: z.string().min(1) }),
+    input: discussionInput.extend({ body: z.string().min(1) }),
     output: httpResult(discussionCreationEnvelope),
   },
   editComment: {
-    input: z.strictObject({ commentId: resourceId, body: z.string().min(1), version: z.number().int().nonnegative() }),
+    input: commentInput.extend({ body: z.string().min(1), version: z.number().int().nonnegative() }),
     output: httpResult(commentChangeEnvelope),
   },
-  deleteComment: { input: z.strictObject({ commentId: resourceId }), output: httpResult(commentChangeEnvelope) },
-  restoreComment: { input: z.strictObject({ commentId: resourceId }), output: httpResult(commentChangeEnvelope) },
+  deleteComment: { input: commentInput, output: httpResult(commentChangeEnvelope) },
+  restoreComment: { input: commentInput, output: httpResult(commentChangeEnvelope) },
   listRevisions: {
-    input: discussionId.extend({ commentId: resourceId }),
+    input: discussionInput.extend({ commentId: resourceId }),
     output: httpResult(commentRevisionListEnvelope),
   },
 });

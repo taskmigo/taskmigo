@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "organizations")
@@ -17,14 +18,22 @@ class OrganizationEntity {
     @Id
     UUID id;
 
-    @Column(name = "organization_key", nullable = false, unique = true, length = 100)
+    @Column(name = "organization_key", nullable = false, unique = true, updatable = false, length = 100)
     String key;
 
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false, columnDefinition = "text")
     String name;
 
-    @Column(name = "created_at", nullable = false)
+    @Nullable
+    @Column(name = "parent_id")
+    UUID parentId;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
     Instant createdAt;
+
+    @Nullable
+    @Column(name = "archived_at")
+    Instant archivedAt;
 
     protected OrganizationEntity() {}
 
@@ -32,10 +41,28 @@ class OrganizationEntity {
         this.id = organization.id();
         this.key = organization.key().value();
         this.name = organization.name();
+        this.parentId = organization.parentId();
         this.createdAt = organization.createdAt();
+        this.archivedAt = organization.archivedAt();
+    }
+
+    void update(Organization organization) {
+        if (!this.id.equals(organization.id()) || !this.key.equals(organization.key().value())) {
+            throw new IllegalArgumentException("Organization identity cannot change");
+        }
+        this.name = organization.name();
+        this.parentId = organization.parentId();
+        this.archivedAt = organization.archivedAt();
     }
 
     Organization toDomain() {
-        return new Organization(this.id, OrganizationKey.of(this.key), this.name, this.createdAt);
+        return new Organization(
+            this.id,
+            OrganizationKey.of(this.key),
+            this.name,
+            this.parentId,
+            this.createdAt,
+            this.archivedAt
+        );
     }
 }

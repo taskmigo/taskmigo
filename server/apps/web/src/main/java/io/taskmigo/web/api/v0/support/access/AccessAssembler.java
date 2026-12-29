@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 /// Separates what a User, Group or Role is assigned directly from what is only inherited, naming where each inherited
@@ -100,6 +101,22 @@ public class AccessAssembler {
                 inherited(inheritedRoles)
             )
         );
+    }
+
+    /// Names the Groups by identity.
+    public Map<UUID, AccessSet.Reference> groups(Collection<UUID> ids) {
+        return this.groups
+            .groupsByIds(ids)
+            .stream()
+            .collect(Collectors.toMap(GroupInfo::id, g -> reference(g.id(), g.code(), g.displayName(), g.mandatory())));
+    }
+
+    /// Names the Roles by identity.
+    public Map<UUID, AccessSet.Reference> roles(Collection<UUID> ids) {
+        return this.roles
+            .rolesByIds(ids)
+            .stream()
+            .collect(Collectors.toMap(RoleInfo::id, r -> reference(r.id(), r.code(), r.displayName(), false)));
     }
 
     /// Resolves the Statements of a Role, keeping its own apart from those it only has through its child Roles.

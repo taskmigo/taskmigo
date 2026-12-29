@@ -28,9 +28,15 @@ const REDIS_TIMEOUT_MILLISECONDS = 1000;
 const TRANSACTION_SCHEMA = z.object({ state: z.string().min(1), returnTo: z.string().min(1) });
 
 const USER_SCHEMA = z
-  .object({ id: z.string().min(1), name: z.string().min(1).optional(), locale: z.string().min(1).optional() })
-  .transform(({ id, name, locale }): User => ({
+  .object({
+    id: z.string().min(1),
+    userId: z.uuid().optional(),
+    name: z.string().min(1).optional(),
+    locale: z.string().min(1).optional(),
+  })
+  .transform(({ id, userId, name, locale }): User => ({
     id,
+    ...(userId === undefined ? {} : { userId }),
     ...(name === undefined ? {} : { name }),
     ...(locale === undefined ? {} : { locale }),
   }));

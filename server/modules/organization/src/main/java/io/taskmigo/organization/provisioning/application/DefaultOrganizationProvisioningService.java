@@ -24,8 +24,8 @@ public class DefaultOrganizationProvisioningService implements OrganizationProvi
         Organization organization = this.organizations
             .findByKey(key)
             .orElseGet(() ->
-                this.organizations.save(
-                    new Organization(DEFAULT_ORGANIZATION_ID, key, DEFAULT_ORGANIZATION_NAME, Instant.now())
+                this.organizations.insert(
+                    Organization.create(DEFAULT_ORGANIZATION_ID, key, DEFAULT_ORGANIZATION_NAME, null, Instant.now())
                 )
             );
         if (!organization.id().equals(DEFAULT_ORGANIZATION_ID)) {
@@ -35,7 +35,9 @@ public class DefaultOrganizationProvisioningService implements OrganizationProvi
             organization.id(),
             organization.key().value(),
             organization.name(),
-            organization.createdAt()
+            organization.parentId(),
+            organization.createdAt(),
+            organization.archivedAt()
         );
     }
 }

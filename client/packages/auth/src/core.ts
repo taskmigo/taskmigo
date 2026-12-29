@@ -5,7 +5,10 @@ import { AuthNavigation } from "./navigation";
 export { AuthNavigation, type AuthNavigationOptions } from "./navigation";
 
 export interface User {
+  /// The subject of the sign-in, which for Taskmigo is the sign-in username.
   id: string;
+  /// The `user_id` claim: the stable identity of the signed-in User, as the API names them.
+  userId?: string;
   name?: string;
   /// The `locale` claim reported by the sign-in provider, if any.
   locale?: string;

@@ -1,0 +1,4 @@
+---
+kind: added
+body: Manage independent and nested Organizations. Each one has its own Tickets, Ticket Fields and Ticket Types, and its own people with access, Groups, Roles and access rules. Access to work is now decided in the Organization that owns it, so a Role of the Instance no longer gives it by itself. The creator of a Ticket sees its history only while they can view the Ticket. Organization names, Field labels and option labels are normalized and may not look empty or hold stray invisible characters.
+time: 2026-12-26T19:00:00Z

@@ -21,12 +21,14 @@ import { useArchiveTicketField, useUpdateFieldLabels } from "./ticket-field-quer
 import { Form } from "#/internal/shared/Form.tsx";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
+import { useReadOnlyWork } from "#/internal/runtime/organization/work-organization.ts";
 
 export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
   const t = useTranslations("ticketFields.properties");
   const types = useTranslations("ticketFields.dataTypes");
   const statusLabels = useTranslations("ticketAdministration");
   const failures = useTranslations("ticketFields.failure");
+  const readOnly = useReadOnlyWork();
   const errorText = useErrorText();
   const label = useLabel();
   const mutation = useUpdateFieldLabels(saved);
@@ -59,7 +61,10 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
         name={label(saved.labels)}
         identifier={saved.key}
         status={<LifecycleBadge status={saved.status} label={statusLabels(saved.status)} />}
-        action={saved.status === "ACTIVE" && <ArchiveTicketField archive={archive} disabled={mutation.isPending} />}
+        action={
+          !readOnly &&
+          saved.status === "ACTIVE" && <ArchiveTicketField archive={archive} disabled={mutation.isPending} />
+        }
       />
       <div className={panelGrid}>
         <Form form={form} className={`space-y-4 ${panel}`} aria-labelledby="field-properties">
@@ -71,7 +76,7 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
               <LabelEditor
                 fieldKey={saved.key}
                 targets={[{ id: "field", labels: field.state.value }]}
-                disabled={pending}
+                disabled={pending || readOnly}
                 onChange={([edited]) => {
                   if (edited) {
                     field.handleChange(edited.labels);
@@ -104,21 +109,23 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
               </AlertDescription>
             </Alert>
           )}
-          <div className={panelActions}>
-            <Button
-              variant="outline"
-              disabled={!changed || pending}
-              onClick={() => {
-                form.reset();
-                mutation.reset();
-              }}
-            >
-              {t("cancel")}
-            </Button>
-            <Button type="submit" disabled={!changed || !canSubmit || pending}>
-              {mutation.isPending ? t("saving") : t("save")}
-            </Button>
-          </div>
+          {!readOnly && (
+            <div className={panelActions}>
+              <Button
+                variant="outline"
+                disabled={!changed || pending}
+                onClick={() => {
+                  form.reset();
+                  mutation.reset();
+                }}
+              >
+                {t("cancel")}
+              </Button>
+              <Button type="submit" disabled={!changed || !canSubmit || pending}>
+                {mutation.isPending ? t("saving") : t("save")}
+              </Button>
+            </div>
+          )}
         </Form>
         <QueryCapabilities field={saved} />
       </div>

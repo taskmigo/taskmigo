@@ -24,6 +24,7 @@ import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.TargetInfo;
 import io.taskmigo.authorization.statement.application.api.StatementService;
 import io.taskmigo.language.FunctionCalls;
+import io.taskmigo.query.QueryFieldContext;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -43,6 +44,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
     private static final UUID DRAFT_ID = new UUID(0L, 0L);
 
     private final EffectiveStatementSourceResolver effective;
+    private final StatementArtifactFactory artifacts;
     private final StatementAssessor assessor;
     private final ObjectAuthorizationSimulation objects;
     private final StatementService statements;
@@ -56,6 +58,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
         EffectiveRoleResolver roles
     ) {
         this.effective = effective;
+        this.artifacts = artifacts;
         this.assessor = new StatementAssessor(artifacts, objects);
         this.objects = objects;
         this.statements = statements;
@@ -67,7 +70,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
         String draftError = draft == null ? null : this.error(draft);
         Draft valid = draftError == null ? draft : null;
         Map<Tested, Resolution> byUser = new HashMap<>();
-        Map<StatementInfo, Compiled> compiled = new HashMap<>();
+        Map<AccessScope, Policies> policies = new HashMap<>();
         Map<UUID, StatementInfo> referenced = new LinkedHashMap<>();
         List<Result> results = new ArrayList<>();
         for (Request request : requests) {
@@ -80,7 +83,14 @@ public final class StatementPlaygroundService implements StatementPlayground {
                     valid == null ? Set.of() : valid.roleIds()
                 )
             );
-            Result result = this.evaluate(valid, request, resolution, compiled);
+            Result result = this.evaluate(
+                valid,
+                request,
+                resolution,
+                policies.computeIfAbsent(request.action().accessScope(), scope ->
+                    new Policies(this.artifacts.fieldsIn(scope), new HashMap<>())
+                )
+            );
             results.add(result);
             Set<@Nullable UUID> used = new HashSet<>();
             result.statements().forEach(evaluation -> used.add(evaluation.statementId()));
@@ -116,12 +126,7 @@ public final class StatementPlaygroundService implements StatementPlayground {
         }
     }
 
-    private Result evaluate(
-        @Nullable Draft draft,
-        Request request,
-        Resolution resolution,
-        Map<StatementInfo, Compiled> compiled
-    ) {
+    private Result evaluate(@Nullable Draft draft, Request request, Resolution resolution, Policies policies) {
         RequestConditions conditions = new RequestConditions(
             request.principal(),
             request.action(),
@@ -156,7 +161,8 @@ public final class StatementPlaygroundService implements StatementPlayground {
                           resolution.candidates(),
                           request.action().method(),
                           request.action().path(),
-                          compiled,
+                          policies.fields(),
+                          policies.compiled(),
                           conditions,
                           reading,
                           missing
@@ -179,7 +185,8 @@ public final class StatementPlaygroundService implements StatementPlayground {
                 sourced.sources(),
                 request.action().method(),
                 request.action().path(),
-                compiled,
+                policies.fields(),
+                policies.compiled(),
                 conditions,
                 reading,
                 missing
@@ -250,6 +257,9 @@ public final class StatementPlaygroundService implements StatementPlayground {
             draft.applicability()
         );
     }
+
+    /// The policies compiled so far in one access scope, with the runtime fields they can name there.
+    private record Policies(QueryFieldContext fields, Map<StatementInfo, Compiled> compiled) {}
 
     private record Tested(AccessScope accessScope, UUID id, @Nullable AssumedAccess assumed) {}
 

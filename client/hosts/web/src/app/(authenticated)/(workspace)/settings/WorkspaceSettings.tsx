@@ -3,15 +3,17 @@
 import { linkButtonVariants } from "@taskmigo/ui/Button";
 import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import type { SettingsDestination } from "#/app/_layouts/workspace/navigation.ts";
+import { useOrganizationSelection } from "#/app/_layouts/workspace/OrganizationProvider.tsx";
 import { useWorkspaceAccess } from "#/app/_layouts/workspace/WorkspaceAccess.tsx";
 
 export function WorkspaceSettings() {
   const t = useTranslations("settings");
   const nav = useTranslations("shell.nav");
   const { items: access, incomplete } = useWorkspaceAccess();
-  const groups = ["ticketManagement", "peopleAccess", "system"] as const;
+  const { selected } = useOrganizationSelection();
+  const groups = ["ticketManagement", "organizationAccess", "peopleAccess", "system"] as const;
 
   return (
     <section className="space-y-6">
@@ -30,10 +32,14 @@ export function WorkspaceSettings() {
         return (
           items.length > 0 && (
             <section key={group} className="space-y-3">
-              <h2 className="text-lg font-semibold">{t(`groups.${group}`)}</h2>
+              <h2 className="text-lg font-semibold wrap-anywhere">
+                {group === "organizationAccess" && selected
+                  ? t("accessIn", { name: selected.name })
+                  : t(`groups.${group}`)}
+              </h2>
               <div className="divide-y rounded-lg border">
                 {items.map((item) => (
-                  <Link
+                  <WorkLink
                     key={item.href}
                     href={item.href}
                     className={linkButtonVariants(
@@ -47,7 +53,7 @@ export function WorkspaceSettings() {
                       <span className="block font-normal text-muted-foreground">{t(`descriptions.${item.label}`)}</span>
                     </span>
                     <ChevronRight />
-                  </Link>
+                  </WorkLink>
                 ))}
               </div>
             </section>

@@ -37,6 +37,10 @@ public class SubjectRoleBindingEntity {
         this.roleId = roleId;
     }
 
+    UUID subjectId() {
+        return this.subjectId;
+    }
+
     public UUID roleId() {
         return this.roleId;
     }
