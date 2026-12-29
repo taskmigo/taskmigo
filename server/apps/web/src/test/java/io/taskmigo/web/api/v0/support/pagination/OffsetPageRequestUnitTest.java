@@ -23,7 +23,7 @@ class OffsetPageRequestUnitTest {
      */
     @ParameterizedTest
     @Tag("requirement:QUERY-PAGINATION-BR-0001")
-    @CsvSource({ "21474837,1", "21474837,20", "21474837,100", "1,100" })
+    @CsvSource({ "100,1", "100,20", "100,100", "1,100" })
     @DisplayName("should accept the highest page number at every page size")
     void shouldAcceptHighestPageAtEverySize(int page, int pageSize) {
         // Arrange
@@ -41,7 +41,7 @@ class OffsetPageRequestUnitTest {
      */
     @ParameterizedTest
     @Tag("requirement:QUERY-PAGINATION-BR-0001")
-    @CsvSource({ "21474838,1", "21474838,20", "21474838,100", "2147483647,20" })
+    @CsvSource({ "101,1", "101,20", "101,100", "2147483647,20" })
     @DisplayName("[#752] should reject a page number above the highest supported page")
     void shouldRejectPageAboveHighestSupportedPage(int page, int pageSize) {
         // Arrange
@@ -52,7 +52,7 @@ class OffsetPageRequestUnitTest {
             .singleElement()
             .satisfies(violation -> {
                 assertThat(violation.getPropertyPath().toString()).isEqualTo("page");
-                assertThat(violation.getMessage()).isEqualTo("must be less than or equal to 21474837");
+                assertThat(violation.getMessage()).isEqualTo("must be less than or equal to 100");
             });
     }
 
