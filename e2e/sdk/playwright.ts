@@ -2,8 +2,8 @@ import { expect, test as base } from "@playwright/test";
 
 import { traceExecution } from "#/diagnostics/fixture.mjs";
 import { BrowserApi } from "./browser-api.ts";
-import { Cluster, clusterConfigFromEnvironment } from "./cluster.ts";
-import { taskmigoConfigFromEnvironment } from "./config.ts";
+import { Cluster } from "./cluster.ts";
+import { clusterConfigFromEnvironment, taskmigoConfigFromEnvironment } from "./config.ts";
 import { DataFixtures } from "./data-fixture.ts";
 import { Taskmigo } from "./taskmigo.ts";
 

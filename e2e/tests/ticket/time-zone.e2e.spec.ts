@@ -48,7 +48,7 @@ test.describe("Date-times of a Ticket", () => {
         const local = other.getByText("Jul 1, 2026, 21:30 (UTC-04:00)").filter({ visible: true });
 
         await test.step("When that User chooses New York in Account", async () => {
-          await person.web.signInTo("/overview", { username, password });
+          await person.web.signIn({ credentials: { username, password } });
           await person.web.account.menu.click();
           await other.getByRole("button", { name: "My account", exact: true }).click();
           await other.getByRole("combobox", { name: "Time zone" }).click();

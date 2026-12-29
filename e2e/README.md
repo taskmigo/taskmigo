@@ -167,7 +167,7 @@ The SDK does not implement its own HTTP engine, cookie store, locator abstractio
 
 ## Authentication
 
-`taskmigo.web.signIn()` performs the real browser OAuth Authorization Code + PKCE flow. `taskmigo.signIn()` performs it once for each worker and gives that login to every later scenario of the worker, which shortens the suite. It opens no page. If the login has ended, it signs in again, so no scenario depends on an earlier one.
+`taskmigo.web.signIn()` performs the real browser OAuth Authorization Code + PKCE flow. It opens the overview and signs in as the System User, unless `to` and `credentials` say otherwise. `taskmigo.signIn()` performs it once for each worker and gives that login to every later scenario of the worker, which shortens the suite. It opens no page. If the login has ended, it signs in again, so no scenario depends on an earlier one.
 
 Use `taskmigo.web.signIn()` when the scenario is about signing in, signing out, renewal or losing a session, and `taskmigo.signIn()` for everything else.
 

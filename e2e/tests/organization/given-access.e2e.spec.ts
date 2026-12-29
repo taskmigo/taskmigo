@@ -50,12 +50,12 @@ test.describe("Given access", () => {
 
         const inOrganization = (path: string) => path + "?organization=" + organization;
         const params = { organizationId: organization };
-        await administratorTab.web.signInTo("/overview", { username: users.administrator.username, password });
-        await memberTab.web.signInTo("/overview", { username: users.member.username, password });
         const administrator = administratorTab.page;
         const visitor = memberTab.page;
 
         await test.step("And a Ticket that the person cannot read", async () => {
+          await administratorTab.web.signIn({ credentials: { username: users.administrator.username, password } });
+          await memberTab.web.signIn({ credentials: { username: users.member.username, password } });
           const type = await administratorTab.api.post<TicketType>(
             "ticket-types",
             { key: "task", name: "Task", fields: [] },

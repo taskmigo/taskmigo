@@ -1,13 +1,20 @@
 import { test, type BrowserContext, type Page } from "@playwright/test";
 
 import type { Answer, BrowserApi } from "#/sdk/browser-api.ts";
-import type { TaskmigoConfig } from "#/sdk/config.ts";
+import type { TaskmigoConfig, TaskmigoCredentials } from "#/sdk/config.ts";
 import { Account } from "./account.ts";
-import { AuthorizationPage } from "./authorization-page.ts";
+import { AuthorizationPage } from "./pages/authorization-page.ts";
 import { ListPage } from "./pages/list-page.ts";
 import { NewTicketPage } from "./pages/new-ticket-page.ts";
 import { TicketPage } from "./pages/ticket-page.ts";
 import { TicketTypePage } from "./pages/ticket-type-page.ts";
+
+interface SignIn {
+  /** The page to open. */
+  to?: string;
+  /** The System User by default. */
+  credentials?: TaskmigoCredentials;
+}
 
 export class TaskmigoWeb {
   readonly account: Account;
@@ -33,25 +40,20 @@ export class TaskmigoWeb {
     this.ticketType = new TicketTypePage(page);
   }
 
-  async signIn(): Promise<string> {
-    await this.account.open();
-    return this.completeSignIn();
+  /** Opens a page of the workspace as a visitor and signs in to reach it. Returns the username. */
+  async signIn(options: SignIn = {}): Promise<string> {
+    await this.account.open(options.to);
+    return this.completeSignIn(options);
   }
 
-  async signInTo(path: string, credentials = this.config.credentials): Promise<void> {
-    await this.page.goto(path);
-    await this.authorization.signIn(credentials.username, credentials.password, new URL(path, this.config.appUrl).href);
-  }
+  /** Does the same when the sign-in form is open already. */
+  async completeSignIn({ to = "/overview", credentials = this.config.credentials }: SignIn = {}): Promise<string> {
+    const { username, password } = credentials;
 
-  async completeSignIn(): Promise<string> {
-    return test.step(`Complete sign in as ${this.config.credentials.username}`, async () => {
-      await this.authorization.signIn(
-        this.config.credentials.username,
-        this.config.credentials.password,
-        new URL("/overview", this.config.appUrl).href,
-      );
-      await this.account.expectSignedIn(this.config.credentials.username);
-      return this.config.credentials.username;
+    return test.step(`Complete sign in as ${username}`, async () => {
+      await this.authorization.signIn(username, password, new URL(to, this.config.appUrl).href);
+      await this.account.expectSignedIn(username);
+      return username;
     });
   }
 

@@ -37,7 +37,7 @@ test.describe("Sign-in", () => {
       });
 
       await test.step("When the visitor signs in to the requested Ticket destination", async () => {
-        await taskmigo.web.signInTo("/work/tickets?source=deep-link");
+        await taskmigo.web.signIn({ to: "/work/tickets?source=deep-link" });
       });
 
       await test.step("Then the authenticated visitor reaches the requested destination", async () => {

@@ -18,9 +18,9 @@ export class Account {
     this.menu = page.getByRole("button", { name: "Account menu" }).filter({ visible: true });
   }
 
-  async open(): Promise<void> {
+  async open(path = "/overview"): Promise<void> {
     await test.step("Open the workspace", async () => {
-      await this.page.goto("/overview");
+      await this.page.goto(path);
     });
   }
 

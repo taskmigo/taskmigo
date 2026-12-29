@@ -3,13 +3,9 @@ import { promisify } from "node:util";
 
 import { expect } from "@playwright/test";
 
-export type Application = "web" | "client";
+import type { ClusterConfig } from "./config.ts";
 
-export interface ClusterConfig {
-  context: string;
-  namespace: string;
-  release: string;
-}
+export type Application = "web" | "client";
 
 interface Pod {
   metadata: { name: string; deletionTimestamp?: string };
@@ -17,16 +13,6 @@ interface Pod {
 }
 
 const run = promisify(execFile);
-
-/** Returns nothing when the tested deployment is not on a cluster that the tests may change. */
-export const clusterConfigFromEnvironment = (): ClusterConfig | undefined => {
-  const context = process.env["E2E_KUBE_CONTEXT"];
-  const namespace = process.env["E2E_KUBE_NAMESPACE"];
-
-  return context && namespace
-    ? { context, namespace, release: process.env["E2E_KUBE_RELEASE"] ?? "taskmigo" }
-    : undefined;
-};
 
 /** Observes and disturbs the Kubernetes deployment under test. Only tests that hold the exclusive lock may disturb it. */
 export class Cluster {
