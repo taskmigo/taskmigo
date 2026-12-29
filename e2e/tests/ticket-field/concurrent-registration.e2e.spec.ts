@@ -1,4 +1,5 @@
-import { accepted, expect, refusal, test, uniqueKey, type TicketField } from "#/sdk";
+import { accepted, expect, refusal, test, type TicketField } from "#/sdk";
+import { effort } from "#/fixtures/tickets.ts";
 
 test.describe("Concurrent registration", () => {
   test(
@@ -7,8 +8,8 @@ test.describe("Concurrent registration", () => {
       annotation: [{ type: "requirement", description: "TICKET-FIELD-FR-0006" }],
     },
     async ({ taskmigo }) => {
-      const { api } = taskmigo;
-      const key = uniqueKey("concurrent");
+      const { api, data } = taskmigo;
+      const { key } = data.values(effort).fields.effort;
       const readRegistered = async () =>
         (await api.get<TicketField[]>("ticket-fields")).filter((field) => field.key === key);
       const requests = [
@@ -22,7 +23,7 @@ test.describe("Concurrent registration", () => {
       });
 
       const answers = await test.step("When competing registrations submit the same key", async () =>
-        Promise.all(requests.map((data) => api.send<TicketField>("POST", "ticket-fields", { data }))));
+        Promise.all(requests.map((request) => api.send<TicketField>("POST", "ticket-fields", { data: request }))));
 
       await test.step("Then one Field is persisted exactly as accepted and the other request conflicts", async () => {
         const winnerIndex = answers[0]!.status === 201 ? 0 : 1;

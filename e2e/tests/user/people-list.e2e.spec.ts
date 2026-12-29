@@ -1,4 +1,5 @@
-import { expect, test, uniqueKey } from "#/sdk";
+import { expect, test } from "#/sdk";
+import { colleagues } from "#/fixtures/people.ts";
 
 test.describe("People list search", () => {
   test(
@@ -12,36 +13,36 @@ test.describe("People list search", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, seed, web } = taskmigo;
-      const key = uniqueKey("people");
+      const { page, data, web } = taskmigo;
 
-      await test.step("Given two Users sharing a unique username prefix", async () => {
-        await taskmigo.signIn();
-        for (const suffix of ["a", "b"]) {
-          await seed.user({ username: key + "_" + suffix, firstName: "Listed", lastName: "Person " + suffix });
-        }
-        await web.people.open();
-      });
+      const { colleague_ben: ben, colleague_clara: clara } =
+        await test.step("Given two Users sharing a unique username prefix", async () => {
+          await taskmigo.signIn();
+          const { users } = await data.load(colleagues);
+          await web.people.open();
+
+          return users;
+        });
 
       await test.step("When filtering by the unique username", async () => {
-        await web.people.search(key + "_a");
+        await web.people.search(ben.username);
       });
 
       await test.step("Then exactly that row is shown", async () => {
-        await expect(page.getByRole("cell", { name: key + "_a" })).toBeVisible();
-        await expect(page.getByRole("cell", { name: key + "_b" })).toHaveCount(0);
+        await expect(page.getByRole("cell", { name: ben.username })).toBeVisible();
+        await expect(page.getByRole("cell", { name: clara.username })).toHaveCount(0);
       });
 
       await test.step("And sorting by username descending reverses the shared-prefix result", async () => {
-        await web.people.search(key);
+        await web.people.search("colleague_");
         await page.getByRole("button", { name: "Sort", exact: true }).click();
         await page.getByRole("button", { name: "Add sort" }).click();
         await page.getByRole("combobox", { name: "Sort field 1" }).click();
         await page.getByRole("option", { name: "Username", exact: true }).click();
         await page.getByRole("button", { name: "Sort direction 1: Ascending" }).click();
         await page.getByRole("button", { name: "Apply sorting" }).click();
-        const usernames = page.getByRole("cell", { name: new RegExp("^" + key) });
-        await expect(usernames).toHaveText([key + "_b", key + "_a"]);
+        const usernames = page.getByRole("cell", { name: new RegExp(`^colleague_.*_${data.workerCode}$`) });
+        await expect(usernames).toHaveText([clara.username, ben.username]);
       });
 
       await test.step("And enabling Email persists after a reload", async () => {

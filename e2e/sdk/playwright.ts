@@ -1,8 +1,10 @@
 import { expect, test as base } from "@playwright/test";
 
 import { traceExecution } from "#/diagnostics/fixture.mjs";
+import { BrowserApi } from "./browser-api.ts";
 import { Cluster, clusterConfigFromEnvironment } from "./cluster.ts";
 import { taskmigoConfigFromEnvironment } from "./config.ts";
+import { DataFixtures } from "./data-fixture.ts";
 import { Taskmigo } from "./taskmigo.ts";
 
 interface TaskmigoFixtures {
@@ -30,8 +32,10 @@ export const test = base.extend<TaskmigoFixtures>({
     }
     await use(new Cluster(config!));
   },
-  taskmigo: async ({ context, page }, use) => {
-    await use(new Taskmigo(page, context, taskmigoConfigFromEnvironment()));
+  taskmigo: async ({ context, page }, use, testInfo) => {
+    const config = taskmigoConfigFromEnvironment();
+    const data = new DataFixtures(new BrowserApi(context.request, config.appUrl), testInfo.parallelIndex);
+    await use(new Taskmigo(page, context, config, data));
   },
 });
 

@@ -1,33 +1,24 @@
 import { expect, test, type TicketDetail } from "#/sdk";
+import { remoteImage, untrustedMarkdown, untrustedReport } from "#/fixtures/tickets.ts";
 
 test.describe("Markdown safety", () => {
   test(
     "renders untrusted descriptions as inert content without automatic remote image requests",
     { annotation: { type: "requirement", description: "TICKET-UI-0003" } },
     async ({ taskmigo }) => {
-      const { api, page, context, seed, web } = taskmigo;
-      const title = "Markdown safety " + crypto.randomUUID();
-      const imageUrl = "https://e2e-image.invalid/" + crypto.randomUUID() + ".png";
-      const description = [
-        "**Safe content**",
-        '<span data-e2e-raw-html="true">Raw HTML marker</span>',
-        "<script>document.title = 'Unexpected script execution'</script>",
-        "[Unsafe link](javascript:void%280%29)",
-        "[Safe local link](/work/tickets)",
-        "![Remote image reference](" + imageUrl + ")",
-      ].join("\n\n");
+      const { api, page, context, data, web } = taskmigo;
 
-      const id = await test.step("Given a persisted Ticket containing untrusted Markdown", async () => {
+      const { id, title } = await test.step("Given a persisted Ticket containing untrusted Markdown", async () => {
         await taskmigo.signIn();
-        const { id } = await seed.ticket(await seed.taskType(), { title, customFields: { description } });
-        const { ticket } = await api.get<TicketDetail>(`tickets/${id}`);
-        expect(ticket.customFields).toMatchObject({ description });
+        const { report } = (await data.load(untrustedReport)).tickets;
+        const { ticket } = await api.get<TicketDetail>(`tickets/${report.id}`);
+        expect(ticket.customFields).toEqual({ description: untrustedMarkdown });
 
-        return id;
+        return report;
       });
 
       let imageRequests = 0;
-      await context.route(imageUrl, async (route) => {
+      await context.route(remoteImage, async (route) => {
         imageRequests++;
         await route.abort();
       });
@@ -47,11 +38,14 @@ test.describe("Markdown safety", () => {
           await expect(content.getByText("Unsafe link", { exact: true })).toBeVisible();
           await expect(content.getByRole("link", { name: "Unsafe link" })).toHaveCount(0);
           await expect(content.getByRole("link", { name: "Safe local link" })).toHaveAttribute("href", "/work/tickets");
-          await expect(content.getByRole("link", { name: "Remote image reference" })).toHaveAttribute("href", imageUrl);
+          await expect(content.getByRole("link", { name: "Remote image reference" })).toHaveAttribute(
+            "href",
+            remoteImage,
+          );
           expect(imageRequests).toBe(0);
         });
       } finally {
-        await context.unroute(imageUrl);
+        await context.unroute(remoteImage);
       }
     },
   );

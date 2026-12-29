@@ -1,4 +1,5 @@
-import { expect, test, uniqueKey } from "#/sdk";
+import { expect, test } from "#/sdk";
+import { ana } from "#/fixtures/people.ts";
 
 test.describe("Add person", () => {
   test(
@@ -11,8 +12,8 @@ test.describe("Add person", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, web } = taskmigo;
-      const username = uniqueKey("added");
+      const { page, data, web } = taskmigo;
+      const { firstName, lastName, username } = data.values(ana).users.ana;
 
       await test.step("Given the Add person form", async () => {
         await taskmigo.signIn();
@@ -21,8 +22,8 @@ test.describe("Add person", () => {
       });
 
       await test.step("When registering a new person", async () => {
-        await page.getByLabel("First name").fill("Added");
-        await page.getByLabel("Last name").fill("Person");
+        await page.getByLabel("First name").fill(firstName);
+        await page.getByLabel("Last name").fill(lastName);
         await page.getByLabel("Username").fill(username);
         await page.getByRole("button", { name: "Add person" }).click();
       });
@@ -36,7 +37,7 @@ test.describe("Add person", () => {
       await test.step("And registering the same username again keeps every field", async () => {
         await page.goto("/team/people/new");
         await page.getByLabel("First name").fill("Again");
-        await page.getByLabel("Last name").fill("Person");
+        await page.getByLabel("Last name").fill(lastName);
         await page.getByLabel("Username").fill(username);
         await page.getByRole("button", { name: "Add person" }).click();
         await expect(page.getByText("Unable to add person")).toBeVisible();

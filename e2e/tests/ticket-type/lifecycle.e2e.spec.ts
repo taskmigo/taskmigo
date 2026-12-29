@@ -1,4 +1,5 @@
-import { accepted, expect, refusal, test, uniqueKey, type Ticket, type TicketDetail, type TicketType } from "#/sdk";
+import { accepted, expect, refusal, test, type Created, type TicketDetail, type TicketType } from "#/sdk";
+import { equipment } from "#/fixtures/tickets.ts";
 
 test.describe("Lifecycle", () => {
   test(
@@ -13,12 +14,12 @@ test.describe("Lifecycle", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, web } = taskmigo;
+      const { page, api, data, web } = taskmigo;
       const { newTicket, ticketType } = web;
-      const key = uniqueKey("lifecycle");
-      const original = "Lifecycle " + key;
+      const values = data.values(equipment);
+      const { key, name: original } = values.type;
       const renamed = original + " renamed";
-      const title = original + " ticket";
+      const { title } = values.tickets.drill;
 
       await test.step("Given an authenticated Ticket Type manager", async () => {
         await taskmigo.signIn();
@@ -83,7 +84,7 @@ test.describe("Lifecycle", () => {
         await newTicket.editMarkdown();
         await newTicket.description.fill("Historical description");
 
-        return web.answerTo<Ticket>("POST", "tickets", () => newTicket.create.click());
+        return web.answerTo<Created>("POST", "tickets", () => newTicket.create.click());
       });
 
       const { payload, ticket } =
@@ -220,7 +221,7 @@ test.describe("Lifecycle", () => {
         await newTicket.type.click();
         await expect(page.getByRole("option", { name: renamed, exact: true })).toBeVisible();
 
-        return api.send<Ticket>("POST", "tickets", { data: rejectedPayload });
+        return api.send<Created>("POST", "tickets", { data: rejectedPayload });
       });
 
       await test.step("Then the new Ticket is accepted and historical values remain intact", async () => {

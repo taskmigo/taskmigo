@@ -1,4 +1,5 @@
-import { expect, test, uniqueKey } from "#/sdk";
+import { expect, test } from "#/sdk";
+import { ana } from "#/fixtures/people.ts";
 
 // Credential inputs must not enter Playwright traces, screenshots, or videos, even on failure.
 test.use({ trace: "off", screenshot: "off", video: "off" });
@@ -17,16 +18,16 @@ test.describe("Administrator-managed passwords", () => {
     },
     async ({ taskmigo }) => {
       test.setTimeout(120_000);
-      const username = uniqueKey("password");
       const temporary = crypto.randomUUID();
       const permanent = crypto.randomUUID();
       const replacement = crypto.randomUUID();
-      const { page, api, seed } = taskmigo;
-      const target = await test.step("Given an authorized manager and a User without credentials", async () => {
-        await taskmigo.signIn();
+      const { page, api, data } = taskmigo;
+      const { id: target, username } =
+        await test.step("Given an authorized manager and a User without credentials", async () => {
+          await taskmigo.signIn();
 
-        return (await seed.user({ username })).id;
-      });
+          return (await data.create(ana)).users.ana;
+        });
 
       const person = await taskmigo.openBrowser();
       const visitor = person.page;

@@ -49,12 +49,12 @@ export class BrowserApi {
     return accepted(await this.send<Data>("GET", path, { params }));
   }
 
-  async post<Data = unknown>(path: string, data: object): Promise<Data> {
-    return accepted(await this.send<Data>("POST", path, { data }), 201);
+  async post<Data = unknown>(path: string, data: object, params: Query = {}): Promise<Data> {
+    return accepted(await this.send<Data>("POST", path, { data, params }), 201);
   }
 
-  async patch<Data = unknown>(path: string, data: object): Promise<Data> {
-    return accepted(await this.send<Data>("PATCH", path, { data }));
+  async patch<Data = unknown>(path: string, data: object, params: Query = {}): Promise<Data> {
+    return accepted(await this.send<Data>("PATCH", path, { data, params }));
   }
 
   async delete(path: string): Promise<void> {

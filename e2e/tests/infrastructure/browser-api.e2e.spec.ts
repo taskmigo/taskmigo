@@ -1,4 +1,5 @@
-import { expect, test, uniqueKey } from "#/sdk";
+import { expect, test, type Created } from "#/sdk";
+import { ana } from "#/fixtures/people.ts";
 
 const params = { page: 1, pageSize: 1 };
 const success = { success: true, message: { code: expect.any(String), text: expect.any(String) }, error: null };
@@ -23,11 +24,10 @@ test.describe("Browser API access", () => {
   });
 
   test("forwards an authenticated browser request to the protected API", async ({ taskmigo }) => {
-    const username = uniqueKey("forwarded");
-    const user = { username, firstName: "Forwarded", lastName: "Person", emails: [username + "@example.com"] };
+    const user = taskmigo.data.values(ana).users.ana;
     const id = await test.step("Given an authenticated browser session", async () => {
       await taskmigo.signIn();
-      const created = await taskmigo.api.send<{ id: string }>("POST", "users", { data: user });
+      const created = await taskmigo.api.send<Created>("POST", "users", { data: user });
       expect(created.status).toBe(201);
       expect(created.body).toEqual({
         ...success,
@@ -41,7 +41,7 @@ test.describe("Browser API access", () => {
 
     const response = await test.step("When the visitor requests the protected user list", async () =>
       taskmigo.api.send("GET", "users", {
-        params: { ...params, filterBy: "object.username == " + JSON.stringify(username) },
+        params: { ...params, filterBy: `object.username == "${user.username}"` },
       }));
 
     await test.step("Then the protected request succeeds", async () => {

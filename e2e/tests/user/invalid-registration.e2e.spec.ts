@@ -1,4 +1,5 @@
-import { accepted, expect, refusal, test, uniqueKey } from "#/sdk";
+import { accepted, expect, refusal, test, unknownId } from "#/sdk";
+import { ana } from "#/fixtures/people.ts";
 
 test.describe("Invalid registration", () => {
   test(
@@ -9,9 +10,9 @@ test.describe("Invalid registration", () => {
       annotation: { type: "requirement", description: "USER-AC-0001" },
     },
     async ({ taskmigo }) => {
-      const { api } = taskmigo;
-      const username = uniqueKey("invalid");
-      const filterBy = "object.username == " + JSON.stringify(username);
+      const { api, data } = taskmigo;
+      const user = data.values(ana).users.ana;
+      const filterBy = `object.username == "${user.username}"`;
       const readUsers = () => api.get("users", { filterBy });
       const countAuditEvents = async () => {
         const audit = await api.send("GET", "audit/user/logs", { params: { page: 1, pageSize: 1 } });
@@ -28,10 +29,10 @@ test.describe("Invalid registration", () => {
       });
 
       const rejected = await test.step("When registration references an unknown Role or Group", async () => {
-        const assignments = [{ roleIds: [crypto.randomUUID()] }, { groupIds: [crypto.randomUUID()] }];
+        const assignments = [{ roleIds: [unknownId] }, { groupIds: [unknownId] }];
         return Array.fromAsync(assignments, (assignment) =>
           api.send("POST", "users", {
-            data: { username, firstName: "Invalid", lastName: "Assignment", ...assignment },
+            data: { ...user, ...assignment },
           }),
         );
       });

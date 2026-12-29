@@ -1,6 +1,7 @@
 import type { Request } from "@playwright/test";
 
-import { expect, test, uniqueKey } from "#/sdk";
+import { expect, test } from "#/sdk";
+import { estimates } from "#/fixtures/tickets.ts";
 
 test.describe("Advanced search", () => {
   test(
@@ -17,28 +18,19 @@ test.describe("Advanced search", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, seed } = taskmigo;
+      const { page, api, data } = taskmigo;
       const { tickets } = taskmigo.web;
-      const key = uniqueKey("search");
-      const fieldKey = key + "_score";
+      const values = data.values(estimates);
+      const { high, missing } = values.tickets;
+      const { key: fieldKey } = values.fields.estimate;
 
       await test.step("Given permitted Tickets with a shared numeric Field that is now archived", async () => {
         await taskmigo.signIn();
-        const field = await seed.field("NUMBER", { key: fieldKey, label: "Search estimate" });
-        const type = await seed.ticketType({ key, fields: [{ fieldId: field.id, required: false }] });
-
-        for (const item of [
-          { title: key + " high", status: "Open", customFields: { [fieldKey]: 5 } },
-          { title: key + " low", status: "Open", customFields: { [fieldKey]: 0 } },
-          { title: key + " missing", status: "Open", customFields: {} },
-          { title: key + " closed", status: "Closed", customFields: { [fieldKey]: 9 } },
-        ]) {
-          await seed.ticket(type, item);
-        }
-        await api.patch(`ticket-fields/${field.id}`, { status: "ARCHIVED" });
+        const { fields } = await data.create(estimates);
+        await api.patch(`ticket-fields/${fields.estimate.id}`, { status: "ARCHIVED" });
         await tickets.open();
         await tickets.openFilters();
-        await tickets.searchText.fill(key);
+        await tickets.searchText.fill(data.scenarioCode);
         await page.getByLabel("Filter status").fill("Open");
         await tickets.applyFilters.click();
         await expect(page.getByText("Showing 1–3 of 3 tickets")).toBeVisible();
@@ -66,7 +58,7 @@ test.describe("Advanced search", () => {
         await expect(page.getByText("Showing 1–3 of 3 tickets")).toBeVisible();
       });
 
-      const expression = `contains(object.title, "${key}") && object.status == "Open" && (object.${fieldKey} >= 2 || object.${fieldKey} == null)`;
+      const expression = `contains(object.title, "${data.scenarioCode}") && object.status == "Open" && (object.${fieldKey} >= 2 || object.${fieldKey} == null)`;
       await test.step("When the user corrects the expression", async () => {
         await editor.fill("object.unknownField == 1");
         await editor.fill(expression);
@@ -148,14 +140,14 @@ test.describe("Advanced search", () => {
         expect(query.get("quickFilterBy")).toBeNull();
         expect(query.getAll("sortBy")).toEqual(["-" + fieldKey, "title"]);
         const results = (await response.json()).data;
-        expect(results.map((item: { title: string }) => item.title)).toEqual([key + " high", key + " missing"]);
+        expect(results.map((item: { title: string }) => item.title)).toEqual([high.title, missing.title]);
       });
 
       await test.step("Then only the applied expression participates and the user can cancel another draft", async () => {
         await expect(page.getByText("Showing 1–2 of 2 tickets")).toBeVisible();
         await page.getByRole("button", { name: "Filter (1)", exact: true }).click();
         await page.getByRole("tab", { name: "Basic", exact: true }).click();
-        await expect(tickets.searchText).toHaveValue(key);
+        await expect(tickets.searchText).toHaveValue(data.scenarioCode);
         await expect(page.getByLabel("Filter status")).toHaveValue("Open");
         await page.getByRole("tab", { name: "Expression", exact: true }).click();
         await expect(editor).toHaveJSProperty("innerText", expression);
@@ -190,7 +182,7 @@ test.describe("Advanced search", () => {
         await page.getByRole("button", { name: "Clear filters", exact: true }).click();
         await expect(page.getByRole("button", { name: "Filter", exact: true })).toBeVisible();
         await expect(page.getByText("Unable to clear filters", { exact: true })).toHaveCount(0);
-        await expect(page.getByRole("link", { name: key + " high", exact: true })).toBeVisible();
+        await expect(page.getByRole("link", { name: high.title, exact: true })).toBeVisible();
       });
     },
   );

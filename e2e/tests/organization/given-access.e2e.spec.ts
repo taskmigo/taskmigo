@@ -1,4 +1,5 @@
-import { expect, refusal, test, type TicketType } from "#/sdk";
+import { expect, refusal, test, unknownId, type Created, type TicketType } from "#/sdk";
+import { organizationPeople } from "#/fixtures/people.ts";
 
 test.describe("Given access", () => {
   test(
@@ -11,16 +12,13 @@ test.describe("Given access", () => {
     },
     async ({ taskmigo }) => {
       test.setTimeout(180_000);
-      const { page, api } = taskmigo;
-      const unique = crypto.randomUUID().slice(0, 8);
+      const { page, api, data } = taskmigo;
+      const unique = data.scenarioCode;
       const password = crypto.randomUUID();
-      const title = "Given access E2E " + unique;
+      const title = "Given access " + unique;
       const code = "read_tickets_" + unique;
 
-      /** Creates a person who can sign in. */
-      const person = async (kind: string) => {
-        const username = kind + "_" + unique;
-        const { id } = await api.post<{ id: string }>("users", { username, firstName: kind, lastName: unique });
+      const setPassword = async (id: string) => {
         await page.goto("/team/people/" + id);
         await page.getByRole("button", { name: "Set password" }).click();
         await page.getByLabel("New password", { exact: true }).fill(password);
@@ -28,49 +26,43 @@ test.describe("Given access", () => {
         await page.getByRole("checkbox", { name: "Temporary password" }).uncheck();
         await page.getByRole("dialog").getByRole("button", { name: "Set password", exact: true }).click();
         await expect(page.getByText("Password set successfully.")).toBeVisible();
-
-        return { id, username };
       };
 
       const administratorTab = await taskmigo.openBrowser();
       const memberTab = await taskmigo.openBrowser();
       try {
-        const { organization, member } = await test.step("Given an Organization and somebody outside it", async () => {
+        const { organization, users } = await test.step("Given an Organization and somebody outside it", async () => {
           await taskmigo.signIn();
-          const administrator = await person("administrator");
+          const { users } = await data.create(organizationPeople);
+          await setPassword(users.administrator.id);
+          await setPassword(users.member.id);
           // Adding a person to an Organization needs the permission to list People, which belongs to the Instance.
           const [role] = await api.get<{ id: string }[]>("roles", { filterBy: 'object.code == "administrator"' });
-          await api.patch("users/" + administrator.id, { roleIds: [role!.id] });
-          const member = await person("member");
-          const { id } = await api.post<{ id: string }>("organizations", {
+          await api.patch("users/" + users.administrator.id, { roleIds: [role!.id] });
+          const { id } = await api.post<Created>("organizations", {
             key: "access-" + unique,
             name: "Access " + unique,
-            administratorIds: [administrator.id],
+            administratorIds: [users.administrator.id],
           });
 
-          return { organization: id, member: { ...member, administrator: administrator.username } };
+          return { organization: id, users };
         });
 
         const inOrganization = (path: string) => path + "?organization=" + organization;
-        const scoped = (path: string) => path + "?organizationId=" + organization;
-        await administratorTab.web.signInTo("/overview", { username: member.administrator, password });
-        await memberTab.web.signInTo("/overview", { username: member.username, password });
+        const params = { organizationId: organization };
+        await administratorTab.web.signInTo("/overview", { username: users.administrator.username, password });
+        await memberTab.web.signInTo("/overview", { username: users.member.username, password });
         const administrator = administratorTab.page;
         const visitor = memberTab.page;
 
         await test.step("And a Ticket that the person cannot read", async () => {
-          const type = await administratorTab.api.post<TicketType>(scoped("ticket-types"), {
-            key: "task",
-            name: "Task",
-            fields: [],
-          });
-          await administratorTab.api.post(scoped("tickets"), {
-            ticketTypeId: type.id,
-            title,
-            status: "Open",
-            customFields: {},
-          });
-          expect(await memberTab.api.send("GET", scoped("tickets"))).toMatchObject(refusal(403));
+          const type = await administratorTab.api.post<TicketType>(
+            "ticket-types",
+            { key: "task", name: "Task", fields: [] },
+            params,
+          );
+          await administratorTab.api.post("tickets", { ticketTypeId: type.id, title, status: "Open" }, params);
+          expect(await memberTab.api.send("GET", "tickets", { params })).toMatchObject(refusal(403));
         });
 
         await test.step("When the administrator adds rules to read Tickets, and a Role with them", async () => {
@@ -105,8 +97,8 @@ test.describe("Given access", () => {
           await administrator.goto(inOrganization("/work/access/people"));
           await administrator.getByRole("button", { name: "Add person" }).click();
           const people = administrator.getByRole("dialog");
-          await people.getByRole("textbox").fill(member.username);
-          await people.getByRole("checkbox", { name: new RegExp(member.username) }).check();
+          await people.getByRole("textbox").fill(users.member.username);
+          await people.getByRole("checkbox", { name: new RegExp(users.member.username) }).check();
           await people.getByRole("button", { name: "Done", exact: true }).click();
           await administrator.getByRole("button", { name: "Add roles" }).click();
           const roles = administrator.getByRole("dialog");
@@ -124,11 +116,12 @@ test.describe("Given access", () => {
         });
 
         await test.step("And can neither add one, nor read the Ticket Types or the default Organization", async () => {
-          const created = await memberTab.api.send("POST", scoped("tickets"), {
-            data: { ticketTypeId: crypto.randomUUID(), title: title + " refused", status: "Open", customFields: {} },
+          const created = await memberTab.api.send("POST", "tickets", {
+            params,
+            data: { ticketTypeId: unknownId, title: title + " refused", status: "Open", customFields: {} },
           });
           expect(created).toMatchObject(refusal(403));
-          expect(await memberTab.api.send("GET", scoped("ticket-types"))).toMatchObject(refusal(403));
+          expect(await memberTab.api.send("GET", "ticket-types", { params })).toMatchObject(refusal(403));
           expect(await memberTab.api.send("GET", "tickets")).toMatchObject(refusal(403));
         });
       } finally {

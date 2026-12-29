@@ -1,4 +1,5 @@
-import { accepted, expect, test, uniqueKey, type TicketDetail } from "#/sdk";
+import { accepted, expect, test, type TicketDetail } from "#/sdk";
+import { accessRequest } from "#/fixtures/tickets.ts";
 
 test.describe("Custom field values", () => {
   test(
@@ -10,56 +11,28 @@ test.describe("Custom field values", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, seed, web } = taskmigo;
+      const { page, api, data, web } = taskmigo;
       const { newTicket } = web;
-      const key = uniqueKey("selection");
-      const typeName = "Selection " + key;
-      const title = typeName + " ticket";
-      const optionalKey = key + "_optional";
-      const requiredKey = key + "_required";
-      const enumKey = key + "_enum";
 
-      const { type, ticket } =
+      const { fields, type, ticket } =
         await test.step("Given a Ticket with optional and required selection fields", async () => {
           await taskmigo.signIn();
-          const optional = await seed.field("BOOLEAN", { key: optionalKey, label: "Optional flag" });
-          const required = await seed.field("BOOLEAN", { key: requiredKey, label: "Required flag" });
-          const severity = await seed.field("ENUM", { key: enumKey, label: "Severity" });
-          const type = await seed.ticketType({
-            key,
-            name: typeName,
-            fields: [
-              { fieldId: optional.id, required: false },
-              { fieldId: required.id, required: true },
-              {
-                fieldId: severity.id,
-                required: false,
-                constraints: {
-                  options: [
-                    { key: "low", labels: { en: "Low" } },
-                    { key: "high", labels: { en: "High" } },
-                  ],
-                },
-              },
-            ],
-          });
-          const ticket = await seed.ticket(type, {
-            title,
-            customFields: { [optionalKey]: false, [requiredKey]: false, [enumKey]: "low" },
-          });
-          await web.ticket.open(ticket.id);
-          await expect(web.ticket.heading(title)).toBeVisible();
-          return { type, ticket };
+          const { fields, type, tickets } = await data.load(accessRequest);
+          await web.ticket.open(tickets.vpn.id);
+          await expect(web.ticket.heading(tickets.vpn.title)).toBeVisible();
+
+          return { fields, type, ticket: tickets.vpn };
         });
 
+      const { remote, approved, urgency } = fields;
       const path = `tickets/${ticket.id}`;
-      const flag = page.getByLabel("Optional flag", { exact: true });
-      const severity = page.getByLabel("Severity", { exact: true });
+      const flag = page.getByLabel("Remote work", { exact: true });
+      const severity = page.getByLabel("Urgency", { exact: true });
 
       const readValues = async () => {
-        const data = await api.get<TicketDetail>(path);
-        expect(data.template).toEqual(type.currentTemplate);
-        return data.ticket.customFields;
+        const stored = await api.get<TicketDetail>(path);
+        expect(stored.template).toEqual(type.currentTemplate);
+        return stored.ticket.customFields;
       };
 
       await test.step("When the editor clears the optional flag and selects another severity", async () => {
@@ -73,14 +46,14 @@ test.describe("Custom field values", () => {
         const saved = await web.answerTo("PATCH", path, () => web.ticket.save.click());
         accepted(saved);
         expect(saved.sent).toEqual({
-          customFields: { [optionalKey]: null, [enumKey]: "high" },
+          customFields: { [remote.key]: null, [urgency.key]: "high" },
         });
       });
 
       await test.step("Then the optional value is absent and the required false value is unchanged", async () => {
         const values = await readValues();
-        expect(values).not.toHaveProperty(optionalKey);
-        expect(values).toEqual({ [requiredKey]: false, [enumKey]: "high" });
+        expect(values).not.toHaveProperty(remote.key);
+        expect(values).toEqual({ [approved.key]: false, [urgency.key]: "high" });
         await page.reload();
       });
 
@@ -91,18 +64,18 @@ test.describe("Custom field values", () => {
         await page.getByRole("option", { name: "No", exact: true }).click();
         const saved = await web.answerTo("PATCH", path, () => web.ticket.save.click());
         accepted(saved);
-        expect(saved.sent).toEqual({ customFields: { [optionalKey]: false } });
+        expect(saved.sent).toEqual({ customFields: { [remote.key]: false } });
       });
 
       await test.step("Then No is persisted as false rather than absence", async () => {
-        expect(await readValues()).toEqual({ [optionalKey]: false, [requiredKey]: false, [enumKey]: "high" });
+        expect(await readValues()).toEqual({ [remote.key]: false, [approved.key]: false, [urgency.key]: "high" });
       });
 
       await test.step("When the editor prepares a new Ticket without a required selection", async () => {
-        await newTicket.fill(typeName, title + " new");
+        await newTicket.fill(type.name, "Access to the archive");
       });
 
-      const required = page.getByLabel("Required flag", { exact: true });
+      const required = page.getByLabel("Approved", { exact: true });
       const form = page.locator("main form");
 
       await test.step("Then the required selection prevents a valid submission", async () => {
@@ -120,7 +93,7 @@ test.describe("Custom field values", () => {
         expect(await form.evaluate((element) => (element as HTMLFormElement).checkValidity())).toBe(true);
         const created = await web.answerTo("POST", "tickets", () => newTicket.create.click());
         accepted(created, 201);
-        expect(created.sent).toMatchObject({ customFields: { [requiredKey]: false } });
+        expect(created.sent).toMatchObject({ customFields: { [approved.key]: false } });
       });
     },
   );

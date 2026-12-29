@@ -1,4 +1,5 @@
-import { accepted, expect, test, uniqueKey, type Ticket, type TicketDetail, type TicketType } from "#/sdk";
+import { accepted, expect, test, type Created, type Ticket, type TicketDetail, type TicketType } from "#/sdk";
+import { productIssue } from "#/fixtures/tickets.ts";
 
 test.describe("Multiple selections", () => {
   test(
@@ -11,18 +12,19 @@ test.describe("Multiple selections", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, seed, web } = taskmigo;
+      const { page, api, data, web } = taskmigo;
       const { newTicket, ticket, ticketType } = web;
-      const key = uniqueKey("multiple");
-      const title = key + " ticket";
+      const values = data.values(productIssue);
+      const { key } = values.fields.components;
+      const { title } = values.tickets.login;
 
       const ticketTypeId =
         await test.step("Given a manager created a Type whose ENUM field allows several options", async () => {
           await taskmigo.signIn();
-          await seed.field("ENUM", { key, label: "Components" });
+          await api.post("ticket-fields", values.fields.components);
           await ticketType.startCreating();
-          await ticketType.key.fill(key);
-          await ticketType.name.fill(key);
+          await ticketType.key.fill(values.type.key);
+          await ticketType.name.fill(values.type.name);
           await ticketType.addField(key, /^Components/);
           await page.getByRole("switch", { name: "Allow multiple selections" }).click();
           const options = [
@@ -43,12 +45,12 @@ test.describe("Multiple selections", () => {
       const components = page.getByLabel("Components", { exact: true });
 
       const id = await test.step("When the editor selects options in another order", async () => {
-        await newTicket.fill(key, title);
+        await newTicket.fill(values.type.name, title);
         await components.click();
         await page.getByRole("option", { name: "Public API", exact: true }).click();
         await page.getByRole("option", { name: "Web application", exact: true }).click();
         await page.keyboard.press("Escape");
-        const created = await web.answerTo<Ticket>("POST", "tickets", () => newTicket.create.click());
+        const created = await web.answerTo<Created>("POST", "tickets", () => newTicket.create.click());
 
         return accepted(created, 201).id;
       });
@@ -56,7 +58,7 @@ test.describe("Multiple selections", () => {
       const readValue = async () => {
         const { ticket } = await api.get<TicketDetail>(`tickets/${id}`);
 
-        return (ticket.customFields as Record<string, unknown>)[key];
+        return ticket.customFields[key];
       };
 
       const matches = async (filterBy: string) => {

@@ -1,4 +1,5 @@
-import { expect, test, uniqueKey } from "#/sdk";
+import { expect, test } from "#/sdk";
+import { incident } from "#/fixtures/tickets.ts";
 
 test.describe("Appearance", () => {
   test(
@@ -11,21 +12,19 @@ test.describe("Appearance", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, seed, web } = taskmigo;
-      const key = uniqueKey("appearance");
-      const name = "Appearance " + key;
-      const title = name + " ticket";
+      const { page, api, data, web } = taskmigo;
       const bugColor = "oklch(0.637 0.237 25.331)";
 
-      const { type, ticket } = await test.step("Given an existing Ticket with a configured Type", async () => {
-        await taskmigo.signIn();
-        const type = await seed.ticketType({ key, name });
-        await api.patch(`ticket-types/${type.id}`, { color: bugColor, icon: "BUG" });
-        const ticket = await seed.ticket(type, { title });
-        await web.ticketType.open(type.id);
-        await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
-        return { type, ticket };
-      });
+      const { type, ticket, key, name } =
+        await test.step("Given an existing Ticket with a configured Type", async () => {
+          await taskmigo.signIn();
+          const { type, tickets } = await data.load(incident);
+          await api.patch(`ticket-types/${type.id}`, { color: bugColor, icon: "BUG" });
+          await web.ticketType.open(type.id);
+          await expect(page.getByRole("heading", { name: "Appearance", exact: true })).toBeVisible();
+
+          return { type, ticket: tickets.elevator, key: type.key, name: type.name };
+        });
 
       const picker = page.getByRole("button", { name: "Color", exact: true });
       const popup = page.getByRole("dialog", { name: "Choose color" });
@@ -129,8 +128,8 @@ test.describe("Appearance", () => {
         });
         expect(await api.get(`tickets/${ticket.id}`)).toMatchObject({ ticket, template: type.currentTemplate });
         await web.tickets.open();
-        await web.tickets.search(title);
-        await expect(page.getByRole("link", { name: title, exact: true })).toBeVisible();
+        await web.tickets.search(ticket.title);
+        await expect(page.getByRole("link", { name: ticket.title, exact: true })).toBeVisible();
         await expectBadge(updatedColor, "FLAG");
       });
     },

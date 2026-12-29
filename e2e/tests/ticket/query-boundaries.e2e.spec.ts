@@ -1,17 +1,5 @@
-import { accepted, expect, refusal, test, uniqueKey, type Taskmigo, type Ticket } from "#/sdk";
-
-async function prepareType(taskmigo: Taskmigo) {
-  const { seed } = taskmigo;
-  const fieldKey = uniqueKey("score");
-
-  await taskmigo.signIn();
-  const field = await seed.field("NUMBER", { key: fieldKey, label: "Bounded score" });
-  const type = await seed.ticketType({
-    fields: [{ fieldId: field.id, required: false, constraints: { minimum: 0, maximum: 10 } }],
-  });
-
-  return { type, fieldKey };
-}
+import { accepted, expect, refusal, test, type Created, type Ticket } from "#/sdk";
+import { survey, surveys, surveyType } from "#/fixtures/tickets.ts";
 
 test.describe("Query and value boundaries", () => {
   test(
@@ -23,28 +11,27 @@ test.describe("Query and value boundaries", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { api, seed } = taskmigo;
-      const fixture = await test.step("Given a Type with a persisted Ticket and a numeric Field", async () => {
-        const fixture = await prepareType(taskmigo);
-        const { id } = await seed.ticket(fixture.type, {
-          title: "Query boundary",
-          customFields: { [fixture.fieldKey]: 5 },
-        });
-        expect(await api.get("tickets", { ticketTypeId: fixture.type.id })).toEqual([expect.objectContaining({ id })]);
+      const { api, data } = taskmigo;
+      const { type, fieldKey, id } =
+        await test.step("Given a Type with a persisted Ticket and a numeric Field", async () => {
+          await taskmigo.signIn();
+          const { fields, type, tickets } = await data.load(survey);
+          const { id } = tickets.kitchen;
+          expect(await api.get("tickets", { ticketTypeId: type.id })).toEqual([expect.objectContaining({ id })]);
 
-        return { ...fixture, id };
-      });
+          return { type, fieldKey: fields.score.key, id };
+        });
 
       const rejected = await test.step("When the caller requests unsupported query options", async () =>
         Promise.all(
           [
             { option: "filterBy", value: "object.unknownField == 1", code: "INVALID_FILTER" },
-            { option: "filterBy", value: `object.${fixture.fieldKey} == "not a number"`, code: "INVALID_FILTER" },
+            { option: "filterBy", value: `object.${fieldKey} == "not a number"`, code: "INVALID_FILTER" },
             { option: "filterBy", value: "object.title ==", code: "INVALID_FILTER" },
             { option: "sortBy", value: "unknownField", code: "INVALID_SORT" },
           ].map(async ({ option, value, code }) => ({
             code,
-            answer: await api.send("GET", "tickets", { params: { ticketTypeId: fixture.type.id, [option]: value } }),
+            answer: await api.send("GET", "tickets", { params: { ticketTypeId: type.id, [option]: value } }),
           })),
         ));
 
@@ -52,9 +39,7 @@ test.describe("Query and value boundaries", () => {
         for (const { code, answer } of rejected) {
           expect(answer).toMatchObject(refusal(400, code));
         }
-        expect(await api.get("tickets", { ticketTypeId: fixture.type.id })).toEqual([
-          expect.objectContaining({ id: fixture.id }),
-        ]);
+        expect(await api.get("tickets", { ticketTypeId: type.id })).toEqual([expect.objectContaining({ id })]);
       });
     },
   );
@@ -63,16 +48,29 @@ test.describe("Query and value boundaries", () => {
     "accepts inclusive numeric bounds and rejects out-of-range or incompatible values",
     { annotation: { type: "requirement", description: "TICKET-FIELD-BR-0002" } },
     async ({ taskmigo }) => {
-      const { api, seed } = taskmigo;
-      const fixture = await test.step("Given a numeric Field constrained to values from zero through ten", async () =>
-        prepareType(taskmigo));
+      const { api, data } = taskmigo;
+      const { type, fieldKey } =
+        await test.step("Given a numeric Field constrained to values from zero through ten", async () => {
+          await taskmigo.signIn();
+          const { fields, type } = await data.load(surveyType);
 
+          return { type, fieldKey: fields.score.key };
+        });
+
+      // Earlier runs created Tickets of this Type too.
+      const params = {
+        ticketTypeId: type.id,
+        filterBy: `contains(object.title, "${data.scenarioCode}")`,
+        sortBy: fieldKey,
+      };
       const ids = await test.step("When Tickets are created at both inclusive endpoints", async () => {
         const ids: string[] = [];
         for (const value of [0, 10]) {
-          const { id } = await seed.ticket(fixture.type, {
-            title: "Accepted " + value,
-            customFields: { [fixture.fieldKey]: value },
+          const { id } = await api.post<Created>("tickets", {
+            ticketTypeId: type.id,
+            title: `Accepted ${value} ${data.scenarioCode}`,
+            status: "Open",
+            customFields: { [fieldKey]: value },
           });
           ids.push(id);
         }
@@ -80,9 +78,9 @@ test.describe("Query and value boundaries", () => {
       });
 
       await test.step("Then both exact endpoint values are persisted", async () => {
-        expect(await api.get("tickets", { ticketTypeId: fixture.type.id, sortBy: fixture.fieldKey })).toEqual([
-          expect.objectContaining({ id: ids[0], customFields: { [fixture.fieldKey]: 0 } }),
-          expect.objectContaining({ id: ids[1], customFields: { [fixture.fieldKey]: 10 } }),
+        expect(await api.get("tickets", params)).toEqual([
+          expect.objectContaining({ id: ids[0], customFields: { [fieldKey]: 0 } }),
+          expect.objectContaining({ id: ids[1], customFields: { [fieldKey]: 10 } }),
         ]);
       });
 
@@ -91,10 +89,10 @@ test.describe("Query and value boundaries", () => {
           [-1, 11, "5"].map((value) =>
             api.send("POST", "tickets", {
               data: {
-                ticketTypeId: fixture.type.id,
-                title: "Rejected " + value,
+                ticketTypeId: type.id,
+                title: `Rejected ${value} ${data.scenarioCode}`,
                 status: "Open",
-                customFields: { [fixture.fieldKey]: value },
+                customFields: { [fieldKey]: value },
               },
             }),
           ),
@@ -104,9 +102,9 @@ test.describe("Query and value boundaries", () => {
         for (const answer of invalid) {
           expect(answer).toMatchObject(refusal(400, "INVALID_REQUEST"));
         }
-        expect(await api.get("tickets", { ticketTypeId: fixture.type.id, sortBy: fixture.fieldKey })).toEqual([
-          expect.objectContaining({ id: ids[0], customFields: { [fixture.fieldKey]: 0 } }),
-          expect.objectContaining({ id: ids[1], customFields: { [fixture.fieldKey]: 10 } }),
+        expect(await api.get("tickets", params)).toEqual([
+          expect.objectContaining({ id: ids[0], customFields: { [fieldKey]: 0 } }),
+          expect.objectContaining({ id: ids[1], customFields: { [fieldKey]: 10 } }),
         ]);
       });
     },
@@ -116,26 +114,21 @@ test.describe("Query and value boundaries", () => {
     "sorts missing numeric values last in both directions before pagination",
     { annotation: { type: "requirement", description: "QUERY-AC-0002" } },
     async ({ taskmigo }) => {
-      const { api, seed } = taskmigo;
-      const fixture = await test.step("Given Tickets with zero, ten and a missing optional score", async () => {
-        const fixture = await prepareType(taskmigo);
-        const ids: string[] = [];
-        for (const value of [0, 10, null]) {
-          const { id } = await seed.ticket(fixture.type, {
-            title: "Sort boundary " + value,
-            customFields: { [fixture.fieldKey]: value },
-          });
-          ids.push(id);
-        }
-        return { ...fixture, ids };
-      });
+      const { api, data } = taskmigo;
+      const { type, fieldKey, tickets } =
+        await test.step("Given Tickets with zero, ten and a missing optional score", async () => {
+          await taskmigo.signIn();
+          const { fields, type, tickets } = await data.load(surveys);
+
+          return { type, fieldKey: fields.score.key, tickets };
+        });
 
       const pages = await test.step("When both sort directions are requested with a page size of two", async () => {
         const pages = [];
-        for (const sortBy of [fixture.fieldKey, "-" + fixture.fieldKey]) {
+        for (const sortBy of [fieldKey, "-" + fieldKey]) {
           for (const page of [1, 2]) {
             const answer = await api.send<Ticket[]>("GET", "tickets", {
-              params: { ticketTypeId: fixture.type.id, sortBy, page, pageSize: 2 },
+              params: { ticketTypeId: type.id, sortBy, page, pageSize: 2 },
             });
             pages.push({ page, tickets: accepted(answer), offset: answer.body.meta.pagination.offset });
           }
@@ -144,8 +137,8 @@ test.describe("Query and value boundaries", () => {
       });
 
       await test.step("Then zero is present and missing values are last with stable matching totals", async () => {
-        const [zero, ten, missing] = fixture.ids;
-        const expected = [[zero, ten], [missing], [ten, zero], [missing]];
+        const { lowest, highest, unanswered } = tickets;
+        const expected = [[lowest.id, highest.id], [unanswered.id], [highest.id, lowest.id], [unanswered.id]];
         expect(pages.map(({ tickets }) => tickets.map((ticket) => ticket.id))).toEqual(expected);
         for (const { page, tickets, offset } of pages) {
           expect(offset).toEqual({
@@ -155,7 +148,7 @@ test.describe("Query and value boundaries", () => {
             totalPages: 2,
           });
           if (page === 2) {
-            expect(tickets[0]!.customFields).not.toHaveProperty(fixture.fieldKey);
+            expect(tickets[0]!.customFields).not.toHaveProperty(fieldKey);
           }
         }
       });

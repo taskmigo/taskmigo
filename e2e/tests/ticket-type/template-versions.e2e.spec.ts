@@ -1,14 +1,22 @@
 import {
   accepted,
+  defineFixture,
   expect,
   refusal,
   test,
-  uniqueKey,
+  type Created,
   type TicketDetail,
   type TicketField,
   type TicketTemplate,
   type TicketType,
 } from "#/sdk";
+import { archive, inspectorField } from "#/fixtures/tickets.ts";
+
+/** The scenario creates this Type itself, because it has the installed Field "description". */
+const guide = defineFixture({
+  type: { name: "Guide" },
+  tickets: { original: { title: "Guide for new colleagues", customFields: { description: "Old" } } },
+});
 
 test.describe("Template versions", () => {
   test(
@@ -23,22 +31,25 @@ test.describe("Template versions", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, seed, web } = taskmigo;
+      const { page, api, data, web } = taskmigo;
       const { ticketType } = web;
       const createVersion = page.getByRole("button", { name: "Create new version" });
       const label = page.getByLabel("Field label");
       const review = page.getByRole("button", { name: "Review changes" });
-      const key = uniqueKey("template");
 
       const { type, field, originalTicket } =
         await test.step("Given a Type and a Ticket pinned to its first version", async () => {
           await taskmigo.signIn();
           const field = (await api.get<TicketField[]>("ticket-fields")).find(({ key }) => key === "description")!;
           expect(field).toBeDefined();
-          const type = await seed.ticketType({ key, fields: [{ fieldId: field.id, required: false }] });
-          const originalTicket = await seed.ticket(type, {
-            title: key + " original",
-            customFields: { description: "Old" },
+          const values = data.values(guide);
+          const type = await api.post<TicketType>("ticket-types", {
+            ...values.type,
+            fields: [{ fieldId: field.id, required: false }],
+          });
+          const originalTicket = await api.post<Created>("tickets", {
+            ...values.tickets.original,
+            ticketTypeId: type.id,
           });
 
           return { type, field, originalTicket };
@@ -53,15 +64,14 @@ test.describe("Template versions", () => {
         );
 
       await test.step("When the manager reviews an edited field configuration and cancels", async () => {
-        const extraKey = uniqueKey("inspector");
-        await seed.field("NUMBER", { key: extraKey, label: "Inspector estimate" });
+        const { fields } = await data.load(inspectorField);
         await ticketType.open(type.id);
         await ticketType.openTemplates();
         await page.getByRole("button", { name: "View version 1" }).click();
         await expect(page.getByRole("heading", { name: "Description", exact: true })).toBeVisible();
         await createVersion.click();
         await expect(review).toBeDisabled();
-        await ticketType.addField(extraKey, /^Inspector estimate/);
+        await ticketType.addField(fields.inspector.key, /^Inspector estimate/);
         await expect(label).toHaveValue("Inspector estimate");
         await page.getByRole("switch", { name: "Required" }).click();
         await page.getByLabel("Minimum", { exact: true }).fill("10");
@@ -133,15 +143,17 @@ test.describe("Template versions", () => {
           data: {
             ticketTypeId: type.id,
             expectedTemplateVersionId: secondVersion.id,
-            title: key + " invalid",
+            title: "Too short",
             status: "Open",
             customFields: { description: "Old" },
           },
         });
         expect(invalid).toMatchObject(refusal(400));
-        const valid = await seed.ticket(type, {
+        const valid = await api.post<Created>("tickets", {
+          ticketTypeId: type.id,
           expectedTemplateVersionId: secondVersion.id,
-          title: key + " valid",
+          title: "Long enough",
+          status: "Open",
           customFields: { description: "New content" },
         });
         expect(await api.get(`tickets/${valid.id}`)).toMatchObject({
@@ -219,17 +231,16 @@ test.describe("Template versions", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, seed, web } = taskmigo;
+      const { page, api, data, web } = taskmigo;
       const { ticketType } = web;
       const createVersion = page.getByRole("button", { name: "Create new version" });
       const review = page.getByRole("button", { name: "Review changes" });
 
       const { field, type } = await test.step("Given a type with its own registered field", async () => {
         await taskmigo.signIn();
-        const field = await seed.field("STRING", { label: "Archive candidate" });
-        const type = await seed.ticketType({ fields: [{ fieldId: field.id, required: false }] });
+        const { fields, type } = await data.create(archive);
 
-        return { field, type };
+        return { field: fields.candidate, type };
       });
 
       const typePath = `ticket-types/${type.id}`;

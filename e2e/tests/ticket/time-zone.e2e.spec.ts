@@ -1,4 +1,6 @@
-import { accepted, expect, test, uniqueKey, type Ticket, type TicketDetail } from "#/sdk";
+import { accepted, expect, test, type Created, type TicketDetail } from "#/sdk";
+import { ana } from "#/fixtures/people.ts";
+import { release, repairs } from "#/fixtures/tickets.ts";
 
 // Credential inputs must not enter Playwright traces, screenshots, or videos, even on failure.
 test.use({ trace: "off", screenshot: "off", video: "off" });
@@ -18,26 +20,27 @@ test.describe("Date-times of a Ticket", () => {
     },
     async ({ taskmigo }) => {
       test.setTimeout(120_000);
-      const { api, page, seed } = taskmigo;
-      const key = uniqueKey("zone");
+      const { api, page, data } = taskmigo;
+      const { username, ...profile } = data.values(ana).users.ana;
+      const { title } = data.values(repairs).tickets.projector;
       const password = crypto.randomUUID();
 
-      const userId = await test.step("Given a Ticket type with a date-time, and a second User", async () => {
-        await taskmigo.signIn();
-        const field = await seed.field("DATETIME", { key, label: "Release" });
-        await seed.ticketType({ key, fields: [{ fieldId: field.id, required: false }] });
-        // Access to Tickets comes from the Organization that they belong to.
-        const params = { organizationId: "00000000-0000-5000-8000-000000000001" };
-        const filterBy = 'object.code == "organization-administrator"';
-        const roles = await api.get<{ id: string }[]>("roles", { ...params, filterBy });
-        expect(roles).toHaveLength(1);
-        const roleIds = roles.map((role) => role.id);
-        const { id } = await seed.user({ username: key });
-        accepted(await api.send("PATCH", `grants/users/${id}`, { params, data: { roleIds } }));
-        accepted(await api.send("POST", `users/${id}/password`, { data: { password, changeRequired: false } }));
+      const { userId, type, key } =
+        await test.step("Given a Ticket type with a date-time, and a second User", async () => {
+          await taskmigo.signIn();
+          const { fields, type } = await data.load(release);
+          // Access to Tickets comes from the Organization that they belong to.
+          const params = { organizationId: "00000000-0000-5000-8000-000000000001" };
+          const filterBy = 'object.code == "organization-administrator"';
+          const roles = await api.get<{ id: string }[]>("roles", { ...params, filterBy });
+          expect(roles).toHaveLength(1);
+          const roleIds = roles.map((role) => role.id);
+          const { id } = await api.post<Created>("users", { ...profile, username });
+          await api.patch(`grants/users/${id}`, { roleIds }, params);
+          accepted(await api.send("POST", `users/${id}/password`, { data: { password, changeRequired: false } }));
 
-        return id;
-      });
+          return { userId: id, type, key: fields.released_at.key };
+        });
 
       const person = await taskmigo.openBrowser();
       const other = person.page;
@@ -45,7 +48,7 @@ test.describe("Date-times of a Ticket", () => {
         const local = other.getByText("Jul 1, 2026, 21:30 (UTC-04:00)").filter({ visible: true });
 
         await test.step("When that User chooses New York in Account", async () => {
-          await person.web.signInTo("/overview", { username: key, password });
+          await person.web.signInTo("/overview", { username, password });
           await person.web.account.menu.click();
           await other.getByRole("button", { name: "My account", exact: true }).click();
           await other.getByRole("combobox", { name: "Time zone" }).click();
@@ -56,12 +59,12 @@ test.describe("Date-times of a Ticket", () => {
 
         const ticketId = await test.step("And enters a date-time in a new Ticket", async () => {
           const { newTicket } = person.web;
-          await newTicket.fill(key, key);
+          await newTicket.fill(type.name, title);
           await other.getByLabel("Release, date").fill("2026-07-01");
           await other.getByLabel("Release, time").fill("21:30");
           await expect(other.getByRole("group", { name: "Release", exact: true })).toContainText("(UTC-04:00)");
 
-          const created = await person.web.answerTo<Ticket>("POST", "tickets", () => newTicket.create.click());
+          const created = await person.web.answerTo<Created>("POST", "tickets", () => newTicket.create.click());
 
           return accepted(created, 201).id;
         });

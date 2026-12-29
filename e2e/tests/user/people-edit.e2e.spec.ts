@@ -1,4 +1,5 @@
-import { expect, test, uniqueKey } from "#/sdk";
+import { expect, test } from "#/sdk";
+import { ana } from "#/fixtures/people.ts";
 
 test.describe("Edit person", () => {
   test(
@@ -12,21 +13,15 @@ test.describe("Edit person", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, seed } = taskmigo;
-      const key = uniqueKey("edit");
+      const { page, data } = taskmigo;
 
       await test.step("Given a person and their edit page", async () => {
         await taskmigo.signIn();
-        const { id } = await seed.user({
-          username: key,
-          firstName: "Edit",
-          lastName: "Person",
-          emails: [key + "@example.com"],
-        });
+        const { id, username } = (await data.load(ana)).users.ana;
         await page.goto("/team/people/" + id);
         await page.getByRole("link", { name: "Edit", exact: true }).click();
         await expect(page).toHaveURL(new RegExp("/team/people/" + id + "/edit$"));
-        await expect(page.getByLabel("Username")).toHaveValue(key);
+        await expect(page.getByLabel("Username")).toHaveValue(username);
         await expect(page.getByLabel("Username")).not.toBeEditable();
       });
 
@@ -38,7 +33,7 @@ test.describe("Edit person", () => {
       await test.step("Then the confirmation lists the change, and keeping editing saves nothing", async () => {
         const dialog = page.getByRole("dialog");
         await expect(dialog.getByText("Confirm changes")).toBeVisible();
-        await expect(dialog.getByText("Person", { exact: true })).toBeVisible();
+        await expect(dialog.getByText("Silva", { exact: true })).toBeVisible();
         await expect(dialog.getByText("Renamed", { exact: true })).toBeVisible();
         await dialog.getByRole("button", { name: "Keep editing" }).click();
         await expect(page.getByLabel("Last name")).toHaveValue("Renamed");
@@ -48,7 +43,7 @@ test.describe("Edit person", () => {
       await test.step("And confirming saves and shows the details page with the new name", async () => {
         await page.getByRole("dialog").getByRole("button", { name: "Confirm and save" }).click();
         await expect(page).toHaveURL(/\/team\/people\/[0-9a-f-]{36}$/);
-        await expect(page.getByRole("heading", { level: 1, name: "Edit Renamed" })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: "Ana Renamed" })).toBeVisible();
         await expect(page.getByRole("link", { name: "Edit", exact: true })).toBeVisible();
       });
     },

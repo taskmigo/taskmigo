@@ -1,4 +1,5 @@
-import { expect, refusal, test, uniqueKey } from "#/sdk";
+import { expect, refusal, test } from "#/sdk";
+import { ana } from "#/fixtures/people.ts";
 
 interface AuditEvent {
   entityId: string;
@@ -16,9 +17,9 @@ test.describe("Retention integrity", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { api, seed } = taskmigo;
-      const username = uniqueKey("retained");
-      const readUsers = () => api.get("users", { filterBy: "object.username == " + JSON.stringify(username) });
+      const { api, data } = taskmigo;
+      const { username } = data.values(ana).users.ana;
+      const readUsers = () => api.get("users", { filterBy: `object.username == "${username}"` });
       const readEvents = async (id: string) => {
         const events = await api.get<AuditEvent[]>("audit/user/logs", { page: 1, pageSize: 100 });
 
@@ -30,7 +31,7 @@ test.describe("Retention integrity", () => {
         const { retention } = await api.get<{ retention: { user: string } }>("configuration");
         expect(retention.user).toMatch(/^P[1-9][0-9]*D$/);
 
-        return (await seed.user({ username })).id;
+        return (await data.create(ana)).users.ana.id;
       });
 
       await test.step("When the manager deletes the User", async () => {
@@ -85,7 +86,7 @@ test.describe("Retention integrity", () => {
           { retention: { unknown: true } },
           { unknown: true },
         ];
-        return Array.fromAsync(changes, (data) => api.send("PATCH", "configuration", { data }));
+        return Array.fromAsync(changes, (change) => api.send("PATCH", "configuration", { data: change }));
       });
 
       await test.step("Then every invalid change fails without changing the effective retention", async () => {

@@ -1,9 +1,18 @@
-import { accepted, expect, test, uniqueKey } from "#/sdk";
+import { accepted, defineFixture, expect, test } from "#/sdk";
 
 const MAXIMUM_PAGE_SIZE = 100;
 const SAMPLE_COUNT = 7;
 const MAXIMUM_PAGE_SLOWDOWN_FACTOR = 10;
 const MAXIMUM_PAGE_FIXED_OVERHEAD_MS = 20;
+
+const listedUsers = defineFixture({
+  users: Object.fromEntries(
+    Array.from({ length: MAXIMUM_PAGE_SIZE + 2 }, (_, index) => [
+      "listed" + index,
+      { firstName: "Listed", lastName: "User " + index },
+    ]),
+  ),
+});
 
 const median = (values: number[]): number => {
   const sorted = [...values].sort((left, right) => left - right);
@@ -13,7 +22,7 @@ const median = (values: number[]): number => {
 test.describe("User list performance", () => {
   // Other scenarios would distort the measurement.
   test("keeps maximum-page server execution time bounded", { lock: "-exclusive-" }, async ({ taskmigo }, testInfo) => {
-    const { api, seed } = taskmigo;
+    const { api, data } = taskmigo;
     const measure = async (pageSize: number) => {
       const answer = await api.send("GET", "users", { params: { pageSize } });
       accepted(answer);
@@ -24,12 +33,7 @@ test.describe("User list performance", () => {
     };
     await taskmigo.signIn();
 
-    await test.step(`Create ${MAXIMUM_PAGE_SIZE + 2} users`, async () => {
-      for (let count = 0; count < MAXIMUM_PAGE_SIZE + 2; count += 1) {
-        const username = uniqueKey("listed");
-        await seed.user({ username, emails: [username + "@example.com"] });
-      }
-    });
+    await test.step(`Load ${MAXIMUM_PAGE_SIZE + 2} users`, async () => data.load(listedUsers));
 
     await test.step("Warm up request shapes", async () => {
       await measure(1);

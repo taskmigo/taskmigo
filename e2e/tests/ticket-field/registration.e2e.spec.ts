@@ -1,4 +1,5 @@
-import { accepted, expect, refusal, test, uniqueKey, type TicketField } from "#/sdk";
+import { accepted, expect, refusal, test, type TicketField } from "#/sdk";
+import { effort } from "#/fixtures/tickets.ts";
 
 test.describe("Registration and default label", () => {
   test(
@@ -15,8 +16,9 @@ test.describe("Registration and default label", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, web } = taskmigo;
-      const key = uniqueKey("registry");
+      const { page, api, data, web } = taskmigo;
+      const effortField = data.values(effort).fields.effort;
+      const { key, labels, dataType: type } = effortField;
       const create = page.getByRole("button", { name: "Create ticket field", exact: true });
       const keyInput = page.getByLabel("Key", { exact: true });
       const label = page.getByLabel(/^Field label/);
@@ -38,7 +40,7 @@ test.describe("Registration and default label", () => {
         await label.fill("Canceled field");
         await dataType.click();
         await expect(page.getByRole("option")).toHaveCount(7);
-        await page.getByRole("option", { name: "NUMBER", exact: true }).click();
+        await page.getByRole("option", { name: type, exact: true }).click();
         await cancel.click();
       });
 
@@ -50,20 +52,20 @@ test.describe("Registration and default label", () => {
         await page.goto("/work/ticket-fields");
         await create.click();
         await keyInput.fill(key);
-        await label.fill("Estimated hours");
+        await label.fill(labels.en);
         await dataType.click();
-        await page.getByRole("option", { name: "NUMBER", exact: true }).click();
+        await page.getByRole("option", { name: type, exact: true }).click();
 
         return web.answerTo<TicketField>("POST", "ticket-fields", () => create.click());
       });
 
       const field = await test.step("Then the new Field has a stable identity and immutable key and type", async () => {
         const field = accepted(created, 201);
-        expect(field).toMatchObject({ key, labels: { en: "Estimated hours" }, dataType: "NUMBER", status: "ACTIVE" });
+        expect(field).toMatchObject({ ...effortField, status: "ACTIVE" });
         await expect(page).toHaveURL(/\/work\/ticket-fields\/[^/]+$/);
         await expect(keyInput).toHaveValue(key);
         await expect(keyInput).toHaveAttribute("readonly", "");
-        await expect(dataType).toHaveValue("NUMBER");
+        await expect(dataType).toHaveValue(type);
         await expect(dataType).toHaveAttribute("readonly", "");
 
         return field;
@@ -73,7 +75,7 @@ test.describe("Registration and default label", () => {
         await expect(save).toBeDisabled();
         await label.fill("Discarded label");
         await cancel.click();
-        await expect(label).toHaveValue("Estimated hours");
+        await expect(label).toHaveValue(labels.en);
       });
 
       await test.step("Then the original label is still persisted", async () => {

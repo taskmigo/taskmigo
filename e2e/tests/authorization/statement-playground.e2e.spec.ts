@@ -1,4 +1,5 @@
-import { expect, test, uniqueKey } from "#/sdk";
+import { expect, test } from "#/sdk";
+import { repairs } from "#/fixtures/tickets.ts";
 
 test.describe("Statement playground", () => {
   test(
@@ -11,17 +12,16 @@ test.describe("Statement playground", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, seed, web } = taskmigo;
-      const key = uniqueKey("playground");
-      const code = key + "_deny";
+      const { page, api, data, web } = taskmigo;
+      const code = `deny_${data.scenarioCode}`;
       let statementId: string | undefined;
 
       try {
-        const { username, ticketId } = await test.step("Given a Ticket that the manager may edit", async () => {
+        const { username, ticketId, title } = await test.step("Given a Ticket that the manager may edit", async () => {
           const signedIn = await taskmigo.signIn();
-          const { id } = await seed.ticket(await seed.ticketType(), { title: key });
+          const { id, title } = (await data.load(repairs)).tickets.projector;
 
-          return { username: signedIn, ticketId: id };
+          return { username: signedIn, ticketId: id, title };
         });
 
         await test.step("When the manager tests a Deny with that Ticket", async () => {
@@ -30,14 +30,14 @@ test.describe("Statement playground", () => {
           await page.getByRole("combobox", { name: "Method" }).click();
           await page.getByRole("option", { name: "PATCH", exact: true }).click();
           await page.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets/.*");
-          await page.getByRole("textbox", { name: "Condition" }).fill(`contains(object.title, "${key}")`);
+          await page.getByRole("textbox", { name: "Condition" }).fill(`contains(object.title, "${title}")`);
           const json = page.getByRole("textbox", { name: "JSON of Input 1" });
           const fillFor = async (user: string | { username: string }) => {
             await json.fill(JSON.stringify({ user, request: "PATCH /api/v0/tickets/t-1" }));
             await page.getByRole("button", { name: "Fill from a Ticket" }).click();
             const picker = page.getByRole("dialog");
-            await picker.getByLabel("Search by title").fill(key);
-            await picker.getByRole("button", { name: new RegExp(key) }).click();
+            await picker.getByLabel("Search by title").fill(title);
+            await picker.getByRole("button", { name: new RegExp(title) }).click();
             await expect(picker).toBeHidden();
             await expect(json).toContainText(ticketId);
             await page.getByRole("button", { name: "Run all" }).click();
@@ -67,7 +67,7 @@ test.describe("Statement playground", () => {
         });
 
         await test.step("Then the Statement is stored and the manager can still edit the Ticket", async () => {
-          const filterBy = "object.code == " + JSON.stringify(code);
+          const filterBy = `object.code == "${code}"`;
           expect(await api.get("statements", { filterBy })).toMatchObject([
             { id: statementId, effect: "DENY", scope: "OBJECT" },
           ]);

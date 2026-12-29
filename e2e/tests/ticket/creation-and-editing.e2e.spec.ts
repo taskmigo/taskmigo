@@ -1,6 +1,7 @@
 import type { Dialog } from "@playwright/test";
 
-import { accepted, expect, test, uniqueKey, type Ticket } from "#/sdk";
+import { accepted, expect, test, type Created } from "#/sdk";
+import { tasks } from "#/fixtures/tickets.ts";
 
 test.describe("Creation and editing", () => {
   test(
@@ -19,9 +20,9 @@ test.describe("Creation and editing", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, web } = taskmigo;
+      const { page, api, data, web } = taskmigo;
       const { newTicket, ticket } = web;
-      const original = uniqueKey("editing");
+      const { title: original } = data.values(tasks).tickets.laptop;
       const changed = original + " updated";
 
       await test.step("Given an authenticated Ticket editor", async () => {
@@ -37,7 +38,7 @@ test.describe("Creation and editing", () => {
         await page.keyboard.press("End");
         await page.keyboard.type(" entry");
 
-        return web.answerTo<Ticket>("POST", "tickets", () => newTicket.create.click());
+        return web.answerTo<Created>("POST", "tickets", () => newTicket.create.click());
       });
 
       const { path, detailUrl } = await test.step("Then the created Ticket is available in the workspace", async () => {

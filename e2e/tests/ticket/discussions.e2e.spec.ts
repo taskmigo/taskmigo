@@ -1,4 +1,5 @@
 import { expect, test } from "#/sdk";
+import { outage } from "#/fixtures/tickets.ts";
 
 test.describe("Discussions", () => {
   test(
@@ -13,14 +14,14 @@ test.describe("Discussions", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, seed, web } = taskmigo;
-      const topic = "Root cause " + crypto.randomUUID();
+      const { page, data, web } = taskmigo;
+      const topic = "Root cause";
       const comments = page.getByRole("region", { name: "Comments" }).getByRole("article");
 
       await test.step("Given an open Ticket without discussions", async () => {
         await taskmigo.signIn();
-        const { id } = await seed.ticket(await seed.taskType(), { title: "Discussed " + topic });
-        await web.ticket.open(id);
+        const { tickets } = await data.create(outage);
+        await web.ticket.open(tickets.gateway.id);
         await expect(page.getByText("No discussions yet")).toBeVisible();
       });
 

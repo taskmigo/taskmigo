@@ -1,11 +1,11 @@
-import { expect, test, uniqueKey, type Taskmigo, type TicketDetail } from "#/sdk";
+import { expect, test, type Taskmigo, type TicketDetail } from "#/sdk";
+import { repairs } from "#/fixtures/tickets.ts";
 
-async function prepareTicket(taskmigo: Taskmigo) {
-  const { api, seed } = taskmigo;
-  const title = uniqueKey("access");
+async function loadTicket(taskmigo: Taskmigo) {
+  const { api, data } = taskmigo;
 
   await taskmigo.web.signIn();
-  const { id } = await seed.ticket(await seed.ticketType(), { title });
+  const { id, title } = (await data.load(repairs)).tickets.projector;
   const before = await api.get<TicketDetail>(`tickets/${id}`);
   expect(before.ticket).toMatchObject({ id, title, status: "Open" });
 
@@ -15,12 +15,12 @@ async function prepareTicket(taskmigo: Taskmigo) {
 test.describe("Access rejection and recovery", () => {
   test("rejects valid Ticket mutations with a missing or foreign Origin", async ({ taskmigo }) => {
     const { api } = taskmigo;
-    const fixture = await test.step("Given a signed-in editor and an existing Ticket", async () =>
-      prepareTicket(taskmigo));
+    const original = await test.step("Given a signed-in editor and an existing Ticket", async () =>
+      loadTicket(taskmigo));
 
     const rejected = await test.step("When valid mutations are submitted with untrusted origins", async () =>
       Array.fromAsync([null, "null", "https://untrusted.invalid"], (origin) =>
-        api.send("PATCH", fixture.path, { origin, data: { title: "Must not persist", status: "Closed" } }),
+        api.send("PATCH", original.path, { origin, data: { title: "Must not persist", status: "Closed" } }),
       ));
 
     await test.step("Then every request is forbidden and the complete Ticket is unchanged", async () => {
@@ -29,16 +29,17 @@ test.describe("Access rejection and recovery", () => {
         expect(body).toEqual({ error: "Cross-origin browser API request rejected" });
         expect(headers["cache-control"]).toBe("private, no-store");
       }
-      expect(await api.get(fixture.path)).toEqual(fixture.before);
+      expect(await api.get(original.path)).toEqual(original.before);
     });
 
+    const allowed = { title: original.title + " (changed)", status: "Closed" };
     await test.step("When the editor submits the valid mutation from the application origin", async () => {
-      await api.patch(fixture.path, { title: "Allowed change", status: "Closed" });
+      await api.patch(original.path, allowed);
     });
 
     await test.step("Then the same-origin change persists", async () => {
-      const { ticket } = await api.get<TicketDetail>(fixture.path);
-      expect(ticket).toMatchObject({ title: "Allowed change", status: "Closed" });
+      const { ticket } = await api.get<TicketDetail>(original.path);
+      expect(ticket).toMatchObject(allowed);
     });
   });
 
@@ -53,17 +54,17 @@ test.describe("Access rejection and recovery", () => {
     async ({ taskmigo }) => {
       const { api, page, context } = taskmigo;
       const { ticket } = taskmigo.web;
-      const fixture = await test.step("Given an editor has changed a Ticket without saving", async () => {
-        const fixture = await prepareTicket(taskmigo);
-        await ticket.open(fixture.id);
-        await expect(ticket.heading(fixture.title)).toBeVisible();
+      const original = await test.step("Given an editor has changed a Ticket without saving", async () => {
+        const original = await loadTicket(taskmigo);
+        await ticket.open(original.id);
+        await expect(ticket.heading(original.title)).toBeVisible();
         await ticket.edit.click();
         await ticket.title.fill("Denied change");
         await ticket.status.fill("Closed");
-        return fixture;
+        return original;
       });
 
-      const url = api.url(fixture.path);
+      const url = api.url(original.path);
       let attempts = 0;
       try {
         await test.step("When the update receives an injected forbidden response", async () => {
@@ -90,7 +91,7 @@ test.describe("Access rejection and recovery", () => {
           await expect(ticket.status).toHaveValue("Closed");
           await expect(ticket.save).toBeEnabled();
           await expect(ticket.cancel).toBeEnabled();
-          expect(await api.get(fixture.path)).toEqual(fixture.before);
+          expect(await api.get(original.path)).toEqual(original.before);
         });
       } finally {
         await context.unroute(url);
@@ -101,9 +102,9 @@ test.describe("Access rejection and recovery", () => {
       });
 
       await test.step("Then read-only detail displays the original persisted Ticket", async () => {
-        await expect(ticket.heading(fixture.title)).toBeVisible();
+        await expect(ticket.heading(original.title)).toBeVisible();
         await expect(ticket.heading("Edit ticket")).toHaveCount(0);
-        expect(await api.get(fixture.path)).toEqual(fixture.before);
+        expect(await api.get(original.path)).toEqual(original.before);
       });
     },
   );
@@ -116,15 +117,15 @@ test.describe("Access rejection and recovery", () => {
       const other = await taskmigo.openTab();
       const { ticket } = other.web;
       try {
-        const fixture = await test.step("Given a second tab has an unsaved Ticket edit", async () => {
-          const fixture = await prepareTicket(taskmigo);
-          await ticket.open(fixture.id);
-          await expect(ticket.heading(fixture.title)).toBeVisible();
+        const original = await test.step("Given a second tab has an unsaved Ticket edit", async () => {
+          const original = await loadTicket(taskmigo);
+          await ticket.open(original.id);
+          await expect(ticket.heading(original.title)).toBeVisible();
           await ticket.edit.click();
           await ticket.title.fill("Stale session change");
           // A page read that is answered after the sign-out sends the tab to sign in, so let the page finish loading.
           await other.page.waitForLoadState("networkidle");
-          return fixture;
+          return original;
         });
 
         await test.step("When the user signs out and submits the stale form", async () => {
@@ -132,7 +133,7 @@ test.describe("Access rejection and recovery", () => {
           // The tab leaves for the sign-in page at once, so the body of this answer cannot be read.
           const [rejected] = await Promise.all([
             other.page.waitForResponse(
-              (response) => response.request().method() === "PATCH" && response.url() === api.url(fixture.path),
+              (response) => response.request().method() === "PATCH" && response.url() === api.url(original.path),
             ),
             ticket.save.click(),
           ]);
@@ -152,7 +153,7 @@ test.describe("Access rejection and recovery", () => {
         });
 
         await test.step("Then the rejected edit has not changed the persisted Ticket", async () => {
-          expect(await api.get(fixture.path)).toEqual(fixture.before);
+          expect(await api.get(original.path)).toEqual(original.before);
         });
       } finally {
         await other.page.close();

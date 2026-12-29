@@ -1,4 +1,5 @@
-import { expect, refusal, test, uniqueKey, type TicketTemplate, type TicketType } from "#/sdk";
+import { expect, refusal, test, type TicketTemplate, type TicketType } from "#/sdk";
+import { repairs, repairType } from "#/fixtures/tickets.ts";
 
 test.describe("Stale creation", () => {
   test(
@@ -11,13 +12,13 @@ test.describe("Stale creation", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, seed } = taskmigo;
+      const { page, api, data } = taskmigo;
       const { newTicket } = taskmigo.web;
-      const title = uniqueKey("stale");
+      const { title } = data.values(repairs).tickets.projector;
 
       const type = await test.step("Given an editor has filled a form for the current Template", async () => {
         await taskmigo.signIn();
-        const type = await seed.ticketType();
+        const { type } = await data.load(repairType);
         await newTicket.fill(type.name, title);
         await expect(newTicket.create).toBeEnabled();
 
@@ -29,7 +30,7 @@ test.describe("Stale creation", () => {
           expectedTemplateVersionId: type.currentTemplate.id,
           fields: [],
         });
-        expect(template).toMatchObject({ version: 2, status: "ACTIVE" });
+        expect(template).toMatchObject({ version: type.currentTemplate.version + 1, status: "ACTIVE" });
         expect(template.id).not.toBe(type.currentTemplate.id);
 
         return template;
@@ -52,7 +53,8 @@ test.describe("Stale creation", () => {
         await expect(newTicket.status).toHaveValue("Open");
         await expect(newTicket.create).toBeEnabled();
 
-        expect(await api.get("tickets", { ticketTypeId: type.id })).toEqual([]);
+        const filterBy = `object.title == "${title}"`;
+        expect(await api.get("tickets", { ticketTypeId: type.id, filterBy })).toEqual([]);
         const { currentTemplate } = await api.get<TicketType>(`ticket-types/${type.id}`);
         expect(currentTemplate).toEqual(replacement);
       });
