@@ -41,7 +41,7 @@ The integration client image is built with `next build --profile --no-mangling`,
 
 ## Artifact
 
-Each job uploads `e2e-diagnostics-<run id>-<attempt>-<part>` (7 days), even when tests fail. The part names the environment, the [scenario part](README.md#parts-of-a-slow-job) and its shard, for example `production-scenarios-2` or `sandbox-all`, and is the suffix of the failed job's other artifacts too:
+Each job uploads `e2e-diagnostics-<run id>-<attempt>-<part>` (7 days), even when tests fail. The part names the environment, the [scenario part](README.md#parts-of-a-slow-job), for example `production-scenarios` or `sandbox-all`, and is the suffix of the failed job's other artifacts too:
 
 - `manifest.json`: schema version, SHA, run, attempt, job, shard, `capture.status` (`complete`, `incomplete` or `missing`), reasons and dropped counts.
 - `summary.json`: failed executions (including ones that passed on retry), error fingerprints and evidence pointers, never a guessed cause.

@@ -57,6 +57,8 @@ Four full runs of this work needed 8.0 to 12.2 minutes, measured to the last of 
 
 Replaying the 48 hours above with the times of the run with a cache and the current selection moves the median of a pull request run from 9.8 to 5.5 minutes, the 90th percentile from 14.2 to 7.5, and all waiting together from 24 to 14 hours. This is an estimate: it assumes a cache and free runners.
 
+On 29 December, 20 end-to-end scenarios that needed no deployed system moved to the server and browser tests, and Production went from two shards of `scenarios` to one. In run 52435738126, before this change, the shards took 7.8 and 5.2 minutes, of which the tests took 3.4 and 1.7. The rest, 3.5 to 4.4 minutes to build, deploy and clean up, was done twice. The scenarios that remain added up to about 460 seconds in that run, so two workers need about four minutes. One shard therefore saves about four minutes of runner time and one of the 20 concurrent jobs, while its result comes at about the same time as that of the slower shard before. The last figure is an estimate.
+
 What did not help, and is not used:
 
 - Three JVMs for the tests of the web application: 206 seconds instead of 197 on a runner with four CPUs. Each JVM warmed up on its own, and the tests took 485 seconds in total.
