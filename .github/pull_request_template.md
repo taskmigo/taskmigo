@@ -44,7 +44,7 @@ Evidence comes from code, failures, tests, logs and issues. State unknowns expli
 Fully covered by CI with no required non-CI evidence: write exactly `Covered by automated CI.` and nothing else; no job names or statuses.
 Otherwise: only evidence CI cannot provide (independent review, authorization analysis, manual scenarios, operational checks, screenshots, logs), and why if not obvious.
 Not applicable: `N/A`. No vague "OK"/"Done", invented results or diff statistics.
-For authorization-sensitive changes, include Authorization Analysis and independent SA evidence per docs/engineering/standards/authorization-analysis.md. A CI pass does not replace this evidence; report missing evidence and the reviewed revisions. For other implementation changes, record the independent SA result required by CONTRIBUTING.md.
+For authorization-sensitive changes, include Authorization Analysis and independent SA evidence per docs/engineering/standards/authorization-analysis.md. A CI pass does not replace this evidence; report missing evidence and the reviewed revisions. For other implementation changes, record the independent SA result required by CONTRIBUTING.md. For security-sensitive changes, record independent SEC verdict, base/head, evidence, findings and unchecked areas; missing required evidence or review is INCOMPLETE.
 -->
 
 ## QC

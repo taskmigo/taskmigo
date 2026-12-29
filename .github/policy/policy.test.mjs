@@ -343,3 +343,12 @@ test("independent UX review is routed through the repository guidance", () => {
   assert.match(read("docs/index.md"), /\.claude\/agents\/ux\.md/);
   assert.match(read(".github/pull_request_template.md"), /## UX/);
 });
+
+// Security review must remain discoverable and its evidence visible to reviewers.
+test("independent security review is routed through the repository guidance", () => {
+  assert.match(read(".claude/agents/sec.md"), /name: sec/);
+  assert.match(read("AGENTS.md"), /\.claude\/agents\/sec\.md/);
+  assert.match(read("CONTRIBUTING.md"), /\.claude\/agents\/sec\.md/);
+  assert.match(read("docs/index.md"), /\.claude\/agents\/sec\.md/);
+  assert.match(read(".github/pull_request_template.md"), /independent SEC verdict/);
+});
