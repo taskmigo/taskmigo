@@ -87,10 +87,11 @@ test.describe("Administrator-managed passwords", () => {
         });
 
         await test.step("Then fresh sign-in with the permanent replacement needs no mandatory change", async () => {
+          // The open tab leaves for the sign-in page by itself when it learns that its session has ended.
+          await visitor.close();
           await person.context.clearCookies();
-          await visitor.goto("/overview");
-          await submitLogin(replacement);
-          await expect(visitor).toHaveURL("/overview");
+          const fresh = await person.openTab();
+          await fresh.web.signIn({ credentials: { username, password: replacement } });
         });
       } finally {
         await person.context.close();
