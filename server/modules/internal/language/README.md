@@ -1,6 +1,6 @@
 # Embedded Language
 
-This is the engineering contract for the internal expression/compiler capability, not a product feature or public HTTP service. The [grammar](src/main/antlr/io/taskmigo/language/antlr/EmbeddedLanguage.g4) owns accepted syntax; the [module source](src/main/) and [tests](src/test/) own concrete implementations and executable cases. Consumers restrict, never fork, the canonical grammar.
+This is the engineering contract for the internal expression/compiler capability, not a product feature or public HTTP service. The [grammar](src/main/antlr/EmbeddedLanguage.g4) owns accepted syntax; the [module source](src/main/) and [tests](src/test/) own concrete implementations and executable cases. Consumers restrict, never fork, the canonical grammar.
 
 ## Semantic guarantees
 
