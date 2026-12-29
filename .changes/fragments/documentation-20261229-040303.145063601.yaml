@@ -1,4 +1,0 @@
----
-kind: documentation
-body: Recorded the proposed design for controlling UI resources through ACL Statements (#764), so it can be reviewed before implementation.
-time: 2026-12-29T04:03:03.145063601Z
