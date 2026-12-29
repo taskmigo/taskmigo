@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Update the server Gradle wrapper to 9.9.4.
+time: 2026-12-29T17:37:58.33360422Z
