@@ -160,7 +160,8 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
             """
         );
         String discussionId = parse(discussion).path("data").path("id").asString();
-        String requestId = Objects.requireNonNull(discussion.getHeaders().getFirst("X-Request-Id"));
+        // Only the request of a person has an entry in the access log.
+        String requestId = this.get(this.operator, "/api/v0/roles").requestId();
         // The access log is written after the answer, so wait until the request can be explained.
         await()
             .atMost(Duration.ofSeconds(15))
@@ -206,6 +207,9 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
             return this.get(this.organization.administrator(), path + "&" + option);
         }
         String separator = list.contains("?") ? "&" : "?";
+        if (list.startsWith("/api/v0/acl-logs/")) {
+            return this.get(this.operator, list + separator + option);
+        }
         ResponseEntity<String> response = this.api().send(HttpMethod.GET, list + separator + option, Map.of(), null);
         return new Answer(response.getStatusCode().value(), parse(response), "");
     }
