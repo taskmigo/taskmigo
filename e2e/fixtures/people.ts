@@ -23,8 +23,6 @@ export const groups = defineFixture({
   },
 });
 
-export const newGroup = defineFixture({ groups: { warehouse: { displayName: "Warehouse" } } });
-
 /** Administers a new Organization in every run, so do not expect this User to have no access. */
 export const organizer = defineFixture({ users: { organizer: { firstName: "Nora", lastName: "Haddad" } } });
 

@@ -23,29 +23,11 @@ test.describe("Registration and default label", () => {
       const keyInput = page.getByLabel("Key", { exact: true });
       const label = page.getByLabel(/^Field label/);
       const dataType = page.getByLabel("Data type", { exact: true });
-      const cancel = page.getByRole("button", { name: "Cancel", exact: true });
       const save = page.getByRole("button", { name: "Save changes", exact: true });
-      const readRegistered = async () =>
-        (await api.get<TicketField[]>("ticket-fields")).filter((field) => field.key === key);
       const readField = (id: string) => api.get<TicketField>(`ticket-fields/${id}`);
 
       await test.step("Given an authenticated Ticket Field manager", async () => {
         await taskmigo.signIn();
-      });
-
-      await test.step("When the manager cancels a valid registration", async () => {
-        await page.goto("/work/ticket-fields");
-        await create.click();
-        await keyInput.fill(key);
-        await label.fill("Canceled field");
-        await dataType.click();
-        await expect(page.getByRole("option")).toHaveCount(7);
-        await page.getByRole("option", { name: type, exact: true }).click();
-        await cancel.click();
-      });
-
-      await test.step("Then cancellation leaves the registry unchanged", async () => {
-        expect(await readRegistered()).toEqual([]);
       });
 
       const created = await test.step("When the manager registers a numeric Field", async () => {
@@ -71,17 +53,6 @@ test.describe("Registration and default label", () => {
         return field;
       });
 
-      await test.step("When the manager cancels a label change", async () => {
-        await expect(save).toBeDisabled();
-        await label.fill("Discarded label");
-        await cancel.click();
-        await expect(label).toHaveValue(labels.en);
-      });
-
-      await test.step("Then the original label is still persisted", async () => {
-        expect(await readField(field.id)).toEqual(field);
-      });
-
       await test.step("When the manager changes the default label and adds a translation", async () => {
         await label.fill("Effort");
         await page.getByRole("button", { name: "Manage translations" }).click();
@@ -99,41 +70,36 @@ test.describe("Registration and default label", () => {
         expect(await readField(field.id)).toEqual({ ...field, labels: { en: "Effort", vi: "Công sức" } });
       });
 
-      await test.step("When the manager attempts to register the same key again", async () => {
+      const rejected = await test.step("When the manager attempts to register the same key again", async () => {
         await page.goto("/work/ticket-fields");
         await create.click();
         await keyInput.fill(key);
         await label.fill("Duplicate");
         await dataType.click();
         await page.getByRole("option", { name: "STRING", exact: true }).click();
-        const rejected = await web.answerTo("POST", "ticket-fields", () => create.click());
-        expect(rejected).toMatchObject(refusal(409, "DOMAIN_CONFLICT"));
+
+        return web.answerTo("POST", "ticket-fields", () => create.click());
       });
 
-      await test.step("Then the conflict preserves the input and the original registered Field", async () => {
+      await test.step("Then the conflict keeps the input", async () => {
+        expect(rejected).toMatchObject(refusal(409, "DOMAIN_CONFLICT"));
         await expect(page.getByText("Unable to create ticket field")).toBeVisible();
         await expect(keyInput).toHaveValue(key);
-        expect(await readRegistered()).toEqual([{ ...field, labels: { en: "Effort", vi: "Công sức" } }]);
       });
-      await test.step("When the manager cancels archive and then confirms it with an unsaved label", async () => {
+
+      await test.step("When the manager archives the Field with an unsaved label", async () => {
         await page.goto("/work/ticket-fields/" + field.id);
         await label.fill("Unsaved label");
-        const trigger = page.getByRole("button", { name: "Archive ticket field" });
-        await trigger.click();
+        await page.getByRole("button", { name: "Archive ticket field" }).click();
         const dialog = page.getByRole("alertdialog");
-        await expect(dialog.getByText(/irreversible/i)).toBeVisible();
-        await dialog.getByRole("button", { name: "Cancel" }).click();
-        await expect(trigger).toBeFocused();
-        expect(await readField(field.id)).toMatchObject({
-          status: "ACTIVE",
-          labels: { en: "Effort", vi: "Công sức" },
-        });
-        await trigger.click();
         const archived = await web.answerTo("PATCH", `ticket-fields/${field.id}`, () =>
           dialog.getByRole("button", { name: "Archive field" }).click(),
         );
         accepted(archived);
         expect(archived.sent).toEqual({ status: "ARCHIVED" });
+      });
+
+      await test.step("Then the Field is archived with its saved labels and stays in the list", async () => {
         await expect(page.getByText("Archived", { exact: true })).toBeVisible();
         await expect(label).toHaveValue("Unsaved label");
         expect(await readField(field.id)).toMatchObject({
@@ -147,12 +113,15 @@ test.describe("Registration and default label", () => {
             .and(page.locator(`a[href="/work/ticket-fields/${field.id}"]`))
             .filter({ visible: true }),
         ).toBeVisible();
+      });
+
+      await test.step("When the manager renames the archived Field", async () => {
         await page.goto("/work/ticket-fields/" + field.id);
         await label.fill("Archived effort");
         await save.click();
       });
 
-      await test.step("Then an archived Field can be renamed without changing its identity or status", async () => {
+      await test.step("Then only its label changes", async () => {
         await expect(page.getByText("Ticket field saved.", { exact: true })).toBeVisible();
         await page.reload();
         await expect(label).toHaveValue("Archived effort");

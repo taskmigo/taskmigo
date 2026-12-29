@@ -43,10 +43,10 @@ What helped:
 
 - In the sample above, about 40% of the heavy jobs repeated a check on exactly the files with which it had already passed. A pull request now reuses that result.
 - Pull requests saved their own copies of large caches. The Gradle dependencies of `next` were in the cache at 13:42 UTC and gone at 16:30, and BuildKit read a manifest whose layers no longer existed. GitHub removes caches above a quota of 10 GB, which is the likely reason. Without a cache, preparing a cluster took 212 to 296 seconds instead of about 115. Now only `next` saves the image stages and the Gradle dependencies.
-- Sandbox repeats the scenarios of Production with one pod and standalone Redis, which takes about 13 minutes of runner time. It now runs for a pull request that changes what differs between them, and always on `next`.
+- Sandbox repeats the scenarios of Production with one pod and standalone Redis, which takes about 13 minutes of runner time. Until 29 December a pull request ran it only when it changed what differs between them; `next` always runs it.
 - The screenshots share one sign-in, are encoded once and do not wait for the minimum time of the `Connecting` screen. See [the capture measurements](visual-performance.md#waiting-less-within-a-capture-28-december-2026).
 
-Four full runs of this work needed 8.0 to 12.2 minutes, measured to the last of these results. Sandbox, which an ordinary pull request no longer runs, is left out.
+Four full runs of this work needed 8.0 to 12.2 minutes, measured to the last of these results. Sandbox, which an ordinary pull request did not run at that time, is left out.
 
 | Run         | Preparing a cluster             | Production result | Server result         | UI Visual result |
 | ----------- | ------------------------------- | ----------------- | --------------------- | ---------------- |
@@ -55,7 +55,11 @@ Four full runs of this work needed 8.0 to 12.2 minutes, measured to the last of 
 | 52341479022 | no cache, 84 s without a runner | 12.2 min          | 5.2 min               | 6.5 min          |
 | 52344268842 | 183 to 209 s                    | 9.7 min           | 6.7 min               | 6.1 min          |
 
-Replaying the 48 hours above with the times of the run with a cache and the current selection moves the median of a pull request run from 9.8 to 5.5 minutes, the 90th percentile from 14.2 to 7.5, and all waiting together from 24 to 14 hours. This is an estimate: it assumes a cache and free runners.
+Replaying the 48 hours above with the times of the run with a cache and the selection of 28 December moves the median of a pull request run from 9.8 to 5.5 minutes, the 90th percentile from 14.2 to 7.5, and all waiting together from 24 to 14 hours. This is an estimate: it assumes a cache and free runners.
+
+On 29 December, 20 end-to-end scenarios that needed no deployed system moved to the server and browser tests, and Production went from two shards of `scenarios` to one. In run 52435738126, before this change, the shards took 7.8 and 5.2 minutes, of which the tests took 3.4 and 1.7. The rest, 3.5 to 4.4 minutes to build, deploy and clean up, was done twice. In run 52450255888 the single shard took 8.6 minutes, of which the tests took 3.2.
+
+Since then a pull request runs the scenarios in Sandbox alone, and Production runs on `next`. In run 52450255888 Sandbox took 10.7 minutes, of which the tests took 6.0, and the two jobs of Production 8.6 and 8.4. Instead of the two clusters and 17 minutes of runner time of Production, a pull request therefore needs one cluster and about 11 minutes, and waits about two minutes longer for this result.
 
 What did not help, and is not used:
 

@@ -93,8 +93,7 @@ jobs:
       redis: sentinel
       parts: |
         [
-          { "name": "scenarios-1", "part": "scenarios", "shard": "1/2" },
-          { "name": "scenarios-2", "part": "scenarios", "shard": "2/2" },
+          { "name": "scenarios", "part": "scenarios", "shard": "1/1" },
           { "name": "isolated", "part": "isolated", "shard": "1/1" }
         ]
 

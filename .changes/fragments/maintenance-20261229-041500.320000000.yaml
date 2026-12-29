@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Prove rejected input and simulated failures in server integration and client browser tests instead of 20 end-to-end scenarios, keep only the deployed part of four long journeys, and run the end-to-end scenarios of a pull request in Sandbox alone, on one cluster instead of three, while Production runs on the next branch.
+time: 2026-12-29T04:15:00.320Z

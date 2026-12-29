@@ -147,6 +147,13 @@ describe("creating a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"
   );
 });
 
+/** The icon and color of every badge on the page. */
+const previews = () =>
+  [...document.querySelectorAll<HTMLElement>("[data-ticket-type-badge]")].map((badge) => [
+    badge.dataset["ticketTypeIcon"],
+    badge.style.getPropertyValue("--x-appearance-color"),
+  ]);
+
 describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"] } }, () => {
   const update = vi.fn();
   const get = vi.fn();
@@ -208,21 +215,40 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
 
   test(
     "retirement is sent only after it is confirmed",
-    { meta: { testcase: ["TICKET-SCREENS-TC-0115:uELwJfEd"] } },
+    {
+      meta: {
+        testcase: [
+          "TICKET-SCREENS-TC-0110:Ey3JSkFU",
+          "TICKET-SCREENS-TC-0115:uELwJfEd",
+          "TICKET-SCREENS-TC-0177:bJjBvXxz",
+        ],
+      },
+    },
     async () => {
       update.mockResolvedValue(ok({ ...type, status: "RETIRED" }));
       await choose("Status", "Retired");
       await userEvent.click(button("Save changes"));
       await userEvent.click(button("Keep editing"));
       await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
+      await userEvent.click(button("Cancel"));
+      await expect.element(page.getByRole("combobox", { name: "Status" })).toHaveTextContent("Active");
+      await expect.element(button("Save changes")).toBeDisabled();
       expect(update).not.toHaveBeenCalled();
 
+      await choose("Status", "Retired");
       await userEvent.click(button("Save changes"));
       await userEvent.dblClick(button("Confirm retirement"));
 
       await expect.element(page.getByText("Ticket type saved.")).toBeVisible();
       await expect.element(page.getByText("New Tickets cannot use a retired Type.")).toBeVisible();
       expect(update).toHaveBeenCalledExactlyOnceWith({ id: "t1", patch: { status: "RETIRED" } });
+
+      update.mockResolvedValue(ok(type));
+      await choose("Status", "Active");
+      await userEvent.click(button("Save changes"));
+
+      await expect.element(page.getByText("New Tickets cannot use a retired Type.")).not.toBeInTheDocument();
+      expect(update).toHaveBeenLastCalledWith({ id: "t1", patch: { status: "ACTIVE" } });
     },
   );
 
@@ -291,6 +317,52 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
   );
 
   test(
+    "another icon leaves a wide-gamut color alone",
+    { meta: { testcase: ["TICKET-SCREENS-TC-0111:7Xxk9CiW"] } },
+    async () => {
+      cleanup();
+      const wide = { ...type, color: "oklch(0.7 0.4 30)" };
+      get.mockResolvedValue(ok(wide));
+      update.mockResolvedValue(ok({ ...wide, icon: "BOOK_OPEN" }));
+      open(<TicketTypeDetails id="t1" />, { ticketTypes: { get, update } });
+      await choose("Icon", "Book");
+      await userEvent.click(button("Save appearance"));
+
+      await expect.element(page.getByText("Appearance saved.")).toBeVisible();
+      expect(update).toHaveBeenCalledExactlyOnceWith({ id: "t1", patch: { icon: "BOOK_OPEN" } });
+      await expect.element(button("Color")).toHaveTextContent("No HEX equivalent");
+    },
+  );
+
+  test(
+    "the previews show the chosen icon and color before they are saved",
+    { meta: { testcase: ["TICKET-SCREENS-TC-0176:-o1J89iA"] } },
+    async () => {
+      await choose("Icon", "Book");
+      await userEvent.click(button("Color"));
+      await userEvent.click(page.getByRole("button", { name: "Green", exact: true }));
+      const color = () => (button("Color").element() as HTMLElement).dataset["colorValue"];
+
+      // One preview in the form, and one for each theme in the color picker.
+      await expect.poll(color).not.toBe(type.color);
+      await expect.poll(previews).toEqual(Array.from({ length: 3 }, () => ["BOOK_OPEN", color()]));
+
+      await userEvent.keyboard("{Escape}");
+      await userEvent.click(button("Reset appearance"));
+      await expect.poll(previews).toEqual([["TICKET", color()]]);
+      expect(update).not.toHaveBeenCalled();
+    },
+  );
+
+  test("an unfinished color cannot be saved", async () => {
+    await userEvent.click(button("Color"));
+    await userEvent.fill(page.getByLabelText("HEX", { exact: true }), "#123");
+
+    await expect.element(page.getByText("Choose a valid HEX color.")).toBeVisible();
+    await expect.element(button("Save appearance")).toBeDisabled();
+  });
+
+  test(
     "resetting the appearance chooses the defaults without saving them",
     { meta: { testcase: ["TICKET-SCREENS-TC-0116:ymL0qxT8"] } },
     async () => {
@@ -336,6 +408,21 @@ describe("Ticket Fields", { meta: { requirement: ["TICKET-FIELD-UI-0001"] } }, (
       expect(unsaved()).toBe(false);
     },
   );
+
+  test("Cancel registers nothing", async () => {
+    const create = vi.fn();
+    open(<TicketFieldsManagement />, { ticketFields: { create } });
+    await userEvent.click(button("Create ticket field"));
+    await userEvent.fill(text("Key"), "severity");
+    await userEvent.fill(page.getByRole("textbox", { name: /^Field label/ }), "Severity");
+    await userEvent.click(page.getByRole("combobox", { name: "Data type" }));
+    await expect.poll(() => page.getByRole("option").elements()).toHaveLength(7);
+    await userEvent.click(page.getByRole("option", { name: "NUMBER", exact: true }));
+    await userEvent.click(button("Cancel"));
+
+    await expect.element(text("Key")).not.toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+  });
 
   test(
     "renaming sends the changed label and starts again from the saved one",

@@ -11,7 +11,9 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [x] TICKET-SCREENS-TC-0003: A search that the server refuses keeps the applied results and the draft.\
       `@TICKET-UI-0001` `@browser` `@high`
 - [x] TICKET-SCREENS-TC-0004: A late answer to an earlier filter does not replace the newer result.\
-      `@TICKET-UI-0001` `@e2e` `@high`
+      `@TICKET-UI-0001` `@browser` `@high`
+- [x] TICKET-SCREENS-TC-0174: Clear filters also removes an applied expression, and the whole list returns.\
+      `@TICKET-UI-0001` `@browser` `@medium`
 - [ ] TICKET-SCREENS-TC-0005: A later page that became empty offers Previous and First page, and keeps the filter.\
       `@TICKET-UI-0001` `@browser` `@medium`
 - [ ] TICKET-SCREENS-TC-0006: When Ticket Types cannot be loaded, the list says so and stays readable.\
@@ -28,11 +30,11 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [x] TICKET-SCREENS-TC-0010: The form creates a Ticket and returns to the list.\
       `@TICKET-UI-0002` `@e2e` `@high`
 - [x] TICKET-SCREENS-TC-0011: A failure keeps the input, and a retry creates one Ticket.\
-      `@TICKET-AC-0001` `@e2e` `@high`
+      `@TICKET-AC-0001` `@browser` `@high`
 - [x] TICKET-SCREENS-TC-0012: A Ticket whose answer was lost is not shown as created, and is found after a reload.\
       `@TICKET-UI-0002` `@e2e` `@high`
 - [x] TICKET-SCREENS-TC-0013: A double click creates one Ticket.\
-      `@TICKET-UI-0002` `@e2e` `@high`
+      `@TICKET-UI-0002` `@browser` `@high`
 - [x] TICKET-SCREENS-TC-0014: A form whose Template was replaced fails and keeps its input.\
       `@TICKET-AC-0002` `@e2e` `@high`
 - [x] TICKET-SCREENS-TC-0015: Changing the Type clears the values of the earlier Type, and none of them is sent.\
@@ -62,9 +64,11 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 ## Ticket detail
 
 - [x] TICKET-SCREENS-TC-0025: The breadcrumb shows a skeleton, then the title.\
-      `@TICKET-UI-0003` `@e2e` `@medium`
+      `@TICKET-UI-0003` `@browser` `@medium`
+- [x] TICKET-SCREENS-TC-0175: While a title is being edited, the breadcrumb keeps the saved title.\
+      `@TICKET-UI-0003` `@browser` `@low`
 - [x] TICKET-SCREENS-TC-0026: A failed read offers a retry.\
-      `@TICKET-UI-0003` `@e2e` `@medium`
+      `@TICKET-UI-0003` `@browser` `@medium`
 - [x] TICKET-SCREENS-TC-0027: Raw HTML, unsafe links and images do nothing by themselves.\
       `@TICKET-UI-0003` `@browser` `@high`
 - [x] TICKET-SCREENS-TC-0028: [#628] Task checkboxes have a name for screen readers.\
@@ -81,7 +85,7 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 ## Edit a Ticket
 
 - [x] TICKET-SCREENS-TC-0033: Cancel changes nothing, and a refused save keeps the input.\
-      `@TICKET-AC-0004` `@e2e` `@high`
+      `@TICKET-AC-0004` `@browser` `@high`
 - [x] TICKET-SCREENS-TC-0034: An edit of an older Ticket keeps its version and untouched values.\
       `@TICKET-TEMPLATE-AC-0004` `@e2e` `@high`
 - [x] TICKET-SCREENS-TC-0035: After a save, title and breadcrumb show the new values.\
@@ -247,9 +251,9 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [x] TICKET-SCREENS-TC-0109: [#667] [#671] Both administration lists start from their defaults on every visit and log no error.\
       `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TICKET-SCREENS-TC-0110: Retiring asks first, and Cancel changes nothing.\
-      `@TICKET-TYPE-UI-0001` `@e2e` `@high`
+      `@TICKET-TYPE-UI-0001` `@browser` `@high`
 - [x] TICKET-SCREENS-TC-0111: A wide-gamut color is kept until the manager chooses another.\
-      `@TICKET-TYPE-UI-0001` `@e2e` `@low`
+      `@TICKET-TYPE-UI-0001` `@browser` `@low`
 - [x] TICKET-SCREENS-TC-0112: Creating needs a key and a name, a refusal keeps both, and the next attempt opens the new Type.\
       `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [x] TICKET-SCREENS-TC-0113: A chosen Field that is not usable blocks creation.\
@@ -267,6 +271,10 @@ Requirements: [ticket-screens.md](../../docs/product/ticket-screens.md).
 - [ ] TICKET-SCREENS-TC-0172: After the color is saved, the form still shows that color.\
       `@TICKET-TYPE-UI-0001` `@browser` `@medium`
 - [ ] TICKET-SCREENS-TC-0173: Choosing another color or icon removes the previous save success message.\
+      `@TICKET-TYPE-UI-0001` `@browser` `@low`
+- [x] TICKET-SCREENS-TC-0176: The badge previews show the chosen color and icon before they are saved.\
+      `@TICKET-TYPE-UI-0001` `@browser` `@low`
+- [x] TICKET-SCREENS-TC-0177: After a retired Type is active again, the page no longer says that new Tickets cannot use it.\
       `@TICKET-TYPE-UI-0001` `@browser` `@low`
 - [x] TICKET-SCREENS-TC-0119: A refused change of name or appearance keeps the input and claims no success.\
       `@TICKET-TYPE-AC-0002` `@browser` `@high`

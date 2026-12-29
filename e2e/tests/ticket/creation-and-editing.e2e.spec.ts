@@ -1,5 +1,3 @@
-import type { Dialog } from "@playwright/test";
-
 import { accepted, expect, test, type Created } from "#/sdk";
 import { tasks } from "#/fixtures/tickets.ts";
 
@@ -20,7 +18,7 @@ test.describe("Creation and editing", () => {
       ],
     },
     async ({ taskmigo }) => {
-      const { page, api, data, web } = taskmigo;
+      const { page, data, web } = taskmigo;
       const { newTicket, ticket } = web;
       const { title: original } = data.values(tasks).tickets.laptop;
       const changed = original + " updated";
@@ -58,18 +56,6 @@ test.describe("Creation and editing", () => {
         return { path: `tickets/${id}`, detailUrl: page.url() };
       });
 
-      await test.step("When the editor cancels an unsaved title change", async () => {
-        await ticket.edit.click();
-        await ticket.title.fill("Cancelled title");
-        await expect(ticket.breadcrumb).toContainText(original);
-        await ticket.cancel.click();
-      });
-
-      await test.step("Then the original title is still displayed", async () => {
-        await expect(ticket.heading(original)).toBeVisible();
-        await expect(ticket.title).toHaveCount(0);
-      });
-
       await test.step("When the editor goes back in the browser with an unsaved title", async () => {
         await ticket.edit.click();
         await ticket.title.fill("Forgotten title");
@@ -84,55 +70,25 @@ test.describe("Creation and editing", () => {
         await expect(ticket.title).toHaveValue("Forgotten title");
       });
 
-      // The browser asks with its own prompt here. Playwright cannot press the browser's Refresh button or its keys, but
-      // they lead to the same reload.
-      const interruptions = {
-        "reloads the page": () => page.evaluate(() => location.reload()),
-        "enters the same address again": () => page.goto(detailUrl).catch(() => null),
-        "enters another address": () => page.goto("/team/people").catch(() => null),
-      };
-
-      for (const [action, leave] of Object.entries(interruptions)) {
-        const prompt = await test.step(`When the editor ${action} and chooses to stay`, async () => {
-          const [prompt] = await Promise.all([
-            page.waitForEvent("dialog").then(async (dialog) => {
-              await dialog.dismiss();
-              return dialog.type();
-            }),
-            leave(),
-          ]);
-          return prompt;
-        });
-
-        await test.step(`Then the browser asked before the editor ${action}, and the entered title is kept`, async () => {
-          expect(prompt).toBe("beforeunload");
-          await expect(page).toHaveURL(detailUrl);
-          await expect(ticket.title).toHaveValue("Forgotten title");
-        });
-      }
-
-      await test.step("When the editor reloads the page and agrees to leave", async () => {
-        page.once("dialog", (dialog) => dialog.accept());
-        await page.reload();
+      const prompt = await test.step("When the editor reloads the page and chooses to stay", async () => {
+        // Playwright cannot press the browser's own Refresh button, but this is the same reload.
+        const [prompt] = await Promise.all([
+          page.waitForEvent("dialog").then(async (dialog) => {
+            await dialog.dismiss();
+            return dialog.type();
+          }),
+          page.evaluate(() => location.reload()),
+        ]);
+        return prompt;
       });
 
-      await test.step("Then the stored title is displayed and another reload does not ask", async () => {
-        await expect(ticket.heading(original)).toBeVisible();
-        await expect(ticket.title).toHaveCount(0);
-        let asked = false;
-        const notice = (dialog: Dialog) => {
-          asked = true;
-          return dialog.accept();
-        };
-        page.on("dialog", notice);
-        await page.reload();
-        page.off("dialog", notice);
-        expect(asked).toBe(false);
+      await test.step("Then the browser asked first, and the entered title is kept", async () => {
+        expect(prompt).toBe("beforeunload");
+        await expect(page).toHaveURL(detailUrl);
+        await expect(ticket.title).toHaveValue("Forgotten title");
       });
 
-      await test.step("When the editor changes the title again, goes back and discards the change", async () => {
-        await ticket.edit.click();
-        await ticket.title.fill("Forgotten title");
+      await test.step("When the editor goes back again and discards the change", async () => {
         await page.goBack();
         await leaving.getByRole("button", { name: "Discard changes" }).click();
       });
@@ -162,14 +118,13 @@ test.describe("Creation and editing", () => {
         await expect(ticket.title).toHaveCount(0);
       });
 
-      const rejected = await test.step("When a cross-origin mutation is attempted", async () =>
-        api.send("PATCH", path, { origin: "https://attacker.example", data: { title: "Unauthorized change" } }));
-
-      await test.step("Then the unauthorized mutation is rejected and saved values remain intact", async () => {
-        expect(rejected.status).toBe(403);
-        await page.goto(detailUrl);
+      await test.step("When the editor opens the Ticket again", async () => {
+        await page.reload();
         await expect(ticket.heading(changed)).toBeVisible();
         await ticket.edit.click();
+      });
+
+      await test.step("Then the form holds the saved values", async () => {
         await expect(ticket.status).toHaveValue("Open");
         await ticket.editMarkdown();
         await expect(ticket.description).toHaveValue("");

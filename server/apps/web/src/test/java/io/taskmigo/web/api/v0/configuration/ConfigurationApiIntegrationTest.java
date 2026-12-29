@@ -1,5 +1,6 @@
 package io.taskmigo.web.api.v0.configuration;
 
+import static io.taskmigo.web.api.v0.testing.ApiFailures.assertFailure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -71,14 +72,17 @@ class ConfigurationApiIntegrationTest extends ApiIntegrationTestSupport {
         ).isEqualTo(expected);
     }
 
+    @Tag("requirement:USER-RETENTION-BR-0008")
     @Tag("testcase:PEOPLE-TC-0041:9xNIx66z")
     @ParameterizedTest
-    @ValueSource(strings = { "-P1D", "PT1H", "PT36H", "P1DT12H" })
+    @ValueSource(strings = { "-P1D", "PT1H", "PT36H", "P1DT12H", "not-a-duration" })
     @DisplayName("rejects unsupported retention durations")
     void shouldRejectUnsupportedRetentionDurations(String value) {
         assertThatThrownBy(() ->
             this.api().patchJson("/api/v0/configuration", "{\"retention\":{\"user\":\"" + value + "\"}}")
-        ).isInstanceOf(HttpClientErrorException.BadRequest.class);
+        ).isInstanceOfSatisfying(HttpClientErrorException.class, exception ->
+            assertFailure(exception, HttpStatus.BAD_REQUEST, "DOMAIN_BAD_REQUEST")
+        );
 
         assertThat(
             this.jdbc.queryForObject(
@@ -88,17 +92,18 @@ class ConfigurationApiIntegrationTest extends ApiIntegrationTestSupport {
         ).isEqualTo("P30D");
     }
 
+    @Tag("requirement:USER-RETENTION-BR-0008")
     @Tag("testcase:PEOPLE-TC-0041:9xNIx66z")
-    @Test
+    @ParameterizedTest
+    @ValueSource(strings = { "{\"unknown\":true}", "{\"retention\":{\"unknown\":true}}" })
     @DisplayName("rejects unknown root and nested configuration properties")
-    void shouldRejectUnknownConfigurationProperties() {
-        assertThatThrownBy(() -> this.api().patchJson("/api/v0/configuration", "{\"unknown\":true}")).isInstanceOf(
-            HttpClientErrorException.BadRequest.class
+    void shouldRejectUnknownConfigurationProperties(String body) {
+        assertThatThrownBy(() -> this.api().patchJson("/api/v0/configuration", body)).isInstanceOfSatisfying(
+            HttpClientErrorException.class,
+            exception -> assertFailure(exception, HttpStatus.BAD_REQUEST, "DOMAIN_BAD_REQUEST")
         );
 
-        assertThatThrownBy(() ->
-            this.api().patchJson("/api/v0/configuration", "{\"retention\":{\"unknown\":true}}")
-        ).isInstanceOf(HttpClientErrorException.BadRequest.class);
+        assertThat(this.api().get("/api/v0/configuration")).contains("\"user\":\"P30D\"");
     }
 
     @Tag("testcase:PEOPLE-TC-0040:xi5ThoUi")

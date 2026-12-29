@@ -66,6 +66,13 @@ Some runs differ from the file name:
 - **The test operates one shared component:** write it beside that component, even if only one screen uses it.
 - **A visual test needs an interaction** to reach the state it captures: perform the interaction and wait for that state. Assert the outcome of the interaction in a browser test.
 
+### Older browsers
+
+Only the browser layer runs in the oldest supported versions of Chromium, Firefox and WebKit. Visual and end-to-end tests run in the current Chromium, so they do not show that an older browser works, and no layer runs the production build in an older one. The [browser support policy](../client/native-typescript.md#browser-support-policy) owns the versions and the CI jobs.
+
+- **The behavior depends on the browser**, such as input, focus, navigation, Workers or CSS: prove it in a browser test, even when an end-to-end journey also passes through it.
+- **An end-to-end test operates the screen:** its browser part moves to a browser test, never only to an integration test.
+
 [Test traceability](test-traceability.md) owns requirement metadata, bug title prefixes and the rules against duplicates. The [UI testing standard](../../design/README.md) owns screenshots and their approval, [server tests](../server/testing.md) the server conventions, and the [E2E guide](../../../e2e/README.md) the deployed suite.
 
 ## Move a test

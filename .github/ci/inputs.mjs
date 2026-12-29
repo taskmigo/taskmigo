@@ -5,6 +5,31 @@ const exclude = (patterns) => patterns.map((pattern) => "!" + pattern);
 const clientTests = tests("client");
 const stories = ["client/packages/ui/**/*.stories.tsx", "client/packages/ui/.storybook/**"];
 
+// The images, their deployment and the scenarios. The tests of the server and the client are not part of an image.
+const deployment = [
+  "deploy/kind/**",
+  "!deploy/kind/**/*.md",
+  "deploy/diagnostics/**",
+  "helm/**",
+  "!helm/**/*.md",
+  "server/**",
+  "!server/**/*.md",
+  "!server/**/src/test/**",
+  "!server/benchmarks/**",
+  "client/**",
+  "!client/**/*.md",
+  ...exclude(clientTests),
+  ...exclude(stories),
+  "e2e/**",
+  "!e2e/**/*.md",
+  // Every scenario names a requirement that exists.
+  "docs/product/**",
+  ".github/policy/requirement-identity.mjs",
+  ".github/docker-bake.integration.hcl",
+  ".github/ci/integration/**",
+  ".github/workflows/kubernetes-integration.yaml",
+];
+
 /**
  * The files that each check depends on. A pattern is a Git pathspec with glob magic, relative to the repository root;
  * a pattern that starts with "!" excludes files from its own list, wherever it stands. Every check also depends on the
@@ -88,48 +113,8 @@ export const inputs = {
     ".github/workflows/client.yaml",
   ],
   dockerfiles: ["**/Dockerfile", ".github/workflows/dockerfiles.yaml"],
-  // The images, their deployment and the scenarios. The tests of the server and the client are not part of an image.
-  kubernetes_integration: [
-    "deploy/kind/**",
-    "!deploy/kind/**/*.md",
-    "deploy/diagnostics/**",
-    "helm/**",
-    "!helm/**/*.md",
-    "server/**",
-    "!server/**/*.md",
-    "!server/**/src/test/**",
-    "!server/benchmarks/**",
-    "client/**",
-    "!client/**/*.md",
-    ...exclude(clientTests),
-    ...exclude(stories),
-    "e2e/**",
-    "!e2e/**/*.md",
-    // Every scenario names a requirement that exists.
-    "docs/product/**",
-    ".github/policy/requirement-identity.mjs",
-    ".github/docker-bake.integration.hcl",
-    ".github/ci/integration/**",
-    ".github/workflows/kubernetes-integration.yaml",
-  ],
-  // Sandbox runs the same scenarios as Production, on one pod of each application and standalone Redis. A pull request
-  // runs it only for the files that can make a difference between the two.
-  kubernetes_sandbox: [
-    "deploy/kind/**",
-    "!deploy/kind/**/*.md",
-    "deploy/diagnostics/**",
-    "helm/**",
-    "!helm/**/*.md",
-    "**/Dockerfile",
-    "client/packages/redis/src/**",
-    ...exclude(clientTests),
-    "client/packages/config/src/server.ts",
-    "server/apps/*/src/main/resources/application.yaml",
-    "server/modules/database/src/main/resources/application-database.yaml",
-    ".github/docker-bake.integration.hcl",
-    ".github/ci/integration/**",
-    ".github/workflows/kubernetes-integration.yaml",
-  ],
+  kubernetes_integration: deployment,
+  kubernetes_sandbox: deployment,
   markdown: ["**/*.md", ".markdownlint-cli2.jsonc", ".github/workflows/markdown.yaml"],
   mise: [
     "client/**/package.json",

@@ -1,5 +1,6 @@
-import { expect, test, type Created } from "#/sdk";
+import { expect, test, type Created, type TicketDetail } from "#/sdk";
 import { ana } from "#/fixtures/people.ts";
+import { repairs } from "#/fixtures/tickets.ts";
 
 const params = { page: 1, pageSize: 1 };
 const success = { success: true, message: { code: expect.any(String), text: expect.any(String) }, error: null };
@@ -60,21 +61,44 @@ test.describe("Browser API access", () => {
   });
 
   test(
-    "rejects cross-origin mutations with the authenticated browser cookie jar",
-    { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0015:vIqHssBG" }] },
+    "accepts changes only from the application origin",
+    {
+      annotation: [
+        { type: "requirement", description: "AUTHENTICATION-FR-0001" },
+        { type: "testcase", description: "WORKSPACE-TC-0015:vIqHssBG" },
+      ],
+    },
     async ({ taskmigo }) => {
-      await test.step("Given an authenticated browser session with access to the API", async () => {
+      const { api, data } = taskmigo;
+      const { path, before } = await test.step("Given a signed-in editor and a stored Ticket", async () => {
         await taskmigo.signIn();
+        const { id } = (await data.load(repairs)).tickets.projector;
+        const path = `tickets/${id}`;
 
-        await taskmigo.api.get("users", params);
+        return { path, before: await api.get<TicketDetail>(path) };
       });
 
-      const response = await test.step("When a cross-origin mutation is submitted", async () =>
-        taskmigo.api.send("POST", "users", { origin: "https://attacker.example", data: {} }));
+      const change = { title: before.ticket.title + " (changed)", status: "Closed" };
+      const rejected = await test.step("When a valid change arrives without an origin or from another one", async () =>
+        Array.fromAsync([null, "null", "https://attacker.example"], (origin) =>
+          api.send("PATCH", path, { origin, data: change }),
+        ));
 
-      await test.step("Then the cross-origin mutation is forbidden", async () => {
-        expect(response.status).toBe(403);
-        expect(response.body).toEqual({ error: "Cross-origin browser API request rejected" });
+      await test.step("Then every request is forbidden and the Ticket is unchanged", async () => {
+        for (const { status, headers, body } of rejected) {
+          expect(status).toBe(403);
+          expect(body).toEqual({ error: "Cross-origin browser API request rejected" });
+          expect(headers["cache-control"]).toBe("private, no-store");
+        }
+        expect(await api.get(path)).toEqual(before);
+      });
+
+      await test.step("When the same change arrives from the application origin", async () => {
+        await api.patch(path, change);
+      });
+
+      await test.step("Then the change is stored", async () => {
+        expect((await api.get<TicketDetail>(path)).ticket).toMatchObject(change);
       });
     },
   );

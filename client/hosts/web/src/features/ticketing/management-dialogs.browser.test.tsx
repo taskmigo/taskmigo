@@ -50,6 +50,7 @@ test("archiving asks first, and Cancel sends nothing", async () => {
   show(<TicketFieldProperties saved={severity} />, { ticketFields: { archive } });
   await userEvent.click(button("Archive ticket field"));
   const question = page.getByRole("alertdialog");
+  await expect.element(question).toHaveTextContent(/irreversible/i);
   await userEvent.click(question.getByRole("button", { name: "Cancel" }));
 
   await expect.element(question).not.toBeInTheDocument();

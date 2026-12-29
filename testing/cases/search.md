@@ -35,7 +35,7 @@ Requirements: [search.md](../../docs/product/search.md). Cases for Ticket Fields
 - [x] SEARCH-TC-0010: Items and totals describe only permitted matches.\
       `@QUERY-PAGINATION-AC-0001` `@integration` `@high`
 - [x] SEARCH-TC-0011: Page 0, a negative page and a size outside 1 to 100 are refused.\
-      `@QUERY-PAGINATION-BR-0001` `@e2e` `@medium`
+      `@QUERY-PAGINATION-BR-0001` `@integration` `@medium`
 - [ ] SEARCH-TC-0012: A page after the last one is empty with the right totals, on every list.\
       `@QUERY-PAGINATION-BR-0001` `@integration` `@medium`
 
