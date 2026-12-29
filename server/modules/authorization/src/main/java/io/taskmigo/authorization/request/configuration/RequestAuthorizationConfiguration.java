@@ -21,6 +21,7 @@ import io.taskmigo.authorization.request.application.service.StatementArtifactFa
 import io.taskmigo.authorization.request.application.service.StatementPlaygroundService;
 import io.taskmigo.authorization.statement.application.StatementPolicyValidator;
 import io.taskmigo.authorization.statement.application.api.StatementService;
+import io.taskmigo.authorization.ui.application.api.UiResourceCatalog;
 import io.taskmigo.language.LanguageCompiler;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
@@ -46,9 +47,15 @@ class RequestAuthorizationConfiguration {
     StatementPolicyValidator statementPolicyValidator(
         StatementArtifactFactory artifacts,
         ObjectAuthorization objects,
-        ObjectAuthorizationTargetResolver targetResolver
+        ObjectAuthorizationTargetResolver targetResolver,
+        ObjectProvider<UiResourceCatalog> uiResources
     ) {
-        return new RuntimeStatementPolicyValidator(artifacts, objects, targetResolver);
+        return new RuntimeStatementPolicyValidator(
+            artifacts,
+            objects,
+            targetResolver,
+            uiResources.getIfAvailable(() -> UiResourceCatalog.NONE)
+        );
     }
 
     @Bean

@@ -1,0 +1,114 @@
+{
+  "version": "2ac178194d13272b1ab4f6b3bf301332fd24a05047499d0ef9d9d3ee1daaa152",
+  "resources": [
+    {
+      "id": "access-rules.page",
+      "label": "Access rules page",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "acl-log.page",
+      "label": "ACL log page",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "audit-history.page",
+      "label": "Audit history page",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "configuration.comment-retention",
+      "label": "Comment retention setting",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "configuration.page",
+      "label": "Configuration page",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "groups.page",
+      "label": "Groups page",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "organization-groups.page",
+      "label": "Organization groups page",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "organization-people.page",
+      "label": "People with access page",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "organization-roles.page",
+      "label": "Organization roles page",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "organization-rules.page",
+      "label": "Organization access rules page",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "organizations.page",
+      "label": "Organizations page",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "people.detail.effective-statements",
+      "label": "Effective Statements of a person",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "people.page",
+      "label": "People page",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "roles.page",
+      "label": "Roles page",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "statement-playground.page",
+      "label": "Statement playground page",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "ticket-fields.page",
+      "label": "Ticket fields page",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "ticket-types.page",
+      "label": "Ticket types page",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "tickets.page",
+      "label": "Tickets page",
+      "context": "organization",
+      "replaces": []
+    }
+  ],
+  "families": []
+}

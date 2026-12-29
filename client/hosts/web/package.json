@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/check-production-rpc.mjs",
+    "build": "node ../../scripts/ui-resources.mjs --check && next build && node scripts/check-production-rpc.mjs",
     "start": "next start"
   },
   "dependencies": {

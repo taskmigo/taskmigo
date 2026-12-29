@@ -105,9 +105,11 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
             .doesNotContain("\"method\"");
     }
 
-    /// Given: a UI Statement with an API target, a request Statement with a UI target and a target that is no pattern.
+    /// Given: a UI Statement with an API target, a request Statement with a UI target, a target that is no pattern and
+    /// a target that names no part of the user interface.
     /// Expect: each is refused and nothing is stored.
     @Test
+    @Tag("testcase:ACCESS-TC-0181:YCapDqLA")
     @Tag("requirement:AUTHORIZATION-FR-0021")
     @Tag("requirement:AUTHORIZATION-BR-0030")
     @DisplayName("refuses a statement whose target does not fit its scope")
@@ -153,6 +155,26 @@ class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
         )
             .isInstanceOf(HttpClientErrorException.BadRequest.class)
             .hasMessageContaining("target.ui.resource");
+        String unknown = "unknown-" + compactUuid();
+        assertThatThrownBy(() ->
+            this.api()
+                .statements()
+                .create(
+                    new CreateStatementRequest(
+                        unknown,
+                        null,
+                        "allow",
+                        "ui",
+                        StatementTarget.ofUi("tickets.nothing"),
+                        "return true;"
+                    )
+                )
+        )
+            .isInstanceOf(HttpClientErrorException.BadRequest.class)
+            .hasMessageContaining("tickets.nothing");
+        assertThat(
+            this.jdbc.queryForObject("select count(*) from statements where code = ?", Integer.class, unknown)
+        ).isZero();
     }
 
     /**

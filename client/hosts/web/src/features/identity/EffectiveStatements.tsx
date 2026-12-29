@@ -10,6 +10,7 @@ import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { defineUIResource } from "#/internal/shared/ui-access/define.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { visibleStatements, type Statement } from "./effective-statements-view.ts";
 
@@ -17,6 +18,12 @@ const columnHelper = createColumnHelper<DataTableFeatures, Statement>();
 
 const pageSize = 10;
 const contentId = "person-statements-content";
+
+export const effectiveStatementsResource = defineUIResource({
+  id: "people.detail.effective-statements",
+  label: "Effective Statements of a person",
+  context: "instance",
+});
 
 /**
  * The effective Statements of one person, as a collapsed card that reads them only when opened.

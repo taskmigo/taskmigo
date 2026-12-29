@@ -9,6 +9,7 @@ import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementTargetPathMatcher;
 import io.taskmigo.authorization.statement.application.StatementPolicyValidator;
 import io.taskmigo.authorization.ui.UiResourcePattern;
+import io.taskmigo.authorization.ui.application.api.UiResourceCatalog;
 import io.taskmigo.language.LanguageType;
 import io.taskmigo.query.QueryFieldContext;
 import java.util.Objects;
@@ -20,14 +21,18 @@ public final class RuntimeStatementPolicyValidator implements StatementPolicyVal
     private final ObjectAuthorization objects;
     private final ObjectAuthorizationTargetResolver targetResolver;
 
+    private final UiResourceCatalog uiResources;
+
     public RuntimeStatementPolicyValidator(
         StatementArtifactFactory artifacts,
         ObjectAuthorization objects,
-        ObjectAuthorizationTargetResolver targetResolver
+        ObjectAuthorizationTargetResolver targetResolver,
+        UiResourceCatalog uiResources
     ) {
         this.artifacts = artifacts;
         this.objects = objects;
         this.targetResolver = targetResolver;
+        this.uiResources = uiResources;
     }
 
     @Override
@@ -44,12 +49,18 @@ public final class RuntimeStatementPolicyValidator implements StatementPolicyVal
 
     @Override
     public void validateUi(String resource, String policy, Applicability applicability) {
+        UiResourcePattern pattern;
         try {
-            UiResourcePattern.parse(resource);
+            pattern = UiResourcePattern.parse(resource);
         } catch (IllegalArgumentException exception) {
             throw new AuthorizationException(Objects.requireNonNull(exception.getMessage()));
         }
         requireTruthValue(this.artifacts.compileUi(policy).resultType());
+        if (!this.uiResources.matchesAny(pattern, applicability)) {
+            throw new AuthorizationException(
+                "target.ui.resource names no part of the user interface where the Statement applies: " + resource
+            );
+        }
     }
 
     private static void requireTruthValue(LanguageType result) {

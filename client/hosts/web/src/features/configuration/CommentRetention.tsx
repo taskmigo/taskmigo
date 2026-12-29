@@ -11,10 +11,17 @@ import { useTranslations } from "next-intl";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { Form } from "#/internal/shared/Form.tsx";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { defineUIResource } from "#/internal/shared/ui-access/define.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 const retentionKey = ["configuration", "comment-retention"] as const;
 const maxDays = 3650;
+
+export const commentRetentionResource = defineUIResource({
+  id: "configuration.comment-retention",
+  label: "Comment retention setting",
+  context: "instance",
+});
 
 /** How long deleted comments stay restorable. Absent for people who may not read the setting. */
 export function CommentRetention() {

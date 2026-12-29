@@ -1,0 +1,45 @@
+package io.taskmigo.authorization.ui.application.api;
+
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.statement.Applicability;
+import io.taskmigo.authorization.ui.UiResource;
+import io.taskmigo.authorization.ui.UiResourceFamily;
+import io.taskmigo.authorization.ui.UiResourcePattern;
+import java.util.List;
+
+/// Lists the protected parts of the user interface that exist.
+public interface UiResourceCatalog {
+    /// The catalog of an application that serves no user interface: it has no part, so no UI target matches.
+    UiResourceCatalog NONE = new UiResourceCatalog() {
+        @Override
+        public String version() {
+            return "";
+        }
+
+        @Override
+        public List<UiResource> resources(AccessScope accessScope) {
+            return List.of();
+        }
+
+        @Override
+        public List<UiResourceFamily> families() {
+            return List.of();
+        }
+
+        @Override
+        public boolean matchesAny(UiResourcePattern pattern, Applicability applicability) {
+            return false;
+        }
+    };
+
+    /// Returns a value that changes when the declared parts change.
+    String version();
+
+    /// Returns the parts that are decided in the access scope, one for each family member there among them.
+    List<UiResource> resources(AccessScope accessScope);
+
+    List<UiResourceFamily> families();
+
+    /// Returns whether the pattern can name a part where a Statement with this applicability counts.
+    boolean matchesAny(UiResourcePattern pattern, Applicability applicability);
+}

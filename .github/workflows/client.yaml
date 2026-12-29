@@ -50,6 +50,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          # The UI resource check compares with the target branch.
+          fetch-depth: 0
 
       - name: Set up mise
         uses: jdx/mise-action@v5.6.2
@@ -96,6 +99,12 @@ jobs:
 
       - name: Verify upstream component integrity
         run: pnpm check:shadcn
+
+      # A name that disappears must be retired, so that it never comes to mean something else.
+      - name: Verify UI resource manifest
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: pnpm ui-resources:check --base "$BASE_SHA"
 
       - name: Lint
         run: pnpm lint --format=agent
