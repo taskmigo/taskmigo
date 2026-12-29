@@ -340,6 +340,85 @@ class AccessChangeUnitTest {
         return change(user(this.everything, lost, kept), user(this.everything, kept)).givesAccess();
     }
 
+    /// Given: a new UI Allow.
+    /// Expect: the change gives access, and the Statement is named by its code.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0036")
+    @DisplayName("gives access with a new UI allow")
+    void givingAUiAllowGivesAccess() {
+        AccessChange change = change(user(), user(ui("see_tickets", Effect.ALLOW, "tickets.*")));
+
+        assertThat(change.givesAccess()).isTrue();
+        assertThat(change.givenStatements()).containsExactly("see_tickets");
+    }
+
+    /// Given: a User who loses a UI Deny and keeps a UI Allow that shows a part which the Deny hid, or only other parts.
+    /// Expect: the loss gives access only in the first case. A Role in use may get the Allow from elsewhere, so its loss
+    /// of a Deny always gives.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0037")
+    @DisplayName("gives a user what a removed UI deny hid while a UI allow remains")
+    void removingAUiDenyBehindAUiAllowGivesAccess() {
+        StatementInfo everyTicket = ui("see_tickets", Effect.ALLOW, "tickets.*");
+        StatementInfo noEdit = ui("no_edit", Effect.DENY, "tickets.*.actions.edit");
+        StatementInfo seePeople = ui("see_people", Effect.ALLOW, "people.*");
+
+        assertThat(change(user(everyTicket, noEdit), user(everyTicket)).givesAccess()).isTrue();
+        assertThat(change(user(seePeople, noEdit), user(seePeople)).givesAccess()).isFalse();
+        assertThat(change(user(this.everything, noEdit), user(this.everything)).givesAccess()).isFalse();
+        assertThat(change(role(noEdit), role()).givesAccess()).isTrue();
+    }
+
+    /// Given: a User who loses a UI Deny that another remaining one covers, or that another one covers only in part.
+    /// Expect: the loss gives nothing only when everything it hid stays hidden.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0037")
+    @DisplayName("gives nothing when a remaining UI deny hides the same")
+    void removingAUiDenyCoveredByAnotherGivesNothing() {
+        StatementInfo everyTicket = ui("see_tickets", Effect.ALLOW, "tickets.*");
+        StatementInfo noTickets = ui("no_tickets", Effect.DENY, "tickets.*");
+        StatementInfo noPage = ui("no_page", Effect.DENY, "tickets.page");
+
+        assertThat(change(user(everyTicket, noTickets, noPage), user(everyTicket, noTickets)).givesAccess()).isFalse();
+        assertThat(change(user(everyTicket, noTickets, noPage), user(everyTicket, noPage)).givesAccess()).isTrue();
+    }
+
+    /// Given: a new UI Allow of everything.
+    /// Expect: it gives no operation, so delegation of an operation is not asked for.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0040")
+    @DisplayName("confers no operation with a UI allow")
+    void aUiAllowConfersNoApiCall() {
+        AccessChange change = change(user(), user(ui("see_all", Effect.ALLOW, "*")));
+
+        assertThat(change.givesCall("*", LOG, AccessChangeUnitTest::always)).isFalse();
+    }
+
+    /// Given: a kept UI Allow whose condition asks for a Role, and a change that gives that Role or another one.
+    /// Expect: the change gives access only for the Role that the condition asks for.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0037")
+    @DisplayName("counts a UI condition that asks for a role which comes")
+    void aUiConditionThatAsksForARoleIsSwitched() {
+        StatementInfo leads = ui(
+            "leads_only",
+            Effect.ALLOW,
+            "tickets.*",
+            "return \"lead\" in rolesOfUsers([principal.id]);"
+        );
+
+        assertThat(change(user(leads), withRole("lead", leads)).givesAccess()).isTrue();
+        assertThat(change(user(), user()).givesAccess()).isFalse();
+    }
+
+    private static StatementInfo ui(String code, Effect effect, String resource) {
+        return ui(code, effect, resource, "return true;");
+    }
+
+    private static StatementInfo ui(String code, Effect effect, String resource, String policy) {
+        return new StatementInfo(UUID.randomUUID(), code, null, effect, Scope.UI, TargetInfo.ofUi(resource), policy);
+    }
+
     private static boolean givesLog(AccessState before, AccessState after) {
         return change(before, after).givesCall("*", LOG, AccessChangeUnitTest::always);
     }
