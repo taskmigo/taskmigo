@@ -20,7 +20,7 @@
     "conventional-changelog-conventionalcommits": "9.1.0",
     "conventional-commits-parser": "6.2.0",
     "conventional-recommended-bump": "12.1.1",
-    "oxfmt": "0.82.0",
+    "oxfmt": "0.84.0",
     "prettier": "3.10.1",
     "prettier-plugin-java": "2.12.0",
     "semver": "7.7.2",
