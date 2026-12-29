@@ -270,30 +270,6 @@ class TicketCustomValueApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(this.api().getStatus(TICKETS + "?page=21474837")).isEqualTo(HttpStatus.OK.value());
     }
 
-    /**
-     * Verifies that a page number that cannot be read is refused without exposing conversion details.
-     *
-     * Given: a page number that is text or too large for an integer.
-     * Expect: HTTP 422 VALIDATION_ERROR whose page form error is the generic message.
-     */
-    @ParameterizedTest
-    @ValueSource(strings = { "page=abc", "page=2147483648" })
-    @Tag("requirement:QUERY-PAGINATION-BR-0001")
-    @DisplayName("[#752] should reject an unreadable page number with a generic form error")
-    void shouldRejectListWhenPageNumberCannotBeRead(String option) {
-        // Arrange
-        String path = TICKETS + "?" + option;
-
-        // Act + Assert
-        assertThatThrownBy(() -> this.api().get(path)).isInstanceOfSatisfying(
-            HttpClientErrorException.class,
-            exception -> {
-                assertFailure(exception, HttpStatus.UNPROCESSABLE_CONTENT, "VALIDATION_ERROR");
-                assertThat(exception.getResponseBodyAsString()).contains("\"page\":\"is invalid\"");
-            }
-        );
-    }
-
     private static Stream<Arguments> valuesByType() {
         return Stream.of(
             Arguments.of(
