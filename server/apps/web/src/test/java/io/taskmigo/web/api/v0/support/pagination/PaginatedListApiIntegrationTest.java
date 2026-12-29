@@ -3,6 +3,7 @@ package io.taskmigo.web.api.v0.support.pagination;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
+import com.zaxxer.hikari.HikariDataSource;
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -25,10 +27,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import tools.jackson.databind.JsonNode;
 
 /// Covers the page number of every paginated list at the HTTP boundary.
+@TestPropertySource(properties = "taskmigo.acl-log.recording=true")
 class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();
@@ -50,17 +54,20 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
         "/users"
     );
 
+    private final HikariDataSource connections;
     private final TicketTypeService ticketTypes;
     private final TicketService tickets;
     private final RequestMappingHandlerMapping mappings;
 
     PaginatedListApiIntegrationTest(
         ApplicationContext context,
+        HikariDataSource connections,
         TicketTypeService ticketTypes,
         TicketService tickets,
         RequestMappingHandlerMapping mappings
     ) {
         super(context);
+        this.connections = connections;
         this.ticketTypes = ticketTypes;
         this.tickets = tickets;
         this.mappings = mappings;
@@ -148,21 +155,16 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
         });
     }
 
-    /// Returns the address of every list, each about a resource that exists.
-    private List<String> existingLists() {
-        UUID ticket = this.ticket();
-        ResponseEntity<String> discussion = this.api().send(
-            HttpMethod.POST,
-            "/api/v0/tickets/" + ticket + "/discussions",
-            Map.of(),
-            """
-            {"title":"Topic","description":"About the topic"}
-            """
-        );
-        String discussionId = parse(discussion).path("data").path("id").asString();
-        // Only the request of a person has an entry in the access log.
-        String requestId = this.get(this.operator, "/api/v0/roles").requestId();
-        // The access log is written after the answer, so wait until the request can be explained.
+    /// Entries are written in order, so once the last request is stored the background writer is idle.
+    @AfterEach
+    void waitForWriter() {
+        this.waitUntilLogged(this.get(this.operator, "/api/v0/groups").requestId());
+        await()
+            .atMost(Duration.ofSeconds(15))
+            .until(() -> this.connections.getHikariPoolMXBean().getActiveConnections() == 0);
+    }
+
+    private void waitUntilLogged(String requestId) {
         await()
             .atMost(Duration.ofSeconds(15))
             .until(
@@ -175,6 +177,23 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
                         )
                         .size() == 1
             );
+    }
+
+    /// Returns the address of every list, each about a resource that exists.
+    private List<String> existingLists() {
+        UUID ticket = this.ticket();
+        ResponseEntity<String> discussion = this.api().send(
+            HttpMethod.POST,
+            "/api/v0/tickets/" + ticket + "/discussions",
+            Map.of(),
+            """
+            {"title":"Topic","description":"About the topic"}
+            """
+        );
+        String discussionId = parse(discussion).path("data").path("id").asString();
+        String requestId = this.get(this.operator, "/api/v0/roles").requestId();
+        // The access log is written after the answer, so wait until the request can be explained.
+        this.waitUntilLogged(requestId);
         return LISTS.stream()
             .map(
                 list ->
