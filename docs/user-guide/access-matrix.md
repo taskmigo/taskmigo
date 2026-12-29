@@ -45,7 +45,7 @@ OA and PA add nothing here: they have the BU column.
 | Area          | Operation                                 | BU   | AD   | SO   |
 | ------------- | ----------------------------------------- | ---- | ---- | ---- |
 | Own account   | Sign in, read and change own settings     | ✅   | ✅   | ✅   |
-| People        | List, view                                | ❌   | ✅ ¹ | ✅ ² |
+| Users         | List, view                                | ❌   | ✅ ¹ | ✅ ² |
 |               | Create                                    | ❌   | ✅ ³ | ✅   |
 |               | Edit profile, Roles and Groups            | ❌   | ✅ ⁴ | ✅ ⁴ |
 |               | Delete                                    | ❌   | ✅ ⁴ | ✅ ⁴ |
@@ -65,8 +65,8 @@ OA and PA add nothing here: they have the BU column.
 | Configuration | Read and change, including user retention | ❌   | ✅   | ✅   |
 |               | Read and change comment retention         | ❌   | ❌   | ✅   |
 
-- ¹ Not the `system` user. The People list never shows the signed-in User.
-- ² The People list never shows the signed-in User.
+- ¹ Not the `system` user. The Users list never shows the signed-in User.
+- ² The Users list never shows the signed-in User.
 - ³ Within [delegation limits](#giving-access).
 - ⁴ Never yourself or `system`, and never a retained User. Editing also has the limits of ³.
 - ⁵ Only an active User other than yourself and `system`.

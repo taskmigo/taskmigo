@@ -145,7 +145,8 @@
       "action": "Khám phá nhóm"
     },
     "settings": {
-      "description": "Cấu hình loại Ticket, trường, quyền truy cập và cài đặt ứng dụng.",
+      "instanceDescription": "Cấu hình bản cài đặt Taskmigo này.",
+      "organizationDescription": "Cấu hình loại Ticket, trường và quyền truy cập trong Organization này.",
       "action": "Mở cài đặt"
     }
   },
@@ -459,7 +460,7 @@
     },
     "roles": {
       "title": "Vai trò toàn cục",
-      "subtitle": "Các vai trò truy cập trong không gian làm việc này.",
+      "subtitle": "Các vai trò truy cập của bản cài đặt Taskmigo này.",
       "subject": "vai trò",
       "selectedList": "Vai trò đã chọn",
       "emptyPage": "Trang này không có vai trò nào.",
@@ -519,7 +520,7 @@
       "EVERYWHERE": "Mọi nơi"
     },
     "title": "Quy tắc truy cập",
-    "subtitle": "Các câu lệnh phân quyền được định nghĩa cho không gian làm việc này.",
+    "subtitle": "Các câu lệnh phân quyền của bản cài đặt Taskmigo này.",
     "playground": "Statement playground",
     "organizationTitle": "Quy tắc của Organization",
     "organizationSubtitle": "Các Statement chỉ có hiệu lực trong Organization này.",

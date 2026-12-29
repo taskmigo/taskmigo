@@ -666,7 +666,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-FR-0006` `@integration` `@high`
 - [x] WORKSPACE-TC-0145: Expression suggestions describe only lists that the User may open, with the Fields of the selected Organization.\
       `@WORKSPACE-FR-0005` `@integration` `@medium`
-- [ ] WORKSPACE-TC-0146: The navigation and Settings show only the pages of the current scope that the User can open, and links to the pages of an Organization name it by its key.\
+- [x] WORKSPACE-TC-0146: The navigation and Settings show only the pages of the current scope that the User can open, and links to the pages of an Organization name it by its key.\
       `@WORKSPACE-FR-0006` `@WORKSPACE-UI-0002` `@WORKSPACE-UI-0005` `@browser` `@high`
 - [x] WORKSPACE-TC-0147: A User without access to the default Organization starts in one that they can open.\
       `@WORKSPACE-FR-0006` `@WORKSPACE-UI-0010` `@browser` `@high`
@@ -685,7 +685,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@WORKSPACE-UI-0010` `@browser` `@medium`
 - [x] WORKSPACE-TC-0153: A change that was sent before switching is stored in the Organization in which it was entered, and its late answer does not move the user back.\
       `@WORKSPACE-UI-0010` `@WORKSPACE-FR-0005` `@browser` `@high`
-- [ ] WORKSPACE-TC-0154: The addresses of Ticket pages name their Organization by its key, also the default one, and links, breadcrumbs, creating a Ticket, Back and a reload stay in it.\
+- [x] WORKSPACE-TC-0154: The addresses of Ticket pages name their Organization by its key, also the default one, and links, breadcrumbs, creating a Ticket, Back and a reload stay in it.\
       `@WORKSPACE-UI-0010` `@e2e` `@high`
 - [x] WORKSPACE-TC-0155: Links, breadcrumbs, Back and a reload on Ticket type pages, and Ticket fields opened from Settings, stay in the Organization.\
       `@WORKSPACE-UI-0010` `@e2e` `@high`
@@ -769,7 +769,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-BR-0040` `@e2e` `@high`
 - [ ] WORKSPACE-TC-0229: From an archived or unknown Organization, Instance Administration can be entered, and its pages carry no read-only notice and offer their permitted actions.\
       `@WORKSPACE-UI-0010` `@browser` `@medium`
-- [ ] WORKSPACE-TC-0230: Manage organizations opens the Organizations page in Instance Administration, and is missing for a User to whom that page is not shown.\
+- [x] WORKSPACE-TC-0230: Manage organizations opens the Organizations page in Instance Administration, and is missing for a User to whom that page is not shown.\
       `@WORKSPACE-UI-0010` `@browser` `@medium`
 - [ ] WORKSPACE-TC-0231: Changing or removing what a person has in an Organization leaves their account, its status and its access in the Instance and elsewhere unchanged.\
       `@AUTHORIZATION-FR-0018` `@integration` `@high`
@@ -781,10 +781,10 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@medium`
 - [ ] WORKSPACE-TC-0235: A User without any Instance page who opens the address of Instance settings or of another Instance page is refused there and is shown no settings or data of an Organization under that address.\
       `@AUTHORIZATION-BR-0039` `@WORKSPACE-UI-0005` `@browser` `@medium`
-- [ ] WORKSPACE-TC-0236: After an upgrade of an existing installation, a User with only Basic User is no longer shown the Groups page and can still read the list of Groups.\
-      `@AUTHORIZATION-FR-0023` `@integration` `@high`
 - [ ] WORKSPACE-TC-0237: A User who is shown only one page of a scope, such as Roles of an Organization or Organizations of the Instance, finds a way to it on Overview and is not shown a blank page.\
       `@WORKSPACE-UI-0003` `@browser` `@medium`
+- [x] WORKSPACE-TC-0238: When the list of Organizations cannot be read, a User who is shown Instance pages can still reach Instance Administration, and the navigation does not stay loading.\
+      `@WORKSPACE-UI-0010` `@browser` `@medium`
 
 ## Shell and navigation
 

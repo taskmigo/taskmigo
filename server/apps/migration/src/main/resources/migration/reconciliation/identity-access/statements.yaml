@@ -546,13 +546,3 @@
       resource: people.detail.effective-statements
   policy: return true;
   absent: false
-
-- code: basic_user_ui_groups_page
-  description: Shows everyone the list of Groups.
-  effect: allow
-  scope: ui
-  target:
-    ui:
-      resource: groups.page
-  policy: return true;
-  absent: true

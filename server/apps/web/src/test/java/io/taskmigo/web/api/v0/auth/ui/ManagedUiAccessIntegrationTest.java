@@ -122,7 +122,7 @@ class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
     /// because Add person shows the Global Group.
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0023")
-    @Tag("testcase:ACCESS-TC-0217:Gxif9PPb")
+    @Tag("testcase:ACCESS-TC-0217:GlEZQsEy")
     @DisplayName("shows a Basic User no page and keeps the list of Groups readable")
     void shouldShowBasicUserNoPage() {
         // Arrange

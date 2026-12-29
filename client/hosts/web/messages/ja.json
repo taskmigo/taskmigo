@@ -145,7 +145,8 @@
       "action": "チームを見る"
     },
     "settings": {
-      "description": "チケットタイプ、フィールド、アクセス、アプリケーション設定を構成します。",
+      "instanceDescription": "この Taskmigo インスタンスを構成します。",
+      "organizationDescription": "この組織のチケットタイプ、フィールド、アクセスを構成します。",
       "action": "設定を開く"
     }
   },
@@ -459,7 +460,7 @@
     },
     "roles": {
       "title": "グローバルロール",
-      "subtitle": "このワークスペースのアクセスロールです。",
+      "subtitle": "この Taskmigo インスタンスのアクセスロールです。",
       "subject": "ロール",
       "selectedList": "選択したロール",
       "emptyPage": "このページにはロールがありません。",
@@ -519,7 +520,7 @@
       "EVERYWHERE": "すべての場所"
     },
     "title": "アクセスルール",
-    "subtitle": "このワークスペースに定義された認可ステートメントです。",
+    "subtitle": "この Taskmigo インスタンスの認可ステートメントです。",
     "playground": "Statement playground",
     "organizationTitle": "組織のアクセスルール",
     "organizationSubtitle": "この組織内だけで有効なステートメントです。",

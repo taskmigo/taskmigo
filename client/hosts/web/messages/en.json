@@ -145,7 +145,8 @@
       "action": "Explore team"
     },
     "settings": {
-      "description": "Configure ticket types, fields, access and application settings.",
+      "instanceDescription": "Configure this Taskmigo instance.",
+      "organizationDescription": "Configure ticket types, fields and access in this organization.",
       "action": "Open settings"
     }
   },
@@ -459,7 +460,7 @@
     },
     "roles": {
       "title": "Global roles",
-      "subtitle": "Access roles in this workspace.",
+      "subtitle": "Access roles of this Taskmigo instance.",
       "subject": "roles",
       "selectedList": "Selected roles",
       "emptyPage": "This page has no roles.",
@@ -519,7 +520,7 @@
       "EVERYWHERE": "Everywhere"
     },
     "title": "Access rules",
-    "subtitle": "Authorization statements defined for this workspace.",
+    "subtitle": "Authorization statements of this Taskmigo instance.",
     "playground": "Statement playground",
     "organizationTitle": "Organization access rules",
     "organizationSubtitle": "Statements that count in this organization only.",

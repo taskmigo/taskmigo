@@ -32,14 +32,15 @@ export function OrganizationSwitcher({ close }: { close?: (() => void) | undefin
   const [open, setOpen] = useState(false);
   // The Instance stands above the search, which still receives the focus.
   const searchBox = useRef<HTMLInputElement>(null);
-  const { available, selected } = useOrganizationSelection();
+  const { available, listFailed, selected } = useOrganizationSelection();
   const { items } = useDestinations();
   const { scope, hasInstance } = useWorkspaceScope();
   const instance = scope === "instance";
 
   // In an archived Organization, or one that the User cannot open, it is the way back.
   const another = available?.some(({ id, status }) => id !== selected?.id && status === "ACTIVE");
-  if (!available || !(another || hasInstance)) {
+  // A list that cannot be read must not take the way to the Instance with it.
+  if (!(available || listFailed) || !(another || hasInstance)) {
     return;
   }
 
@@ -89,7 +90,7 @@ export function OrganizationSwitcher({ close }: { close?: (() => void) | undefin
         )}
         <Choices
           searchBox={searchBox}
-          organizations={available}
+          organizations={available ?? []}
           selected={instance ? undefined : selected}
           onLeave={leave}
         />

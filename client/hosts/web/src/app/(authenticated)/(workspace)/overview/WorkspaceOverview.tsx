@@ -36,7 +36,7 @@ export function WorkspaceOverview() {
     },
     {
       title: nav(scope === "instance" ? "instanceSettings" : "organizationSettings"),
-      description: t("settings.description"),
+      description: t(scope === "instance" ? "settings.instanceDescription" : "settings.organizationDescription"),
       href: scope === "instance" ? routes.instanceSettings : routes.organizationSettings,
       action: t("settings.action"),
       icon: Settings,

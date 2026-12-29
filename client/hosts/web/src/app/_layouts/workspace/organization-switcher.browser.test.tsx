@@ -363,7 +363,7 @@ test(
   "the menu offers the pages of the selected scope only",
   {
     meta: {
-      testcase: ["WORKSPACE-TC-0146:zdpx19kB"],
+      testcase: ["WORKSPACE-TC-0146:lxCOimkl"],
       requirement: ["WORKSPACE-FR-0006", "WORKSPACE-UI-0002"],
     },
   },
@@ -694,8 +694,36 @@ test(
     await userEvent.click(page.getByRole("link", { name: "Manage organizations" }));
     expect(address.current).toBe("/instance/organizations");
     await expect.element(instanceSwitcher()).toBeVisible();
+
+    cleanup();
+    withoutInstancePages();
+    sdk.organizations.available.mockImplementation(async () => ok([standard, acme]));
+    address.go("/org/default/tickets");
+    open(<span />);
+    await userEvent.click(switcher("Default"));
+
+    await expect.element(choices.getByRole("link", { name: "Acme", exact: true })).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Manage organizations" })).not.toBeInTheDocument();
   },
 );
+
+const unreadableList = { meta: { ...meta, testcase: ["WORKSPACE-TC-0238:KfcPZ6Yh"] } };
+
+test("the Instance stays in reach while the list of Organizations cannot be read", unreadableList, async () => {
+  showSomeOfBothScopes();
+
+  sdk.organizations.available.mockImplementation(async () => {
+    throw new Error("unavailable");
+  });
+
+  address.go("/org/acme/tickets");
+  open(<span />);
+
+  await userEvent.click(switcher("Unknown organization"));
+  await userEvent.click(instanceEntry());
+
+  await expect.poll(menuLabels).toEqual(["people", "organizations"]);
+});
 
 test("an address of the Instance offers no way in to somebody without a page of it", { meta }, async () => {
   withoutInstancePages();

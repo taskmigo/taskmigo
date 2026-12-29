@@ -26,6 +26,8 @@ interface Organizations {
   readonly settled: boolean;
   /** The Organizations that the User can open. */
   readonly available?: readonly Organization[] | undefined;
+  /** Whether that list could not be read. */
+  readonly listFailed?: boolean | undefined;
   /** The selected Organization, if it is one of them. */
   readonly selected?: Organization | undefined;
 }
@@ -83,12 +85,13 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
   const id = isDefault ? undefined : (found?.id ?? (pending || failed ? undefined : unknownOrganizationId));
   const selected = isDefault ? available?.find((organization) => organization.id === defaultOrganizationId) : found;
   const scope = scopeInAddress ?? lastScope;
+  const listFailed = !available && isError;
   const readOnly = selected?.status === "ARCHIVED";
   const settled = isDefault ? inAddress !== undefined || !isPending : !pending && !failed;
 
   const organizations = useMemo(
-    () => ({ id, scope, settled, available, selected }),
-    [id, scope, settled, available, selected],
+    () => ({ id, scope, settled, available, listFailed, selected }),
+    [id, scope, settled, available, listFailed, selected],
   );
 
   const work = useMemo(

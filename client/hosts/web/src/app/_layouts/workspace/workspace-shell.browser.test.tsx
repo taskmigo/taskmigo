@@ -85,6 +85,8 @@ const offerOrganizations = () =>
 /** The sidebar is hidden without the responsive styles of the host, so read its parts from the document. */
 const sidebarLinks = () => [...document.querySelectorAll("aside nav a")].map((link) => link.getAttribute("aria-label"));
 
+const mainLinks = () => [...document.querySelectorAll("main a")].map((link) => link.getAttribute("href") ?? "");
+
 const organizationChoice = () => document.querySelector<HTMLButtonElement>('button[aria-label^="Organization:"]');
 
 beforeEach(() => {
@@ -152,7 +154,7 @@ test(
 
 test(
   "a user who may not manage organizations sees no Organizations in Settings, and no failure",
-  { meta: { testcase: ["WORKSPACE-TC-0146:zdpx19kB"], requirement: ["WORKSPACE-FR-0006"] } },
+  { meta: { testcase: ["WORKSPACE-TC-0146:lxCOimkl"], requirement: ["WORKSPACE-FR-0006"] } },
   async () => {
     sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
       decisions(pagesOf(organizationId).filter((id) => id !== "organizations.page")),
@@ -162,6 +164,7 @@ test(
     renderShell(<WorkspaceSettings />);
 
     await expect.element(page.getByRole("link", { name: /^Configuration/ })).toBeVisible();
+    expect(mainLinks().filter((href) => !href.startsWith("/instance/"))).toEqual([]);
     await expect.element(page.getByRole("link", { name: /^Organizations/ })).not.toBeInTheDocument();
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     expect(document.querySelector('button[aria-label^="Organization:"]')).toBeNull();
@@ -430,3 +433,15 @@ test("a user shown only the Organizations of the Instance finds them on the over
 
   await expect.element(page.getByRole("main").getByRole("link", { name: "Organizations" })).toBeVisible();
 });
+
+test(
+  "the settings of an Organization offer no page of the Instance",
+  { meta: { testcase: ["WORKSPACE-TC-0146:lxCOimkl"], requirement: ["WORKSPACE-FR-0006"] } },
+  async () => {
+    address.pathname = "/org/default/settings";
+    renderShell(<WorkspaceSettings />);
+
+    await expect.poll(() => mainLinks().length).toBeGreaterThan(0);
+    expect(mainLinks().filter((href) => !href.startsWith("/org/default/"))).toEqual([]);
+  },
+);

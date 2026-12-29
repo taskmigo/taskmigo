@@ -69,7 +69,7 @@ A new screen, control or card that fits these rules declares a part, gets a row 
 
 ## Installed Roles
 
-System Operator is allowed `*`. The administrator Roles are allowed `*` where their API Allows apply, with a UI Deny for each part whose operations they are refused. Basic User is allowed what its API Allows let it use. A Role that a manager creates shows nothing until it has UI Allows, and its API and UI rules can disagree. The [managed Statements](../../server/apps/migration/src/main/resources/migration/reconciliation/identity-access/statements.yaml) own these rules.
+System Operator is allowed `*`. The administrator Roles are allowed `*` where their API Allows apply, with a UI Deny for each part whose operations they are refused. Basic User has no UI Allow: its API Allows let it read the Global Group, and it is shown no page for that. A Role that a manager creates shows nothing until it has UI Allows, and its API and UI rules can disagree. The [managed Statements](../../server/apps/migration/src/main/resources/migration/reconciliation/identity-access/statements.yaml) own these rules.
 
 ## Inventory
 
