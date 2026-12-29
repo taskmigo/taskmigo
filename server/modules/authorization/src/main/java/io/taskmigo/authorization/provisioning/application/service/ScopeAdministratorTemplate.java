@@ -100,12 +100,28 @@ record ScopeAdministratorTemplate(String code, String displayName, String descri
                 EVERY_API,
                 DELEGATION,
                 "Allows giving access here, except what is kept for System Operators and more delegation than one has."
-            )
+            ),
+            // The ACL log and the Statement playground are screens of the Instance only, so nothing here shows them.
+            this.ui("ui_all", Effect.ALLOW, "*", "Shows every part of the interface here.")
         );
     }
 
     private StatementDefinition change(String name, String method, String path, String description) {
         return this.object(name + "_object_allow", Effect.ALLOW, method, path, EVERY_OBJECT, description);
+    }
+
+    private StatementDefinition ui(String name, Effect effect, String resource, String description) {
+        return new StatementDefinition(
+            this.statementCode(name),
+            description,
+            effect,
+            Scope.UI,
+            null,
+            null,
+            ALWAYS,
+            null,
+            resource
+        );
     }
 
     private StatementDefinition request(String name, Effect effect, String path, String description) {
@@ -132,7 +148,10 @@ record ScopeAdministratorTemplate(String code, String displayName, String descri
         String policy,
         String description
     ) {
-        String prefix = this.code.replace('-', '_') + "_";
-        return new StatementDefinition(prefix + name, description, effect, scope, method, path, policy);
+        return new StatementDefinition(this.statementCode(name), description, effect, scope, method, path, policy);
+    }
+
+    private String statementCode(String name) {
+        return this.code.replace('-', '_') + "_" + name;
     }
 }

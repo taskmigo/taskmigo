@@ -17,6 +17,7 @@ import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.StatementTargetPathMatcher;
 import io.taskmigo.authorization.statement.application.api.StatementService;
 import io.taskmigo.authorization.subject.application.api.SubjectRoleQueryService;
+import io.taskmigo.authorization.ui.UiResourcePattern;
 import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
@@ -702,11 +703,14 @@ class MigrationIntegrationTest {
         // Act + Assert
         assertThat(managedStatements)
             .isNotEmpty()
-            .allSatisfy(statement ->
-                assertThat(StatementTargetPathMatcher.compile(Objects.requireNonNull(statement.target().api()).path()))
-                    .as(statement.code())
-                    .isNotNull()
-            );
+            .allSatisfy(statement -> {
+                IdentityAccessDefinition.Ui ui = statement.target().ui();
+                Object compiled =
+                    ui == null
+                        ? StatementTargetPathMatcher.compile(Objects.requireNonNull(statement.target().api()).path())
+                        : UiResourcePattern.parse(ui.resource());
+                assertThat(compiled).as(statement.code()).isNotNull();
+            });
     }
 
     /**
