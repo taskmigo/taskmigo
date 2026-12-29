@@ -49,7 +49,7 @@ Tests of the repository tooling (`*.test.mjs` and `*.spec.mjs`) are outside thes
 (cd server && ./gradlew test --tests '*UnitTest')
 (cd server && ./gradlew test --tests '*IntegrationTest')
 (cd e2e && pnpm test)            # end-to-end
-(cd e2e && pnpm visual:verify)   # visual
+(cd visual && pnpm verify)       # visual
 ```
 
 Some runs differ from the file name:

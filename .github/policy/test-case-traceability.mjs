@@ -14,7 +14,7 @@ export const sources = {
 /** The layer that owns a test, by the name of its file. */
 export function layerOf(path) {
   if (/^e2e\/tests\/.+\.e2e\.spec\.ts$/.test(path)) return "e2e";
-  if (/^e2e\/visual\/.+\.visual\.spec\.ts$/.test(path)) return "visual";
+  if (/^visual\/.+\.visual\.spec\.ts$/.test(path)) return "visual";
   if (!/^client\/.+\.test\.tsx?$/.test(path)) return undefined;
   return /\.(unit|integration|browser)\.test\.tsx?$/.exec(path)?.[1];
 }

@@ -49,7 +49,7 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
-          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'e2e/pnpm-lock.yaml', 'e2e/pnpm-workspace.yaml', 'mise.lock') }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'visual/pnpm-lock.yaml', 'visual/pnpm-workspace.yaml', 'mise.lock') }}
           restore-keys: |
             pnpm-${{ runner.os }}-${{ runner.arch }}-
 
@@ -57,25 +57,25 @@ jobs:
         run: pnpm --dir client install --frozen-lockfile
 
       - name: Build applications and prepare visual environment
-        run: bash e2e/visual/build-applications.sh
+        run: bash visual/capture/build-applications.sh
 
       - name: Test visual infrastructure
         if: matrix.shard == 1
-        run: pnpm --dir e2e run visual:check:test
+        run: pnpm --dir visual test
 
       - name: Verify adaptive color contrast across browser engines
         if: matrix.shard == 1
         env:
           HOME: /root
-        run: pnpm --dir e2e run visual:colors
+        run: pnpm --dir visual run colors
 
       - name: Capture candidate screenshots
         id: capture
         env:
           VISUAL_SHARD: ${{ matrix.shard }}/3
           PLAYWRIGHT_BLOB_OUTPUT_NAME: capture-${{ matrix.shard }}.zip
-          VISUAL_OUTPUT_DIR: ./visual-results/capture-results
-        run: node e2e/visual/profiling/profile-capture.mjs
+          VISUAL_OUTPUT_DIR: ./results/capture-results
+        run: node visual/capture/run.mjs
 
       - name: Verify canonical snapshots were not modified
         if: ${{ always() }}
@@ -93,8 +93,8 @@ jobs:
         with:
           name: visual-network-traces-${{ matrix.shard }}
           path: |
-            e2e/visual-results/**/trace.zip
-            e2e/visual-results/**/*-network/oidc.jsonl
+            visual/results/**/trace.zip
+            visual/results/**/*-network/oidc.jsonl
           compression-level: 0
           if-no-files-found: warn
           retention-days: 7
@@ -105,10 +105,10 @@ jobs:
         with:
           name: visual-capture-${{ matrix.shard }}
           path: |
-            e2e/blob-report
-            e2e/visual-results/candidates
-            e2e/visual-results/capture-operations.json
-            e2e/visual-results/capture-resources.json
+            visual/blob-report
+            visual/results/candidates
+            visual/results/capture-operations.json
+            visual/results/capture-resources.json
           compression-level: 0
           overwrite: true
           if-no-files-found: warn
@@ -160,22 +160,22 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
-          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'e2e/pnpm-lock.yaml', 'e2e/pnpm-workspace.yaml', 'mise.lock') }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'visual/pnpm-lock.yaml', 'visual/pnpm-workspace.yaml', 'mise.lock') }}
           restore-keys: |
             pnpm-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Install E2E dependencies
-        run: pnpm --dir e2e install --frozen-lockfile
+      - name: Install visual dependencies
+        run: pnpm --dir visual install --frozen-lockfile
 
       - name: Download the captured screenshots
         continue-on-error: true
         uses: actions/download-artifact@v8.0.2
         with:
           pattern: visual-capture-*
-          path: e2e/visual-capture
+          path: visual/captures
 
       - name: Combine the captures
-        run: node e2e/visual/combine-captures.mjs
+        run: node visual/capture/combine.mjs
 
       - name: Require every capture
         id: capture
@@ -186,8 +186,8 @@ jobs:
       - name: Compare candidates against approved baselines
         id: compare
         env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/report.json
-        run: pnpm --dir e2e run visual:compare --reporter=list,json
+          PLAYWRIGHT_JSON_OUTPUT_FILE: results/report.json
+        run: pnpm --dir visual run compare --reporter=list,json
 
       # Only a reproduction runs the applications again.
       - name: Install client dependencies
@@ -196,17 +196,17 @@ jobs:
 
       - name: Build applications and prepare visual environment
         if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}
-        run: bash e2e/visual/build-applications.sh
+        run: bash visual/capture/build-applications.sh
 
       - name: Reproduce changed screenshots
         if: ${{ !cancelled() && steps.capture.outcome == 'success' && steps.compare.outcome == 'failure' }}
         env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: visual-results/reproducibility-report.json
-        run: node e2e/visual/reproduce-changed.mjs
+          PLAYWRIGHT_JSON_OUTPUT_FILE: results/reproducibility-report.json
+        run: node visual/review/reproduce.mjs
 
       - name: Diagnose lossless WebP and snapshot inventory
         if: ${{ always() && steps.capture.outcome == 'success' && steps.compare.outcome != 'success' }}
-        run: pnpm --dir e2e run visual:check
+        run: pnpm --dir visual run check
 
       - name: Verify canonical snapshots were not modified
         if: ${{ always() }}
@@ -219,7 +219,7 @@ jobs:
 
       - name: Highlight screenshot differences
         if: ${{ !cancelled() && steps.compare.outcome == 'failure' }}
-        run: node e2e/visual/review-highlight.mjs e2e/visual-results
+        run: node visual/review/highlight.mjs visual/results
 
       - name: Record visual run status
         if: ${{ always() }}
@@ -227,8 +227,8 @@ jobs:
           CAPTURE: ${{ steps.capture.outcome }}
           COMPARISON: ${{ steps.compare.outcome }}
         run: |
-          mkdir -p e2e/visual-results
-          printf 'capture=%s\ncomparison=%s\n' "$CAPTURE" "$COMPARISON" > e2e/visual-results/status.txt
+          mkdir -p visual/results
+          printf 'capture=%s\ncomparison=%s\n' "$CAPTURE" "$COMPARISON" > visual/results/status.txt
 
       - name: Upload raw synthetic network diagnostics
         id: network-evidence
@@ -237,8 +237,8 @@ jobs:
         with:
           name: visual-network-traces
           path: |
-            e2e/visual-results/**/trace.zip
-            e2e/visual-results/**/*-network/oidc.jsonl
+            visual/results/**/trace.zip
+            visual/results/**/*-network/oidc.jsonl
           compression-level: 0
           if-no-files-found: warn
           retention-days: 7
@@ -250,9 +250,9 @@ jobs:
         with:
           name: visual-review
           path: |
-            e2e/visual-results
-            !e2e/visual-results/**/trace.zip
-            !e2e/visual-results/**/*-network/**
+            visual/results
+            !visual/results/**/trace.zip
+            !visual/results/**/*-network/**
           compression-level: 0
           if-no-files-found: warn
           retention-days: 7
@@ -301,4 +301,4 @@ jobs:
           merge-multiple: true
 
       - name: Publish visual review pages and summary
-        run: node e2e/visual/review-publish.mjs "$RUNNER_TEMP/visual-evidence" "$RUNNER_TEMP/visual-publication" docs/design
+        run: node visual/review/publish.mjs "$RUNNER_TEMP/visual-evidence" "$RUNNER_TEMP/visual-publication" docs/design

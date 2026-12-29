@@ -84,14 +84,14 @@ Each runner is asked for its tests without running them, so a failing, skipped o
 | ------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `vitest`            | A run in `client/test/discover-test-cases.mjs` whose name filter matches no test; `vitest list` omits metadata. |
 | `junit`             | The `testCaseDiscovery` Gradle task: JUnit Platform dry run with Open Test Reporting, which records the tags.   |
-| `playwright-e2e`    | `playwright test --list --reporter=json`                                                                        |
-| `playwright-visual` | The same with `playwright.visual.config.ts`                                                                     |
+| `playwright-e2e`    | `playwright test --list --reporter=json` in `e2e/`                                                              |
+| `playwright-visual` | The same in `visual/`                                                                                           |
 
 Vitest lists every project but the other browsers and Storybook: browser tests are listed in Chromium, because metadata does not differ between browsers, and Storybook stories cannot implement a case. JUnit drops a syntactically invalid tag with only a warning, and a dry run does not report it, so discovery fails on JUnit warnings while it discovers, also when a test class cannot be loaded.
 
 `--source=vitest` (repeatable) limits a local run to one or more sources. A case is judged missing only when every source that can hold its layer was asked and answered.
 
-Discovery needs each boundary's installed dependencies; Vitest also needs Playwright's Chromium, the server needs `pnpm --dir client build:authorization`, and E2E needs `pnpm --dir e2e run mock:types`. `node --test .github/policy/test-case-discovery.integration.mjs` checks every source against a fixture suite.
+Discovery needs each boundary's installed dependencies; Vitest also needs Playwright's Chromium, the server needs `pnpm --dir client build:authorization`, and `e2e/` and `visual/` each need `pnpm run api:types`. `node --test .github/policy/test-case-discovery.integration.mjs` checks every source against a fixture suite.
 
 ### Completeness and provenance
 

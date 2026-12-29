@@ -89,10 +89,11 @@ export function playwrightTests(report, root) {
   return [...new Map(tests.map((test) => [JSON.stringify(test), test])).values()];
 }
 
-export function discoverPlaywright(root, source, config, run = execute) {
+/** `directory` is the package that owns Playwright and `config`, relative to it, its configuration. */
+export function discoverPlaywright(root, source, directory, { config = "playwright.config.ts", run = execute } = {}) {
   return withTemporaryFile((output) => {
     const failed = run("pnpm", ["exec", "playwright", "test", "--list", "--reporter=json", `--config=${config}`], {
-      cwd: join(root, "e2e"),
+      cwd: join(root, directory),
       env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_FILE: output },
     });
     return readOutput(source, failed, () => {
@@ -194,8 +195,8 @@ export function discoverJunit(root, run = execute) {
 const discoveries = {
   vitest: discoverVitest,
   junit: discoverJunit,
-  "playwright-e2e": (root) => discoverPlaywright(root, "playwright-e2e", "playwright.config.ts"),
-  "playwright-visual": (root) => discoverPlaywright(root, "playwright-visual", "playwright.visual.config.ts"),
+  "playwright-e2e": (root) => discoverPlaywright(root, "playwright-e2e", "e2e"),
+  "playwright-visual": (root) => discoverPlaywright(root, "playwright-visual", "visual"),
 };
 
 export const discover = (root, requested) => requested.map((source) => discoveries[source](root));

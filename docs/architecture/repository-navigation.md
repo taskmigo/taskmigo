@@ -24,6 +24,7 @@ This is a navigation guide to architecture and source ownership, not a new sourc
 - [Organization and Project ownership](organization-project-ownership.md): the business owner module, scope context and resource-ownership decisions for cross-scope work.
 - [Benchmarks](../../server/benchmarks/): performance experiments and regression measurements, separate from functional tests.
 - [E2E](../../e2e/): deployment-level automation, with a reusable SDK and Playwright scenarios.
+- [Visual tests](../../visual/): the approved screenshots, captured from the production build with a mock backend.
 - [Helm](../../helm/) and [deployment resources](../../deploy/): application packaging and deployment.
 
 ### Client ownership

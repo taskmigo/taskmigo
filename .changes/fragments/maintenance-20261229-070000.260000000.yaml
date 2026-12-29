@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Move the screenshot tests out of e2e into their own package, visual, with one spec per product area and TypeScript throughout. A change only to that package no longer runs the end-to-end tests.
+time: 2026-12-29T07:00:00Z

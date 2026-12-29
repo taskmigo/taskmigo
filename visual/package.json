@@ -1,0 +1,37 @@
+{
+  "name": "taskmigo-visual",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "imports": {
+    "#/*": "./*"
+  },
+  "engines": {
+    "node": "26.15.0",
+    "pnpm": "12.29.0"
+  },
+  "scripts": {
+    "capture": "rm -rf results/candidates && VISUAL_CANDIDATE_DIR=\"$PWD/results/candidates\" playwright test --update-snapshots=all",
+    "verify": "playwright test --update-snapshots=none",
+    "reproduce": "VISUAL_CANDIDATE_DIR=\"$PWD/results/candidates\" VISUAL_OUTPUT_DIR=\"$PWD/results/reproducibility\" playwright test --update-snapshots=none",
+    "compare": "playwright test --config=review/playwright.config.mjs --update-snapshots=none",
+    "check": "node review/check-baselines.mjs",
+    "colors": "node colors/adaptive-color.mjs",
+    "test": "node --test \"{backend,capture,review}/**/*.test.mjs\"",
+    "typecheck": "pnpm run api:types && tsc --noEmit",
+    "api:types": "orval --config orval.config.mjs"
+  },
+  "devDependencies": {
+    "@msw/serve": "0.11.0",
+    "@msw/source": "0.7.0",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "express": "5.2.1",
+    "msw": "3.0.9",
+    "oidc-provider": "9.16.0",
+    "orval": "8.52.0",
+    "sharp": "0.35.3",
+    "typescript": "7.1.2"
+  }
+}

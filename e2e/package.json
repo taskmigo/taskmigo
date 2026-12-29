@@ -14,28 +14,15 @@
   },
   "scripts": {
     "test": "playwright test",
-    "typecheck": "pnpm run mock:types && tsc --noEmit",
+    "typecheck": "pnpm run api:types && tsc --noEmit",
+    "api:types": "orval --config orval.config.mjs",
     "diagnostics:test": "node --test diagnostics/*.test.mjs",
-    "diag": "node diagnostics/cli.mjs",
-    "visual:capture": "rm -rf visual-results/candidates && VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" playwright test --config=playwright.visual.config.ts --update-snapshots=all",
-    "visual:verify": "playwright test --config=playwright.visual.config.ts --update-snapshots=none",
-    "visual:reproduce": "VISUAL_CANDIDATE_DIR=\"$PWD/visual-results/candidates\" VISUAL_OUTPUT_DIR=\"$PWD/visual-results/reproducibility\" playwright test --config=playwright.visual.config.ts --update-snapshots=none",
-    "visual:compare": "playwright test --config=visual/comparison/playwright.config.mjs --update-snapshots=none",
-    "visual:colors": "node visual/adaptive-color.browser.mjs",
-    "visual:check": "node visual/check-baselines.mjs",
-    "visual:check:test": "node --test visual/*.test.mjs visual/comparison/*.test.mjs visual/backend/api/*.test.mjs visual/backend/auth/*.test.mjs visual/profiling/profile-reporter.test.mjs",
-    "mock:types": "orval --config orval.config.mjs"
+    "diag": "node diagnostics/cli.mjs"
   },
   "devDependencies": {
-    "@msw/serve": "0.11.0",
-    "@msw/source": "0.7.0",
     "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
-    "express": "5.2.1",
-    "msw": "3.0.9",
-    "oidc-provider": "9.16.0",
     "orval": "8.52.0",
-    "sharp": "0.35.3",
     "typescript": "7.1.2"
   }
 }

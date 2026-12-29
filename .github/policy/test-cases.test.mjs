@@ -144,7 +144,7 @@ test("reads Playwright annotations once for all projects", () => {
 
 test("maps test paths to layers and summarizes catalogue gaps", () => {
   assert.equal(layerOf("e2e/tests/field.e2e.spec.ts"), "e2e");
-  assert.equal(layerOf("e2e/visual/screens.visual.spec.ts"), "visual");
+  assert.equal(layerOf("visual/screens/people.visual.spec.ts"), "visual");
   assert.equal(layerOf("client/packages/redis/src/store.integration.test.ts"), "integration");
   assert.equal(layerOf("client/packages/ui/src/theme.browser.test.tsx"), "browser");
   assert.equal(layerOf("client/hosts/web/src/field.browser.test.tsx"), "browser");
@@ -204,7 +204,8 @@ test("takes the errors that a runner reports in its output as missing evidence",
     writeFileSync(options.env?.PLAYWRIGHT_JSON_OUTPUT_FILE ?? args.at(-1), JSON.stringify(report));
   };
   const listed = { config: { rootDir: "/repository/e2e/tests" }, suites: [{ title: "a.e2e.spec.ts", specs: [] }] };
-  const problem = (report) => discoverPlaywright("/repository", "playwright-e2e", "c.ts", written(report)).problem;
+  const problem = (report) =>
+    discoverPlaywright("/repository", "playwright-e2e", "e2e", { run: written(report) }).problem;
 
   assert.equal(problem(listed), undefined);
   assert.equal(problem({ ...listed, errors: [{ message: "cannot import" }] }), "cannot import");

@@ -54,7 +54,7 @@ jobs:
           set -euo pipefail
           root_node=$(mise ls --current --json | jq -er '.node[0].version')
           root_pnpm=$(mise ls --current --json | jq -er '.pnpm[0].version')
-          for directory in . client e2e; do
+          for directory in . client e2e visual; do
             (
               cd "$directory"
               test "$(jq -r .engines.node package.json)" = "$root_node"
@@ -70,7 +70,7 @@ jobs:
           set -euo pipefail
           mise install --locked node pnpm
           version=$(jq -er '.devDependencies.typescript | select(test("^7\\.[0-9]+\\.[0-9]+$"))' client/package.json)
-          for directory in client e2e; do
+          for directory in client e2e visual; do
             echo "Checking $directory for TypeScript $version and incompatible compiler packages"
             workspace=$(jq -er '.name' "$directory/package.json")
             test "$(jq -er '.devDependencies.typescript' "$directory/package.json")" = "$version"

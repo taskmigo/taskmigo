@@ -1,6 +1,7 @@
 ---
 paths:
   - "e2e/**"
+  - "visual/**"
   - "testing/**"
   - "**/*.test.ts"
   - "**/*.test.tsx"

@@ -324,7 +324,7 @@ test("every test file names its layer", () => {
       /(\.unit\.test\.tsx?|\.integration\.test\.ts|^client\/(packages|hosts)\/[^/]+\/src\/.+\.browser\.test\.tsx)$/,
     ],
     [/^e2e\/tests\/.+\.(test|spec)\.tsx?$/, /\.e2e\.spec\.ts$/],
-    [/^e2e\/visual\/.+\.(test|spec)\.tsx?$/, /\.visual\.spec\.ts$/],
+    [/^visual\/.+\.(test|spec)\.tsx?$/, /\.visual\.spec\.ts$/],
     [/^server\/.+\/src\/(test|rejected)\/.+(Test|Tests|IT)\.java$/, /(Unit|Integration)Test\.java$/],
   ];
   const misnamed = files.filter((path) => rules.some(([owns, name]) => owns.test(path) && !name.test(path)));

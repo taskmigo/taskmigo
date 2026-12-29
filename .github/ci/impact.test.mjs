@@ -145,6 +145,10 @@ const cases = {
   "helm/taskmigo/templates/web.yaml": ["kubernetes_integration", "kubernetes_sandbox", "yaml"],
   "deploy/redis/start.sh": null,
   "e2e/tests/ticket/comments.spec.ts": ["kubernetes_integration", "kubernetes_sandbox", "policy", "traceability"],
+  // The screenshots do not test the deployed system.
+  "visual/screens/people.visual.spec.ts": ["policy", "traceability", "ui_visual"],
+  "visual/backend/api/fixtures.ts": ["traceability", "ui_visual"],
+  "visual/package.json": ["mise", "traceability", "ui_visual"],
   "docs/product/tickets.md": [
     "client",
     "kubernetes_integration",
