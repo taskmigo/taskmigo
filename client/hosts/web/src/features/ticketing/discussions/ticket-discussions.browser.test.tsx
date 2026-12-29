@@ -47,6 +47,8 @@ interface StoredComment {
   revisions: string[];
   editedAt?: string;
   deleted: boolean;
+  /** Written by another person, so the viewer may neither change nor remove it. */
+  others?: boolean;
 }
 
 const storedComment = (body: string, index: number): StoredComment => ({
@@ -57,7 +59,7 @@ const storedComment = (body: string, index: number): StoredComment => ({
 });
 
 /** A comment as the server lists it; a deleted one has no text. */
-function listed({ id, createdAt, revisions, editedAt, deleted }: StoredComment) {
+function listed({ id, createdAt, revisions, editedAt, deleted, others = false }: StoredComment) {
   const common = { id, author: jane, createdAt, version: revisions.length - 1 };
 
   return deleted
@@ -72,7 +74,7 @@ function listed({ id, createdAt, revisions, editedAt, deleted }: StoredComment) 
         },
         permissions: { edit: false, delete: false, restore: true },
       }
-    : { ...common, body: revisions.at(-1), editedAt, permissions: { edit: true, delete: true, restore: false } };
+    : { ...common, body: revisions.at(-1), editedAt, permissions: { edit: !others, delete: !others, restore: false } };
 }
 
 const account = {
@@ -191,6 +193,7 @@ function createServer(discussions: StoredDiscussion[], comments: string[] = []) 
 
   return {
     sdk,
+    texts,
     fail: (operation: string, status: number) => failures.set(operation, status),
     recover: () => failures.clear(),
     hold: () => {
@@ -743,5 +746,54 @@ test(
     await expect.element(button("Write a comment")).not.toBeInTheDocument();
     await expect.element(button("Edit")).not.toBeInTheDocument();
     await expect.element(page.getByText("The first text")).toBeVisible();
+  },
+);
+
+const changes = [
+  { part: ticketParts.createDiscussion.id, control: "New discussion", inList: true },
+  { part: ticketParts.addComment.id, control: "Write a comment" },
+  { part: ticketParts.editComment.id, control: "Edit" },
+  { part: ticketParts.deleteComment.id, control: "Delete" },
+  { part: ticketParts.restoreComment.id, control: "Restore" },
+];
+
+test(
+  "a change to a discussion is offered only for the allowed action, and each action offers exactly its own",
+  { meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0204:y_QJUgA2"] } },
+  async () => {
+    const server = createServer([discussion("one", "Rollback")], ["Mine", "Gone"]);
+    server.texts[1]!.deleted = true;
+
+    for (const allowed of [undefined, ...changes]) {
+      const denied = changes.filter((change) => change !== allowed).map((change) => change.part);
+      open(server, false, denied);
+      await expect.element(page.getByRole("button", { name: /Rollback/ })).toBeVisible();
+      for (const { control } of changes.filter((change) => change.inList)) {
+        expect(button(control).query() !== null, control).toBe(control === allowed?.control);
+      }
+
+      await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+      await expect.element(page.getByText("Mine")).toBeVisible();
+      for (const { control } of changes.filter((change) => !change.inList)) {
+        expect(button(control).query() !== null, control).toBe(control === allowed?.control);
+      }
+      cleanup();
+    }
+  },
+);
+
+test(
+  "a UI Allow of editing and deleting offers neither for another person's comment",
+  { meta: { requirement: ["AUTHORIZATION-BR-0040"], testcase: ["ACCESS-TC-0206:Uf5zl_Tv"] } },
+  async () => {
+    const server = createServer([discussion("one", "Rollback")], ["Theirs"]);
+    server.texts[0]!.others = true;
+    open(server);
+
+    await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
+    await expect.element(page.getByText("Theirs")).toBeVisible();
+    await expect.element(button("Write a comment")).toBeVisible();
+    await expect.element(button("Edit")).not.toBeInTheDocument();
+    await expect.element(button("Delete")).not.toBeInTheDocument();
   },
 );

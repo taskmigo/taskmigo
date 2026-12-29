@@ -81,11 +81,9 @@ const offerOrganizations = () =>
   sdk.organizations.available.mockResolvedValue({ ok: true, value: { success: true, data: twoOrganizations } });
 
 /** The sidebar is hidden without the responsive styles of the host, so read its parts from the document. */
-const sidebarLinks = () =>
-  [...document.querySelectorAll("aside nav a")].map((link) => link.getAttribute("aria-label"));
+const sidebarLinks = () => [...document.querySelectorAll("aside nav a")].map((link) => link.getAttribute("aria-label"));
 
-const organizationChoice = () =>
-  document.querySelector<HTMLButtonElement>('button[aria-label^="Organization:"]');
+const organizationChoice = () => document.querySelector<HTMLButtonElement>('button[aria-label^="Organization:"]');
 
 beforeEach(() => {
   sdk.organizations.available.mockResolvedValue({ ok: true, value: { success: true, data: [] } });
@@ -214,9 +212,11 @@ test(
 
     await expect.element(page.getByRole("link", { name: /^Configuration/ })).toBeVisible();
     expect(document.querySelectorAll("main h2")).toHaveLength(1);
+
     expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual([
       "/system/configuration",
     ]);
+
     expect(sidebarLinks()).toEqual(["Overview", "Settings"]);
   },
 );

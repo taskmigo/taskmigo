@@ -376,6 +376,8 @@ const screens: Screen[] = [
   },
 ];
 
+const tab = (name: string) => page.getByRole("tab", { name });
+
 async function expectAbsent(control: Control) {
   await control.reveal?.();
   await expect.element(control.locator()).not.toBeInTheDocument();
@@ -520,6 +522,7 @@ test(
     cleanup();
 
     const access = screens.find((candidate) => candidate.name === "access of a person")!;
+
     show({ content: inOrganization(<PersonAccess id="ada" userId="ada" />), answers: access.answers }, [
       ...access.parts,
       "organization-people.actions.edit",
@@ -643,7 +646,6 @@ describe("sections and fields", { meta: { requirement: ["AUTHORIZATION-UI-0007"]
     async () => {
       const screen = screens.find((candidate) => candidate.name === "ticket type detail")!;
       show(screen, screen.parts);
-      const tab = (name: string) => page.getByRole("tab", { name });
       await expect.element(tab("General")).toHaveAttribute("aria-selected", "true");
 
       server.allowed = screen.parts.filter((part) => part !== "ticket-types.detail.general");

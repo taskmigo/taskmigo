@@ -51,12 +51,25 @@ const template = (salaryRequired = false) => [
   field("description", "STRING"),
 ];
 
+/** Fields whose stored values look empty or are easy to change by reading and writing them again. */
+const kept = [
+  field("count", "NUMBER"),
+  field("urgent", "BOOLEAN"),
+  { ...field("areas", "ENUM"), constraints: { multiple: true, options: [{ key: "lan" }, { key: "wan" }] } },
+  field("due", "DATETIME"),
+];
+
 const incident = (salaryRequired = false) => ({
   id: "incident",
   key: "incident",
   name: "Incident",
   status: "ACTIVE",
-  currentTemplate: { id: "incident-v1", version: 1, status: "ACTIVE", fields: template(salaryRequired) },
+  currentTemplate: {
+    id: "incident-v1",
+    version: 1,
+    status: "ACTIVE",
+    fields: [...template(salaryRequired), ...server.extraFields],
+  },
 });
 
 const stored = { salary: 0, team: "Network", description: "Since Monday" };
@@ -81,7 +94,12 @@ const events = [
   },
 ];
 
-const server = vi.hoisted(() => ({ salaryRequired: false, customFields: {} as Record<string, unknown> }));
+const server = vi.hoisted(() => ({
+  salaryRequired: false,
+  customFields: {} as Record<string, unknown>,
+  extraFields: [] as unknown[],
+}));
+
 const list = vi.fn<(input: Record<string, unknown>) => Promise<unknown>>();
 const create = vi.fn<(input: unknown) => Promise<unknown>>();
 const update = vi.fn<(input: { patch: unknown }) => Promise<unknown>>();
@@ -89,6 +107,7 @@ const update = vi.fn<(input: { patch: unknown }) => Promise<unknown>>();
 beforeEach(() => {
   server.salaryRequired = false;
   server.customFields = stored;
+  server.extraFields = [];
   list.mockReset().mockResolvedValue(ok([listed]));
   create.mockReset().mockResolvedValue(ok({ id: "one" }));
   update.mockReset().mockResolvedValue(ok({}));
@@ -263,6 +282,17 @@ test.each(screens)(
   },
 );
 
+test.each(screens)(
+  "a Field that is hidden on all six screens is hidden on the %s one, and no other Field is",
+  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0208:U6MQvkLl"] } },
+  async (screen) => {
+    // Each check also waits for the other Field of the screen, so hiding more than `salary` would fail it.
+    show(checks[screen].open, { denied: screens.map((other) => member(other)) });
+
+    expect(await checks[screen].uses()).toBe(false);
+  },
+);
+
 test(
   "history shows neither the values nor the name of a hidden Field",
   { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0209:hFcUZhzb"] } },
@@ -292,6 +322,32 @@ test(
 
     await expect.poll(() => update.mock.calls.length).toBe(1);
     expect(update.mock.calls[0]?.[0].patch).toEqual({ title: "VPN is slow" });
+  },
+);
+
+test(
+  "saving keeps the stored 0, No, several options and date and time of hidden Fields",
+  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0210:Mx157Tzz"] } },
+  async () => {
+    server.extraFields = kept;
+
+    server.customFields = {
+      ...stored,
+      count: 0,
+      urgent: false,
+      areas: ["lan", "wan"],
+      due: "2026-12-24T09:30:15.123456Z",
+    };
+
+    const hidden = ["salary", ...kept.map(({ key }) => key)].map((key) => member("edit", key));
+    show(<TicketDetail id="one" />, { denied: hidden });
+    await userEvent.click(button("Edit ticket"));
+    await userEvent.fill(input("team"), "Desk");
+    await userEvent.click(button("Save changes"));
+
+    // A key that is left out keeps its stored value, and `null` would clear it.
+    await expect.poll(() => update.mock.calls.length).toBe(1);
+    expect(update.mock.calls[0]?.[0].patch).toEqual({ customFields: { team: "Desk" } });
   },
 );
 
@@ -390,7 +446,7 @@ test("the list is not read again before the decisions about its filter are known
 
 test(
   "the actions and sections of a Ticket follow their resources",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"] } },
+  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0204:y_QJUgA2"] } },
   async () => {
     const screen = show(<TicketDetail id="one" />, {
       denied: ["tickets.detail.actions.edit", "tickets.detail.history", "tickets.detail.actions.create-discussion"],
@@ -415,7 +471,7 @@ test(
 
 test(
   "the list offers to create a Ticket only to a User who may",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"] } },
+  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0204:y_QJUgA2"] } },
   async () => {
     const screen = show(<Tickets userId="ada" />);
     const link = page.getByRole("link", { name: "Create ticket" });
