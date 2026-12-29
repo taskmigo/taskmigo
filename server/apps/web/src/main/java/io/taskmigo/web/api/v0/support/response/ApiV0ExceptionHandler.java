@@ -48,9 +48,11 @@ final class ApiV0ExceptionHandler {
     private ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> validationFailure(BindingResult bindingResult) {
         Map<String, String> formErrors = new LinkedHashMap<>();
         bindingResult.getFieldErrors().forEach(error -> {
-            String defaultMessage = error.getDefaultMessage();
-            boolean generic = defaultMessage == null || error.isBindingFailure();
-            formErrors.putIfAbsent(error.getField(), generic ? "is invalid" : defaultMessage);
+            String text = error.getDefaultMessage();
+            if (text == null || error.isBindingFailure()) {
+                text = "is invalid";
+            }
+            formErrors.putIfAbsent(error.getField(), text);
         });
         String message = "Request validation failed";
         return this.responses.failure(
