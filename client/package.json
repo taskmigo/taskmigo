@@ -52,7 +52,7 @@
     "ky": "2.3.0",
     "lightningcss": "1.33.0",
     "oxc-parser": "0.159.0",
-    "oxfmt": "0.82.0",
+    "oxfmt": "0.84.0",
     "oxlint": "1.97.0",
     "oxlint-plugin-eslint": "1.97.0",
     "oxlint-tsgolint": "7.1.2000",
