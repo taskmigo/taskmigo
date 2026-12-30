@@ -1,5 +1,5 @@
 {
-  "version": "429ad184d5e6c606c4f74cea34c14916331f897370209f9be289bee6324f04ee",
+  "version": "9985ff5636fe62ba96c9452396900ab8ab507245d5295f6206ee38d064bbcee1",
   "resources": [
     {
       "id": "access-rules.page",
@@ -140,14 +140,38 @@
       "replaces": []
     },
     {
+      "id": "organization-people.actions.manage-engagements",
+      "label": "Add, change and end engagements",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "organization-people.actions.manage-memberships",
+      "label": "Add, change and end memberships",
+      "context": "organization",
+      "replaces": []
+    },
+    {
       "id": "organization-people.detail.access",
       "label": "Access of a person in an organization",
       "context": "organization",
       "replaces": []
     },
     {
+      "id": "organization-people.detail.engagements",
+      "label": "Engagements of a person in an organization",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "organization-people.detail.memberships",
+      "label": "Memberships of a person in an organization",
+      "context": "organization",
+      "replaces": []
+    },
+    {
       "id": "organization-people.page",
-      "label": "People with access page",
+      "label": "People page",
       "context": "organization",
       "replaces": []
     },

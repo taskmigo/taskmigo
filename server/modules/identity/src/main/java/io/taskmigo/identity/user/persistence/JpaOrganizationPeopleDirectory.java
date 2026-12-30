@@ -1,0 +1,160 @@
+package io.taskmigo.identity.user.persistence;
+
+import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
+import io.taskmigo.foundation.OffsetPage;
+import io.taskmigo.identity.affiliation.persistence.AffiliationSpecifications;
+import io.taskmigo.identity.persistence.query.JpaObjectAuthorizationPredicateBinder;
+import io.taskmigo.identity.persistence.query.JpaQueryPredicateBinder;
+import io.taskmigo.identity.persistence.query.ObjectAuthorizationPredicateBinder;
+import io.taskmigo.identity.persistence.query.QueryPredicateBinder;
+import io.taskmigo.identity.user.UserInfo;
+import io.taskmigo.identity.user.UserStatus;
+import io.taskmigo.identity.user.application.internal.OrganizationPeopleDirectory;
+import io.taskmigo.identity.user.domain.Username;
+import io.taskmigo.jpaquery.JpaQuerySortSpecifications;
+import io.taskmigo.jpaquery.JpaQuerySpecifications;
+import io.taskmigo.query.ListQuerySpec;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Repository;
+
+/// Finds the people of Organizations among the Users.
+@Repository
+class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
+
+    private final JpaUserRepository users;
+    private final ListOrganizationPeopleQuerySchema listSchema;
+    private final QueryPredicateBinder<UserInfo, UserEntity> listFilterBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> listAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> accessAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> listingAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> readAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> changeAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> lookupAuthorizationBinder;
+
+    JpaOrganizationPeopleDirectory(
+        JpaUserRepository users,
+        ListOrganizationPeopleQuerySchema listSchema,
+        ListScopedGrantsQuerySchema accessSchema,
+        ReadOrganizationPersonQuerySchema readSchema,
+        ChangeOrganizationPersonQuerySchema changeSchema,
+        LookupOrganizationPersonQuerySchema lookupSchema,
+        ListUsersQuerySchema listingSchema
+    ) {
+        this.users = users;
+        this.listSchema = listSchema;
+        this.listFilterBinder = new JpaQueryPredicateBinder<>(UserInfo.class, listSchema);
+        this.listAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, listSchema);
+        this.accessAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, accessSchema);
+        this.listingAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, listingSchema);
+        this.readAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, readSchema);
+        this.changeAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, changeSchema);
+        this.lookupAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, lookupSchema);
+    }
+
+    @Override
+    public OffsetPage<UserInfo> list(
+        UUID organizationId,
+        Set<UUID> holders,
+        @Nullable ObjectAuthorizationPredicate<UserInfo> access,
+        int page,
+        int perPage,
+        ListQuerySpec<UserInfo> query,
+        ObjectAuthorizationPredicate<UserInfo> authorization
+    ) {
+        Specification<UserEntity> belonging = AffiliationSpecifications.recordedIn(organizationId, UserEntity_.id);
+        if (access != null && !holders.isEmpty()) {
+            belonging = belonging.or(among(holders).and(this.accessAuthorizationBinder.bind(access)));
+        }
+        Sort sort = JpaQuerySortSpecifications.hasSorting(query) ? Sort.unsorted() : Sort.by("id");
+        Specification<UserEntity> ordering = JpaQuerySortSpecifications.bind(query, this.listSchema);
+        Specification<UserEntity> authorized = JpaQuerySpecifications.authorized(
+            this.listAuthorizationBinder.bind(authorization),
+            this.listFilterBinder.bind(query.predicate())
+        );
+        var result = this.users.findAll(
+            active().and(belonging).and(authorized).and(ordering),
+            PageRequest.of(page - 1, perPage, sort)
+        );
+        return new OffsetPage<>(
+            result.map(JpaUserQueryRepository::info).getContent(),
+            result.getTotalElements(),
+            result.getTotalPages()
+        );
+    }
+
+    @Override
+    public Set<UUID> visible(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> access) {
+        if (ids.isEmpty()) {
+            return Set.of();
+        }
+        return this.users
+            .findAll(eligible(ids).and(this.accessAuthorizationBinder.bind(access)))
+            .stream()
+            .map(UserEntity::id)
+            .collect(Collectors.toSet());
+    }
+
+    @Override
+    public boolean listable(UUID id, ObjectAuthorizationPredicate<UserInfo> listing) {
+        return this.one(eligible(List.of(id)), this.listingAuthorizationBinder, listing).isPresent();
+    }
+
+    @Override
+    public boolean findable(UUID id, ObjectAuthorizationPredicate<UserInfo> finding) {
+        return this.one(eligible(List.of(id)), this.lookupAuthorizationBinder, finding).isPresent();
+    }
+
+    @Override
+    public Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        return this.one(eligible(List.of(id)), this.readAuthorizationBinder, authorization);
+    }
+
+    @Override
+    public Optional<UserInfo> findForChange(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        return this.one(eligible(List.of(id)), this.changeAuthorizationBinder, authorization);
+    }
+
+    @Override
+    public Optional<UserInfo> findByUsername(String username, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        Specification<UserEntity> named = (root, query, builder) ->
+            builder.and(
+                builder.equal(root.get(UserEntity_.username), username),
+                builder.equal(root.get(UserEntity_.status), UserStatus.ACTIVE),
+                builder.notEqual(root.get(UserEntity_.username), Username.SYSTEM)
+            );
+        return this.one(named, this.lookupAuthorizationBinder, authorization);
+    }
+
+    private Optional<UserInfo> one(
+        Specification<UserEntity> target,
+        ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> binder,
+        ObjectAuthorizationPredicate<UserInfo> authorization
+    ) {
+        return this.users.findOne(target.and(binder.bind(authorization))).map(JpaUserQueryRepository::info);
+    }
+
+    private static Specification<UserEntity> eligible(Collection<UUID> ids) {
+        return among(ids).and(active());
+    }
+
+    private static Specification<UserEntity> among(Collection<UUID> ids) {
+        return (root, query, builder) -> root.get(UserEntity_.id).in(ids);
+    }
+
+    private static Specification<UserEntity> active() {
+        return (root, query, builder) ->
+            builder.and(
+                builder.equal(root.get(UserEntity_.status), UserStatus.ACTIVE),
+                builder.notEqual(root.get(UserEntity_.username), Username.SYSTEM)
+            );
+    }
+}

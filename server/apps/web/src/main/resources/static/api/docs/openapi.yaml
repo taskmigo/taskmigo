@@ -2220,6 +2220,178 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organization-people/{userId}/memberships:
+    post:
+      tags:
+      - Organization people
+      summary: Add a membership
+      operationId: addOrganizationMembership
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddMembershipRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseAffiliationRecordBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organization-people/{userId}/engagements:
+    post:
+      tags:
+      - Organization people
+      summary: Add an engagement
+      operationId: addOrganizationEngagement
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddEngagementRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseAffiliationRecordBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/language/analyze:
     post:
       tags:
@@ -3704,6 +3876,356 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organization-people/{userId}/memberships/{recordId}:
+    delete:
+      tags:
+      - Organization people
+      summary: Remove a membership that has not started
+      operationId: removeOrganizationMembership
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    patch:
+      tags:
+      - Organization people
+      summary: Change the days of a membership
+      operationId: updateOrganizationMembership
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAffiliationPeriodRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseAffiliationRecordBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organization-people/{userId}/engagements/{recordId}:
+    delete:
+      tags:
+      - Organization people
+      summary: Remove an engagement that has not started
+      operationId: removeOrganizationEngagement
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    patch:
+      tags:
+      - Organization people
+      summary: Change the days of an engagement
+      operationId: updateOrganizationEngagement
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: recordId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAffiliationPeriodRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseAffiliationRecordBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/me/settings:
     get:
       tags:
@@ -4971,6 +5493,280 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseListHistoryEventOffsetMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organization-people:
+    get:
+      tags:
+      - Organization people
+      summary: List the people of an organization
+      operationId: listOrganizationPeople
+      parameters:
+      - name: page
+        in: query
+        description: Page number to retrieve (1-based index)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number to retrieve (1-based index)
+          maximum: 21474837
+          minimum: 1
+      - name: pageSize
+        in: query
+        description: Number of items per page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          description: Number of items per page
+          maximum: 100
+          minimum: 1
+      - name: filterBy
+        in: query
+        description: Filter expression using the Taskmigo FilterBy DSL.
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          description: Filter expression using the Taskmigo FilterBy DSL.
+        x-filter-by:
+          firstName:
+          - EQ
+          - NE
+          - CONTAINS
+          id:
+          - EQ
+          - NE
+          lastName:
+          - EQ
+          - NE
+          - CONTAINS
+          status:
+          - EQ
+          - NE
+          username:
+          - EQ
+          - NE
+          - CONTAINS
+      - name: sortBy
+        in: query
+        description: Sort fields in priority order. Prefix a field with '-' for descending
+          order; ascending is the default. Repeat the parameter for multiple fields.
+        required: false
+        schema:
+          type: array
+          description: Sort fields in priority order. Prefix a field with '-' for
+            descending order; ascending is the default. Repeat the parameter for multiple
+            fields.
+          items:
+            type: string
+            description: Sort fields in priority order. Prefix a field with '-' for
+              descending order; ascending is the default. Repeat the parameter for
+              multiple fields.
+        x-sort-by:
+        - firstName
+        - id
+        - lastName
+        - status
+        - username
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListOrganizationPersonSummaryOffsetMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organization-people/{userId}:
+    get:
+      tags:
+      - Organization people
+      summary: Get a person's memberships and engagements in an organization
+      operationId: readOrganizationPerson
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseOrganizationPersonBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organization-people-lookup:
+    get:
+      tags:
+      - Organization people
+      summary: Find a person by their exact username to add them to an organization
+      operationId: lookupOrganizationPerson
+      parameters:
+      - name: username
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseFoundOrganizationPersonBasicMeta"
         "400":
           description: Bad Request
           content:
@@ -6905,6 +7701,99 @@ components:
           minItems: 1
       required:
       - administratorIds
+    AddMembershipRequest:
+      type: object
+      properties:
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+      required:
+      - startDate
+    AffiliationRecord:
+      type: object
+      description: "A membership, or an engagement when it has a type. The end date\
+        \ is its last day."
+      properties:
+        id:
+          type: string
+          format: uuid
+        engagementType:
+          type: string
+          description: Employee is internal; the others are external.
+          enum:
+          - EMPLOYEE
+          - CONTRACTOR
+          - PARTNER
+          - GUEST
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        state:
+          type: string
+          enum:
+          - UPCOMING
+          - CURRENT
+          - ENDED
+        version:
+          type: integer
+          format: int64
+    ApiResponseAffiliationRecordBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/AffiliationRecord"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    AddEngagementRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          description: Employee is internal; the others are external.
+          enum:
+          - EMPLOYEE
+          - CONTRACTOR
+          - PARTNER
+          - GUEST
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+      required:
+      - startDate
+      - type
     LanguageAnalysisRequest:
       type: object
       properties:
@@ -7226,6 +8115,23 @@ components:
       properties:
         name:
           type: string
+    UpdateAffiliationPeriodRequest:
+      type: object
+      description: The days of a record as they should be. Without an end date the
+        record has no end.
+      properties:
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        version:
+          type: integer
+          format: int64
+      required:
+      - startDate
+      - version
     ChangeUserSettingsRequest:
       type: object
       properties:
@@ -8665,6 +9571,168 @@ components:
       - meta
       - statusCode
       - success
+    ApiResponseListOrganizationPersonSummaryOffsetMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/OffsetMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/OrganizationPersonSummary"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    OrganizationPersonSummary:
+      type: object
+      description: "A person of an Organization. Membership is CURRENT, UPCOMING or\
+        \ ENDED, and absent without one. Groups and roles are absent when the caller\
+        \ may not list access."
+      properties:
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        membership:
+          type: string
+          enum:
+          - UPCOMING
+          - CURRENT
+          - ENDED
+        engagements:
+          type: array
+          items:
+            type: string
+            description: Employee is internal; the others are external.
+            enum:
+            - EMPLOYEE
+            - CONTRACTOR
+            - PARTNER
+            - GUEST
+        groups:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessReference"
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccessReference"
+    ApiResponseOrganizationPersonBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/OrganizationPerson"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    OrganizationPerson:
+      type: object
+      description: A person with their memberships and engagements.
+      properties:
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        memberships:
+          type: array
+          items:
+            $ref: "#/components/schemas/AffiliationRecord"
+        engagements:
+          type: array
+          items:
+            $ref: "#/components/schemas/AffiliationRecord"
+    ApiResponseFoundOrganizationPersonBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/FoundOrganizationPerson"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    FoundOrganizationPerson:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
     ApiResponseListTimeZoneOptionBasicMeta:
       type: object
       properties:

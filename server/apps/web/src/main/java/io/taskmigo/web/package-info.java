@@ -27,6 +27,8 @@
         "identity :: group",
         "identity :: group-use-cases",
         "identity :: membership-use-cases",
+        "identity :: affiliation",
+        "identity :: affiliation-use-cases",
         "identity :: configuration",
         "identity :: configuration-use-cases",
         "organization :: organization-model",

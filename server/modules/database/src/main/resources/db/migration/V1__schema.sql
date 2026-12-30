@@ -136,6 +136,25 @@ CREATE TABLE user_emails (
     CONSTRAINT ck_user_emails_normalized_email CHECK (normalized_email = lower(btrim(normalized_email)))
 );
 
+-- Memberships and engagements of Users in Organizations. They give no access.
+CREATE TABLE organization_affiliations (
+    id UUID PRIMARY KEY,
+    organization_id UUID NOT NULL REFERENCES organizations(id),
+    user_id UUID NOT NULL REFERENCES users(id),
+    affiliation_type VARCHAR(16) NOT NULL,
+    start_date date NOT NULL,
+    end_date date,
+    created_at timestamptz(3) NOT NULL,
+    version BIGINT NOT NULL,
+    CONSTRAINT ck_organization_affiliations_type CHECK (
+        affiliation_type IN ('MEMBERSHIP', 'EMPLOYEE', 'CONTRACTOR', 'PARTNER', 'GUEST')
+    ),
+    CONSTRAINT ck_organization_affiliations_period CHECK (end_date IS NULL OR end_date >= start_date)
+);
+CREATE INDEX ix_organization_affiliations_organization_user
+    ON organization_affiliations(organization_id, user_id);
+CREATE INDEX ix_organization_affiliations_user_id ON organization_affiliations(user_id);
+
 CREATE TABLE groups (
     id UUID PRIMARY KEY,
     access_scope_id UUID NOT NULL,

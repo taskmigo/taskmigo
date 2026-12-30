@@ -26,6 +26,7 @@ public final class RequestRecording {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RequestRecording.class);
     private static final String OBJECT = RequestRecording.class.getName() + ".object";
+    private static final String TARGET = RequestRecording.class.getName() + ".target";
     private static final String ACTOR_NAME = RequestRecording.class.getName() + ".actorName";
     private static final List<String> READING_METHODS = List.of("GET", "HEAD");
 
@@ -44,11 +45,16 @@ public final class RequestRecording {
         return request.getAttribute(ACTOR_NAME) instanceof String name ? name : "";
     }
 
+    /// Names the object of an operation whose path holds more than one identifier. Call it before [#object].
+    public static void target(HttpServletRequest request, UUID target) {
+        request.setAttribute(TARGET, target);
+    }
+
     /// Remembers the objects of the operation. Call it before the operation changes anything.
     public void object(HttpServletRequest request, QuerySchemaView schema, QueryFieldContext context) {
         if (this.recorder != null) {
             boolean changes = !READING_METHODS.contains(request.getMethod());
-            request.setAttribute(OBJECT, this.recorder.object(schema, context, target(request), changes));
+            request.setAttribute(OBJECT, this.recorder.object(schema, context, named(request), changes));
         }
     }
 
@@ -71,8 +77,12 @@ public final class RequestRecording {
         }
     }
 
-    /// Every operation on one object names it with the only identifier in its path. The path also has the API version.
-    private static @Nullable UUID target(HttpServletRequest request) {
+    /// An operation on one object names it with the only identifier in its path, unless it said which one it is. The
+    /// path also has the API version.
+    private static @Nullable UUID named(HttpServletRequest request) {
+        if (request.getAttribute(TARGET) instanceof UUID target) {
+            return target;
+        }
         if (!(request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE) instanceof Map<?, ?> variables)) {
             return null;
         }

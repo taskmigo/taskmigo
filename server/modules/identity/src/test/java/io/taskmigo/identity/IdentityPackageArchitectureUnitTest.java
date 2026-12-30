@@ -19,6 +19,7 @@ class IdentityPackageArchitectureUnitTest {
         List.of("io.taskmigo.identity..application.."),
         List.of("io.taskmigo.identity..persistence.."),
         List.of(
+            "io.taskmigo.identity.affiliation.configuration..",
             "io.taskmigo.identity.user.configuration..",
             "io.taskmigo.identity.group.configuration..",
             "io.taskmigo.identity.membership.configuration..",
