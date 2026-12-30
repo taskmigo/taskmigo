@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Upgrade React and React DOM from 19.2.0 to 19.3.1, with their type declarations. The sign-in application and the client tests now run on React 19.3.1; the web application keeps the React build that Next.js bundles.
+time: 2026-12-30T17:48:02.433024962Z
