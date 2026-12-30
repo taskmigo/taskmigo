@@ -177,7 +177,7 @@ function shown(content: ReactNode) {
   );
 }
 
-const denied = () => page.getByText("You do not have access to this page.");
+const denied = (options?: { exact: boolean }) => page.getByText("You do not have access to this page.", options);
 
 test(
   "every page of the workspace is guarded by the parts that open it",
@@ -225,8 +225,8 @@ test(
     server.answers.set("roles.list", forbidden);
     shown(await open("instance/roles"));
 
-    await expect.element(page.getByText("You do not have access to this resource.")).toBeVisible();
-    await expect.element(denied()).not.toBeInTheDocument();
+    await expect.element(page.getByText(/^You do not have access to this resource\./)).toBeVisible();
+    await expect.element(denied({ exact: false })).not.toBeInTheDocument();
     const asked = [server.calls.length, server.decisions];
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect([server.calls.length, server.decisions]).toEqual(asked);
@@ -257,8 +257,8 @@ test(
 
     await expect.element(page.getByRole("heading", { name: "Ann" })).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "Configuration" })).toBeVisible();
-    await expect.element(page.getByText("Effective Statements")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Comment retention")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Effective Statements", { exact: false })).not.toBeInTheDocument();
+    await expect.element(page.getByText("Comment retention", { exact: false })).not.toBeInTheDocument();
     expect(server.calls).not.toContain("users.effectiveStatements");
     expect(server.calls).not.toContain("configuration.getCommentRetention");
   },
@@ -272,7 +272,7 @@ test(
     server.answers.set("configuration.getCommentRetention", forbidden);
     shown(<ConfigurationView />);
 
-    await expect.element(page.getByText("You do not have access to this resource.")).toBeVisible();
+    await expect.element(page.getByText(/^You do not have access to this resource\./)).toBeVisible();
     await expect.element(page.getByRole("spinbutton")).not.toBeInTheDocument();
   },
 );

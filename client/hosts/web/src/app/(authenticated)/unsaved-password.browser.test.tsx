@@ -17,7 +17,7 @@ const meta = { requirement: ["USER-UI-0006", "WORKSPACE-UI-0007"] };
 const start = location.href;
 const passphrase = "a long passphrase";
 const succeed = async () => ({ ok: true, value: { success: true } });
-const password = page.getByLabelText("New password", { exact: true });
+const password = page.getByLabelText("New password");
 const openDialog = () => userEvent.click(page.getByRole("button", { name: "Set password" }));
 const warning = page.getByRole("alertdialog", { name: "Leave without saving?" });
 

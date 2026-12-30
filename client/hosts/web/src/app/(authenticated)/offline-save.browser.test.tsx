@@ -66,12 +66,12 @@ test(
       </IntlTestProvider>,
     );
 
-    const name = page.getByRole("textbox", { name: "Name", exact: true });
+    const name = page.getByRole("textbox", { name: "Name" });
     globalThis.dispatchEvent(new Event("offline"));
     await userEvent.fill(name, "Outage");
     await userEvent.click(page.getByRole("button", { name: "Save changes" }));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to save ticket type");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to save ticket type");
     await expect.element(name).toHaveValue("Outage");
     await expect.element(page.getByRole("button", { name: "Cancel" }).first()).toBeEnabled();
 

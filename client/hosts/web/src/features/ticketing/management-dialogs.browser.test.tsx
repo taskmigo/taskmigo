@@ -28,7 +28,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 afterEach(cleanup);
 
 const ok = (data: unknown) => ({ ok: true, value: { success: true, data, meta: {} } });
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+const button = (name: string, options?: { exact: boolean }) => page.getByRole("button", { name, ...options });
 
 const field = (key: string): RegisteredField => ({
   id: key,
@@ -60,7 +60,7 @@ test("archiving asks first, and Cancel sends nothing", async () => {
   show(<TicketFieldProperties saved={severity} />, { ticketFields: { archive } });
   await userEvent.click(button("Archive ticket field"));
   const question = page.getByRole("alertdialog");
-  await expect.element(question).toHaveTextContent(/irreversible/i);
+  await expect.element(question).toMatchTextContent(/irreversible/i);
   await userEvent.click(question.getByRole("button", { name: "Cancel" }));
 
   await expect.element(question).not.toBeInTheDocument();
@@ -125,7 +125,7 @@ test("a cancelled choice of fields is dropped", async () => {
   await userEvent.click(picker.getByRole("checkbox", { name: /Severity/ }));
   await userEvent.click(picker.getByRole("button", { name: "Cancel" }));
   await expect.element(picker).not.toBeInTheDocument();
-  await expect.element(button("Edit Severity")).not.toBeInTheDocument();
+  await expect.element(button("Edit Severity", { exact: false })).not.toBeInTheDocument();
 
   await userEvent.click(button("Add field"));
   await expect.element(picker.getByRole("checkbox", { name: /Severity/ })).not.toBeChecked();
@@ -161,7 +161,7 @@ test("a search hides chosen fields without dropping them, and archived fields ar
   await userEvent.click(picker.getByRole("button", { name: "Add 1 field" }));
 
   await expect.element(button("Edit Severity")).toBeVisible();
-  await expect.element(button("Edit Priority")).not.toBeInTheDocument();
+  await expect.element(button("Edit Priority", { exact: false })).not.toBeInTheDocument();
 });
 
 const option = (key: string, en: string) => ({ key, labels: { en } });
@@ -196,7 +196,7 @@ test(
     await expect.element(page.getByLabelText("English label of option 2")).toHaveValue("Critical");
     await expect.element(key).toHaveValue("critical");
     await expect.element(key).toHaveAttribute("readonly");
-    await expect.element(button("Reuse option")).not.toBeInTheDocument();
+    await expect.element(button("Reuse option", { exact: false })).not.toBeInTheDocument();
   },
 );
 

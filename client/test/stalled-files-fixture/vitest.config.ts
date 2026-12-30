@@ -2,7 +2,6 @@ import { defineConfig } from "vitest/config";
 
 // A run with files that hang, for `stalled-files-reporter.unit.test.ts`. Threads end with the killed process.
 const project = (name: string, environment: Record<string, string>) => ({
-  extends: true as const,
   test: { name, env: environment, include: ["*.fixture.ts"] },
 });
 

@@ -66,11 +66,11 @@ test.each(lists)(
     const software = page.getByRole("link", { name: "Software" });
 
     await expect.element(software).toBeVisible();
-    await page.getByRole("button", { name: "Filter", exact: true }).click();
-    await page.getByLabelText("Name", { exact: true }).fill("hard");
+    await page.getByRole("button", { name: "Filter" }).click();
+    await page.getByLabelText("Name").fill("hard");
     await page.getByRole("button", { name: "Apply filters" }).click();
     await expect.element(software).not.toBeInTheDocument();
-    await page.getByRole("button", { name: "Sort", exact: true }).click();
+    await page.getByRole("button", { name: "Sort" }).click();
     await page.getByRole("button", { name: "Sort direction 1: Ascending" }).click();
     await page.getByRole("button", { name: "Apply sorting" }).click();
     await expect.element(page.getByRole("button", { name: "Sort (1)" })).toBeVisible();
@@ -81,8 +81,8 @@ test.each(lists)(
     rerender(screen(true));
 
     await expect.element(software).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Filter", exact: true })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Sort", exact: true })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Filter" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Sort" })).toBeVisible();
     expect(consoleError).not.toHaveBeenCalled();
   },
 );
@@ -109,15 +109,15 @@ test.each(lists.flatMap(([name, Management]) => sizes.map((size) => ({ name, Man
     );
 
     await expect.element(page.getByRole("link", { name: "Hardware" })).toBeVisible();
-    await userEvent.click(page.getByRole("button", { name: "Columns", exact: true }));
-    const key = page.getByRole("checkbox", { name: "Key", exact: true });
+    await userEvent.click(page.getByRole("button", { name: "Columns" }));
+    const key = page.getByRole("checkbox", { name: "Key" });
     await expect.element(page.getByRole("checkbox", { name: /^Name/ })).toBeDisabled();
     await expect.poll(() => header()?.includes("Key")).toBe(keyShown);
 
     await userEvent.click(key);
     await expect.poll(() => header()?.includes("Key")).toBe(!keyShown);
 
-    await userEvent.click(page.getByRole("button", { name: "Reset", exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Reset" }));
     await expect.poll(() => header()?.includes("Key")).toBe(keyShown);
   },
 );
@@ -131,13 +131,13 @@ test.each(lists)("a filter without a match in the %s list offers to clear it", {
 
   const hardware = page.getByRole("link", { name: "Hardware" });
   await expect.element(hardware).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Filter", exact: true }));
-  await userEvent.fill(page.getByLabelText("Name", { exact: true }), "nothing");
+  await userEvent.click(page.getByRole("button", { name: "Filter" }));
+  await userEvent.fill(page.getByLabelText("Name"), "nothing");
   await userEvent.click(page.getByRole("button", { name: "Apply filters" }));
   await expect.element(hardware).not.toBeInTheDocument();
 
   await userEvent.click(page.getByRole("button", { name: "Clear filters" }));
 
   await expect.element(hardware).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Filter", exact: true })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Filter" })).toBeVisible();
 });

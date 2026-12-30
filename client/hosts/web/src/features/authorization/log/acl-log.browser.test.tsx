@@ -66,7 +66,7 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
     const row = page.getByRole("row", { name: /linh/i });
 
-    await expect.element(row).toHaveTextContent("Not allowed");
+    await expect.element(row).toMatchTextContent("Not allowed");
 
     await expect
       .element(row.getByRole("link", { name: requestId }))
@@ -79,16 +79,16 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
     const deciding = page.getByRole("row", { name: /ticket_critical_locked/ });
 
     await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent(requestId);
-    await expect.element(deciding).toHaveTextContent("Decides the result");
+    await expect.element(deciding).toMatchTextContent("Decides the result");
 
-    await expect.element(page.getByRole("row", { name: /ticket_update/ })).not.toHaveTextContent("Decides the result");
+    await expect.element(page.getByRole("row", { name: /ticket_update/ })).not.toMatchTextContent("Decides the result");
 
     await userEvent.click(deciding.getByRole("button", { name: "ticket_critical_locked" }));
     const dialog = page.getByRole("dialog");
 
-    await expect.element(dialog).toHaveTextContent("Critical Tickets cannot be edited.");
-    await expect.element(dialog).toHaveTextContent('object.severity == "critical"');
-    await expect.element(dialog).toHaveTextContent("Operations");
+    await expect.element(dialog).toMatchTextContent("Critical Tickets cannot be edited.");
+    await expect.element(dialog).toMatchTextContent('object.severity == "critical"');
+    await expect.element(dialog).toMatchTextContent("Operations");
   });
 
   test(
@@ -100,12 +100,12 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
       const call = page.getByRole("region", { name: "1. Calling the API" });
       const data = page.getByRole("region", { name: "2. Access to the data" });
 
-      await expect.element(call.getByRole("row", { name: /ticket_call/ })).toHaveTextContent("Decides the result");
-      await expect.element(call).not.toHaveTextContent("Not allowed");
-      await expect.element(call).not.toHaveTextContent("ticket_critical_locked");
-      await expect.element(data).toHaveTextContent("Not allowed");
+      await expect.element(call.getByRole("row", { name: /ticket_call/ })).toMatchTextContent("Decides the result");
+      await expect.element(call).not.toMatchTextContent("Not allowed");
+      await expect.element(call).not.toMatchTextContent("ticket_critical_locked");
+      await expect.element(data).toMatchTextContent("Not allowed");
       await expect.element(data.getByRole("row", { name: /ticket_critical_locked/ })).toBeVisible();
-      await expect.element(data).not.toHaveTextContent("ticket_call");
+      await expect.element(data).not.toMatchTextContent("ticket_call");
     },
   );
 
@@ -117,13 +117,13 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
     const data = page.getByRole("region", { name: "2. Access to the data" });
 
-    await expect.element(data).toHaveTextContent("Filters the list");
-    await expect.element(data.getByRole("row", { name: /ticket_see_all/ })).toHaveTextContent("Shows matching");
+    await expect.element(data).toMatchTextContent("Filters the list");
+    await expect.element(data.getByRole("row", { name: /ticket_see_all/ })).toMatchTextContent("Shows matching");
 
     const hidden = data.getByRole("row", { name: /ticket_hide_security/ });
 
-    await expect.element(hidden).toHaveTextContent("Hides matching");
-    await expect.element(hidden).toHaveTextContent('object.type == "security"');
+    await expect.element(hidden).toMatchTextContent("Hides matching");
+    await expect.element(hidden).toMatchTextContent('object.type == "security"');
   });
 
   test(
@@ -140,9 +140,9 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
       const access = page.getByRole("region", { name: "3. Giving access" });
 
-      await expect.element(access).toHaveTextContent("No Allow Statement lets this User give the access");
+      await expect.element(access).toMatchTextContent("No Allow Statement lets this User give the access");
       await expect.element(access.getByRole("row", { name: /administrator_delegation/ })).toBeVisible();
-      await expect.element(access).not.toHaveTextContent("ticket_update");
+      await expect.element(access).not.toMatchTextContent("ticket_update");
     },
   );
 
@@ -153,7 +153,10 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
       open(<AclLogDetail id={requestId} />);
 
       await expect.element(page.getByRole("region", { name: "2. Access to the data" })).toBeVisible();
-      await expect.element(page.getByRole("region", { name: "3. Giving access" })).not.toBeInTheDocument();
+
+      await expect
+        .element(page.getByRole("region", { name: "3. Giving access", exact: false }))
+        .not.toBeInTheDocument();
     },
   );
 
@@ -169,7 +172,7 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
     const data = page.getByRole("region", { name: "2. Access to the data" });
 
-    await expect.element(data).toHaveTextContent(text);
+    await expect.element(data).toMatchTextContent(text);
     await expect.element(data.getByRole("table")).not.toBeInTheDocument();
   });
 
@@ -181,7 +184,7 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
       await userEvent.click(page.getByRole("tab", { name: /Did not take part/ }));
 
-      await expect.element(page.getByRole("row", { name: /user_read/ })).toHaveTextContent("Different API");
+      await expect.element(page.getByRole("row", { name: /user_read/ })).toMatchTextContent("Different API");
 
       expect(statements).toHaveBeenLastCalledWith(
         expect.objectContaining({ id: requestId, tookPart: false }),
@@ -194,16 +197,16 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
     open(<AclLogDetail id={requestId} />);
 
     await userEvent.click(page.getByRole("tab", { name: "Cookie" }));
-    await expect.element(page.getByRole("row", { name: /session/ })).toHaveTextContent("***");
+    await expect.element(page.getByRole("row", { name: /session/ })).toMatchTextContent("***");
 
     await userEvent.click(page.getByRole("tab", { name: "Request Body" }));
-    await expect.element(page.getByRole("tabpanel").first()).toHaveTextContent("VPN is down");
+    await expect.element(page.getByRole("tabpanel").first()).toMatchTextContent("VPN is down");
   });
 
   test("says that no Allow matched when nothing decided a refusal", async () => {
     open(<AclLogDetail id={requestId} />, found({ statements: { tookPart: 0, didNotTakePart: 3, deciding: 0 } }));
 
-    await expect.element(page.getByRole("article")).toHaveTextContent("no Allow Statement matches this object");
+    await expect.element(page.getByRole("article")).toMatchTextContent("no Allow Statement matches this object");
   });
 
   test(
@@ -215,7 +218,7 @@ describe("ACL log", { meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZAT
 
       await expect
         .element(page.getByRole("alert"))
-        .toHaveTextContent(`You do not have access to this resource. Request ID: ${failed}`);
+        .toMatchTextContent(`You do not have access to this resource. Request ID: ${failed}`);
     },
   );
 });

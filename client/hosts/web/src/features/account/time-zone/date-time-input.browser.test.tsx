@@ -75,11 +75,11 @@ function open(
 const openIn = (zone: TestZone, properties?: Partial<Parameters<typeof DueForm>[0]>, locale?: Locale) =>
   open(async () => settings(zone), properties, locale);
 
-const due = page.getByRole("group", { name: "Due", exact: true });
+const due = page.getByRole("group", { name: "Due" });
 const date = page.getByLabelText("Due, date");
 const time = page.getByLabelText("Due, time");
 const value = page.getByTestId("value");
-const offset = (name: string) => page.getByRole("button", { name, exact: true });
+const offset = (name: string, options?: { exact: boolean }) => page.getByRole("button", { name, ...options });
 
 // A click could start in the middle of an input.
 const type = async (input: Locator, keys: string) => {
@@ -98,10 +98,10 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
       await userEvent.fill(time, "09:30");
 
       await expect.element(value).toHaveTextContent("2026-07-01T13:30:00.000Z");
-      await expect.element(due).toHaveTextContent("America/New_York (UTC-04:00)");
+      await expect.element(due).toMatchTextContent("America/New_York (UTC-04:00)");
       await userEvent.fill(date, "2026-12-20");
       await expect.element(value).toHaveTextContent("2026-12-20T14:30:00.000Z");
-      await expect.element(due).toHaveTextContent("America/New_York (UTC-05:00)");
+      await expect.element(due).toMatchTextContent("America/New_York (UTC-05:00)");
     },
   );
 
@@ -126,9 +126,9 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
       await userEvent.fill(date, "2026-03-08");
       await userEvent.fill(time, "02:30");
 
-      await expect.element(page.getByRole("alert")).toHaveTextContent("the clocks go from 02:00 to 03:00");
+      await expect.element(page.getByRole("alert")).toMatchTextContent("the clocks go from 02:00 to 03:00");
       await expect.element(time).toHaveAccessibleDescription(/America\/New_York.*This time does not exist/);
-      await expect.element(value).toHaveTextContent(/^2026-03-08T02:30$/);
+      await expect.element(value).toMatchTextContent(/^2026-03-08T02:30$/);
       await userEvent.fill(time, "03:30");
       await expect.element(value).toHaveTextContent("2026-03-08T07:30:00.000Z");
       await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
@@ -148,18 +148,18 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
       await userEvent.fill(date, "2026-11-01");
       await userEvent.fill(time, "01:30");
 
-      await expect.element(due).toHaveTextContent("this time occurs twice");
+      await expect.element(due).toMatchTextContent("this time occurs twice");
       await expect.element(offset("UTC-04:00")).toHaveAttribute("aria-pressed", "false");
       await expect.element(offset("UTC-05:00")).toHaveAttribute("aria-pressed", "false");
-      await expect.element(value).toHaveTextContent(/^2026-11-01T01:30$/);
+      await expect.element(value).toMatchTextContent(/^2026-11-01T01:30$/);
       await userEvent.click(offset("UTC-05:00"));
       await expect.element(value).toHaveTextContent("2026-11-01T06:30:00.000Z");
       await userEvent.click(offset("UTC-04:00"));
       await expect.element(value).toHaveTextContent("2026-11-01T05:30:00.000Z");
-      await expect.element(due).toHaveTextContent("America/New_York (UTC-04:00)");
+      await expect.element(due).toMatchTextContent("America/New_York (UTC-04:00)");
       await userEvent.fill(time, "03:30");
       await expect.element(value).toHaveTextContent("2026-11-01T08:30:00.000Z");
-      await expect.element(offset("UTC-04:00")).not.toBeInTheDocument();
+      await expect.element(offset("UTC-04:00", { exact: false })).not.toBeInTheDocument();
     },
   );
 
@@ -223,7 +223,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
   test("writes its limits in the interface language", async () => {
     openIn("America/New_York", { minimum: "2026-07-01T13:00:00Z" }, "ja");
 
-    await expect.element(due).toHaveTextContent("2026年7月1日 09:00 (UTC-04:00) or later");
+    await expect.element(due).toMatchTextContent("2026年7月1日 09:00 (UTC-04:00) or later");
   });
 
   test(
@@ -266,7 +266,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
     async () => {
       openIn("America/New_York", { stored: "2026-11-01T06:30:00Z" });
       await userEvent.fill(time, "00:30");
-      await expect.element(offset("UTC-05:00")).not.toBeInTheDocument();
+      await expect.element(offset("UTC-05:00", { exact: false })).not.toBeInTheDocument();
       await userEvent.fill(time, "01:45");
 
       await expect.element(offset("UTC-05:00")).toHaveAttribute("aria-pressed", "true");
@@ -283,7 +283,7 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
       await type(date, "12/31");
       await userEvent.click(page.getByRole("button", { name: "Save" }));
 
-      await expect.element(value).toHaveTextContent(halfTyped ? /^T$/ : /^$/);
+      await expect.element(value).toMatchTextContent(halfTyped ? /^T$/ : /^$/);
       await expect.element(page.getByText("Enter both a date and a time.")).toHaveLength(halfTyped ? 1 : 0);
     },
   );
@@ -331,7 +331,7 @@ describe("the time zone of an open form", { meta: { requirement: ["GENERAL-FR-00
       await userEvent.click(page.getByRole("option", { name: "Asia/Tokyo (UTC+09:00)" }));
       await expect.element(page.getByText("Time zone saved.")).toBeVisible();
 
-      await expect.element(due).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+      await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
       await expect.element(time).toHaveValue("09:30");
       await userEvent.fill(time, "10:30");
       await expect.element(value).toHaveTextContent("2026-12-20T03:30:00.000Z");
@@ -346,15 +346,15 @@ describe("the time zone of an open form", { meta: { requirement: ["GENERAL-FR-00
       const get = vi.fn(async () => settings("Asia/Ho_Chi_Minh") as unknown).mockReturnValueOnce(answer.promise);
       const client = open(get, { stored: "2026-12-20T18:00:00Z" });
 
-      await expect.element(due).toHaveTextContent("Loading your time zone…");
+      await expect.element(due).toMatchTextContent("Loading your time zone…");
       await expect.element(date).not.toBeInTheDocument();
       answer.resolve(failed);
-      await expect.element(due).toHaveTextContent("Dec 20, 2026, 18:00 (UTC+00:00)");
-      await expect.element(due).toHaveTextContent("This cannot be changed until your time zone is loaded.");
+      await expect.element(due).toMatchTextContent("Dec 20, 2026, 18:00 (UTC+00:00)");
+      await expect.element(due).toMatchTextContent("This cannot be changed until your time zone is loaded.");
       await expect.element(date).not.toBeInTheDocument();
       await client.refetchQueries();
       await expect.element(time).toHaveValue("01:00");
-      await expect.element(due).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+      await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
     },
   );
 });

@@ -110,7 +110,7 @@ test("referenced accessible name, description, expanded and pressed states", asy
     </>,
   );
 
-  const add = page.getByRole("button", { name: "Add field", exact: true });
+  const add = page.getByRole("button", { name: "Add field" });
   await expect.element(add).toHaveAccessibleDescription("Adds a field to this ticket");
   await expect.element(page.getByRole("button", { name: "Details", expanded: false })).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Pin", pressed: true })).toBeVisible();
@@ -200,7 +200,7 @@ test.each(["light", "dark"])(
       (page.getByRole("button", { name: "Start" }).element() as HTMLElement).focus();
 
       for (const variant of variants) {
-        const action = page.getByRole("button", { name: variant, exact: true });
+        const action = page.getByRole("button", { name: variant });
         await userEvent.tab();
         await expect.element(action).toHaveFocus();
         const button = action.element();

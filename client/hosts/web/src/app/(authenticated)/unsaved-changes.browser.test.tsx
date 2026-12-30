@@ -97,7 +97,6 @@ afterEach(() => {
   cleanup();
   globalThis.removeEventListener("popstate", routed);
   history.replaceState(undefined, "", start);
-  vi.clearAllMocks();
 });
 
 describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () => {

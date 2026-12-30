@@ -86,7 +86,6 @@ const update = vi.fn<(input: { patch: unknown }) => Promise<unknown>>();
 const account = vi.fn<() => Promise<unknown>>();
 
 beforeEach(() => {
-  push.mockReset();
   read.mockReset().mockResolvedValue(ticketWith({}));
   create.mockReset().mockResolvedValue(ok({ id }));
   update.mockReset().mockResolvedValue(ok({}));
@@ -132,16 +131,16 @@ function show(screen: ReactNode, types: unknown[] = [incident, request]) {
   );
 }
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
-const input = (name: string) => page.getByLabelText(name, { exact: true });
+const button = (name: string, options?: { exact: boolean }) => page.getByRole("button", { name, ...options });
+const input = (name: string, options?: { exact: boolean }) => page.getByLabelText(name, options);
 
 async function choose(name: string, option: string) {
   await userEvent.click(input(name));
-  const choice = page.getByRole("option", { name: option, exact: true });
+  const choice = page.getByRole("option", { name: option });
   await expect.element(choice).toBeVisible();
   await userEvent.click(choice);
   await expect.element(choice).not.toBeInTheDocument();
-  await expect.element(input(name)).toHaveTextContent(option);
+  await expect.element(input(name)).toMatchTextContent(option);
 }
 
 async function describeAs(text: string) {
@@ -284,8 +283,8 @@ test(
     await userEvent.fill(input("team"), "Support");
     read.mockRejectedValueOnce(new Error("no answer"));
     await userEvent.click(button("Save changes"));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to load ticket");
-    await expect.element(button("Edit ticket")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to load ticket");
+    await expect.element(button("Edit ticket", { exact: false })).not.toBeInTheDocument();
 
     read.mockResolvedValue(ticketWith({ customFields: { ...stored, team: "Support" } }));
     await userEvent.click(button("Try again"));
@@ -303,7 +302,7 @@ test(
     await userEvent.fill(input("team"), "Support");
     await userEvent.click(button("Save changes"));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to update ticket");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to update ticket");
     await expect.element(input("team")).toHaveValue("Support");
     await userEvent.click(button("Save changes"));
     await expect.element(button("Edit ticket")).toBeVisible();
@@ -323,7 +322,7 @@ test(
     await edit();
     await userEvent.fill(input("Title"), "Cancelled change");
     await userEvent.click(button("Cancel"));
-    await expect.element(page.getByRole("heading", { name: "VPN is down", exact: true })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "VPN is down" })).toBeVisible();
     expect(update).not.toHaveBeenCalled();
 
     await userEvent.click(button("Edit ticket"));
@@ -332,15 +331,15 @@ test(
     await userEvent.fill(input("Status"), "Closed");
     await userEvent.click(button("Save changes"));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to update ticket");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to update ticket");
     await expect.element(input("Title")).toHaveValue("Denied change");
     await expect.element(input("Status")).toHaveValue("Closed");
     await expect.element(button("Save changes")).toBeEnabled();
     await userEvent.click(button("Cancel"));
 
-    await expect.element(page.getByRole("heading", { name: "VPN is down", exact: true })).toBeVisible();
-    await expect.element(page.getByText("Open", { exact: true })).toBeVisible();
-    await expect.element(input("Title")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("heading", { name: "VPN is down" })).toBeVisible();
+    await expect.element(page.getByText("Open")).toBeVisible();
+    await expect.element(input("Title", { exact: false })).not.toBeInTheDocument();
     expect(update).toHaveBeenCalledOnce();
   },
 );
@@ -431,7 +430,7 @@ test(
     await describeAs("No");
     await userEvent.click(button("Create ticket"));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("description must contain at least 3 characters.");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("description must contain at least 3 characters.");
 
     expect(create).not.toHaveBeenCalled();
     await describeAs("Not printing");
@@ -452,7 +451,7 @@ test("a new reason replaces the refusal of the previous submission", async () =>
 
   await userEvent.fill(input("Title"), "   ");
   await userEvent.click(button("Create ticket"));
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Title is required.");
+  await expect.element(page.getByRole("alert")).toMatchTextContent("Title is required.");
   await userEvent.fill(input("Title"), "Printer jam again");
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 });
@@ -472,7 +471,7 @@ test.each([
     await userEvent.fill(input("Status"), "Open");
     await userEvent.click(button("Create ticket"));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to create ticket");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to create ticket");
     await expect.element(input("Title")).toHaveValue("Printer jam");
     await expect.element(input("Status")).toHaveValue("Open");
     expect(create).toHaveBeenCalledOnce();
@@ -485,7 +484,7 @@ test.each([
   },
 );
 
-const due = page.getByRole("group", { name: "due", exact: true });
+const due = page.getByRole("group", { name: "due" });
 
 const deployment = type("deployment", "Deployment", [
   field("due", "DATETIME", { minimum: "2026-01-01T00:00:00Z", maximum: "2026-12-31T00:00:00Z" }),
@@ -540,8 +539,8 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
       await createIn(settingsIn("America/New_York"), "Incident");
       await userEvent.fill(input("day"), "2026-07-01");
       await enterDue("2026-07-01", "21:30");
-      await expect.element(due).toHaveTextContent("America/New_York (UTC-04:00)");
-      await expect.element(page.getByText("America/New_York")).toHaveLength(1);
+      await expect.element(due).toMatchTextContent("America/New_York (UTC-04:00)");
+      await expect.element(page.getByText(/America\/New_York/)).toHaveLength(1);
       await userEvent.click(button("Create ticket"));
 
       await expect.poll(() => push.mock.calls.length).toBe(1);
@@ -558,7 +557,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
     async (name) => {
       await createIn({ timeZone: name, timeZoneRules: { name, initialOffset: 7.5 * 3600, changes: [] } }, "Incident");
       await enterDue("2026-07-01", "21:30");
-      await expect.element(due).toHaveTextContent(`${name} (UTC+07:30)`);
+      await expect.element(due).toMatchTextContent(`${name} (UTC+07:30)`);
       await userEvent.click(button("Create ticket"));
 
       await expect.poll(() => push.mock.calls.length).toBe(1);
@@ -582,7 +581,11 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
     async () => {
       await createIn(settingsIn("America/New_York"), "Incident");
       await enterDue("2026-03-08", "02:30");
-      await expect.element(page.getByText("due is not a complete date and time.")).not.toBeInTheDocument();
+
+      await expect
+        .element(page.getByText("due is not a complete date and time.", { exact: false }))
+        .not.toBeInTheDocument();
+
       await userEvent.click(button("Create ticket"));
       await expect.element(page.getByText("due is not a complete date and time.")).toBeVisible();
       expect(create).not.toHaveBeenCalled();
@@ -630,7 +633,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
 
       await expect
         .element(due)
-        .toHaveTextContent("From Jan 1, 2026, 09:00 (UTC+09:00) to Dec 31, 2026, 09:00 (UTC+09:00)");
+        .toMatchTextContent("From Jan 1, 2026, 09:00 (UTC+09:00) to Dec 31, 2026, 09:00 (UTC+09:00)");
 
       await enterDue("2026-12-31", "09:01");
       await userEvent.click(button("Create ticket"));
@@ -687,7 +690,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
     { meta: { testcase: ["TICKET-SCREENS-TC-0055:KELO-NEw"] } },
     async (zone, dueAt, offset, time) => {
       await editIn(zone, dueAt);
-      await expect.element(due).toHaveTextContent(`${zone} ${offset}`);
+      await expect.element(due).toMatchTextContent(`${zone} ${offset}`);
       await expect.element(input("due, time")).toHaveValue(time);
       await userEvent.fill(input("due, time"), "05:00");
       await userEvent.fill(input("due, time"), time);
@@ -745,7 +748,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
       await editIn("Asia/Ho_Chi_Minh", "2026-12-24T09:30:00Z");
       await userEvent.fill(input("due, time"), "10:00");
       await moveAccountTo("Asia/Tokyo (UTC+09:00)");
-      await expect.element(due).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+      await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
       await expect.element(input("due, time")).toHaveValue("10:00");
       read.mockResolvedValue(ticketWith({ customFields: { ...stored, due: "2026-12-24T03:00:00Z" } }));
       await userEvent.click(button("Save changes"));
@@ -753,7 +756,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
       await expect.element(page.getByText("Dec 24, 2026, 12:00")).toBeVisible();
       expect(patches()).toEqual([{ customFields: { due: "2026-12-24T03:00:00.000Z" } }]);
       await userEvent.click(button("Edit ticket"));
-      await expect.element(due).toHaveTextContent("Asia/Tokyo (UTC+09:00)");
+      await expect.element(due).toMatchTextContent("Asia/Tokyo (UTC+09:00)");
       await expect.element(input("due, time")).toHaveValue("12:00");
     },
   );
@@ -773,10 +776,10 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
       await userEvent.fill(input("Title"), "Release");
       await moveAccountTo("Asia/Ho_Chi_Minh (UTC+07:00)");
       await choose("Ticket type", "Incident");
-      await expect.element(due).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+      await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
       await moveAccountTo("Asia/Tokyo (UTC+09:00)");
       await choose("Ticket type", "Deployment");
-      await expect.element(due).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+      await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
     },
   );
 
@@ -787,9 +790,9 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
       account.mockResolvedValue({ ok: false, status: 503 });
       show(<TicketDetail id={id} />);
       await userEvent.click(button("Edit ticket"));
-      await expect.element(due).toHaveTextContent("Dec 24, 2026, 09:30:15 (UTC+00:00)");
-      await expect.element(due).toHaveTextContent("This cannot be changed until your time zone is loaded.");
-      await expect.element(input("due, date")).not.toBeInTheDocument();
+      await expect.element(due).toMatchTextContent("Dec 24, 2026, 09:30:15 (UTC+00:00)");
+      await expect.element(due).toMatchTextContent("This cannot be changed until your time zone is loaded.");
+      await expect.element(input("due, date", { exact: false })).not.toBeInTheDocument();
       await userEvent.fill(input("Title"), "VPN is slow");
       await userEvent.fill(input("day"), "2026-12-31");
       await userEvent.click(button("Save changes"));
@@ -814,16 +817,16 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
       );
 
       await choose("Ticket type", "Incident");
-      await expect.element(due).toHaveTextContent("Loading your time zone…");
-      await expect.element(input("due, date")).not.toBeInTheDocument();
+      await expect.element(due).toMatchTextContent("Loading your time zone…");
+      await expect.element(input("due, date", { exact: false })).not.toBeInTheDocument();
       await userEvent.fill(input("Title"), "Release");
       await userEvent.fill(input("day"), "2026-12-31");
       first.resolve({ ok: false, status: 503 });
-      await expect.element(due).toHaveTextContent("This cannot be changed until your time zone is loaded.");
+      await expect.element(due).toMatchTextContent("This cannot be changed until your time zone is loaded.");
       await userEvent.fill(input("Status"), "Open");
       await userEvent.click(button("Try again"));
       await enterDue("2026-12-31", "09:00");
-      await expect.element(due).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+      await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
       await userEvent.click(button("Create ticket"));
 
       await expect.poll(() => push.mock.calls.length).toBe(1);
@@ -845,7 +848,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
       await userEvent.fill(input("Title"), "Release");
       await choose("Ticket type", "Incident");
       await userEvent.fill(input("Status"), "Open");
-      await expect.element(due).toHaveTextContent("This cannot be changed until your time zone is loaded.");
+      await expect.element(due).toMatchTextContent("This cannot be changed until your time zone is loaded.");
       await userEvent.click(button("Create ticket"));
 
       await expect.poll(() => push.mock.calls.length).toBe(1);

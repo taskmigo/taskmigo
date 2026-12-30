@@ -128,7 +128,7 @@ test(
     await expect.element(controls).toBeVisible();
     expect(controls.element().textContent).toBe("FilterSortColumns");
 
-    expect(left(page.getByRole("button", { name: "Filter", exact: true }).element())).toBeCloseTo(
+    expect(left(page.getByRole("button", { name: "Filter" }).element())).toBeCloseTo(
       left(page.getByRole("table").element().closest(".border")!),
       0,
     );
@@ -141,15 +141,15 @@ test(
 test("filter-only columns are never rendered", async () => {
   render(<Table />);
 
-  await expect.element(page.getByRole("columnheader", { name: "Hidden" })).not.toBeInTheDocument();
-  await expect.element(page.getByRole("columnheader", { name: "Computed" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("columnheader", { name: "Hidden", exact: false })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("columnheader", { name: "Computed", exact: false })).not.toBeInTheDocument();
   await expect.poll(() => document.querySelector("thead")?.textContent).not.toContain("Status");
 });
 
 test("columns toggle visibility, lock the unhideable column and reset to the defaults", async () => {
   render(<Table />);
 
-  await page.getByRole("button", { name: "Columns", exact: true }).click();
+  await page.getByRole("button", { name: "Columns" }).click();
   await expect.element(page.getByRole("checkbox", { name: "Name (always visible)" })).toBeDisabled();
   await page.getByRole("checkbox", { name: "Status" }).click();
   await expect.poll(() => document.querySelector("thead")?.textContent).toContain("Status");
@@ -162,7 +162,7 @@ test.each(["Filter", "Sort", "Columns"])(
   { meta: { requirement: ["USER-UI-0001", "TICKET-UI-0001", "TICKET-TYPE-UI-0001"] } },
   async (name) => {
     render(<Table />);
-    const control = page.getByRole("button", { name, exact: true });
+    const control = page.getByRole("button", { name });
     (control.element() as HTMLElement).focus();
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByRole("dialog")).toBeVisible();
@@ -175,12 +175,12 @@ test.each(["Filter", "Sort", "Columns"])(
 
 test("a select filter starts with any value, and shows the label of the chosen one", async () => {
   render(<Table />);
-  await userEvent.click(page.getByRole("button", { name: "Filter", exact: true }));
+  await userEvent.click(page.getByRole("button", { name: "Filter" }));
   const status = page.getByRole("combobox", { name: "Status" });
-  await expect.element(status).toHaveTextContent("Any status");
+  await expect.element(status).toMatchTextContent("Any status");
   await userEvent.click(status);
-  await userEvent.click(page.getByRole("option", { name: "Working", exact: true }));
-  await expect.element(status).toHaveTextContent("Working");
+  await userEvent.click(page.getByRole("option", { name: "Working" }));
+  await expect.element(status).toMatchTextContent("Working");
   await userEvent.click(page.getByRole("button", { name: "Apply filters" }));
 
   await expect.poll(() => field("columnFilters")).toEqual([{ id: "status", value: "ACTIVE" }]);
@@ -191,10 +191,10 @@ test(
   { meta: { requirement: ["TICKET-TYPE-UI-0001"] } },
   async () => {
     render(<Table />);
-    const filter = page.getByRole("button", { name: "Filter", exact: true });
-    const sort = page.getByRole("button", { name: "Sort", exact: true });
+    const filter = page.getByRole("button", { name: "Filter" });
+    const sort = page.getByRole("button", { name: "Sort" });
     const username = page.getByRole("textbox", { name: "Username" });
-    const cancel = page.getByRole("button", { name: "Cancel", exact: true });
+    const cancel = page.getByRole("button", { name: "Cancel" });
     await userEvent.click(filter);
     await userEvent.fill(username, "grace");
     await userEvent.click(cancel);
@@ -210,14 +210,14 @@ test(
 
     expect(field("sorting")).toEqual([]);
     await userEvent.click(sort);
-    await expect.element(page.getByRole("combobox", { name: "Sort field 1" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("combobox", { name: "Sort field 1", exact: false })).not.toBeInTheDocument();
   },
 );
 
 test("sorting applies in priority order and returns to the first page", async () => {
   render(<Table />);
 
-  await page.getByRole("button", { name: "Sort", exact: true }).click();
+  await page.getByRole("button", { name: "Sort" }).click();
   await page.getByRole("button", { name: "Add sort" }).click();
   await page.getByRole("combobox", { name: "Sort field 1" }).click();
   await page.getByRole("option", { name: "Username" }).click();
@@ -243,7 +243,7 @@ test("basic filters send trimmed values and expression mode replaces them", asyn
   const changes: unknown[] = [];
   render(<Table onChanges={(next) => changes.push(...next)} />);
 
-  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await page.getByRole("button", { name: "Filter" }).click();
   await page.getByLabelText("Username").fill(" ada ");
   await page.getByRole("button", { name: "Apply filters" }).click();
   await expect.poll(() => field("columnFilters")).toEqual([{ id: "username", value: "ada" }]);
@@ -270,7 +270,7 @@ test(
   async () => {
     render(<Table reject />);
 
-    await page.getByRole("button", { name: "Filter", exact: true }).click();
+    await page.getByRole("button", { name: "Filter" }).click();
     await page.getByLabelText("Username").fill("ada");
     await page.getByRole("button", { name: "Apply filters" }).click();
     await expect.element(page.getByText("Unable to apply filter")).toBeVisible();
@@ -293,12 +293,12 @@ test("server sort fields replace the columns and applying the default order sort
     />,
   );
 
-  await page.getByRole("button", { name: "Sort", exact: true }).click();
-  await expect.element(page.getByLabelText("Sort field 1")).toHaveTextContent("username · STRING");
+  await page.getByRole("button", { name: "Sort" }).click();
+  await expect.element(page.getByLabelText("Sort field 1")).toMatchTextContent("username · STRING");
   await page.getByRole("button", { name: "Apply sorting" }).click();
   await expect.poll(() => field("sorting")).toEqual([]);
 
-  await page.getByRole("button", { name: "Sort", exact: true }).click();
+  await page.getByRole("button", { name: "Sort" }).click();
   await page.getByLabelText("Sort field 1").click();
   await page.getByRole("option", { name: "score · NUMBER" }).click();
   await page.getByRole("button", { name: "Apply sorting" }).click();

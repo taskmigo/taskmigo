@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Upgrade Vitest and its browser and coverage packages to 5.1 and adopt its defaults in the client tests, including exact locators, exact text matching, automatic mock clearing, inherited project configuration and the `.vitest` artifact directory.
+time: 2026-12-30T14:35:00Z

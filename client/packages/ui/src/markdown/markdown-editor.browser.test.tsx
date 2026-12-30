@@ -14,25 +14,25 @@ const shadowOf = (element: Element) => getComputedStyle(element).boxShadow;
 const overflow = () => editor.element().scrollHeight - editor.element().clientHeight;
 
 async function selectLine(text: string) {
-  await userEvent.click(page.getByText(text, { exact: true }));
+  await userEvent.click(page.getByText(text));
   await userEvent.keyboard("{Home}{Shift>}{End}{/Shift}");
 }
 
 describe("the Markdown editor", { meta: { requirement: ["TICKET-UI-0002"] } }, () => {
   test("the slash menu filters its commands by what follows the slash", async () => {
     render(<DocumentEditor />);
-    const hint = page.getByText("Write something, or type / for commands...", { exact: true });
+    const hint = page.getByText("Write something, or type / for commands...");
     await expect.element(hint).toBeVisible();
-    await expect.element(page.getByText("0 characters", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("0 characters")).toBeVisible();
     await userEvent.click(editor);
     await userEvent.keyboard("/");
     await expect.element(hint).not.toBeInTheDocument();
-    await expect.element(page.getByRole("option", { name: "Heading 1", exact: true })).toBeVisible();
+    await expect.element(page.getByRole("option", { name: "Heading 1" })).toBeVisible();
 
     await userEvent.keyboard("heading 2");
 
-    await expect.element(page.getByRole("option", { name: "Heading 1", exact: true })).not.toBeInTheDocument();
-    await expect.element(page.getByRole("option", { name: "Heading 2", exact: true })).toBeVisible();
+    await expect.element(page.getByRole("option", { name: "Heading 1" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("option", { name: "Heading 2" })).toBeVisible();
     await expect.element(editor).toHaveTextContent("/heading 2");
   });
 
@@ -87,7 +87,7 @@ describe("the Markdown editor", { meta: { requirement: ["TICKET-UI-0002"] } }, (
       await expect.poll(() => page.getByRole("heading", { level: 2 }).elements()).toHaveLength(2);
       await userEvent.click(button("Markdown"));
       await expect.element(editor).toHaveValue("## **New heading**\n\n## **New heading**");
-      await expect.element(page.getByText("38 characters", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("38 characters")).toBeVisible();
     },
   );
 
@@ -110,7 +110,7 @@ describe("the Markdown editor", { meta: { requirement: ["TICKET-UI-0002"] } }, (
         .toBe(CSS.supports("field-sizing", "content"));
 
       await userEvent.click(button("Visual"));
-      await expect.element(page.getByText("Paragraph 30", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("Paragraph 30")).toBeVisible();
       expect(height()).toBeGreaterThan(emptyVisual + 100);
       expect(overflow()).toBeLessThanOrEqual(1);
 

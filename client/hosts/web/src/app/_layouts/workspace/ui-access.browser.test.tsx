@@ -180,7 +180,7 @@ function tree(client: QueryClient, organizationId: string, children = <Screen />
   );
 }
 
-const denied = () => page.getByText("You do not have access to this page.");
+const denied = (options?: { exact: boolean }) => page.getByText("You do not have access to this page.", options);
 
 test(
   "shows only what the answers list",
@@ -193,8 +193,8 @@ test(
     await expect.element(page.getByText("Tickets here")).toBeVisible();
     await expect.element(page.getByText("People here")).toBeVisible();
     await expect.element(page.getByText("No retention")).toBeVisible();
-    await expect.element(page.getByText("Retention here")).not.toBeInTheDocument();
-    await expect.element(denied()).not.toBeInTheDocument();
+    await expect.element(page.getByText("Retention here", { exact: false })).not.toBeInTheDocument();
+    await expect.element(denied({ exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -208,16 +208,16 @@ test(
     render(tree(new QueryClient(), first));
 
     await expect.poll(() => document.querySelector("[data-slot=skeleton]")).not.toBeNull();
-    await expect.element(denied()).not.toBeInTheDocument();
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
-    await expect.element(page.getByText("People here")).not.toBeInTheDocument();
-    await expect.element(page.getByText("No retention")).not.toBeInTheDocument();
+    await expect.element(denied({ exact: false })).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
+    await expect.element(page.getByText("People here", { exact: false })).not.toBeInTheDocument();
+    await expect.element(page.getByText("No retention", { exact: false })).not.toBeInTheDocument();
 
     release("instance");
     release(first);
 
     await expect.element(page.getByText("People here")).toBeVisible();
-    await expect.element(denied()).not.toBeInTheDocument();
+    await expect.element(denied({ exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -228,7 +228,7 @@ test(
     render(tree(new QueryClient(), first));
 
     await expect.element(denied()).toBeVisible();
-    await expect.element(page.getByText("People here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("People here", { exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -247,13 +247,13 @@ test(
     hold(second);
     view.rerender(tree(client, second));
 
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
     release(first);
     await rendered();
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
     release(second);
     await rendered();
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -277,13 +277,13 @@ test(
     render(tree(client, first));
     await rendered();
 
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
-    await expect.element(page.getByText("People here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
+    await expect.element(page.getByText("People here", { exact: false })).not.toBeInTheDocument();
 
     release("instance");
     release(first);
     await expect.element(denied()).toBeVisible();
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -302,7 +302,7 @@ test(
 
     await expect.poll(() => navigate.mock.calls.length).toBe(1);
     expect(navigate).toHaveBeenCalledWith("/api/auth/login?returnTo=%2Forg%2Fdefault%2Ftickets");
-    await expect.element(denied()).not.toBeInTheDocument();
+    await expect.element(denied({ exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -316,8 +316,8 @@ test(
 
     const failure = page.getByText("Some parts of this page could not be loaded.");
     await expect.element(failure).toBeVisible();
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
-    await expect.element(denied()).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
+    await expect.element(denied({ exact: false })).not.toBeInTheDocument();
 
     server.status = 200;
     await userEvent.click(page.getByRole("button", { name: "Try again" }));
@@ -339,7 +339,7 @@ test(
 
     server.allowed.set(first, []);
     returnToWindow();
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
 
     server.allowed.set("instance", []);
     location.pathname = "/people";
@@ -396,7 +396,7 @@ test(
     await userEvent.fill(page.getByRole("textbox", { name: "Filter" }), "salary");
     await userEvent.click(page.getByRole("checkbox", { name: "First ticket" }));
     await userEvent.fill(page.getByRole("textbox", { name: "Title" }), "Half written");
-    await userEvent.click(page.getByRole("button", { name: "Delete", exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Delete" }));
     const dialog = page.getByRole("alertdialog", { name: "Delete ticket?" });
     await expect.element(dialog).toBeVisible();
 
@@ -480,7 +480,7 @@ test(
     server.allowed.set(first, []);
     await userEvent.click(page.getByRole("button", { name: "Save" }));
 
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -492,7 +492,7 @@ test(
     render(tree(new QueryClient(), first));
     const title = page.getByRole("textbox", { name: "Title" });
     await userEvent.fill(title, "Half written");
-    await expect.element(page.getByRole("button", { name: "Reload" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Reload", exact: false })).not.toBeInTheDocument();
 
     server.version = "another";
     returnToWindow();
@@ -555,7 +555,7 @@ test(
 
     server.refused.add(first);
     returnToWindow();
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
 
     server.refused.clear();
     server.status = 500;
@@ -565,6 +565,6 @@ test(
     await expect.poll(() => client.isFetching()).toBe(0);
     await rendered();
 
-    await expect.element(page.getByText("Tickets here")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Tickets here", { exact: false })).not.toBeInTheDocument();
   },
 );

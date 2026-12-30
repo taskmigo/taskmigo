@@ -7,7 +7,7 @@ import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { useEffect, useState, type ReactNode } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { AccessRuleList } from "#/features/authorization/AccessRuleList.tsx";
 import { CreateAccessRule } from "#/features/authorization/CreateAccessRule.tsx";
@@ -33,7 +33,6 @@ const push = vi.hoisted(() => {
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
 
-beforeEach(() => push.mockClear());
 afterEach(cleanup);
 
 const meta = { requirement: ["AUTHORIZATION-FR-0018", "WORKSPACE-UI-0002"] };
@@ -131,7 +130,7 @@ test(
     });
 
     const person = page.getByRole("row", { name: /Ada Lovelace/ });
-    await expect.element(person).toHaveTextContent("ada.l——Support teamWriter");
+    await expect.element(person).toMatchTextContent("ada.l——Support teamWriter");
 
     await expect
       .element(person.getByRole("link", { name: "Ada Lovelace" }))
@@ -176,7 +175,7 @@ test(
     await expect.element(next).toHaveFocus();
     paging.answer();
     await expect.element(page.getByRole("link", { name: "Bob 25" })).toBeVisible();
-    await expect.element(page.getByText("Searching…")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Searching…", { exact: false })).not.toBeInTheDocument();
     server.list.mockClear();
 
     typeQuickly(field.element(), "Alice");
@@ -226,8 +225,8 @@ test.each([
 
     held.answer();
     await expect.element(page.getByRole("link", { name: "Grace" })).toBeVisible();
-    expect(page.getByRole("link", { name: "Grace" }).element().closest("[inert]")).toBeNull();
-    await expect.element(page.getByText("Searching…")).not.toBeInTheDocument();
+    expect(page.getByRole("link", { name: "Grace", exact: false }).element().closest("[inert]")).toBeNull();
+    await expect.element(page.getByText("Searching…", { exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -238,7 +237,7 @@ test(
     open(<OrganizationPeople mayFindPeople />, { organizationPeople: { list: async () => ok([ada]) } }, true);
 
     await expect.element(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Add person" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Add person", exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -257,11 +256,14 @@ test(
     await userEvent.click(page.getByRole("button", { name: "Save changes" }));
 
     const confirmation = page.getByRole("dialog", { name: "Confirm changes" });
-    await expect.element(confirmation).toHaveTextContent("Support team");
-    await expect.element(confirmation).toHaveTextContent("1 inherited entry will be lost");
+    await expect.element(confirmation).toMatchTextContent("Support team");
+    await expect.element(confirmation).toMatchTextContent("1 inherited entry will be lost");
     await userEvent.click(confirmation.getByRole("button", { name: "Confirm and save" }));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("You are not allowed to give or take this access.");
+    await expect
+      .element(page.getByRole("alert"))
+      .toMatchTextContent("You are not allowed to give or take this access.");
+
     expect(push).not.toHaveBeenCalled();
 
     await userEvent.click(page.getByRole("button", { name: "Save changes" }));
@@ -286,7 +288,7 @@ test.each([
 
     await expect.element(page.getByText("Reader")).toBeVisible();
     expect(page.getByText("You cannot change your own access.").elements()).toHaveLength(own ? 1 : 0);
-    await expect.element(page.getByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Save changes", exact: false })).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: /^Remove/ })).not.toBeInTheDocument();
   },
 );
@@ -312,7 +314,7 @@ test(
 
     get.mockResolvedValue(refused(404));
     open(<PersonAccess id="ada" userId="me" />, sdk);
-    await expect.element(page.getByRole("alert")).toHaveTextContent("This access is not available");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("This access is not available");
   },
 );
 
@@ -353,7 +355,7 @@ test(
     await expect.element(page.getByRole("link", { name: "Support team" })).toBeVisible();
     await expect.element(page.getByRole("article", { name: "Role details" })).toBeVisible();
     await expect.element(page.getByRole("link", { name: /^(Add group|Edit)$/ })).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Delete", exact: false })).not.toBeInTheDocument();
     await expect.element(page.getByRole("checkbox", { name: "Select Support team" })).toBeDisabled();
   },
 );
@@ -371,14 +373,14 @@ test(
     const add = page.getByRole("button", { name: "Add access rule" });
     await expect.element(add).toBeDisabled();
 
-    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), "ticket_read");
+    await userEvent.fill(page.getByRole("textbox", { name: "Code *" }), "ticket_read");
     await userEvent.fill(page.getByRole("textbox", { name: "API path" }), "/api/v0/tickets");
     await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), "return true;");
     await userEvent.click(add);
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Another access rule already has this code.");
-    await expect.element(page.getByRole("textbox", { name: "Code" })).toHaveValue("ticket_read");
-    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), " ticket_read_all ");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Another access rule already has this code.");
+    await expect.element(page.getByRole("textbox", { name: "Code *" })).toHaveValue("ticket_read");
+    await userEvent.fill(page.getByRole("textbox", { name: "Code *" }), " ticket_read_all ");
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     await userEvent.click(add);
 
@@ -417,10 +419,10 @@ test(
       .mockResolvedValue(ok({ id: "rule" }));
 
     open(<CreateAccessRule />, { statements: { create }, uiAccess: parts });
-    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), "hide_tickets");
+    await userEvent.fill(page.getByRole("textbox", { name: "Code *" }), "hide_tickets");
     await userEvent.click(page.getByRole("combobox", { name: "Scope" }));
-    await userEvent.click(page.getByRole("option", { name: "UI", exact: true }));
-    await expect.element(page.getByRole("textbox", { name: "API path" })).not.toBeInTheDocument();
+    await userEvent.click(page.getByRole("option", { name: "UI" }));
+    await expect.element(page.getByRole("textbox", { name: "API path", exact: false })).not.toBeInTheDocument();
     await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), "return true;");
     const add = page.getByRole("button", { name: "Add access rule" });
     await expect.element(add).toBeDisabled();
@@ -439,7 +441,7 @@ test(
     await userEvent.click(add);
 
     await expect.element(page.getByRole("alert")).toBeVisible();
-    await expect.element(page.getByRole("textbox", { name: "Code" })).toHaveValue("hide_tickets");
+    await expect.element(page.getByRole("textbox", { name: "Code *" })).toHaveValue("hide_tickets");
     await expect.element(resource).toHaveValue("tickets.page");
     await userEvent.fill(resource, "tickets.*");
     await userEvent.click(add);
@@ -473,10 +475,10 @@ test(
     };
 
     open(<AccessRuleList />, sdk);
-    await expect.element(ruleRow("read_tickets")).toHaveTextContent("GET /api/v0/tickets");
-    await expect.element(ruleRow("show_tickets")).toHaveTextContent("tickets.page");
-    await expect.element(ruleRow("show_tickets")).not.toHaveTextContent("Matches nothing");
-    await expect.element(ruleRow("show_gone")).toHaveTextContent("gone.pageMatches nothing");
+    await expect.element(ruleRow("read_tickets")).toMatchTextContent("GET /api/v0/tickets");
+    await expect.element(ruleRow("show_tickets")).toMatchTextContent("tickets.page");
+    await expect.element(ruleRow("show_tickets")).not.toMatchTextContent("Matches nothing");
+    await expect.element(ruleRow("show_gone")).toMatchTextContent("gone.pageMatches nothing");
   },
 );
 
@@ -485,7 +487,7 @@ test(
   { meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },
   async () => {
     open(<CreateAccessRule />, { statements: { create: async () => refused(403) } });
-    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), "ticket_read");
+    await userEvent.fill(page.getByRole("textbox", { name: "Code *" }), "ticket_read");
     await userEvent.fill(page.getByRole("textbox", { name: "API path" }), "/api/v0/tickets");
     await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), "return true;");
     await userEvent.click(page.getByRole("button", { name: "Add access rule" }));
@@ -494,7 +496,7 @@ test(
     archive();
 
     await expect.element(page.getByText(archivedNote)).toBeVisible();
-    await expect.element(page.getByRole("textbox", { name: "Code" })).toHaveValue("ticket_read");
+    await expect.element(page.getByRole("textbox", { name: "Code *" })).toHaveValue("ticket_read");
     await expect.element(page.getByRole("button", { name: "Add access rule" })).toBeDisabled();
   },
 );
@@ -504,15 +506,15 @@ test(
   { meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },
   async () => {
     open(<CreateAccessResource kind="groups" />, { groups: { create: async () => refused(403) } });
-    await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Late group");
-    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), "late_group");
+    await userEvent.fill(page.getByRole("textbox", { name: "Name *" }), "Late group");
+    await userEvent.fill(page.getByRole("textbox", { name: "Code *" }), "late_group");
     await userEvent.click(page.getByRole("button", { name: "Add group" }));
     await expect.element(page.getByText("Unable to add group")).toBeVisible();
 
     archive();
 
     await expect.element(page.getByText(archivedNote)).toBeVisible();
-    await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveValue("Late group");
+    await expect.element(page.getByRole("textbox", { name: "Name *" })).toHaveValue("Late group");
     await expect.element(page.getByRole("button", { name: "Add group" })).toBeDisabled();
   },
 );
@@ -523,7 +525,7 @@ test(
   async () => {
     const roles = { get: getReader, update: async () => refused(403) };
     open(<EditAccessResource kind="roles" id="reader" />, { roles });
-    await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Readers");
+    await userEvent.fill(page.getByRole("textbox", { name: "Name *" }), "Readers");
     await userEvent.click(page.getByRole("button", { name: "Save changes" }));
     await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Confirm and save" }));
     await expect.element(page.getByRole("alert")).toBeVisible();
@@ -531,7 +533,7 @@ test(
     archive();
 
     await expect.element(page.getByText(archivedNote)).toBeVisible();
-    await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveValue("Readers");
+    await expect.element(page.getByRole("textbox", { name: "Name *" })).toHaveValue("Readers");
     await expect.element(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
   },
 );
@@ -564,7 +566,7 @@ test(
       .mockResolvedValue(ok({ id: "rule" }));
 
     open(<CreateAccessRule />, { statements: { create } });
-    await userEvent.fill(page.getByRole("textbox", { name: "Code" }), "ticket_read");
+    await userEvent.fill(page.getByRole("textbox", { name: "Code *" }), "ticket_read");
     await userEvent.fill(page.getByRole("textbox", { name: "API path" }), "/api/v0/tickets");
     const condition = page.getByRole("textbox", { name: "Condition" });
     await userEvent.fill(condition, "return true;");
@@ -577,7 +579,7 @@ test(
 
     // The refusal arrives, and what is shown is what the next attempt sends.
     answer.resolve(refused(409));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Another access rule already has this code.");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Another access rule already has this code.");
     await expect.element(condition).toHaveTextContent("return false;");
     await userEvent.click(page.getByRole("button", { name: "Add access rule" }));
 
@@ -602,7 +604,9 @@ test(
       .element(page.getByRole("link", { name: "Add access rule" }))
       .toHaveAttribute("href", inAcme("/org/access-rules/new"));
 
-    await expect.element(page.getByRole("link", { name: "Statement playground" })).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("link", { name: "Statement playground", exact: false }))
+      .not.toBeInTheDocument();
   },
 );
 

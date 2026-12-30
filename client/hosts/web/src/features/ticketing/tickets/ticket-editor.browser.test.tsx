@@ -61,7 +61,7 @@ const createDiscussion = vi.fn(() => created.promise);
 const instant = "2026-12-25T02:00:00Z";
 const discussion = { id: "topic", title: "Root cause", description: "Seen twice", author: { id }, commentCount: 0 };
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+const button = (name: string) => page.getByRole("button", { name });
 
 /** Renders the screen and returns whether leaving it would lose something. */
 function open(screen: "create" | "detail", due = ticket.customFields.due, zone: TestZone = "Asia/Ho_Chi_Minh") {
@@ -120,7 +120,7 @@ test(
   async () => {
     const unsaved = open("detail");
     await userEvent.click(page.getByRole("button", { name: "Edit ticket" }));
-    const title = page.getByLabelText("Title", { exact: true });
+    const title = page.getByLabelText("Title");
 
     await expect.element(title).toHaveValue("VPN is down");
     expect(unsaved()).toBe(false);
@@ -181,7 +181,7 @@ test(
   { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0069:UXusgG1Q", "WORKSPACE-TC-0071:fQ_hCsLl"] } },
   async () => {
     const unsaved = open("create");
-    const status = page.getByLabelText("Status", { exact: true });
+    const status = page.getByLabelText("Status");
 
     await expect.element(status).toBeVisible();
     expect(unsaved()).toBe(false);
@@ -204,7 +204,7 @@ test(
   },
   async () => {
     const unsaved = open("detail");
-    const title = page.getByLabelText("Title", { exact: true });
+    const title = page.getByLabelText("Title");
     await userEvent.click(button("New discussion"));
     await userEvent.fill(title, "Root cause");
     await userEvent.click(button("Markdown"));

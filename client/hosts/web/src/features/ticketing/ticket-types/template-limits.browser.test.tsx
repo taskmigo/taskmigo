@@ -111,9 +111,9 @@ function open(zone?: TestZone, screen: "version" | "type" = "version") {
   );
 }
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
-const input = (name: string) => page.getByLabelText(name, { exact: true });
-const limit = (name: string) => page.getByRole("group", { name, exact: true });
+const button = (name: string) => page.getByRole("button", { name });
+const input = (name: string, options?: { exact: boolean }) => page.getByLabelText(name, options);
+const limit = (name: string) => page.getByRole("group", { name });
 
 async function enter(name: string, date: string, time: string) {
   await userEvent.fill(input(`${name}, date`), date);
@@ -151,13 +151,13 @@ describe(
       async () => {
         open("Asia/Ho_Chi_Minh");
         await edit("due");
-        await expect.element(limit("Minimum")).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+        await expect.element(limit("Minimum")).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
         await expect.element(input("Minimum, time")).toHaveValue("09:00:00.123");
         await enter("Maximum", "2026-12-31", "18:30");
         await edit("day");
         await userEvent.fill(input("Maximum"), "2026-12-31");
         const dialog = await review();
-        await expect.element(dialog).toHaveTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
+        await expect.element(dialog).toMatchTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
         await userEvent.click(button("Activate version 2"));
 
         await expect
@@ -213,10 +213,10 @@ describe(
         await userEvent.click(page.getByRole("option", { name: "Asia/Tokyo (UTC+09:00)" }));
         await expect.element(page.getByText("Time zone saved.")).toBeVisible();
         await edit("due");
-        await expect.element(limit("Minimum")).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+        await expect.element(limit("Minimum")).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
         await enter("Maximum", "2026-12-31", "18:30");
 
-        await expect.element(await review()).toHaveTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
+        await expect.element(await review()).toMatchTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
       },
     );
 
@@ -243,11 +243,11 @@ describe(
           await enter("Maximum", date, time);
           await edit("day");
           await closeSheet();
-          await expect.element(button("Edit due")).toHaveTextContent("Enter valid bounds for this field type.");
+          await expect.element(button("Edit due")).toMatchTextContent("Enter valid bounds for this field type.");
           await expect.element(button("Review changes")).toBeDisabled();
           await edit("due");
           await expect.element(input("Maximum, date")).toHaveValue(date);
-          await expect.element(limit("Maximum")).toHaveTextContent(reason);
+          await expect.element(limit("Maximum")).toMatchTextContent(reason);
         }
       },
     );
@@ -295,8 +295,8 @@ describe(
       async () => {
         open();
         await edit("due");
-        await expect.element(limit("Minimum")).toHaveTextContent("Dec 20, 2026, 02:00 (UTC+00:00)");
-        await expect.element(input("Minimum, date")).not.toBeInTheDocument();
+        await expect.element(limit("Minimum")).toMatchTextContent("Dec 20, 2026, 02:00 (UTC+00:00)");
+        await expect.element(input("Minimum, date", { exact: false })).not.toBeInTheDocument();
         await userEvent.click(page.getByRole("switch", { name: "Required" }));
         await review();
         await userEvent.click(button("Activate version 2"));
@@ -419,7 +419,7 @@ describe(
       await review();
       await userEvent.click(button("Activate version 2"));
 
-      await expect.element(page.getByText("Due date, as stored", { exact: true }).first()).toBeVisible();
+      await expect.element(page.getByText("Due date, as stored").first()).toBeVisible();
     });
   },
 );

@@ -53,7 +53,11 @@ test("the keyboard filters, selects and removes options, and each change reports
 
   await input.click();
   await userEvent.keyboard("{Backspace}");
-  await expect.element(page.getByRole("button", { name: "Remove Mobile application" })).not.toBeInTheDocument();
+
+  await expect
+    .element(page.getByRole("button", { name: "Remove Mobile application", exact: false }))
+    .not.toBeInTheDocument();
+
   expect(onChange).toHaveBeenLastCalledWith(["api"]);
 });
 

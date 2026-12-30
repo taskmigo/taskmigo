@@ -24,7 +24,10 @@ const tickets = Array.from({ length: 12 }, (_, index) => ({
 
 const dialog = page.getByRole("dialog");
 const field = dialog.getByRole("searchbox", { name: "Search by title" });
-const ticket = (title: string) => dialog.getByRole("button", { name: new RegExp(title) });
+
+const ticket = (title: string, options?: { exact: boolean }) =>
+  dialog.getByRole("button", { name: new RegExp(title), ...options });
+
 const search = (value: string) => fireEvent.change(field.element(), { target: { value } });
 
 function Opener({ onPick }: { onPick: (id: string) => Promise<boolean> }) {
@@ -61,7 +64,7 @@ test(
     const server = await open();
     server.list.mockClear();
     typeQuickly(field.element(), "VPN");
-    await expect.element(ticket("Printer jam 0")).not.toBeInTheDocument();
+    await expect.element(ticket("Printer jam 0", { exact: false })).not.toBeInTheDocument();
     await expect.element(ticket("VPN is down")).toBeVisible();
     expect(server.asked()).toEqual([["VPN", 1]]);
 
@@ -78,7 +81,7 @@ test(
     server.failing = true;
     search("VPN");
     await expect.element(dialog.getByRole("alert")).toBeVisible();
-    await expect.element(dialog.getByText("No Tickets found.")).not.toBeInTheDocument();
+    await expect.element(dialog.getByText("No Tickets found.", { exact: false })).not.toBeInTheDocument();
     server.failing = false;
     await userEvent.click(dialog.getByRole("button", { name: "Try again" }));
     await expect.element(ticket("VPN is down")).toBeVisible();

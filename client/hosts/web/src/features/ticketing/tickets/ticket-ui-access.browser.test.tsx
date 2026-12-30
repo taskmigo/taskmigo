@@ -178,8 +178,8 @@ const screens = ["create", "detail", "edit", "history", "filter", "sort"] as con
 type Screen = (typeof screens)[number];
 
 const member = (screen: Screen, key = "salary") => `tickets.${screen}.custom-fields.${key}`;
-const button = (name: string) => page.getByRole("button", { name, exact: true });
-const input = (name: string) => page.getByLabelText(name, { exact: true });
+const button = (name: string, options?: { exact: boolean }) => page.getByRole("button", { name, ...options });
+const input = (name: string, options?: { exact: boolean }) => page.getByLabelText(name, options);
 
 async function chooseType() {
   await userEvent.click(input("Ticket type"));
@@ -193,11 +193,11 @@ async function openHistory() {
 
 async function filterBy(expression: string) {
   await userEvent.click(button("Filter"));
-  await userEvent.click(page.getByRole("tab", { name: "Expression", exact: true }));
+  await userEvent.click(page.getByRole("tab", { name: "Expression" }));
   await userEvent.fill(input("Filter expression"), expression);
   await userEvent.click(button("Apply filters"));
   // The panel closes once the screen uses what was applied.
-  await expect.element(button("Apply filters")).not.toBeInTheDocument();
+  await expect.element(button("Apply filters", { exact: false })).not.toBeInTheDocument();
 }
 
 /** Sorts by the path instead of the default order. */
@@ -207,7 +207,7 @@ async function sortBy(path: string) {
   await userEvent.click(page.getByRole("option", { name: `${path} · STRING` }));
   await userEvent.click(button("Apply sorting"));
   // The panel closes once the screen uses what was applied.
-  await expect.element(button("Apply sorting")).not.toBeInTheDocument();
+  await expect.element(button("Apply sorting", { exact: false })).not.toBeInTheDocument();
 }
 
 const sent = () => list.mock.lastCall?.[0] ?? {};
@@ -221,15 +221,15 @@ const checks: Record<Screen, { open: ReactNode; uses: () => Promise<boolean> }> 
       await chooseType();
       await expect.element(input("team")).toBeVisible();
 
-      return input("salary").query() !== null;
+      return input("salary", { exact: false }).query() !== null;
     },
   },
   detail: {
     open: <TicketDetail id="one" />,
     uses: async () => {
-      await expect.element(page.getByText("team", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("team")).toBeVisible();
 
-      return page.getByText("salary", { exact: true }).query() !== null;
+      return page.getByText("salary").query() !== null;
     },
   },
   edit: {
@@ -238,7 +238,7 @@ const checks: Record<Screen, { open: ReactNode; uses: () => Promise<boolean> }> 
       await userEvent.click(button("Edit ticket"));
       await expect.element(input("team")).toBeVisible();
 
-      return input("salary").query() !== null;
+      return input("salary", { exact: false }).query() !== null;
     },
   },
   history: {
@@ -247,13 +247,13 @@ const checks: Record<Screen, { open: ReactNode; uses: () => Promise<boolean> }> 
       await openHistory();
       await expect.element(page.getByText("Desk")).toBeVisible();
 
-      return page.getByRole("heading", { name: "Salary" }).query() !== null;
+      return page.getByRole("heading", { name: "salary", exact: false }).query() !== null;
     },
   },
   filter: {
     open: <Tickets userId="ada" />,
     uses: async () => {
-      await expect.element(page.getByRole("link", { name: "VPN is down", exact: true })).toBeVisible();
+      await expect.element(page.getByRole("link", { name: "VPN is down" })).toBeVisible();
       await filterBy("object.salary > 1");
       await expect.poll(() => list.mock.calls.length).toBeGreaterThan(0);
       await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
@@ -268,7 +268,7 @@ const checks: Record<Screen, { open: ReactNode; uses: () => Promise<boolean> }> 
       await userEvent.click(input("Sort field 1"));
       await expect.element(page.getByRole("option", { name: "team · STRING" })).toBeVisible();
 
-      return page.getByRole("option", { name: "salary · STRING" }).query() !== null;
+      return page.getByRole("option", { name: "salary · STRING", exact: false }).query() !== null;
     },
   },
 };
@@ -307,11 +307,11 @@ test(
     await openHistory();
 
     await expect.element(page.getByText("Changes: 1", { exact: false })).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Team" })).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Salary" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("heading", { name: "team" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "salary", exact: false })).not.toBeInTheDocument();
 
     for (const value of ["4100", "5200"]) {
-      await expect.element(page.getByText(value)).not.toBeInTheDocument();
+      await expect.element(page.getByText(value, { exact: false })).not.toBeInTheDocument();
     }
   },
 );
@@ -367,7 +367,7 @@ test(
     await userEvent.fill(input("Status"), "Open");
     await userEvent.fill(input("salary"), "4100");
     screen.decide({ denied: [member("create")] });
-    await expect.element(input("salary")).not.toBeInTheDocument();
+    await expect.element(input("salary", { exact: false })).not.toBeInTheDocument();
     await userEvent.click(button("Create ticket"));
 
     await expect.poll(() => create.mock.calls.length).toBe(1);
@@ -413,7 +413,7 @@ const leftOut = {
   meta: { requirement: ["AUTHORIZATION-FR-0022", "AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0213:kRypFsit"] },
 };
 
-const link = (name: string) => page.getByRole("link", { name, exact: true });
+const link = (name: string, options?: { exact: boolean }) => page.getByRole("link", { name, ...options });
 
 /** Gives a filtered or sorted list a Ticket of its own, so that the screen tells which list it shows. */
 function answerByQuery() {
@@ -434,7 +434,7 @@ test("a filter applied earlier on a Field that is now hidden is left out", leftO
 
   await expect.element(notice()).toBeVisible();
   await expect.element(link("VPN is down")).toBeVisible();
-  await expect.element(link("Salary review")).not.toBeInTheDocument();
+  await expect.element(link("Salary review", { exact: false })).not.toBeInTheDocument();
   expect(list.mock.calls.filter(([input]) => input["expression"])).toEqual([]);
   await expect.element(button("Filter")).toBeVisible();
 });
@@ -450,7 +450,7 @@ test("a sort applied earlier on a Field that is now hidden is left out", leftOut
 
   await expect.element(notice()).toBeVisible();
   await expect.element(link("VPN is down")).toBeVisible();
-  await expect.element(link("Salary review")).not.toBeInTheDocument();
+  await expect.element(link("Salary review", { exact: false })).not.toBeInTheDocument();
   expect(list.mock.calls.filter(([input]) => input["sorts"])).toEqual([]);
   await expect.element(button("Sort")).toBeVisible();
 });
@@ -462,7 +462,7 @@ test("the list is not read again before the decisions about its filter are known
 
   list.mockClear();
   screen.decide({ loading: true });
-  await expect.element(page.getByRole("link", { name: "VPN is down", exact: true })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("link", { name: "VPN is down" })).not.toBeInTheDocument();
 
   expect(list).not.toHaveBeenCalled();
 });
@@ -476,14 +476,14 @@ test(
     });
 
     await expect.element(page.getByRole("tab", { name: "Discussions" })).toBeVisible();
-    await expect.element(page.getByRole("tab", { name: "History" })).not.toBeInTheDocument();
-    await expect.element(button("Edit ticket")).not.toBeInTheDocument();
-    await expect.element(button("New discussion")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("tab", { name: "History", exact: false })).not.toBeInTheDocument();
+    await expect.element(button("Edit ticket", { exact: false })).not.toBeInTheDocument();
+    await expect.element(button("New discussion", { exact: false })).not.toBeInTheDocument();
 
     screen.decide({ denied: ["tickets.detail.discussions"] });
 
     await expect.element(page.getByRole("tab", { name: "History" })).toBeVisible();
-    await expect.element(page.getByRole("tab", { name: "Discussions" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("tab", { name: "Discussions", exact: false })).not.toBeInTheDocument();
     await expect.element(page.getByRole("region", { name: "History", exact: false }).first()).toBeVisible();
 
     screen.decide({ denied: ["tickets.detail.discussions", "tickets.detail.history"] });

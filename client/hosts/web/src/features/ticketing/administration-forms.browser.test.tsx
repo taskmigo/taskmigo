@@ -31,7 +31,6 @@ const push = vi.hoisted(() => {
 vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), useSearchParams: () => new URLSearchParams() }));
 
-beforeEach(() => push.mockClear());
 afterEach(cleanup);
 
 const pagination = { offset: { currentPage: 1, pageSize: 20, totalItems: 0, totalPages: 0 } };
@@ -94,12 +93,12 @@ function open(screen: ReactNode, sdk: { ticketTypes?: object; ticketFields?: obj
   return () => [...checks].some((check) => check());
 }
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
-const text = (name: string) => page.getByRole("textbox", { name, exact: true });
+const button = (name: string) => page.getByRole("button", { name });
+const text = (name: string, options?: { exact: boolean }) => page.getByRole("textbox", { name, ...options });
 
 async function choose(name: string, option: string) {
-  await userEvent.click(page.getByRole("combobox", { name, exact: true }));
-  await userEvent.click(page.getByRole("option", { name: option, exact: true }));
+  await userEvent.click(page.getByRole("combobox", { name }));
+  await userEvent.click(page.getByRole("option", { name: option }));
 }
 
 describe("creating a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"] } }, () => {
@@ -121,7 +120,7 @@ describe("creating a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"
       await userEvent.fill(text("Name"), "Incident");
       await userEvent.click(button("Create ticket type"));
 
-      await expect.element(page.getByRole("alert")).toHaveTextContent(/conflict with existing data.*Request ID: r-1/);
+      await expect.element(page.getByRole("alert")).toMatchTextContent(/conflict with existing data.*Request ID: r-1/);
       await expect.element(text("Key")).toHaveValue("incident");
       await expect.element(text("Name")).toHaveValue("Incident");
       expect(unsaved()).toBe(true);
@@ -145,7 +144,7 @@ describe("creating a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"
     await userEvent.fill(text("Name"), "Incident");
     await userEvent.click(button("Cancel"));
 
-    await expect.element(text("Key")).not.toBeInTheDocument();
+    await expect.element(text("Key", { exact: false })).not.toBeInTheDocument();
     expect(unsaved()).toBe(false);
     expect(create).not.toHaveBeenCalled();
   });
@@ -209,7 +208,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
       await expect.element(button("Save changes")).toBeDisabled();
 
       await userEvent.fill(text("Name"), "Incident");
-      await expect.element(page.getByText("Ticket type saved.")).not.toBeInTheDocument();
+      await expect.element(page.getByText("Ticket type saved.", { exact: false })).not.toBeInTheDocument();
       expect(unsaved()).toBe(true);
       await userEvent.click(button("Cancel"));
       await expect.element(text("Name")).toHaveValue("Outage");
@@ -227,7 +226,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
 
       await expect
         .element(page.getByRole("alert"))
-        .toHaveTextContent("You do not have permission to make this change.");
+        .toMatchTextContent("You do not have permission to make this change.");
 
       await expect.element(text("Name")).toHaveValue("Outage");
       await expect.element(button("Save changes")).toBeEnabled();
@@ -254,7 +253,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
       await userEvent.click(button("Keep editing"));
       await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
       await userEvent.click(button("Cancel"));
-      await expect.element(page.getByRole("combobox", { name: "Status" })).toHaveTextContent("Active");
+      await expect.element(page.getByRole("combobox", { name: "Status" })).toMatchTextContent("Active");
       await expect.element(button("Save changes")).toBeDisabled();
       expect(update).not.toHaveBeenCalled();
 
@@ -270,7 +269,10 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
       await choose("Status", "Active");
       await userEvent.click(button("Save changes"));
 
-      await expect.element(page.getByText("New Tickets cannot use a retired Type.")).not.toBeInTheDocument();
+      await expect
+        .element(page.getByText("New Tickets cannot use a retired Type.", { exact: false }))
+        .not.toBeInTheDocument();
+
       expect(update).toHaveBeenLastCalledWith({ id: "t1", patch: { status: "ACTIVE" } });
     },
   );
@@ -286,9 +288,9 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
 
       await expect
         .element(page.getByRole("alert"))
-        .toHaveTextContent("You do not have permission to make this change.");
+        .toMatchTextContent("You do not have permission to make this change.");
 
-      await expect.element(page.getByRole("combobox", { name: "Status" })).toHaveTextContent("Retired");
+      await expect.element(page.getByRole("combobox", { name: "Status" })).toMatchTextContent("Retired");
       await userEvent.click(button("Save changes"));
       await expect.element(button("Confirm retirement")).toBeVisible();
       expect(update).toHaveBeenCalledOnce();
@@ -324,18 +326,18 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
       expect(unsaved()).toBe(true);
       await userEvent.click(button("Save appearance"));
 
-      await expect.element(page.getByRole("alert")).toHaveTextContent(/^Unable to save appearance.*Request ID: r-1/);
-      await expect.element(page.getByRole("combobox", { name: "Icon" })).toHaveTextContent("Book");
+      await expect.element(page.getByRole("alert")).toMatchTextContent(/^Unable to save appearance.*Request ID: r-1/);
+      await expect.element(page.getByRole("combobox", { name: "Icon" })).toMatchTextContent("Book");
       await userEvent.click(button("Save appearance"));
 
       await expect.element(page.getByText("Appearance saved.")).toBeVisible();
       expect(update.mock.calls).toEqual(Array.from({ length: 2 }, () => [{ id: "t1", patch: { icon: "BOOK_OPEN" } }]));
       expect(unsaved()).toBe(false);
       await expect.element(button("Save appearance")).toBeDisabled();
-      await expect.element(page.getByRole("combobox", { name: "Icon" })).toHaveTextContent("Book");
+      await expect.element(page.getByRole("combobox", { name: "Icon" })).toMatchTextContent("Book");
 
       await userEvent.click(button("Reset appearance"));
-      await expect.element(page.getByText("Appearance saved.")).not.toBeInTheDocument();
+      await expect.element(page.getByText("Appearance saved.", { exact: false })).not.toBeInTheDocument();
     },
   );
 
@@ -363,7 +365,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
     async () => {
       await choose("Icon", "Book");
       await userEvent.click(button("Color"));
-      await userEvent.click(page.getByRole("button", { name: "Green", exact: true }));
+      await userEvent.click(page.getByRole("button", { name: "Green" }));
       const color = () => (button("Color").element() as HTMLElement).dataset["colorValue"];
 
       // One preview in the form, and one for each theme in the color picker.
@@ -379,7 +381,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
 
   test("an unfinished color cannot be saved", async () => {
     await userEvent.click(button("Color"));
-    await userEvent.fill(page.getByLabelText("HEX", { exact: true }), "#123");
+    await userEvent.fill(page.getByLabelText("HEX"), "#123");
 
     await expect.element(page.getByText("Choose a valid HEX color.")).toBeVisible();
     await expect.element(button("Save appearance")).toBeDisabled();
@@ -391,7 +393,7 @@ describe("editing a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"]
     async () => {
       await userEvent.click(button("Reset appearance"));
 
-      await expect.element(page.getByRole("combobox", { name: "Icon" })).toHaveTextContent("Ticket");
+      await expect.element(page.getByRole("combobox", { name: "Icon" })).toMatchTextContent("Ticket");
       await expect.element(button("Reset appearance")).toBeDisabled();
       await expect.element(button("Save appearance")).toBeEnabled();
       expect(unsaved()).toBe(true);
@@ -419,7 +421,7 @@ describe("Ticket Fields", { meta: { requirement: ["TICKET-FIELD-UI-0001"] } }, (
       await userEvent.click(page.getByRole("option").first());
       await userEvent.click(button("Create ticket field"));
 
-      await expect.element(page.getByRole("alert")).toHaveTextContent("The changes conflict with an existing field.");
+      await expect.element(page.getByRole("alert")).toMatchTextContent("The changes conflict with an existing field.");
       await expect.element(text("Key")).toHaveValue("severity");
       await userEvent.fill(text("Key"), "impact");
       await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
@@ -440,10 +442,10 @@ describe("Ticket Fields", { meta: { requirement: ["TICKET-FIELD-UI-0001"] } }, (
     await userEvent.fill(page.getByRole("textbox", { name: /^Field label/ }), "Severity");
     await userEvent.click(page.getByRole("combobox", { name: "Data type" }));
     await expect.poll(() => page.getByRole("option").elements()).toHaveLength(7);
-    await userEvent.click(page.getByRole("option", { name: "NUMBER", exact: true }));
+    await userEvent.click(page.getByRole("option", { name: "NUMBER" }));
     await userEvent.click(button("Cancel"));
 
-    await expect.element(text("Key")).not.toBeInTheDocument();
+    await expect.element(text("Key", { exact: false })).not.toBeInTheDocument();
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -478,7 +480,7 @@ describe("Ticket Fields", { meta: { requirement: ["TICKET-FIELD-UI-0001"] } }, (
 
       await expect
         .element(page.getByRole("alert"))
-        .toHaveTextContent("You do not have permission to make this change.");
+        .toMatchTextContent("You do not have permission to make this change.");
 
       await expect.element(label).toHaveValue("Impact");
       await userEvent.click(button("Save changes"));

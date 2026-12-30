@@ -242,7 +242,7 @@ test(
       .toHaveAttribute("href", "/instance/organizations");
 
     await expect
-      .element(page.getByText("No workspace resources are available to your account."))
+      .element(page.getByText("No workspace resources are available to your account.", { exact: false }))
       .not.toBeInTheDocument();
   },
 );
@@ -377,9 +377,9 @@ test(
 
     await expect
       .element(account.getByRole("combobox", { name: "Language" }))
-      .toHaveTextContent("Follow sign-in provider");
+      .toMatchTextContent("Follow sign-in provider");
 
-    await expect.element(page.getByRole("button", { name: "My account" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "My account", exact: false })).not.toBeInTheDocument();
 
     await userEvent.keyboard("{Escape}");
 
@@ -542,7 +542,7 @@ test(
       .toHaveAttribute("href", "/org/default/roles");
 
     await expect
-      .element(page.getByText("No workspace resources are available to your account."))
+      .element(page.getByText("No workspace resources are available to your account.", { exact: false }))
       .not.toBeInTheDocument();
   },
 );

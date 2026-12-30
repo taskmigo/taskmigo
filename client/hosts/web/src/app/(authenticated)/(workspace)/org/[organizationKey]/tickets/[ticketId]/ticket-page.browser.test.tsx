@@ -52,13 +52,13 @@ test("the breadcrumb shows a skeleton until the Ticket title is loaded", loading
   const response = Promise.withResolvers<unknown>();
   render(<Page get={() => response.promise} />);
 
-  await expect.element(page.getByRole("status")).toHaveTextContent("Loading ticket");
+  await expect.element(page.getByRole("status")).toMatchTextContent("Loading ticket");
   expect(skeleton()).not.toBeNull();
-  await expect.element(breadcrumb).not.toHaveTextContent(ticket.title);
+  await expect.element(breadcrumb).not.toMatchTextContent(ticket.title);
 
   response.resolve(success({ ticket, template }));
 
-  await expect.element(breadcrumb).toHaveTextContent(ticket.title);
+  await expect.element(breadcrumb).toMatchTextContent(ticket.title);
   expect(skeleton()).toBeNull();
 });
 
@@ -69,32 +69,32 @@ test("a Ticket that failed to load appears after an explicit retry", failing, as
   get.mockResolvedValue(success({ ticket, template }));
   render(<Page get={get} />);
   const failure = page.getByText(/^Unable to load ticket\b/);
-  const heading = page.getByRole("heading", { name: ticket.title, exact: true });
-  const edit = page.getByRole("button", { name: "Edit ticket", exact: true });
+  const heading = page.getByRole("heading", { name: ticket.title });
+  const edit = page.getByRole("button", { name: "Edit ticket" });
 
   await expect.element(failure).toBeVisible();
   expect(get).toHaveBeenCalledOnce();
   await expect.element(heading).not.toBeInTheDocument();
   await expect.element(edit).not.toBeInTheDocument();
-  await expect.element(breadcrumb).not.toHaveTextContent(ticket.title);
+  await expect.element(breadcrumb).not.toMatchTextContent(ticket.title);
   expect(skeleton()).toBeNull();
 
-  await userEvent.click(page.getByRole("button", { name: "Try again", exact: true }));
+  await userEvent.click(page.getByRole("button", { name: "Try again" }));
 
   await expect.element(heading).toBeVisible();
-  await expect.element(breadcrumb).toHaveTextContent(ticket.title);
+  await expect.element(breadcrumb).toMatchTextContent(ticket.title);
   await expect.element(edit).toBeVisible();
   await expect.element(failure).not.toBeInTheDocument();
-  await expect.element(page.getByLabelText("Title", { exact: true })).not.toBeInTheDocument();
+  await expect.element(page.getByLabelText("Title")).not.toBeInTheDocument();
 });
 
 const editing = { meta: { requirement: ["TICKET-UI-0003"], testcase: ["TICKET-SCREENS-TC-0175:uSrpUKD5"] } };
 
 test("the breadcrumb keeps the saved title while another one is entered", editing, async () => {
   render(<Page get={async () => success({ ticket, template })} />);
-  await userEvent.click(page.getByRole("button", { name: "Edit ticket", exact: true }));
-  await userEvent.fill(page.getByLabelText("Title", { exact: true }), "Unsaved title");
+  await userEvent.click(page.getByRole("button", { name: "Edit ticket" }));
+  await userEvent.fill(page.getByLabelText("Title"), "Unsaved title");
 
-  await expect.element(breadcrumb).toHaveTextContent(ticket.title);
-  await expect.element(breadcrumb).not.toHaveTextContent("Unsaved title");
+  await expect.element(breadcrumb).toMatchTextContent(ticket.title);
+  await expect.element(breadcrumb).not.toMatchTextContent("Unsaved title");
 });

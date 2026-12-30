@@ -70,9 +70,9 @@ describe.each([
     { meta: { testcase: ["TICKET-SCREENS-TC-0029:P_ahDXEU"] } },
     async (language, code, keyword, name) => {
       render(show("```" + language + "\n" + code + "\n```"));
-      const token = page.getByRole("code").getByText(keyword, { exact: true });
+      const token = page.getByRole("code").getByText(keyword);
       await expect.element(token).toBeVisible();
-      await expect.element(page.getByText(name, { exact: true })).toBeVisible();
+      await expect.element(page.getByText(name)).toBeVisible();
 
       await expect
         .poll(() => getComputedStyle(token.element()).color)
@@ -86,7 +86,7 @@ describe.each([
     expect(code).toHaveTextContent("const a = 1;");
     expect(code.querySelector("[style]")).toBeNull();
     expect(code.getAttribute("style") ?? "").toBe("");
-    expect(code.previousElementSibling).toHaveTextContent(new RegExp("^" + language + "$"));
+    expect(code.previousElementSibling).toMatchTextContent(new RegExp("^" + language + "$"));
   });
 
   it("copies the code without the language", async () => {
@@ -112,7 +112,7 @@ it("colors a whole line when compiling the grammar takes longer than Shiki allow
 
   // No other test uses this language, so its grammar is not compiled yet.
   rerender(<MarkdownContent value={'```kotlin\nval name = "a"\n```'} />);
-  await expect.element(page.getByText('"a"', { exact: true })).toBeVisible();
+  await expect.element(page.getByText('"a"')).toBeVisible();
   clock.mockRestore();
 });
 
@@ -126,13 +126,11 @@ it("keeps the source of a highlighted code block that is edited", async () => {
     </div>,
   );
 
-  await page.getByText("const", { exact: true }).click();
+  await page.getByText("const").click();
   await userEvent.keyboard("{End} // one");
   await expect.poll(() => onChange.mock.lastCall?.[0]).toBe("```ts\nconst a = 1; // one\n```");
 
-  await expect
-    .element(page.getByText("// one", { exact: true }))
-    .toHaveAttribute("style", "color: var(--x-syntax-comment);");
+  await expect.element(page.getByText("// one")).toHaveAttribute("style", "color: var(--x-syntax-comment);");
 });
 
 it("copies code with the keyboard without editing it", async () => {
@@ -145,7 +143,7 @@ it("copies code with the keyboard without editing it", async () => {
     </div>,
   );
 
-  await page.getByText("const", { exact: true }).click();
+  await page.getByText("const").click();
   onChange.mockClear();
   const copy = page.getByRole("button", { name: "Copy code" });
   (copy.element() as HTMLElement).focus();
@@ -162,10 +160,10 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
     const { container, rerender } = render(<MarkdownContent value="First" />);
     await page.getByText("First").click();
     await userEvent.keyboard("typed");
-    expect(container).toHaveTextContent(/^First$/);
+    expect(container).toMatchTextContent(/^First$/);
     expect(container.querySelector("[contenteditable=true], [role=textbox]")).toBeNull();
     rerender(<MarkdownContent value="Second" />);
-    expect(container).toHaveTextContent(/^Second$/);
+    expect(container).toMatchTextContent(/^Second$/);
   });
 
   it(
@@ -173,8 +171,8 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
     { meta: { testcase: ["TICKET-SCREENS-TC-0028:cHUYnDlI"] } },
     async () => {
       read("- [x] Done\n- [ ] See [docs](/work)");
-      const pending = page.getByRole("checkbox", { name: "Not completed", exact: true });
-      await expect.element(page.getByRole("checkbox", { name: "Completed", exact: true })).toBeChecked();
+      const pending = page.getByRole("checkbox", { name: "Not completed" });
+      await expect.element(page.getByRole("checkbox", { name: "Completed" })).toBeChecked();
       await expect.element(pending).toBeDisabled();
 
       await page
@@ -214,7 +212,7 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
     expect(root.querySelector("li code")).toHaveTextContent("code");
     expect(root.querySelector("li br")).not.toBeNull();
     expect(root.querySelector("p br")).not.toBeNull();
-    expect(root).toHaveTextContent("break & reference");
+    expect(root).toMatchTextContent("break & reference");
 
     expect([...root.querySelectorAll("a")].map((link) => link.getAttribute("href"))).toEqual([
       "https://example.com/ref",
@@ -230,8 +228,8 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
 
   it("renders raw HTML as inert visible text", { meta: { testcase: ["TICKET-SCREENS-TC-0027:sa8smgXW"] } }, () => {
     const root = read("<script>alert(1)</script>\n\nInline <img src=x onerror=alert(1)>");
-    expect(root).toHaveTextContent("<script>alert(1)</script>");
-    expect(root).toHaveTextContent("<img src=x onerror=alert(1)>");
+    expect(root).toMatchTextContent("<script>alert(1)</script>");
+    expect(root).toMatchTextContent("<img src=x onerror=alert(1)>");
     expect(root.querySelector("script, img")).toBeNull();
   });
 
@@ -256,8 +254,8 @@ describe("the read-only view", { meta: { requirement: ["TICKET-UI-0003"] } }, ()
 
   it("keeps unfinished and unknown syntax as text", () => {
     const root = read("Unfinished **bold\n\n:::custom");
-    expect(root).toHaveTextContent("Unfinished **bold");
-    expect(root).toHaveTextContent(":::custom");
+    expect(root).toMatchTextContent("Unfinished **bold");
+    expect(root).toMatchTextContent(":::custom");
     expect(root.querySelector("strong")).toBeNull();
   });
 });

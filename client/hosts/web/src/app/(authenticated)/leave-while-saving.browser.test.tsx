@@ -69,7 +69,6 @@ function Pages({ children }: { children: ReactNode }) {
 }
 
 beforeEach(() => {
-  push.mockClear();
   history.replaceState({}, "", "/before");
   history.pushState({}, "", "/edit");
 });
@@ -127,7 +126,7 @@ async function save(screen: ReactNode, field: string | RegExp) {
 }
 
 describe.for([
-  { name: "person", screen: <EditPerson id="p1" />, field: "First name" },
+  { name: "person", screen: <EditPerson id="p1" />, field: "First name *" },
   { name: "Group", screen: <EditAccessResource kind="groups" id="g1" />, field: /^Name/ },
 ])(
   "saving a $name",
@@ -174,8 +173,7 @@ const type = {
   currentTemplate: { id: "v1", version: 1, status: "ACTIVE", fields: [] },
 };
 
-const fill = async (name: string | RegExp, text: string) =>
-  userEvent.fill(page.getByRole("textbox", { name, exact: true }), text);
+const fill = async (name: string | RegExp, text: string) => userEvent.fill(page.getByRole("textbox", { name }), text);
 
 async function choose(name: string, option: string) {
   await userEvent.click(page.getByRole("combobox", { name }));
@@ -252,7 +250,7 @@ describe.for([
     });
 
     await enter();
-    const button = page.getByRole("button", { name: submit, exact: true }).element() as HTMLElement;
+    const button = page.getByRole("button", { name: submit }).element() as HTMLElement;
     // Both clicks arrive before the page renders again, like a double click on a busy page.
     button.click();
     button.click();

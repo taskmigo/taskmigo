@@ -8,7 +8,7 @@ import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { useEffect, useState, type ReactNode } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
 import { DecidedUi } from "#/test/AllowedUi.tsx";
@@ -26,8 +26,6 @@ const push = vi.hoisted(() => {
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
-
-beforeEach(() => push.mockClear());
 
 afterEach(() => {
   cleanup();
@@ -136,8 +134,8 @@ function open(children: ReactNode, sdk: Record<string, unknown>, setup: Setup = 
 }
 
 const person = <PersonAccess id="ada" userId="me" />;
-const memberships = () => page.getByRole("region", { name: "Membership" });
-const engagements = () => page.getByRole("region", { name: "Engagements" });
+const memberships = (options?: { exact: boolean }) => page.getByRole("region", { name: "Membership", ...options });
+const engagements = (options?: { exact: boolean }) => page.getByRole("region", { name: "Engagements", ...options });
 const access = () => page.getByRole("region", { name: "Access" });
 
 test.each([
@@ -156,7 +154,7 @@ test.each([
     });
 
     const row = page.getByRole("row", { name: /Ada Lovelace/ });
-    await expect.element(row).toHaveTextContent(`ada.l${shown}${shownTypes}`);
+    await expect.element(row).toMatchTextContent(`ada.l${shown}${shownTypes}`);
   },
 );
 
@@ -192,8 +190,8 @@ test.each([
 
     open(<OrganizationPeople mayFindPeople />, sdk, { denied: [parts[part]] });
     await expect.element(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
-    await expect.element(page.getByRole("columnheader", { name: header })).not.toBeInTheDocument();
-    await expect.element(page.getByRole("cell", { name: value })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("columnheader", { name: header, exact: false })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("cell", { name: value, exact: false })).not.toBeInTheDocument();
     cleanup();
 
     open(person, sdk, { denied: [parts[part]] });
@@ -220,14 +218,14 @@ test("actions that UI Statements do not show are not offered", { meta: meta0134 
   const denied = [parts.changeAccess, parts.changeMemberships, parts.changeEngagements];
   open(<OrganizationPeople mayFindPeople />, sdk, { denied });
   await expect.element(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Add person" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Add person", exact: false })).not.toBeInTheDocument();
   cleanup();
 
   open(person, sdk, { denied });
   await expect.element(memberships()).toBeVisible();
   await expect.element(memberships().getByRole("button")).not.toBeInTheDocument();
   await expect.element(engagements().getByRole("button")).not.toBeInTheDocument();
-  await expect.element(page.getByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Save changes", exact: false })).not.toBeInTheDocument();
 });
 
 test(
@@ -248,7 +246,7 @@ test(
     late.resolve(ok([ada]));
     await new Promise((resolve) => setTimeout(resolve, 300));
     await expect.element(page.getByRole("link", { name: "Globex person" })).toBeVisible();
-    await expect.element(page.getByRole("link", { name: "Ada Lovelace" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("link", { name: "Ada Lovelace", exact: false })).not.toBeInTheDocument();
     cleanup();
 
     const lateRecords = Promise.withResolvers<unknown>();
@@ -264,7 +262,7 @@ test(
     await expect.element(page.getByRole("heading", { name: "Ada at Globex" })).toBeVisible();
     lateRecords.resolve(ok(recorded([record("m1", "CURRENT")])));
     await new Promise((resolve) => setTimeout(resolve, 300));
-    await expect.element(memberships()).toHaveTextContent("No membership is recorded.");
+    await expect.element(memberships()).toMatchTextContent("No membership is recorded.");
   },
 );
 
@@ -287,7 +285,7 @@ test.each([
     await userEvent.click(page.getByRole("button", { name: "Add person" }));
 
     if (mayFindPeople) {
-      await expect.element(page.getByRole("textbox", { name: "Username" })).not.toBeInTheDocument();
+      await expect.element(page.getByRole("textbox", { name: "Username", exact: false })).not.toBeInTheDocument();
       await userEvent.click(page.getByRole("checkbox", { name: /Grace Hopper/ }));
       await userEvent.click(page.getByRole("button", { name: "Done" }));
     } else {
@@ -324,7 +322,7 @@ test(
     await expect.element(username).toHaveValue("grace");
 
     await userEvent.click(submit);
-    await expect.element(page.getByRole("alert")).not.toHaveTextContent("No active account has this username.");
+    await expect.element(page.getByRole("alert")).not.toMatchTextContent("No active account has this username.");
     await expect.element(page.getByRole("alert")).toBeVisible();
     await expect.element(username).toHaveValue("grace");
 
@@ -333,9 +331,9 @@ test(
   },
 );
 
-const addDialog = () => page.getByRole("dialog", { name: "Add membership" });
+const addDialog = (options?: { exact: boolean }) => page.getByRole("dialog", { name: "Add membership", ...options });
 const addMembershipButton = () => memberships().getByRole("button", { name: "Add membership" });
-const submitAdd = () => addDialog().getByRole("button", { name: "Add", exact: true });
+const submitAdd = () => addDialog().getByRole("button", { name: "Add" });
 
 test(
   "a refused record keeps every entered value and the reason, and is saved once after a correction",
@@ -353,13 +351,13 @@ test(
     await userEvent.fill(addDialog().getByLabelText("End date (optional)"), "2030-06-30");
     await userEvent.click(submitAdd());
 
-    await expect.element(addDialog().getByRole("alert")).toHaveTextContent("overlap another record");
+    await expect.element(addDialog().getByRole("alert")).toMatchTextContent("overlap another record");
     await expect.element(addDialog().getByLabelText("Start date")).toHaveValue("2030-01-01");
     await expect.element(addDialog().getByLabelText("End date (optional)")).toHaveValue("2030-06-30");
 
     await userEvent.fill(addDialog().getByLabelText("Start date"), "2030-02-01");
     await userEvent.click(submitAdd());
-    await expect.element(addDialog()).not.toBeInTheDocument();
+    await expect.element(addDialog({ exact: false })).not.toBeInTheDocument();
     expect(addMembership).toHaveBeenCalledTimes(2);
   },
 );
@@ -387,11 +385,11 @@ test(
 
     await userEvent.click(addMembershipButton());
     await userEvent.click(submitAdd());
-    await expect.element(addDialog().getByRole("alert")).toHaveTextContent("The result is unknown");
-    await expect.element(addDialog().getByRole("alert")).not.toHaveTextContent("Nothing was saved");
+    await expect.element(addDialog().getByRole("alert")).toMatchTextContent("The result is unknown");
+    await expect.element(addDialog().getByRole("alert")).not.toMatchTextContent("Nothing was saved");
 
     await userEvent.click(submitAdd());
-    await expect.element(addDialog().getByRole("alert")).toHaveTextContent("overlap another record");
+    await expect.element(addDialog().getByRole("alert")).toMatchTextContent("overlap another record");
     await userEvent.click(addDialog().getByRole("button", { name: "Cancel" }));
     await expect.poll(() => memberships().getByRole("listitem").elements()).toHaveLength(1);
   },
@@ -415,7 +413,7 @@ test(
     submit.click();
     await expect.element(addDialog().getByRole("button", { name: "Saving…" })).toBeDisabled();
     answer.resolve(ok({}));
-    await expect.element(addDialog()).not.toBeInTheDocument();
+    await expect.element(addDialog({ exact: false })).not.toBeInTheDocument();
     expect(addMembership).toHaveBeenCalledOnce();
   },
 );
@@ -440,16 +438,16 @@ test.each([
       organizationPeople: { get: async () => ok(recorded([membership])), updateMembership },
     });
 
-    await expect.element(memberships()).not.toHaveTextContent("still has access");
+    await expect.element(memberships()).not.toMatchTextContent("still has access");
 
     await userEvent.click(memberships().getByRole("button", { name: /^End: / }));
     const dialog = page.getByRole("dialog", { name: "End membership" });
-    await expect.element(dialog).toHaveTextContent("keeps that access until you remove it");
+    await expect.element(dialog).toMatchTextContent("keeps that access until you remove it");
     await userEvent.fill(dialog.getByLabelText("Last day"), lastDay);
-    await userEvent.click(dialog.getByRole("button", { name: "End", exact: true }));
+    await userEvent.click(dialog.getByRole("button", { name: "End" }));
 
     await expect.element(dialog).not.toBeInTheDocument();
-    await expect.element(memberships()).toHaveTextContent(afterwards);
+    await expect.element(memberships()).toMatchTextContent(afterwards);
 
     expect(updateMembership.mock.calls).toEqual([
       [{ userId: "ada", accessScope, recordId: "m1", version: 0, startDate: "2000-01-01", endDate: lastDay }],
@@ -488,10 +486,10 @@ test.each([
     await userEvent.fill(addDialog().getByLabelText("Start date"), start);
     await userEvent.click(submitAdd());
 
-    await expect.element(addDialog()).not.toBeInTheDocument();
+    await expect.element(addDialog({ exact: false })).not.toBeInTheDocument();
     expect(addMembership.mock.lastCall?.[0]).toMatchObject({ startDate: start });
-    await expect.element(memberships()).toHaveTextContent(`From ${shown}, no end date`);
-    await expect.element(memberships()).toHaveTextContent(label);
+    await expect.element(memberships()).toMatchTextContent(`From ${shown}, no end date`);
+    await expect.element(memberships()).toMatchTextContent(label);
   },
 );
 
@@ -516,17 +514,17 @@ test(
     });
 
     await expect.element(engagements()).toBeVisible();
-    await expect.element(engagements().getByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+    await expect.element(engagements().getByRole("button", { name: "Remove", exact: false })).not.toBeInTheDocument();
 
-    await userEvent.click(memberships().getByRole("button", { name: "Remove" }));
+    await userEvent.click(memberships().getByRole("button", { name: /^Remove\b/ }));
     const confirmation = page.getByRole("alertdialog", { name: "Remove this membership?" });
     await userEvent.click(confirmation.getByRole("button", { name: "Remove" }));
 
-    await expect.element(confirmation).toHaveTextContent("The record was not removed");
-    await expect.element(confirmation).toHaveTextContent("has started, so it cannot be removed. End it instead.");
+    await expect.element(confirmation).toMatchTextContent("The record was not removed");
+    await expect.element(confirmation).toMatchTextContent("has started, so it cannot be removed. End it instead.");
     await userEvent.click(confirmation.getByRole("button", { name: "Cancel" }));
-    await expect.element(memberships()).toHaveTextContent("Current");
-    await expect.element(memberships().getByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+    await expect.element(memberships()).toMatchTextContent("Current");
+    await expect.element(memberships().getByRole("button", { name: "Remove", exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -548,10 +546,10 @@ test(
     archive();
     await userEvent.click(submitAdd());
 
-    await expect.element(addDialog().getByRole("alert")).toHaveTextContent("or the organization is archived");
+    await expect.element(addDialog().getByRole("alert")).toMatchTextContent("or the organization is archived");
     await expect.element(addDialog().getByLabelText("Start date")).toHaveValue("2030-01-01");
     await userEvent.click(addDialog().getByRole("button", { name: "Cancel" }));
-    await expect.element(memberships()).toHaveTextContent("Current");
+    await expect.element(memberships()).toMatchTextContent("Current");
     await expect.element(memberships().getByRole("button")).not.toBeInTheDocument();
     await expect.element(engagements().getByRole("button")).not.toBeInTheDocument();
     cleanup();
@@ -565,7 +563,7 @@ test(
     );
 
     await expect.element(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Add person" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Add person", exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -575,7 +573,7 @@ test("loading, no record, refused and failed records are told apart", { meta: me
   const answer = Promise.withResolvers<unknown>();
   const get = vi.fn().mockReturnValueOnce(answer.promise).mockResolvedValue(ok(recorded()));
   open(person, { grants: grantsOf(), organizationPeople: { get } });
-  await expect.element(page.getByRole("status", { name: "Loading access" })).toBeInTheDocument();
+  await expect.element(page.getByRole("status", { name: "Loading access…" })).toBeInTheDocument();
 
   answer.resolve(refused(500));
   await expect.element(memberships().getByRole("alert")).toBeVisible();
@@ -584,14 +582,14 @@ test("loading, no record, refused and failed records are told apart", { meta: me
   await expect.element(access().getByRole("button", { name: "Remove Support team" })).toBeInTheDocument();
 
   await userEvent.click(memberships().getByRole("button", { name: "Try again" }));
-  await expect.element(memberships()).toHaveTextContent("No membership is recorded.");
-  await expect.element(engagements()).toHaveTextContent("No engagement is recorded.");
+  await expect.element(memberships()).toMatchTextContent("No membership is recorded.");
+  await expect.element(engagements()).toMatchTextContent("No engagement is recorded.");
   cleanup();
 
   open(person, { grants: grantsOf(), organizationPeople: { get: async () => refused(403) } });
   await expect.element(access()).toBeVisible();
-  await expect.element(memberships()).not.toBeInTheDocument();
-  await expect.element(engagements()).not.toBeInTheDocument();
+  await expect.element(memberships({ exact: false })).not.toBeInTheDocument();
+  await expect.element(engagements({ exact: false })).not.toBeInTheDocument();
 });
 
 test("a failed access card leaves the record cards usable", { meta: meta0150 }, async () => {
@@ -622,7 +620,7 @@ test(
     await userEvent.keyboard("{Enter}");
     await expect.element(addDialog()).toBeVisible();
     await userEvent.keyboard("{Escape}");
-    await expect.element(addDialog()).not.toBeInTheDocument();
+    await expect.element(addDialog({ exact: false })).not.toBeInTheDocument();
     await expect.poll(() => document.activeElement).toBe(opener);
 
     await userEvent.keyboard("{Enter}");
@@ -632,7 +630,7 @@ test(
     await expect.poll(() => addDialog().element().contains(document.activeElement)).toBe(true);
     (addDialog().getByLabelText("End date (optional)").element() as HTMLInputElement).focus();
     await userEvent.keyboard("{Enter}");
-    await expect.element(addDialog()).not.toBeInTheDocument();
+    await expect.element(addDialog({ exact: false })).not.toBeInTheDocument();
     expect(addMembership).toHaveBeenCalledOnce();
     await expect.poll(() => document.activeElement).toBe(opener);
   },
@@ -657,8 +655,8 @@ test.each([
 
     await userEvent.fill(dialog.getByLabelText(field), value);
 
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent(reason);
-    await expect.element(dialog.getByRole("alert")).not.toHaveTextContent("overlap");
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent(reason);
+    await expect.element(dialog.getByRole("alert")).not.toMatchTextContent("overlap");
     await expect.element(dialog.getByRole("button", { name: "Save" })).toBeDisabled();
     expect(updateMembership).not.toHaveBeenCalled();
   },
@@ -697,7 +695,7 @@ test(
 
     await expect
       .element(page.getByRole("dialog", { name: "End membership" }))
-      .toHaveTextContent("may have groups or roles here");
+      .toMatchTextContent("may have groups or roles here");
   },
 );
 
@@ -715,11 +713,17 @@ test(
 
     await expect.poll(() => get.mock.calls.length).toBe(2);
     await expect.element(access().getByRole("button", { name: "Remove Writer" })).toBeInTheDocument();
-    await expect.element(access().getByRole("button", { name: "Remove Support team" })).not.toBeInTheDocument();
+
+    await expect
+      .element(access().getByRole("button", { name: "Remove Support team", exact: false }))
+      .not.toBeInTheDocument();
 
     again.resolve(ok(recorded()));
-    await expect.element(memberships()).toHaveTextContent("No membership is recorded.");
-    await expect.element(access().getByRole("button", { name: "Remove Support team" })).not.toBeInTheDocument();
+    await expect.element(memberships()).toMatchTextContent("No membership is recorded.");
+
+    await expect
+      .element(access().getByRole("button", { name: "Remove Support team", exact: false }))
+      .not.toBeInTheDocument();
   },
 );
 
@@ -735,10 +739,10 @@ test(
     });
 
     await expect.element(page.getByRole("alert")).toBeVisible();
-    await expect.element(page.getByRole("alert")).not.toHaveTextContent("not available");
+    await expect.element(page.getByRole("alert")).not.toMatchTextContent("not available");
     await userEvent.click(page.getByRole("button", { name: "Try again" }));
 
-    await expect.element(memberships()).toHaveTextContent("No membership is recorded.");
+    await expect.element(memberships()).toMatchTextContent("No membership is recorded.");
   },
 );
 
@@ -764,7 +768,7 @@ test(
     vi.setSystemTime(new Date("2030-01-03T12:00:00Z"));
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
 
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent("its start date cannot be after today");
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("its start date cannot be after today");
     expect(updateMembership).not.toHaveBeenCalled();
   },
 );
@@ -779,7 +783,7 @@ test(
 
     await userEvent.click(engagements().getByRole("button", { name: "Add engagement" }));
     const dialog = page.getByRole("dialog", { name: "Add engagement" });
-    const add = dialog.getByRole("button", { name: "Add", exact: true });
+    const add = dialog.getByRole("button", { name: "Add" });
 
     await userEvent.fill(dialog.getByLabelText("Start date"), "");
     await expect.element(dialog.getByRole("alert")).toHaveTextContent("Enter the start date.");

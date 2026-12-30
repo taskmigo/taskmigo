@@ -55,6 +55,6 @@ test("rows per page re-pages from the first page and keeps the chosen size avail
   await page.getByRole("option", { name: "50" }).click();
 
   await expect.element(page.getByRole("cell", { name: "Server page 1" })).toBeVisible();
-  await expect.element(page.getByRole("combobox", { name: "Rows per page" })).toHaveTextContent("50");
+  await expect.element(page.getByRole("combobox", { name: "Rows per page" })).toMatchTextContent("50");
   await expect.element(page.getByRole("button", { name: "Go to next page" })).toHaveAttribute("aria-disabled", "true");
 });
