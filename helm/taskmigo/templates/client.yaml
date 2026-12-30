@@ -70,7 +70,7 @@ spec:
                   name: {{ .Values.database.existingSecret | quote }}
                   key: {{ .Values.client.auth.sessionSecretKey | quote }}
             - name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS
-              value: {{ .Values.client.auth.allowInsecureRequests | quote }}
+              value: {{ include "taskmigo.allowInsecureRequests" . | quote }}
             - name: TASKMIGO_AUTH_SCOPE
               value: {{ .Values.client.auth.scope | quote }}
             - name: TASKMIGO_AUTH_OIDC_STATE_VERSION
@@ -92,7 +92,7 @@ spec:
             - name: TASKMIGO_AUTH_COOKIE_SAME_SITE
               value: {{ .Values.client.auth.cookie.sameSite | quote }}
             - name: TASKMIGO_AUTH_COOKIE_SECURE
-              value: {{ .Values.client.auth.cookie.secure | quote }}
+              value: {{ include "taskmigo.secureCookie" . | quote }}
             - name: TASKMIGO_AUTH_COOKIE_PATH
               value: {{ .Values.client.auth.cookie.path | quote }}
             - name: TASKMIGO_AUTH_SESSION_COOKIE_NAME

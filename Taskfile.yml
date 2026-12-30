@@ -101,6 +101,24 @@ tasks:
         aliases="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
           --set-string 'client.hostAliases[0].ip=192.0.2.1' --set-string 'client.hostAliases[0].hostnames[0]=a.example')"
         grep -q 'hostAliases:' <<<"$aliases"
+        https="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          --set-string web.publicUrl=https://a.example --set-string client.publicUrl=https://a.example)"
+        grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$https" | grep -q 'value: "true"'
+        grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$https" | grep -q 'value: "false"'
+        http="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml)"
+        grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$http" | grep -q 'value: "false"'
+        grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$http" | grep -q 'value: "true"'
+        # The cookie follows the client URL, the transport the issuer, and schemes ignore case.
+        split="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          --set-string client.publicUrl=HTTPS://a.example)"
+        grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$split" | grep -q 'value: "true"'
+        grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$split" | grep -q 'value: "true"'
+        strict="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          --set client.auth.allowInsecureRequests=false)"
+        grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$strict" | grep -q 'value: "false"'
+        explicit="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          --set-string client.publicUrl=https://a.example --set client.auth.cookie.secure=false)"
+        grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$explicit" | grep -q 'value: "false"'
 
   kubernetes:cluster:create:
     desc: Create the Kind cluster (KIND_TOPOLOGY=single-node or multi-node) unless it already exists

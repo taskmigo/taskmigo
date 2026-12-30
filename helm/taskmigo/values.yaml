@@ -130,7 +130,8 @@ client:
     clientId: browser
     clientSecretKey: auth-client-secret
     sessionSecretKey: auth-session-secret
-    allowInsecureRequests: true
+    # Plain HTTP to the issuer. null allows it only when the issuer URL is not https://.
+    allowInsecureRequests: null
     scope: openid profile
     oidcStateVersion: v1
     callbackPath: /api/auth/callback
@@ -142,7 +143,8 @@ client:
       version: v1
       httpOnly: true
       sameSite: lax
-      secure: false
+      # null marks the cookie Secure when the client URL is https://.
+      secure: null
       path: /
       sessionName: taskmigo_session
       sessionAad: taskmigo-client:session:v1

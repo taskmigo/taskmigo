@@ -77,9 +77,6 @@ client:
   publicUrl: https://taskmigo.example
   auth:
     issuer: https://taskmigo.example
-    allowInsecureRequests: false
-    cookie:
-      secure: true
 ```
 
 ### Production
@@ -112,9 +109,6 @@ client:
   publicUrl: https://taskmigo.example
   auth:
     issuer: https://taskmigo.example
-    allowInsecureRequests: false
-    cookie:
-      secure: true
 ```
 
 To publish the address through a Gateway, add the [Gateway API values](../../helm/taskmigo/README.md#gateway-api).
