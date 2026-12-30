@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 import { repairs } from "#/fixtures/tickets.ts";
 
-test.describe("Statement playground", () => {
+test.describe("Statement playground", { tag: ["@feature/access", "@feature/tickets"] }, () => {
   test(
     "predicts what a draft does to a stored Ticket, changes nobody's access and stores the draft on request",
     {

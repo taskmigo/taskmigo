@@ -8,6 +8,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("requirement:AUTHORIZATION-BR-0012")
+@Tag("feature/access")
 class ApiAddressUnitTest {
 
     /// Verifies that every address that the product itself uses is accepted.

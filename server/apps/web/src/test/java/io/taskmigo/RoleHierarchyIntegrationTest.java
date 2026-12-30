@@ -28,6 +28,7 @@ import org.springframework.test.context.TestConstructor;
 )
 @Import(WebDatabaseTestConfiguration.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/access")
 class RoleHierarchyIntegrationTest {
 
     private final RoleService access;

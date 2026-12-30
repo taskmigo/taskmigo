@@ -12,10 +12,13 @@ import java.util.Optional;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@Tag("feature/access")
+@Tag("feature/search")
 class FunctionCallLanguageUnitTest {
 
     private static final LanguageType STRINGS = new LanguageType.ListType(LanguageType.Scalar.STRING);

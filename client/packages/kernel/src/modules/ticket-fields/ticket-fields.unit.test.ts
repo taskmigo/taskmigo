@@ -1,3 +1,5 @@
+// @module-tag feature/ticket-fields
+
 import { createClient } from "@taskmigo/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { attachKernel, connectKernel } from "#/index.ts";

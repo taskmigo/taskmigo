@@ -21,6 +21,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
+@Tag("feature/people")
 class ConfigurationApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private final JdbcTemplate jdbc;

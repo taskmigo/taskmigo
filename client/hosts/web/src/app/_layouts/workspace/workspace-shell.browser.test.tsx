@@ -1,3 +1,9 @@
+// @module-tag feature/access
+// @module-tag feature/general
+// @module-tag feature/organizations
+// @module-tag feature/people
+// @module-tag feature/tickets
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Organization } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";

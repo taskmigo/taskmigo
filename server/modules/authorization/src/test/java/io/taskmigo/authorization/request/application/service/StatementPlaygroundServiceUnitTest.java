@@ -42,6 +42,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 @Tag("requirement:AUTHORIZATION-FR-0010")
+@Tag("feature/access")
 class StatementPlaygroundServiceUnitTest {
 
     private static final AuthorizationPrincipal USER = new AuthorizationPrincipal(new UUID(1L, 1L), "linh.tran");

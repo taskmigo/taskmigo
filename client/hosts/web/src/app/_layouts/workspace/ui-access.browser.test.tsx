@@ -1,3 +1,7 @@
+// @module-tag feature/access
+// @module-tag feature/organizations
+// @module-tag feature/search
+
 import { focusManager, QueryClient, QueryClientProvider, useMutation } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";

@@ -38,6 +38,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
 
 @Tag("requirement:AUTHORIZATION-FR-0015")
+@Tag("feature/access")
 class DefaultAclLogServiceUnitTest {
 
     private static final UUID REQUEST = new UUID(0L, 1L);

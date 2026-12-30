@@ -44,6 +44,22 @@ export function validateTags(tags) {
   );
 }
 
+/** The smoke set stays small enough to run before anything else. Replace a scenario rather than raise the limit. */
+export const smokeLimit = 8;
+
+/** `tests` holds the path, below `tests/`, the title and the tags of each listed scenario. */
+export function validateSmoke(tests) {
+  const smoke = tests.filter(({ tags }) => tags.includes("@smoke"));
+  const errors = smoke
+    .filter(({ path }) => /^(performance|resilience)\//.test(path))
+    .map(({ title }) => title + ": a @smoke scenario cannot measure time or stop pods and Redis.");
+  if (smoke.length > smokeLimit) {
+    errors.push(`Keep at most ${smokeLimit} @smoke scenarios, found ${smoke.length}. Replace one instead of adding.`);
+  }
+
+  return errors;
+}
+
 export function validateScenario(groups, annotations, knownIds) {
   const errors = [];
   if (!groups.length || groups.some((group) => !group.trim())) {
@@ -91,9 +107,16 @@ export default class ScenarioValidator {
       }
     }
 
+    const relativePath = (test) => relative(testsDirectory, test.location.file).split(sep).join("/");
+    this.errors.push(
+      ...validateSmoke(
+        suite.allTests().map((test) => ({ path: relativePath(test), title: test.title, tags: test.tags })),
+      ),
+    );
+
     for (const test of suite.allTests()) {
       if (test.location.file.startsWith(join(testsDirectory, "performance") + sep)) continue;
-      const path = relative(testsDirectory, test.location.file).split(sep).join("/");
+      const path = relativePath(test);
       const errors = [
         ...validateSpecLayout(path),
         ...validateTags(test.tags),

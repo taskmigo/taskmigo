@@ -1,3 +1,6 @@
+// @module-tag feature/search
+// @module-tag feature/tickets
+
 import { describe, expect, it, test } from "vitest";
 import { expressionFieldKeys, filterInput, namesOf, shownSearch, sortRules, visibilityOf } from "./ticket-search-model";
 

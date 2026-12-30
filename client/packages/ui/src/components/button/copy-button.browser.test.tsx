@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";

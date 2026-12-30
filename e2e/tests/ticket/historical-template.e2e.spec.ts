@@ -1,7 +1,7 @@
 import { expect, refusal, test, type Created, type TicketDetail, type TicketField, type TicketTemplate } from "#/sdk";
 import { riskAssessment } from "#/fixtures/tickets.ts";
 
-test.describe("Historical Template integrity", () => {
+test.describe("Historical Template integrity", { tag: ["@feature/ticket-types", "@feature/tickets"] }, () => {
   test(
     "preserves historical values and constraints after Field archive and Template replacement",
     {

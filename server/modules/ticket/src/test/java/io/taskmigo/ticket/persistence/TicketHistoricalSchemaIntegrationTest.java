@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -37,6 +38,8 @@ import org.springframework.test.context.TestConstructor;
 @ResettablePostgresTest
 @SpringBootTest(classes = TicketTestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/ticket-types")
+@Tag("feature/tickets")
 class TicketHistoricalSchemaIntegrationTest {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

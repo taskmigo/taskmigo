@@ -19,6 +19,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationContext;
 
 /// Reads through the real API what the installed Roles of the product show, with the real parts of the user interface.
+@Tag("feature/access")
+@Tag("feature/organizations")
 class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
 
     /// The parts of the Instance whose operations the installed rules refuse an Administrator.

@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import type { SubmitEvent } from "react";
 
 import { cleanup, render } from "@testing-library/react";

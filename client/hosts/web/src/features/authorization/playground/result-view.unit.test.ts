@@ -1,3 +1,5 @@
+// @module-tag feature/access
+
 import type { PlaygroundDraft, PlaygroundResult, PlaygroundStatement } from "@taskmigo/protocol";
 import { describe, expect, it } from "vitest";
 import { isStale, outcomeOf, starterSource, ticketSource } from "./playground-inputs.ts";

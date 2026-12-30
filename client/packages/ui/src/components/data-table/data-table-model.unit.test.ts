@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import { expect, test } from "vitest";
 import {
   columnMeta,

@@ -1,7 +1,7 @@
 import { accepted, expect, refusal, test, type TicketTemplate, type TicketType } from "#/sdk";
 import { repairType } from "#/fixtures/tickets.ts";
 
-test.describe("Concurrent Template activation", () => {
+test.describe("Concurrent Template activation", { tag: "@feature/ticket-types" }, () => {
   test(
     "allows only one activation from the same starting Template",
     {

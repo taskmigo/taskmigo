@@ -1,10 +1,11 @@
 import { accepted, expect, test, type Created } from "#/sdk";
 import { tasks } from "#/fixtures/tickets.ts";
 
-test.describe("Creation and editing", () => {
+test.describe("Creation and editing", { tag: "@feature/tickets" }, () => {
   test(
     "creates and edits a Ticket through the deployed workspace",
     {
+      tag: "@smoke",
       annotation: [
         { type: "requirement", description: "TICKET-FR-0004" },
         { type: "requirement", description: "TICKET-FR-0006" },

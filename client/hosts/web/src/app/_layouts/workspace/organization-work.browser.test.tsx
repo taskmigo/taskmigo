@@ -1,3 +1,9 @@
+// @module-tag feature/organizations
+// @module-tag feature/search
+// @module-tag feature/ticket-fields
+// @module-tag feature/ticket-types
+// @module-tag feature/tickets
+
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

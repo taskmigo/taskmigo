@@ -24,6 +24,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/installation")
+@Tag("feature/organizations")
+@Tag("feature/search")
+@Tag("feature/ticket-fields")
+@Tag("feature/ticket-types")
+@Tag("feature/tickets")
 class OrganizationWorkApiIntegrationTest extends OrganizationApiTestSupport {
 
     private final CommentPurgeService purge;

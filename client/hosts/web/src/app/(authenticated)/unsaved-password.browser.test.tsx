@@ -1,3 +1,6 @@
+// @module-tag feature/general
+// @module-tag feature/people
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogOutlet, DialogProvider } from "@taskmigo/ui/Dialogs";

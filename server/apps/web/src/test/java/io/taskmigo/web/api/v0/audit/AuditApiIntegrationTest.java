@@ -15,6 +15,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
+@Tag("feature/audit")
+@Tag("feature/people")
 class AuditApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private final JdbcTemplate jdbc;

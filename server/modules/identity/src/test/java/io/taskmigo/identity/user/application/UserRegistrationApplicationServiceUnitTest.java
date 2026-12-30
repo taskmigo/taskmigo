@@ -19,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/people")
 class UserRegistrationApplicationServiceUnitTest {
 
     /// Verifies that nobody is registered when there is no Global Group to join.

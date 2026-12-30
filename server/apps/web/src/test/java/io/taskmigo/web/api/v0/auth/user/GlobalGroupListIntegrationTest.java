@@ -11,6 +11,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationContext;
 
 /// Proves through the real API what the installed Basic User Role shows of the Groups.
+@Tag("feature/access")
+@Tag("feature/organizations")
+@Tag("feature/people")
+@Tag("feature/search")
 class GlobalGroupListIntegrationTest extends AccessScopeTestSupport {
 
     private static final String ALL = "?page=1&pageSize=100";

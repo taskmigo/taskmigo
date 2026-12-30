@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 import { incident } from "#/fixtures/tickets.ts";
 
-test.describe("Appearance", () => {
+test.describe("Appearance", { tag: "@feature/ticket-types" }, () => {
   test(
     "stores a new Type appearance and shows it on an existing Ticket without changing either",
     {

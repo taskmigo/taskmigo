@@ -29,6 +29,7 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
 import tools.jackson.databind.json.JsonMapper;
 
+@Tag("feature/access")
 class ManifestUiResourceCatalogUnitTest {
 
     private static final UUID ACME = UUID.fromString("0198b1c2-0000-7000-8000-000000000001");

@@ -1,7 +1,7 @@
 import { accepted, expect, test, type Created, type Ticket, type TicketDetail, type TicketType } from "#/sdk";
 import { productIssue } from "#/fixtures/tickets.ts";
 
-test.describe("Multiple selections", () => {
+test.describe("Multiple selections", { tag: ["@feature/ticket-fields", "@feature/tickets"] }, () => {
   test(
     "stores several ENUM options, finds Tickets by one of them and clears them",
     {

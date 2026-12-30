@@ -1,3 +1,11 @@
+// @module-tag feature/access
+// @module-tag feature/audit
+// @module-tag feature/general
+// @module-tag feature/people
+// @module-tag feature/ticket-fields
+// @module-tag feature/ticket-types
+// @module-tag feature/tickets
+
 import type { TemplateVersion } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

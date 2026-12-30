@@ -1,3 +1,6 @@
+// @module-tag feature/audit
+// @module-tag feature/tickets
+
 import { describe, expect, it } from "vitest";
 import { compareText, describeValue, isLongText, maxDiffCells, pageItems } from "./ticket-history-model";
 

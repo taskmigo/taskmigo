@@ -1,3 +1,5 @@
+// @module-tag feature/search
+
 import { expect, test } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { deleteEach } from "./delete-each.ts";

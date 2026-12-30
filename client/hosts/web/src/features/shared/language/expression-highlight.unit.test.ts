@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/search
+
 import { describe, expect, it } from "vitest";
 import { highlightExpression } from "./expression-highlight";
 

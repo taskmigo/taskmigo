@@ -1,3 +1,5 @@
+// @module-tag feature/people
+
 import { expect, test } from "vitest";
 import { selectableIds } from "./people-selection.ts";
 

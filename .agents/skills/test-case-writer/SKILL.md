@@ -28,6 +28,8 @@ Read [examples](references/examples.md) when exploring unfamiliar failure modes 
 
 Use the active [catalogue schema](../../../testing/cases/README.md) as the sole format authority. Keep names natural, concise and observable for humans and coding agents. Include setup, inputs, ordering and expected outcomes only when necessary to disambiguate the case and permitted by the schema. Avoid repeating specification text or prescribing implementation.
 
+Start each tag line with every feature whose change should run the case, such as `@feature/ticket-fields`, from [features.json](../../../testing/features.json). A case that crosses features names each. `@smoke` follows the features, as the [schema](../../../testing/cases/README.md#schema) says.
+
 Choose the lowest sufficient [test layer](../../../docs/engineering/standards/test-layers.md), and name the layer of the test that proves the case: a test at another layer cannot implement it. Follow [traceability](../../../docs/engineering/standards/test-traceability.md).
 
 Risk: high for data, privacy, access or blocked main tasks; medium for wrong or confusing results with a workaround; low for appearance or convenience.
@@ -40,6 +42,16 @@ Keep one Markdown file per Product Specification and follow the [active catalogu
 - Read assertions before naming proof. A matching title is not proof. Split partially proven cases; check only proven cases and uncheck invalidated proof.
 - Run new regression tests against base product code where possible; verify they fail for the intended reason. If unavailable, disclose and explain from code. Repeat time/order-sensitive tests.
 - Never infer coverage from likelihood, test existence or a green CI alone.
+- Check that each new or changed test declares the [features](../../../docs/engineering/standards/test-layers.md#declare-the-feature) whose changes should run it. A missing feature hides the test from the fast run.
+
+## Smoke set (both modes)
+
+The [smoke set](../../../e2e/README.md#smoke-set) has to stay true while the product changes, and QC is who checks it.
+
+- You own the `@smoke` tags of the catalogue: mark or unmark cases there.
+- In a design, say whether the change touches a journey that the set proves, or creates one without which the system would be unusable or unsafe, and which case should then carry `@smoke`.
+- In a review, list the set with `pnpm exec playwright test --list --grep @smoke` in `e2e/`, or search `testing/cases` and `e2e/tests` for `@smoke` when dependencies are missing. Compare it with the change and the guide's rules. A removed or weakened smoke scenario without a successor, a new main journey that nothing in the set covers, or a slow or unsafe member is a blocking finding.
+- QC does not edit tests. Change the `@smoke` tag of the case, report which scenario has to follow, and the author changes the test.
 
 ## 5. Deliver
 
@@ -48,5 +60,6 @@ Run `node .github/policy/test-cases.mjs --gaps` and `node .github/policy/test-ca
 1. Review verdict: PASS only when no finding blocks merge; otherwise FINDINGS.
 2. Findings by user harm, reproduction or code evidence, blocking versus deferrable.
 3. Cases added, changed or checked.
-4. Unanswered specification questions.
-5. Unchecked areas and reasons.
+4. Smoke set: unchanged and why, or what has to change.
+5. Unanswered specification questions.
+6. Unchecked areas and reasons.

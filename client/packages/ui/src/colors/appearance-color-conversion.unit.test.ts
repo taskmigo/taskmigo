@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import { formatHex, oklch, rgb } from "culori";
 import { describe, expect, it } from "vitest";
 

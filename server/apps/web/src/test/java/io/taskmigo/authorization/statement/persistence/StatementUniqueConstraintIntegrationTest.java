@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
 
+@Tag("feature/access")
 class StatementUniqueConstraintIntegrationTest extends ApiIntegrationTestSupport {
 
     private final JpaStatementCommandRepository statements;

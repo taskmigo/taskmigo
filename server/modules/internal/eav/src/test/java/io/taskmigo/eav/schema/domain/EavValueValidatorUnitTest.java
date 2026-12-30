@@ -13,6 +13,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/general")
+@Tag("feature/ticket-fields")
+@Tag("feature/tickets")
 class EavValueValidatorUnitTest {
 
     private final EavValueValidator validator = new EavValueValidator();

@@ -9,8 +9,11 @@ import java.util.List;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/access")
+@Tag("feature/search")
 class EmbeddedLanguageCompilerUnitTest {
 
     private final EnvironmentSchema schema = new EnvironmentSchema(

@@ -1,3 +1,7 @@
+// @module-tag feature/access
+// @module-tag feature/organizations
+// @module-tag feature/people
+
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope, useDialogs } from "@taskmigo/ui/Dialogs";

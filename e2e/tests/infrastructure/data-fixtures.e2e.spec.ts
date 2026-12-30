@@ -9,7 +9,7 @@ const everything = defineFixture({
   groups: { readers: { displayName: "Meter readers" }, trainees: { displayName: "Trainees" } },
 });
 
-test.describe("Data fixtures", () => {
+test.describe("Data fixtures", { tag: "@feature/tooling" }, () => {
   test("loading a fixture again takes back every change and stores no second copy", async ({ taskmigo }) => {
     const { api, data } = taskmigo;
     const countStored = async (ticketTypeId: string) => {

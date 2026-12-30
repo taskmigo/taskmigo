@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@Tag("feature/general")
+@Tag("feature/people")
 class DefaultUserDisplayServiceUnitTest {
 
     private final UserDisplayRepository displays = mock(UserDisplayRepository.class);

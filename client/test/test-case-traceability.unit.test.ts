@@ -1,3 +1,5 @@
+// @module-tag feature/tooling
+
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
@@ -67,7 +69,7 @@ function markdown(change: Partial<typeof specification> = {}) {
     "## Saving",
     "",
     `- [${item.checked}] EXAMPLE-TC-0001: ${item.title}\\`,
-    `      \`@${item.requirement}\` \`@${item.layer}\` \`@${item.risk}\``,
+    `      \`@feature/tickets\` \`@${item.requirement}\` \`@${item.layer}\` \`@${item.risk}\``,
     "",
     "  ```gherkin",
     "  Scenario Outline:",
@@ -87,6 +89,7 @@ function catalogueRepository(files: Record<string, string>) {
   cpSync(path.join(repository, "docs/product"), path.join(root, "docs/product"), { recursive: true });
   mkdirSync(path.join(root, "testing/cases"), { recursive: true });
   writeFileSync(path.join(root, "testing/cases/retired-ids.json"), '{ "retired": [] }');
+  writeFileSync(path.join(root, "testing/features.json"), '{ "tickets": "Tickets" }');
   for (const [name, text] of Object.entries(files)) {
     writeFileSync(path.join(root, "testing/cases", name), text);
   }
@@ -425,7 +428,7 @@ describe("traceability", () => {
     const root = catalogueRepository({ "a.md": markdown({ checked: " " }) });
     cpSync(path.join(repository, ".github/policy"), path.join(root, ".github/policy"), { recursive: true });
     const references = [`EXAMPLE-TC-0001:${outdated}`];
-    const output = { problems: [], tests: [{ name: "a test", file: "client/a.test.ts", references }] };
+    const output = { problems: [], tests: [{ name: "a test", file: "client/a.test.ts", references }], tagged: [] };
     // Stands in for Vitest's collection, so that the command judges a known reference.
     mkdirSync(path.join(root, "client/test"), { recursive: true });
 
@@ -491,7 +494,7 @@ describe("discovery evidence", () => {
   const failedRuns = {
     vitest: () =>
       discovery.discoverVitest(repository, (_command: string, commandArguments: string[]) => {
-        writeFileSync(commandArguments.at(-1) as string, JSON.stringify({ problems: [], tests: [] }));
+        writeFileSync(commandArguments.at(-1) as string, JSON.stringify({ problems: [], tests: [], tagged: [] }));
 
         return "node exited with 1";
       }) as Evidence,

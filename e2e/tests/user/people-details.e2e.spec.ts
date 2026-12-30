@@ -1,7 +1,7 @@
 import { expect, test, unknownId } from "#/sdk";
 import { ana } from "#/fixtures/people.ts";
 
-test.describe("People details", () => {
+test.describe("People details", { tag: "@feature/people" }, () => {
   test(
     "opens a person from the list name, keeps the checkbox independent and hides unknown people",
     {

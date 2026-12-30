@@ -33,6 +33,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+@Tag("feature/audit")
+@Tag("feature/tickets")
 class TicketCommentLifecycleApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

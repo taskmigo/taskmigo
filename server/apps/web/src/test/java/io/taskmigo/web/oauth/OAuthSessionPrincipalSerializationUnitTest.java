@@ -10,11 +10,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.User;
 import tools.jackson.core.type.TypeReference;
 
+@Tag("feature/authentication")
 class OAuthSessionPrincipalSerializationUnitTest {
 
     /// Verifies OAuth authorization persistence does not downgrade the custom principal to username-only UserDetails.

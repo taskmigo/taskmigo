@@ -50,6 +50,9 @@ import org.springframework.web.client.HttpClientErrorException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+@Tag("feature/access")
+@Tag("feature/search")
+@Tag("feature/tickets")
 class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

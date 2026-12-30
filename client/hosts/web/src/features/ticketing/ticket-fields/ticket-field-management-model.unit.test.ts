@@ -1,3 +1,5 @@
+// @module-tag feature/ticket-fields
+
 import { SdkError } from "@taskmigo/sdk";
 import { describe, expect, it } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";

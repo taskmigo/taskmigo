@@ -32,7 +32,7 @@ async function commit(route: Route): Promise<string> {
   return (await response.json()).data.id;
 }
 
-test.describe("Submission recovery", () => {
+test.describe("Submission recovery", { tag: "@feature/tickets" }, () => {
   test(
     "recovers the committed Ticket after its creation response is lost",
     {

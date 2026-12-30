@@ -1,3 +1,5 @@
+// @module-tag feature/general
+
 import type { Locale } from "@taskmigo/foundation/locale";
 import type { AccountSettings } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";

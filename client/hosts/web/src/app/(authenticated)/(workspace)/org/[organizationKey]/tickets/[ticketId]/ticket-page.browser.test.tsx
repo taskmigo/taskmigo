@@ -1,3 +1,5 @@
+// @module-tag feature/tickets
+
 import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";

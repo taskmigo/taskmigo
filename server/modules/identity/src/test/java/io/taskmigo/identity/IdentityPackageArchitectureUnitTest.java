@@ -10,8 +10,10 @@ import io.taskmigo.architecture.OnionArchitectureRules;
 import io.taskmigo.architecture.OnionArchitectureRules.Context;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/architecture")
 class IdentityPackageArchitectureUnitTest {
 
     private static final Context ONION_CONTEXT = new Context(

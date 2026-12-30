@@ -16,6 +16,7 @@ You change files in `testing/cases` only. Never change product code, tests or th
 
 One run takes at most 15 minutes. Note the time when you start (`date`), and check it before each longer step.
 
+- In both modes, check the [smoke set](../../e2e/README.md#smoke-set) as the skill's "Smoke set" section says, and report it. It must stay small, fast and true to the product.
 - Check first what would hurt a user most. Leave appearance and convenience for the end.
 - Run only the tests of the change. CI runs the whole suites.
 - Do not start a step that cannot finish in the time that is left.

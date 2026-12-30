@@ -1,7 +1,7 @@
 import { expect, test, type TicketDetail } from "#/sdk";
 import { repairs } from "#/fixtures/tickets.ts";
 
-test.describe("Session loss during editing", () => {
+test.describe("Session loss during editing", { tag: ["@feature/authentication", "@feature/tickets"] }, () => {
   test(
     "refuses an edit saved in a second tab after sign-out and asks that tab to sign in",
     { annotation: { type: "requirement", description: "AUTHENTICATION-FR-0001" } },

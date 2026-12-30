@@ -1,3 +1,5 @@
+// @module-tag feature/people
+
 import { expect, test } from "vitest";
 import { registrationBody, registrationComplete, type RegistrationValues } from "./registration-form.ts";
 

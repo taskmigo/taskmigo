@@ -13,6 +13,7 @@ import io.taskmigo.web.api.v0.support.response.ApiResponseFactory;
 import java.io.IOException;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import tools.jackson.databind.ObjectMapper;
 
+@Tag("feature/platform")
 class ApiV0SecurityErrorRendererUnitTest {
 
     private final ApiResponseFactory responses = mock(ApiResponseFactory.class);

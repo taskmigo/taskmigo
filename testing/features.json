@@ -1,0 +1,17 @@
+{
+  "access": "Authorization: Roles, Statements, access scopes, delegation, UI access, the ACL log and request IDs",
+  "audit": "Audit history: records, privacy and browsing",
+  "authentication": "Sign-in, sessions, sign-out, temporary passwords, OAuth and the browser's connection to the application",
+  "general": "Behavior of every screen: text, names, language, theme, time zone, the workspace shell and unsaved changes",
+  "installation": "Installation and upgrade: the migration application and product versions",
+  "organizations": "Organizations and Projects: hierarchy, archive, access to an Organization and Instance administration",
+  "people": "Users, Groups, memberships, engagements and retention",
+  "search": "Filtering, sorting, pages and the expression editor",
+  "ticket-fields": "Ticket Fields: registration, labels, options and values",
+  "ticket-types": "Ticket Types and Templates",
+  "tickets": "Tickets, their history, discussions and comments",
+  "architecture": "Technical: architecture, module boundary and package rules",
+  "platform": "Technical: shared runtime, such as the BFF, transport, telemetry, redaction and foundation libraries",
+  "tooling": "Technical: tests of build, traceability and test support tooling",
+  "ui-kit": "Technical: the shared @taskmigo/ui components"
+}

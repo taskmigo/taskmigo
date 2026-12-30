@@ -26,6 +26,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 )
 @MockitoSpyBean(types = TicketSeedLoader.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/installation")
+@Tag("feature/ticket-fields")
+@Tag("feature/ticket-types")
+@Tag("feature/tickets")
 class FirstTicketDisabledIntegrationTest {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

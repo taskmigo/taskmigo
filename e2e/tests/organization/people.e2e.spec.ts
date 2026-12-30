@@ -4,7 +4,7 @@ import { organizationPeople } from "#/fixtures/people.ts";
 /** A calendar date in UTC, the day by which records are dated. */
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
 
-test.describe("People of an Organization", () => {
+test.describe("People of an Organization", { tag: ["@feature/organizations", "@feature/people"] }, () => {
   test(
     "A manager adds a person by username and records how they work there",
     {

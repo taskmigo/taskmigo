@@ -1,3 +1,7 @@
+// @module-tag feature/access
+// @module-tag feature/authentication
+// @module-tag feature/platform
+
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";
 

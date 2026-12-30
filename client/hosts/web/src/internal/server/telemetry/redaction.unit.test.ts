@@ -1,3 +1,5 @@
+// @module-tag feature/platform
+
 import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { expect, test } from "vitest";
 import { redacting } from "./redaction";

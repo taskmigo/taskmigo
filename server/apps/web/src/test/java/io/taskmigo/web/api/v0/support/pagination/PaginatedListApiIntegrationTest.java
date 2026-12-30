@@ -34,6 +34,7 @@ import tools.jackson.databind.JsonNode;
 
 /// Covers the page number of every paginated list at the HTTP boundary.
 @TestPropertySource(properties = "taskmigo.acl-log.recording=true")
+@Tag("feature/search")
 class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

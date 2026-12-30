@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 import { leavers } from "#/fixtures/people.ts";
 
-test.describe("Delete selected people", () => {
+test.describe("Delete selected people", { tag: "@feature/people" }, () => {
   test(
     "deletes several people at once and never lists the signed-in account",
     {

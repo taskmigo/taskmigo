@@ -28,6 +28,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /// Covers custom Field values at the HTTP boundary: what is stored, what is rejected, and how lists treat them.
+@Tag("feature/search")
+@Tag("feature/ticket-fields")
+@Tag("feature/tickets")
 class TicketCustomValueApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

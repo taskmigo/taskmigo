@@ -40,6 +40,11 @@ import org.springframework.web.client.HttpClientErrorException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+@Tag("feature/audit")
+@Tag("feature/general")
+@Tag("feature/ticket-fields")
+@Tag("feature/ticket-types")
+@Tag("feature/tickets")
 class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

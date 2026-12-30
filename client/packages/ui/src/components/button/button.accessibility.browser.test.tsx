@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import axe from "axe-core";
 import { wcagContrast } from "culori";
 import { cleanup, render } from "@testing-library/react";

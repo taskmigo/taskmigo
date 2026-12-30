@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -9,6 +11,12 @@ import { configDefaults, defineConfig } from "vitest/config";
 // Lower CSS for the minimum browsers, as both hosts do in production.
 const cssTargets = browserslistToTargets(browserslist(undefined, { path: import.meta.dirname }));
 
+// The features that a test file declares with `// @module-tag feature/<name>`. Vitest rejects a name that is not here.
+const features = JSON.parse(readFileSync(`${import.meta.dirname}/../testing/features.json`, "utf8")) as Record<
+  string,
+  string
+>;
+
 const colorRoundTrips = "test/appearance-color-roundtrip-*.unit.test.ts";
 
 export default defineConfig({
@@ -18,6 +26,7 @@ export default defineConfig({
         ? ["agent", "github-actions", "./test/stalled-files-reporter.ts"]
         : ["agent"],
     environment: "node",
+    tags: Object.entries(features).map(([name, description]) => ({ name: `feature/${name}`, description })),
     setupFiles: ["./test/setup.ts"],
     projects: [
       {

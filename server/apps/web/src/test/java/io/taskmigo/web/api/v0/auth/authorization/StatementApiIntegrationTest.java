@@ -26,6 +26,7 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+@Tag("feature/access")
 class StatementApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private final EffectiveStatementResolver statementResolver;

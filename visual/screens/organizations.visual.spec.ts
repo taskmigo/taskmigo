@@ -5,7 +5,10 @@ import { expect, selectScenario, test } from "#/capture/test.ts";
 
 test(
   "Organizations",
-  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0174:TfeJI4Ix" }] },
+  {
+    tag: ["@feature/organizations", "@feature/people"],
+    annotation: [{ type: "testcase", description: "WORKSPACE-TC-0174:TfeJI4Ix" }],
+  },
   async ({ page }, testInfo) => {
     await selectScenario(page, "organizations");
 
@@ -55,7 +58,10 @@ test(
 // A test of its own, so that the screens above and these each stay within the time of one test.
 test(
   "Organization dialogs",
-  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0174:TfeJI4Ix" }] },
+  {
+    tag: ["@feature/organizations", "@feature/people"],
+    annotation: [{ type: "testcase", description: "WORKSPACE-TC-0174:TfeJI4Ix" }],
+  },
   async ({ page }, testInfo) => {
     await selectScenario(page, "organizations");
     await signIn(page, "/instance/organizations");
@@ -87,7 +93,10 @@ test(
 
 test(
   "Access of an Organization",
-  { annotation: [{ type: "testcase", description: "PEOPLE-TC-0136:HEY5tsGF" }] },
+  {
+    tag: ["@feature/access", "@feature/organizations", "@feature/people"],
+    annotation: [{ type: "testcase", description: "PEOPLE-TC-0136:HEY5tsGF" }],
+  },
   async ({ page }, testInfo) => {
     await selectScenario(page, "organizations");
     const work = "/org/nam-phong-logistics";

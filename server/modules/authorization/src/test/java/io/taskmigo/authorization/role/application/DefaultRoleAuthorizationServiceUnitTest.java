@@ -37,6 +37,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @NullMarked
 @ExtendWith(MockitoExtension.class)
+@Tag("feature/access")
+@Tag("feature/audit")
 class DefaultRoleAuthorizationServiceUnitTest {
 
     @Mock

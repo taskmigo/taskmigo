@@ -1,3 +1,8 @@
+// @module-tag feature/general
+// @module-tag feature/ticket-fields
+// @module-tag feature/ticket-types
+// @module-tag feature/tickets
+
 import { describe, expect, it } from "vitest";
 import type { Ticket } from "#/features/ticketing/model.ts";
 import type { LocalizedLabels } from "@taskmigo/protocol";

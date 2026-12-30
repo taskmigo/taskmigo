@@ -7,8 +7,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/people")
 class GroupHierarchyUnitTest {
 
     private static final UUID ROOT = UUID.fromString("00000000-0000-0000-0000-000000000001");

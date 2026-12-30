@@ -1,3 +1,6 @@
+// @module-tag feature/ticket-fields
+// @module-tag feature/ticket-types
+
 import { describe, expect, test } from "vitest";
 import type { RegisteredField, TemplateVersion } from "@taskmigo/protocol";
 import {

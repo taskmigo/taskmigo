@@ -58,6 +58,9 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+@Tag("feature/audit")
+@Tag("feature/authentication")
+@Tag("feature/people")
 class HttpSessionRevocationIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final String PASSWORD = "session-test-password";

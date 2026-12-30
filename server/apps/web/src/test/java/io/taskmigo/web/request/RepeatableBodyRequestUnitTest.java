@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 
 @Tag("requirement:AUTHORIZATION-FR-0017")
+@Tag("feature/access")
+@Tag("feature/platform")
 class RepeatableBodyRequestUnitTest {
 
     /// Verifies that Access Control and the controller see the same body.

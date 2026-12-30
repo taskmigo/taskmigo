@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import { test } from "vitest";
 
 import { assertHexRoundTripRange } from "./appearance-color-roundtrip";

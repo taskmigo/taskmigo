@@ -1,4 +1,5 @@
 import com.diffplug.gradle.spotless.SpotlessExtension
+import groovy.json.JsonSlurper
 import net.ltgt.gradle.errorprone.errorprone
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.plugins.quality.Checkstyle
@@ -83,6 +84,14 @@ subprojects {
             }
         }
 
+        // `-Pfeature=tickets,access` runs only the tests of these features of testing/features.json.
+        val selected = providers.gradleProperty("feature").orNull?.split(",")?.map { it.trim() }.orEmpty()
+        if (selected.isNotEmpty()) {
+            val known = JsonSlurper().parse(rootProject.file("../testing/features.json")) as Map<*, *>
+            // A filter that matches nothing succeeds, so a misspelled feature would pass without running a test.
+            require(known.keys.containsAll(selected)) { "Unknown feature in $selected. Use one of ${known.keys}." }
+        }
+
         tasks.withType<Test>().configureEach {
             useJUnitPlatform()
             if (providers.gradleProperty("taskmigoServerCi").isPresent) {
@@ -99,6 +108,15 @@ subprojects {
         // tasks select one class by name and must keep failing when it is gone.
         tasks.named<Test>("test") {
             filter.isFailOnNoMatchingTests = false
+        }
+
+        // Only the suite and its listing select features. Other test tasks run one class and must keep failing without it.
+        tasks.withType<Test>().matching { it.name == "test" || it.name == "testCaseDiscovery" }.configureEach {
+            if (selected.isNotEmpty()) {
+                useJUnitPlatform { includeTags(*selected.map { "feature/$it" }.toTypedArray()) }
+                // Most modules have no test of one feature.
+                failOnNoDiscoveredTests = false
+            }
         }
 
         // Lists the declared Test Case references of this module without running a test.

@@ -1,7 +1,7 @@
 import { accepted, expect, refusal, test, type TicketField } from "#/sdk";
 import { effort } from "#/fixtures/tickets.ts";
 
-test.describe("Concurrent registration", () => {
+test.describe("Concurrent registration", { tag: "@feature/ticket-fields" }, () => {
   test(
     "registers a duplicate key at most once when requests compete",
     {

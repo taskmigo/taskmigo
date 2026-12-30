@@ -37,6 +37,7 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 
 @ExtendWith(OutputCaptureExtension.class)
+@Tag("feature/access")
 class RequestAuthorizationServiceUnitTest {
 
     private final EffectiveStatementResolver statements = mock(EffectiveStatementResolver.class);

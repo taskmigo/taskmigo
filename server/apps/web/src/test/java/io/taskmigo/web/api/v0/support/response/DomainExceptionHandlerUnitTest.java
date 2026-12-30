@@ -6,10 +6,12 @@ import io.taskmigo.foundation.DomainException;
 import io.taskmigo.foundation.DomainFailureType;
 import java.util.Objects;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 
+@Tag("feature/platform")
 class DomainExceptionHandlerUnitTest {
 
     /**

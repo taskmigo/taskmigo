@@ -27,6 +27,13 @@ import tools.jackson.databind.json.JsonMapper;
 
 /// Reads through the real API what people may see, with a user interface of a few fixed parts and one family.
 @Import(UiAccessIntegrationTest.Parts.class)
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/organizations")
+@Tag("feature/search")
+@Tag("feature/ticket-fields")
+@Tag("feature/ticket-types")
+@Tag("feature/tickets")
 class UiAccessIntegrationTest extends AccessScopeTestSupport {
 
     private static final String PAGE = "tickets.page";

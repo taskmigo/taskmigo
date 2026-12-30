@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/people
+
 import { expect, test } from "vitest";
 import { creationBody, emptyValues, updateBody, valuesComplete } from "./access-resource-form.ts";
 

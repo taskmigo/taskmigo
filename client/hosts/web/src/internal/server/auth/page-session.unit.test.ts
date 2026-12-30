@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { requirePageSession } from "./page-session.ts";

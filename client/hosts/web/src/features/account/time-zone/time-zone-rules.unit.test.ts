@@ -1,3 +1,5 @@
+// @module-tag feature/general
+
 import { describe, expect, test } from "vitest";
 import { matchesTimeZone, timeZonesByName } from "./time-zone-options.ts";
 import { localTime, offsetAt, offsetText, utc } from "./time-zone-rules.ts";

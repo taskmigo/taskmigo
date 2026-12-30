@@ -48,6 +48,10 @@ import org.springframework.test.context.TestConstructor;
 @ResettablePostgresTest
 @SpringBootTest(classes = TicketTestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/people")
+@Tag("feature/ticket-fields")
+@Tag("feature/ticket-types")
+@Tag("feature/tickets")
 class TicketConcurrencyHistoryIntegrationTest {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

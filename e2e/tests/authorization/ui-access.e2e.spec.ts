@@ -1,7 +1,7 @@
 import { accepted, expect, refusal, test, type Created, type Taskmigo, type TicketField, type TicketType } from "#/sdk";
 import { colleagues, organizationPeople } from "#/fixtures/people.ts";
 
-test.describe("UI access", () => {
+test.describe("UI access", { tag: ["@feature/access", "@feature/tickets"] }, () => {
   test(
     "Two people who may call the same operations see different actions on one Ticket until the difference is revoked",
     {

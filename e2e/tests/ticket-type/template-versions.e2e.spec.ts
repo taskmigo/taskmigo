@@ -18,7 +18,7 @@ const guide = defineFixture({
   tickets: { original: { title: "Guide for new colleagues", customFields: { description: "Old" } } },
 });
 
-test.describe("Template versions", () => {
+test.describe("Template versions", { tag: ["@feature/ticket-fields", "@feature/ticket-types"] }, () => {
   test(
     "activates field rules without rewriting Tickets and requires review after a stale activation",
     {

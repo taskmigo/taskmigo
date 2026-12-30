@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/organizations
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PlaygroundDraft, PlaygroundInput } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";

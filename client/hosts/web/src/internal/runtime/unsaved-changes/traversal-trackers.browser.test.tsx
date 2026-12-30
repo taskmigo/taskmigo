@@ -1,3 +1,5 @@
+// @module-tag feature/general
+
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { createNavigationApiTracker } from "./navigation-api-tracker.ts";
 import { createNumberedEntriesTracker } from "./numbered-entries-tracker.ts";

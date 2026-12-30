@@ -5,7 +5,7 @@ import { release, repairs } from "#/fixtures/tickets.ts";
 // Credential inputs must not enter Playwright traces, screenshots, or videos, even on failure.
 test.use({ trace: "off", screenshot: "off", video: "off" });
 
-test.describe("Date-times of a Ticket", () => {
+test.describe("Date-times of a Ticket", { tag: ["@feature/audit", "@feature/general", "@feature/tickets"] }, () => {
   test(
     "are entered in the time zone of one account and read in the time zone of another",
     {

@@ -70,6 +70,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 )
 @MockitoSpyBean(types = { IdentityAccessDefinitionLoader.class, OAuthClientDefinitionLoader.class })
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/installation")
+@Tag("feature/organizations")
+@Tag("feature/ticket-fields")
+@Tag("feature/ticket-types")
+@Tag("feature/tickets")
 class MigrationIntegrationTest {
 
     private final PostgresDatabaseReset database;

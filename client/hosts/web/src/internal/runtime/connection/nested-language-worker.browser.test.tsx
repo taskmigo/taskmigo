@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import { expect, test } from "vitest";
 import type { SdkClient } from "@taskmigo/sdk";
 import { LocalLanguageClient } from "#/internal/runtime/language/local-language-client.ts";

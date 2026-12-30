@@ -1,3 +1,5 @@
+// @module-tag feature/ticket-types
+
 import { describe, expect, it } from "vitest";
 import { ticketType } from "#/features/ticketing/model.ts";
 import { defaultTicketTypeAppearance, resolveTicketTypeAppearance } from "./TicketTypeBadge";

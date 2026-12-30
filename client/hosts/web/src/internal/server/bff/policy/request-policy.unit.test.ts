@@ -1,3 +1,6 @@
+// @module-tag feature/authentication
+// @module-tag feature/platform
+
 import { describe, expect, test } from "vitest";
 import { NextRequest } from "next/server";
 

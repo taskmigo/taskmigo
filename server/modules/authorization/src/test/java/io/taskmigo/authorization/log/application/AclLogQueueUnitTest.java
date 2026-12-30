@@ -37,6 +37,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 @Tag("requirement:AUTHORIZATION-FR-0012")
+@Tag("feature/access")
 class AclLogQueueUnitTest {
 
     private final EffectiveStatementSourceResolver effective = mock(EffectiveStatementSourceResolver.class);

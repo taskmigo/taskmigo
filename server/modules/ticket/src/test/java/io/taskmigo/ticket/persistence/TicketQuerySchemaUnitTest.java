@@ -25,8 +25,11 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/search")
+@Tag("feature/tickets")
 class TicketQuerySchemaUnitTest {
 
     @Test

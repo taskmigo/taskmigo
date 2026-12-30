@@ -45,6 +45,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/search")
+@Tag("feature/ticket-fields")
+@Tag("feature/ticket-types")
+@Tag("feature/tickets")
 class TicketTypeServiceUnitTest {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import { cleanup, render } from "@testing-library/react";
 import axe from "axe-core";
 import { useState } from "react";

@@ -1,3 +1,6 @@
+// @module-tag feature/people
+// @module-tag feature/ui-kit
+
 import { createColumnHelper } from "@tanstack/react-table";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";

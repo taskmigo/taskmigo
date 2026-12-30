@@ -1,7 +1,7 @@
 import { expect, refusal, test, type TicketTemplate, type TicketType } from "#/sdk";
 import { repairs, repairType } from "#/fixtures/tickets.ts";
 
-test.describe("Stale creation", () => {
+test.describe("Stale creation", { tag: ["@feature/ticket-types", "@feature/tickets"] }, () => {
   test(
     "rejects a stale create form without losing its input or creating a Ticket",
     {

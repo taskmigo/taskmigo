@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import { cleanup, render } from "@testing-library/react";
 import { bundledThemesInfo } from "shiki/themes";
 import { afterEach, expect, it, vi } from "vitest";

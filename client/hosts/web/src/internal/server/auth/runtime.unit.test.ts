@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { AuthManagerOptions, Session } from "@taskmigo/auth";

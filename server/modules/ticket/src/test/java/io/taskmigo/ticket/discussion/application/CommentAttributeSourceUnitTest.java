@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("requirement:AUTHORIZATION-FR-0012")
+@Tag("feature/access")
+@Tag("feature/tickets")
 class CommentAttributeSourceUnitTest {
 
     /**

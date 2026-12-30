@@ -1,3 +1,6 @@
+// @module-tag feature/authentication
+// @module-tag feature/platform
+
 import { setTimeout as delay } from "node:timers/promises";
 
 import { afterEach, describe, expect, test, vi } from "vitest";

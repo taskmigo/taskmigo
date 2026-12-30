@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 import { ana } from "#/fixtures/people.ts";
 
-test.describe("Add person", () => {
+test.describe("Add person", { tag: "@feature/people" }, () => {
   test(
     "registers a person and rejects a duplicate username while keeping the entered data",
     {

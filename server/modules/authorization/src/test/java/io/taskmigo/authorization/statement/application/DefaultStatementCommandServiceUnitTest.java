@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 
+@Tag("feature/access")
 class DefaultStatementCommandServiceUnitTest {
 
     private final StatementCommandRepository statements = mock(StatementCommandRepository.class);

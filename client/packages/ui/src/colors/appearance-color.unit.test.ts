@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import { describe, expect, it } from "vitest";
 
 import { appearanceColorStyle, DEFAULT_APPEARANCE_COLOR } from "./appearance-color";

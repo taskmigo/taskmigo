@@ -40,10 +40,12 @@ import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 
 @NullMarked
+@Tag("feature/people")
 class DefaultIdentityProvisioningServiceUnitTest {
 
     private static final Instant NOW = Instant.parse("2026-09-30T00:00:00Z");

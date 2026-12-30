@@ -1,3 +1,5 @@
+// @module-tag feature/tooling
+
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";

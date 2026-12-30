@@ -38,6 +38,7 @@ import tools.jackson.databind.json.JsonMapper;
 /// The caller may do everything except what a narrow Deny names, so a request that gets past the Deny would succeed.
 @Tag("requirement:AUTHORIZATION-BR-0012")
 @Tag("requirement:AUTHORIZATION-BR-0014")
+@Tag("feature/access")
 class ApiAddressIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final String ID = "0a1b2c3d-0000-4000-8000-00000000abcd";

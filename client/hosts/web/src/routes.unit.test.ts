@@ -1,3 +1,5 @@
+// @module-tag feature/general
+
 import { expect, test } from "vitest";
 
 import { editRolePath, groupPath, matchesRoute, routes, ticketPath, ticketTypePath } from "./routes";

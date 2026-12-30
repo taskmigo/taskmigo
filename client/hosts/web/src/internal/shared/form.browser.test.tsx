@@ -1,3 +1,6 @@
+// @module-tag feature/people
+// @module-tag feature/platform
+
 import { useForm } from "@tanstack/react-form";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";

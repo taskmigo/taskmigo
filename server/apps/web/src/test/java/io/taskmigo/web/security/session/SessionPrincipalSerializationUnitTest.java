@@ -9,9 +9,11 @@ import java.io.ObjectOutputStream;
 import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.userdetails.User;
 
+@Tag("feature/authentication")
 class SessionPrincipalSerializationUnitTest {
 
     /// Verifies that an erased principal keeps stable identity in the JDBC session payload.

@@ -59,6 +59,46 @@ Some runs differ from the file name:
 - The Gradle `test` task leaves out the OpenAPI generation and PostgreSQL benchmark tests, which have their own tasks.
 - A Gradle `test` filter that matches nothing succeeds, so check the spelling.
 
+## Run the tests of a feature first
+
+While you change a feature, run its tests rather than the whole suite. [testing/features.json](../../../testing/features.json) names the features and what each holds. Pick every feature whose behavior the change can reach. The tag line of each [test case](../../../testing/cases/README.md) shows its features.
+
+Run the [smoke set](../../../e2e/README.md#smoke-set) first when a deployed system is at hand, then the tests of the feature:
+
+```bash
+(cd e2e && pnpm test --grep @smoke)
+(cd server && ./gradlew test -Pfeature=tickets)
+(cd client && pnpm test --tags-filter=feature/tickets $(git grep --untracked -l "@module-tag feature/tickets" -- .))
+(cd e2e && pnpm test --grep @feature/tickets)
+(cd visual && pnpm verify --grep @feature/tickets)
+```
+
+For several features, name each one. The file list keeps Vitest from loading the other test files, and `--untracked` includes a test file that is not committed yet.
+
+```bash
+(cd server && ./gradlew test -Pfeature=tickets,ticket-types)
+(cd client && pnpm test --tags-filter='feature/tickets || feature/ticket-types' \
+  $(git grep --untracked -l -e "@module-tag feature/tickets" -e "@module-tag feature/ticket-types" -- .))
+(cd e2e && pnpm test --grep '@feature/(tickets|ticket-types)')
+(cd visual && pnpm verify --grep '@feature/(tickets|ticket-types)')
+```
+
+Run the whole suite when the feature does not bound the change: shared code (the `platform`, `search` or `ui-kit` features, `server/modules/foundation`, the authorization engine), database migrations, dependencies, build or test configuration, or deployment. When in doubt, run it. CI runs every suite whatever you ran locally.
+
+### Declare the feature
+
+A test declares one or more features: every one whose change should run it, and all features of each [test case](test-traceability.md#test-case-traceability) that it proves. A filter selects a test that has any of the filtered features. The `Traceability` job reads the tags from each runner and rejects a test without them.
+
+| Framework  | Declaration                                                                             |
+| ---------- | --------------------------------------------------------------------------------------- |
+| JUnit 5    | `@Tag("feature/tickets")` on the top-level test class, once for each feature            |
+| Vitest     | `// @module-tag feature/tickets` at the top of the file                                 |
+| Playwright | `{ tag: "@feature/tickets" }` on `test.describe()` or `test()`, or an array for several |
+
+Tests of the tooling that Node runs (`*.test.mjs`, and in `visual/` the `*.test.ts` files outside `visual/screens/`), Storybook stories and discovery fixtures declare no feature. Run them by their directory or project.
+
+A new feature needs an entry in `testing/features.json`. No name may start another one, so that a filter selects exactly one feature.
+
 ## Choose the layer
 
 - **The test replaces the server response** to show what the screen does: it is a browser test. Keep it end-to-end only when it needs what the real server did, such as a Ticket that was saved although its response was lost.

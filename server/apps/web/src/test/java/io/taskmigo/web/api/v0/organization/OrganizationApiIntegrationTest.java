@@ -16,6 +16,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/general")
+@Tag("feature/organizations")
+@Tag("feature/people")
+@Tag("feature/ticket-fields")
+@Tag("feature/ticket-types")
+@Tag("feature/tickets")
 class OrganizationApiIntegrationTest extends OrganizationApiTestSupport {
 
     OrganizationApiIntegrationTest(

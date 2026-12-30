@@ -27,6 +27,7 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerMapping;
 
 @ExtendWith(MockitoExtension.class)
+@Tag("feature/access")
 class ObjectAuthorizationResolverUnitTest {
 
     @Mock

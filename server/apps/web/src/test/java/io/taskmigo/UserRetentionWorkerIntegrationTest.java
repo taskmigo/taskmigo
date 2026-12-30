@@ -39,6 +39,7 @@ import org.springframework.test.context.TestConstructor;
 )
 @Import(WebDatabaseTestConfiguration.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/people")
 class UserRetentionWorkerIntegrationTest {
 
     private static final Instant NOW = Instant.parse("2026-10-03T00:00:00Z");

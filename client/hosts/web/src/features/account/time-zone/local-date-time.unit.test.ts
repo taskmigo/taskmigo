@@ -1,3 +1,7 @@
+// @module-tag feature/general
+// @module-tag feature/ticket-fields
+// @module-tag feature/ticket-types
+
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { enterLocal, entryText, readLocal, sameEntry } from "./local-date-time.ts";

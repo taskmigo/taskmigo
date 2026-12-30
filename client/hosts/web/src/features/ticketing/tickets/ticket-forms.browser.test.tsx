@@ -1,3 +1,8 @@
+// @module-tag feature/general
+// @module-tag feature/ticket-fields
+// @module-tag feature/ticket-types
+// @module-tag feature/tickets
+
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import type { AccountSettings } from "@taskmigo/protocol";

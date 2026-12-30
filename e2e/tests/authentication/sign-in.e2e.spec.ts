@@ -1,6 +1,6 @@
 import { expect, test } from "#/sdk";
 
-test.describe("Sign-in", () => {
+test.describe("Sign-in", { tag: "@feature/authentication" }, () => {
   test(
     "system user completes the deployed Authorization Code flow",
     { annotation: { type: "requirement", description: "AUTHENTICATION-FR-0001" } },
@@ -26,6 +26,7 @@ test.describe("Sign-in", () => {
   test(
     "sign-in preserves the requested ticket route and query",
     {
+      tag: "@smoke",
       annotation: [
         { type: "requirement", description: "AUTHENTICATION-FR-0001" },
         { type: "testcase", description: "WORKSPACE-TC-0001:PbOC9ZL9" },
@@ -181,11 +182,12 @@ test.describe("Sign-in", () => {
   });
 });
 
-test.describe("Protected documents", () => {
+test.describe("Protected documents", { tag: "@feature/authentication" }, () => {
   test.use({ javaScriptEnabled: false });
   test(
     "redirects before serving workspace HTML without JavaScript",
     {
+      tag: "@smoke",
       annotation: [
         { type: "requirement", description: "AUTHENTICATION-FR-0001" },
         { type: "testcase", description: "WORKSPACE-TC-0005:ZfleLvrg" },

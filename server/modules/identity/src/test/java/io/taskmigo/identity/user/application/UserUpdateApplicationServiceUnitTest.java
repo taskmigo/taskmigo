@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("requirement:USER-FR-0008")
+@Tag("feature/people")
 class UserUpdateApplicationServiceUnitTest {
 
     private final UserQueryRepository queries = mock(UserQueryRepository.class);

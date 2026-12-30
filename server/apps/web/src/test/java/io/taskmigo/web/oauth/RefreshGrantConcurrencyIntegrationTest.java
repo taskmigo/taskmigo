@@ -58,6 +58,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /// Races real refresh grants on two Web instances. The persisted User row lock is the barrier: a request that reaches
 /// its protected write blocks there, so every interleaving is chosen by the test instead of by timing.
+@Tag("feature/authentication")
+@Tag("feature/people")
 class RefreshGrantConcurrencyIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final Pattern REFRESH_TOKEN = Pattern.compile("\"refresh_token\":\"([^\"]+)\"");

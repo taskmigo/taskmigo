@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@Tag("feature/access")
 class StatementTargetPathsUnitTest {
 
     /// Verifies that a target is compared with a route as a language, not by trying examples.

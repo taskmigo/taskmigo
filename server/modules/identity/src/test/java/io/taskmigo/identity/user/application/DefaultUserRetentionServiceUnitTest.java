@@ -15,8 +15,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/people")
 class DefaultUserRetentionServiceUnitTest {
 
     private static final Instant NOW = Instant.parse("2026-10-02T00:00:00Z");

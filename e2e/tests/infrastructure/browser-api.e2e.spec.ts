@@ -9,7 +9,7 @@ const execution = {
   duration: expect.any(Number),
 };
 
-test.describe("Browser API access", () => {
+test.describe("Browser API access", { tag: ["@feature/authentication", "@feature/platform"] }, () => {
   test("requires an authenticated browser session", async ({ taskmigo }) => {
     await test.step("Given an unauthenticated visitor", async () => {
       expect(await taskmigo.web.account.sessionCookie()).toBeUndefined();
@@ -63,6 +63,7 @@ test.describe("Browser API access", () => {
   test(
     "accepts changes only from the application origin",
     {
+      tag: "@smoke",
       annotation: [
         { type: "requirement", description: "AUTHENTICATION-FR-0001" },
         { type: "testcase", description: "WORKSPACE-TC-0015:vIqHssBG" },

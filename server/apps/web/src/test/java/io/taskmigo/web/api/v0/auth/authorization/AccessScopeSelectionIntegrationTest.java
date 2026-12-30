@@ -16,6 +16,9 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 
 /// Selects access scopes that exist, that do not, and that nobody may tell apart.
 @Tag("requirement:AUTHORIZATION-BR-0034")
+@Tag("feature/access")
+@Tag("feature/organizations")
+@Tag("feature/tickets")
 class AccessScopeSelectionIntegrationTest extends AccessScopeTestSupport {
 
     private final RequestMappingHandlerMapping handlers;

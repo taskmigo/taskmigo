@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/platform
+
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { HttpClient } from "#/transport/http/http-client.ts";
 

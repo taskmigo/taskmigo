@@ -9,7 +9,7 @@ import { expect, test } from "#/sdk";
 import { repairs } from "#/fixtures/tickets.ts";
 ```
 
-The suite covers browser authentication, browser API BFF behavior, and deployment-level performance regressions. Select tests by file path or scenario title. No tags are assigned to the current scenarios.
+The suite covers browser authentication, browser API BFF behavior, and deployment-level performance regressions. Select tests by file path, scenario title or [feature tag](../docs/engineering/standards/test-layers.md#run-the-tests-of-a-feature-first). `@smoke` marks the [smoke set](#smoke-set).
 
 ## Project structure
 
@@ -71,7 +71,7 @@ Each functional scenario belongs to one Feature folder and a named native `test.
 steps, including protocol and security checks. Use native `requirement` annotations (one active Product Specification ID
 per annotation) when verifying product intent; use an AC only when the scenario actually proves it. A scenario without a
 Product Specification mapping may verify an engineering contract; do not invent IDs or omit applicable product mappings.
-Native tags remain available for justified execution selection, not scenario classification; prefer file paths and scenario titles. Performance tests retain their specialized conventions.
+Native tags select what to run: every `test.describe()` or `test()` declares its [features](../docs/engineering/standards/test-layers.md#declare-the-feature), and `@smoke` marks the [smoke set](#smoke-set). Performance tests retain their specialized conventions.
 
 | Native Playwright mechanism    | Responsibility                                                             |
 | ------------------------------ | -------------------------------------------------------------------------- |
@@ -80,7 +80,7 @@ Native tags remain available for justified execution selection, not scenario cla
 | `test.describe()`              | Behavior grouping and scoped fixtures                                      |
 | `test()`                       | Scenario                                                                   |
 | `test.step()`                  | Given/When/Then behavior                                                   |
-| `tag`                          | Optional execution selection when path or title filters are insufficient   |
+| `tag`                          | Execution selection: `@feature/<name>` and `@smoke`                        |
 | `annotation`                   | Traceability, such as an active `requirement` ID or a `testcase` reference |
 
 Never encode a requirement ID as a tag or replace Feature grouping with tags or annotations. The functional guard rejects
@@ -98,6 +98,35 @@ After installing dependencies, run these checks before the deployed suite:
 node --test reporting/scenario-validator.test.mjs reporting/github-summary.test.mjs
 pnpm exec playwright test --list --reporter=./reporting/scenario-validator.mjs
 ```
+
+## Smoke set
+
+The `@smoke` scenarios show within about a minute that a deployed system works, before anything tests it in depth. A CI job that runs them does so first, runs its other scenarios only when they pass, and does not repeat them. The `isolated` part of Production is a job of its own that runs at the same time.
+
+```bash
+pnpm test --grep @smoke          # first
+pnpm test --grep-invert @smoke   # then the rest
+```
+
+| The system works when                                             | Case                     | Scenario in                               |
+| ----------------------------------------------------------------- | ------------------------ | ----------------------------------------- |
+| a person signs in and reaches the page that was asked for         | `WORKSPACE-TC-0001`      | `authentication/sign-in.e2e.spec.ts`      |
+| a visitor without a session gets no workspace page                | `WORKSPACE-TC-0005`      | `authentication/sign-in.e2e.spec.ts`      |
+| the BFF forwards a change from the application, and no other site | `WORKSPACE-TC-0015`      | `infrastructure/browser-api.e2e.spec.ts`  |
+| a Ticket goes from the screen to the database and back            | `TICKET-SCREENS-TC-0010` | `ticket/creation-and-editing.e2e.spec.ts` |
+| access that was taken away is refused                             | `WORKSPACE-TC-0228`      | `organization/instance-scope.e2e.spec.ts` |
+
+The set does not exercise the Worker, whose jobs run on a schedule.
+
+The set is the end-to-end [test cases](../testing/cases/README.md) marked `@smoke`. QC marks them, and each is proved by a scenario that carries the same tag. The `Traceability` job rejects a difference between the two.
+
+Keep the set current. It changes in the same pull request as the behavior, and [independent QC](../docs/engineering/standards/independent-qc.md) checks it for every change that it reviews.
+
+- **Add** a scenario only when the system would be unusable or unsafe without what it proves, and no smoke scenario fails when that breaks.
+- **Replace** a scenario when another one proves the same in less time, or when its journey is no longer a main one. Never drop a row of the table without a successor.
+- **Tag an existing scenario and its case.** Do not write a second copy of a scenario for the set. A scenario without a catalogue case needs one from QC first.
+- **Keep it fast and calm:** at most 8 scenarios and about a minute together, each well under 30 seconds. No scenario that measures time, stops a pod or Redis, needs an `-exclusive-` lock, or depends on data of another scenario. The scenario validator enforces the count and keeps out `performance` and `resilience`.
+- **Fix a broken or flaky smoke scenario at once.** Removing its tag to get a green run is not a fix.
 
 ## SDK
 

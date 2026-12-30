@@ -1,3 +1,5 @@
+// @module-tag feature/access
+
 import { describe, expect, it } from "vitest";
 import type { NamedTemplate } from "./attributes.ts";
 import {

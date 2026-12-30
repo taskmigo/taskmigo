@@ -4,7 +4,9 @@ import { test } from "node:test";
 import {
   scenarioGroups,
   specIdentity,
+  smokeLimit,
   validateScenario,
+  validateSmoke,
   validateSpecLayout,
   validateSteps,
   validateTags,
@@ -30,6 +32,17 @@ test("reserves tags for execution selection and rejects requirement-shaped tags"
   for (const tag of ["@business", "@technical", "@AUTHENTICATION-FR-0001", "@ticket-ac-0004", "@TKT-FR-001"]) {
     assert.equal(validateTags([tag]).length, 1);
   }
+});
+
+test("keeps the smoke set small and free of scenarios that measure time or disturb the system", () => {
+  const smoke = (path) => ({ path, title: path, tags: ["@smoke"] });
+  const set = Array.from({ length: smokeLimit }, (_, index) => smoke(`ticket/group-${index}.e2e.spec.ts`));
+  const other = { path: "resilience/redis-outage.e2e.spec.ts", title: "outage", tags: [] };
+
+  assert.deepEqual(validateSmoke([...set, other]), []);
+  assert.equal(validateSmoke([...set, smoke("user/one-more.e2e.spec.ts")]).length, 1);
+  assert.equal(validateSmoke([smoke("performance/user-list.e2e.spec.ts")]).length, 1);
+  assert.equal(validateSmoke([smoke("resilience/redis-outage.e2e.spec.ts")]).length, 1);
 });
 
 test("derives a single Feature from the folder for all scenario group files", () => {

@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /// Opt-in, same-runner comparison using the production Flyway schema and the actual reset fixture.
+@Tag("feature/tooling")
 class PostgresResetBenchmarkIntegrationTest {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PostgresResetBenchmarkIntegrationTest.class);

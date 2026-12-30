@@ -26,6 +26,11 @@ import org.springframework.context.ApplicationContext;
 import tools.jackson.databind.JsonNode;
 
 /// Keeps the access rules and grants of the Instance, two Organizations and two Projects apart.
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/organizations")
+@Tag("feature/people")
+@Tag("feature/search")
 class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
 
     private static final String LIST_ROLES = "/api/v0/roles";

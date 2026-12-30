@@ -1,3 +1,7 @@
+// @module-tag feature/people
+// @module-tag feature/tickets
+// @module-tag feature/ui-kit
+
 import {
   createColumnHelper,
   type ColumnFiltersState,

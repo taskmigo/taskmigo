@@ -20,6 +20,9 @@ import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 
+@Tag("feature/access")
+@Tag("feature/authentication")
+@Tag("feature/organizations")
 class AuthorizationServerLocaleClaimUnitTest {
 
     private final UserService users = mock(UserService.class);

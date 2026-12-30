@@ -1,3 +1,5 @@
+// @module-tag feature/organizations
+
 import { expect, test } from "vitest";
 import { organizationKeyOf, routeOf, scopeOf, workPath } from "./work-organization.ts";
 

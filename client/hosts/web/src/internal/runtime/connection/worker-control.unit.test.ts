@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import { expect, test } from "vitest";
 import { isKernelAttached, isWorkerControlMessage } from "#/internal/runtime/connection/worker-control.ts";
 

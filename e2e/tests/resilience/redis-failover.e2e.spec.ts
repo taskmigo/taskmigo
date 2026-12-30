@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 
 // Every login lives in Redis, so a failover reaches all other scenarios.
-test.describe("Redis failover", { lock: "-exclusive-" }, () => {
+test.describe("Redis failover", { tag: "@feature/authentication", lock: "-exclusive-" }, () => {
   test(
     "losing the primary keeps the user signed in",
     { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0009:pfwEv3rl" }] },

@@ -1,3 +1,7 @@
+// @module-tag feature/access
+// @module-tag feature/organizations
+// @module-tag feature/people
+
 import type { Organization } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";

@@ -1,3 +1,5 @@
+// @module-tag feature/access
+
 import { expect, test } from "vitest";
 import { refused } from "./acl-log-fixtures.ts";
 import { conditionInput, cookiePairs, placed } from "./acl-log-input.ts";

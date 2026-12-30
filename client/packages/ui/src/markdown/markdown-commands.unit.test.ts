@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import {
   $createParagraphNode,
   $getRoot,

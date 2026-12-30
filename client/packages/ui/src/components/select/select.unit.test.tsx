@@ -1,3 +1,4 @@
+// @module-tag feature/ui-kit
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from "@testing-library/react";

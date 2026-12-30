@@ -25,6 +25,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @Tag("requirement:AUTHORIZATION-BR-0034")
+@Tag("feature/access")
 class AccessScopeSelectionUnitTest {
 
     private static final UUID ORGANIZATION = UUID.fromString("00000000-0000-4000-8000-0000000000a1");

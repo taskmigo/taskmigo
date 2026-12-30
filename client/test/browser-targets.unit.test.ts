@@ -1,3 +1,5 @@
+// @module-tag feature/tooling
+
 import { expect, test } from "vitest";
 
 import authorizationConfig from "../hosts/authorization/vite.config";

@@ -14,10 +14,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+@Tag("feature/authentication")
+@Tag("feature/people")
 class DefaultUserSessionLifecycleServiceUnitTest {
 
     private final UserCommandService users = mock(UserCommandService.class);
