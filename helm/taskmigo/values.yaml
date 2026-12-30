@@ -4,6 +4,8 @@ fullnameOverride: ""
 
 imagePullSecrets: []
 serviceAccountName: default
+# No Taskmigo pod calls the Kubernetes API.
+automountServiceAccountToken: false
 
 podAnnotations: {}
 podLabels: {}

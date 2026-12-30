@@ -119,6 +119,8 @@ tasks:
         explicit="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
           --set-string client.publicUrl=https://a.example --set client.auth.cookie.secure=false)"
         grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$explicit" | grep -q 'value: "false"'
+        all="$({{.HELM}} template taskmigo helm/taskmigo --set tests.enabled=true)"
+        test "$(grep -c 'automountServiceAccountToken: false' <<<"$all")" -eq 5
 
   kubernetes:cluster:create:
     desc: Create the Kind cluster (KIND_TOPOLOGY=single-node or multi-node) unless it already exists
