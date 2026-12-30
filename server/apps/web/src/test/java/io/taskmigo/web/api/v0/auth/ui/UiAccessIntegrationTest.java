@@ -125,6 +125,67 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
         assertThat(this.allowed(ann, this.organization)).containsExactly(EDIT, PAGE);
     }
 
+    /// Given: a custom Field of the same key in a Project, its sibling and their Organization, and a person with a Role in it, in its sibling and in their Organization and
+    /// a Role of the Instance with one UI Statement for every Project and one for every Organization. The Statements of
+    /// the sibling, of the Organization and for every Organization allow the part of the Field.
+    /// Expect: the Project shows the parts of its own Statement and of the one for every Project, the part of the Field
+    /// only after a Statement of its own allows it, and a Project without a grant answers like an unknown one.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0039")
+    @Tag("requirement:AUTHORIZATION-BR-0033")
+    @DisplayName("decides the parts of a Project by its own Statements and those that apply to it")
+    @Tag("testcase:ACCESS-TC-0264:ENwgHlO8")
+    void shouldDecidePartsOfAProject() {
+        // Arrange
+        Place sibling = this.project(this.organization, "two");
+        Place closed = this.project(this.organization, "three");
+        for (Place place : List.of(this.project, sibling, this.organization)) {
+            this.create(
+                place.administrator(),
+                place,
+                "ticket-fields",
+                Map.of("key", "salary", "labels", Map.of("en", "Salary"), "dataType", "STRING")
+            );
+        }
+        UUID everyProject = this.statement(
+            this.instance(),
+            applying(ui("see-edit-in-projects", "allow", EDIT), "every_project")
+        );
+        UUID everyOrganization = this.statement(
+            this.instance(),
+            applying(ui("see-salary-in-organizations", "allow", SALARY), "every_organization")
+        );
+        UUID ann = this.person(this.instanceRole("instance-viewer", everyProject, everyOrganization));
+        UUID reads = this.statement(
+            this.project,
+            request("read-work", "allow", "GET", "/api/v0/(tickets|ticket-fields)")
+        );
+        UUID page = this.statement(this.project, ui("see-page", "allow", PAGE));
+        UUID member = this.role(this.project, "member", reads, page);
+        assertThat(this.grant(this.project.administrator(), this.project, ann, member).status()).isEqualTo(200);
+        for (Place elsewhere : List.of(sibling, this.organization)) {
+            UUID reading = this.statement(elsewhere, request("read-work", "allow", "GET", "/api/v0/tickets"));
+            UUID salary = this.statement(elsewhere, ui("see-salary", "allow", SALARY));
+            UUID role = this.role(elsewhere, "member", reading, salary);
+            assertThat(this.grant(elsewhere.administrator(), elsewhere, ann, role).status()).isEqualTo(200);
+        }
+
+        // Act + Assert
+        assertThat(this.allowed(ann, this.project)).containsExactly(EDIT, PAGE);
+        Answer unopened = this.get(ann, closed.at("ui-access"));
+        Answer unknown = this.get(
+            ann,
+            "/api/v0/ui-access" + this.organization.query() + "&projectId=" + UUID.randomUUID()
+        );
+        assertThat(List.of(unopened.status(), unknown.status())).containsExactly(403, 403);
+        assertThat(unopened.json().path("error")).isEqualTo(unknown.json().path("error"));
+        UUID salary = this.statement(this.project, ui("see-salary", "allow", SALARY));
+        assertThat(
+            this.setStatements(this.project.administrator(), this.project, member, reads, page, salary).status()
+        ).isEqualTo(200);
+        assertThat(this.allowed(ann, this.project)).containsExactly(EDIT, SALARY, PAGE);
+    }
+
     /// Given: a UI Allow of everything that counts everywhere, and two people who can open an Organization with a
     /// custom Field, of whom one may list Ticket Fields there.
     /// Expect: only that person learns the key of the Field.

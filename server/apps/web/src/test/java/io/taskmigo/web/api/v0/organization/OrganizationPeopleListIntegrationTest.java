@@ -93,6 +93,31 @@ class OrganizationPeopleListIntegrationTest extends OrganizationPeopleTestSuppor
         assertThat(left.path("engagements").valueStream().map(JsonNode::asString)).containsExactly("PARTNER");
     }
 
+    @Test
+    @Tag("requirement:USER-FR-0011")
+    @DisplayName("leaves out people who only have access in a Project")
+    @Tag("testcase:PEOPLE-TC-0159:ifTy-Nbx")
+    void shouldLeaveOutPeopleWithAccessInProjectOnly() {
+        UUID admin = this.organization.administrator();
+        UUID role = this.role(this.project, unique("reader"));
+        UUID group = this.group(this.project, unique("team"), role);
+        UUID holder = this.person();
+        assertThat(this.grant(this.project.administrator(), this.project, holder, role).status()).isEqualTo(200);
+        assertThat(
+            this.call(
+                this.project.administrator(),
+                "PATCH",
+                this.project.at("grants/users/" + holder),
+                Map.of("roleIds", List.of(role), "groupIds", List.of(group))
+            ).status()
+        ).isEqualTo(200);
+
+        Answer answer = this.people(this.organization, admin, "&pageSize=100");
+
+        assertThat(this.listedIds(answer)).containsExactly(admin);
+        assertThat(total(answer)).isOne();
+    }
+
     private void addToGroup(UUID person, UUID group) {
         assertThat(
             this.call(
