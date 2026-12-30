@@ -9,7 +9,7 @@ test(
   async ({ page }, testInfo) => {
     await selectScenario(page, "organizations");
 
-    await signIn(page, "/system/organizations");
+    await signIn(page, "/instance/organizations");
     await expect(page.getByRole("heading", { name: "Organizations", level: 1 })).toBeVisible();
     await expect(page.getByText("Warehouse and Cold Storage", { exact: true })).toBeVisible();
     await expectFitsViewport(page);
@@ -36,7 +36,7 @@ test(
     await captureThemes(page, testInfo, "organization-history");
     await useLightTheme(page);
 
-    await page.goto("/work/tickets?organization=00000000-0000-4000-8000-000000000907");
+    await page.goto("/org/nam-phong-retail/tickets");
     await expect(page.getByText("This organization is archived. Its work is read-only.")).toBeVisible();
     await expectFitsViewport(page);
     await captureThemes(page, testInfo, "organization-archived");
@@ -58,7 +58,7 @@ test(
   { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0174:TfeJI4Ix" }] },
   async ({ page }, testInfo) => {
     await selectScenario(page, "organizations");
-    await signIn(page, "/system/organizations");
+    await signIn(page, "/instance/organizations");
     await expect(page.getByText("Warehouse and Cold Storage", { exact: true })).toBeVisible();
 
     // Rename, Move and Archive are shown for the longest name, and Restore for the archived company.
@@ -87,12 +87,12 @@ test(
 
 test("Access of an Organization", async ({ page }, testInfo) => {
   await selectScenario(page, "organizations");
-  const selection = "?organization=00000000-0000-4000-8000-000000000902";
+  const work = "/org/nam-phong-logistics";
   // The switcher loads apart from the page and moves the menu down. On a phone it is in the page, but hidden.
   const switcher = page.locator("aside").getByLabel("Organization: Nam Phong Logistics");
 
-  await signIn(page, "/work/access/people" + selection);
-  await expect(page.getByRole("heading", { name: "People with access", level: 1 })).toBeVisible();
+  await signIn(page, work + "/members");
+  await expect(page.getByRole("heading", { name: "Members", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Alan Turing" }).locator("visible=true")).toBeVisible();
   await expect(switcher).toBeAttached();
   await expectFitsViewport(page);
@@ -108,7 +108,7 @@ test("Access of an Organization", async ({ page }, testInfo) => {
   await useLightTheme(page);
 
   page.once("dialog", (dialog) => dialog.accept());
-  await page.goto("/work/access/rules/new" + selection);
+  await page.goto(work + "/access-rules/new");
   await page.getByRole("textbox", { name: "Code" }).fill("ticket_read_request");
   await page.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets(/[^/]+)?");
   await page.getByRole("textbox", { name: "Condition" }).fill("return true;");
@@ -119,8 +119,8 @@ test("Access of an Organization", async ({ page }, testInfo) => {
   await useLightTheme(page);
 
   page.once("dialog", (dialog) => dialog.accept());
-  await page.goto("/work/access/roles" + selection);
-  await expect(page.getByRole("heading", { name: "Organization roles", level: 1 })).toBeVisible();
+  await page.goto(work + "/roles");
+  await expect(page.getByRole("heading", { name: "Roles", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ticket agent" }).locator("visible=true")).toBeVisible();
   await expect(switcher).toBeAttached();
   await expectFitsViewport(page);
@@ -131,7 +131,7 @@ test("Access of an Organization", async ({ page }, testInfo) => {
   if (await navigation.isVisible()) {
     await navigation.click();
   }
-  await page.getByRole("link", { name: "Settings", exact: true }).locator("visible=true").click();
+  await page.getByRole("link", { name: "Organization settings", exact: true }).locator("visible=true").click();
   await expect(page.getByRole("heading", { name: "Access in Nam Phong Logistics" })).toBeVisible();
   await expectFitsViewport(page);
   await captureThemes(page, testInfo, "organization-settings");

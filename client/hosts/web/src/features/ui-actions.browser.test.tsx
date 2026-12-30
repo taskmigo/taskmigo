@@ -234,7 +234,7 @@ const screens: Screen[] = [
     parts: ["people.page"],
     ready: () => shownText("Ada Lovelace"),
     actions: {
-      "people.actions.create": { locator: () => link("Add person") },
+      "people.actions.create": { locator: () => link("Add user") },
       "people.actions.delete": { locator: () => button("Delete") },
     },
   },
@@ -263,7 +263,7 @@ const screens: Screen[] = [
     answers: { "grants.list": ok([{ userId: "ada", displayName: "Ada Lovelace", groups: [], roles: [] }]) },
     parts: ["organization-people.page"],
     ready: () => shownText("Ada Lovelace"),
-    actions: { "organization-people.actions.edit": { locator: () => button("Add person") } },
+    actions: { "organization-people.actions.edit": { locator: () => button("Add member") } },
   },
   {
     name: "access of a person",

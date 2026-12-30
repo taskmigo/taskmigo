@@ -45,7 +45,7 @@ OA and PA add nothing here: they have the BU column.
 | Area          | Operation                                 | BU   | AD   | SO   |
 | ------------- | ----------------------------------------- | ---- | ---- | ---- |
 | Own account   | Sign in, read and change own settings     | ✅   | ✅   | ✅   |
-| People        | List, view                                | ❌   | ✅ ¹ | ✅ ² |
+| Users         | List, view                                | ❌   | ✅ ¹ | ✅ ² |
 |               | Create                                    | ❌   | ✅ ³ | ✅   |
 |               | Edit profile, Roles and Groups            | ❌   | ✅ ⁴ | ✅ ⁴ |
 |               | Delete                                    | ❌   | ✅ ⁴ | ✅ ⁴ |
@@ -65,8 +65,8 @@ OA and PA add nothing here: they have the BU column.
 | Configuration | Read and change, including user retention | ❌   | ✅   | ✅   |
 |               | Read and change comment retention         | ❌   | ❌   | ✅   |
 
-- ¹ Not the `system` user. The People list never shows the signed-in User.
-- ² The People list never shows the signed-in User.
+- ¹ Not the `system` user. The Users list never shows the signed-in User.
+- ² The Users list never shows the signed-in User.
 - ³ Within [delegation limits](#giving-access).
 - ⁴ Never yourself or `system`, and never a retained User. Editing also has the limits of ³.
 - ⁵ Only an active User other than yourself and `system`.
@@ -88,10 +88,10 @@ Tickets, Ticket Types and Ticket Fields are always decided in an Organization; w
 |                     | Edit, delete, restore somebody else's           | ❌  | ✅ ⁹  | ❌    |
 | Ticket Types        | List, view, create, edit, add Template versions | ❌  | ✅    | ✅    |
 | Ticket Fields       | List, view, create, edit, archive               | ❌  | ✅    | ✅    |
-| People with access  | List, view                                      | ❌  | ✅    | ✅    |
+| Members             | List, view                                      | ❌  | ✅    | ✅    |
 |                     | Change somebody's Roles and Groups              | ❌  | ✅ ¹⁰ | ✅ ¹⁰ |
-| Organization groups | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
-| Organization roles  | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
+| Organization Groups | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
+| Organization Roles  | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
 | Access rules        | List, create, delete Statements                 | ❌  | ✅    | ✅ ³  |
 
 - ⁸ BU allows the history of a Ticket you created, but it also needs read access to that Ticket, which BU alone does not give.
@@ -104,7 +104,7 @@ A Project has access management but no work and no screens yet ([#703](https://g
 
 | Area                  | Operation                           | SO    | PA    |
 | --------------------- | ----------------------------------- | ----- | ----- |
-| People with access    | List, view, change Roles and Groups | ✅ ¹⁰ | ✅ ¹⁰ |
+| Members               | List, view, change Roles and Groups | ✅ ¹⁰ | ✅ ¹⁰ |
 | Project groups, roles | List, view, create, edit, delete    | ✅ ⁷  | ✅ ⁷  |
 | Access rules          | List, create, delete Statements     | ✅    | ✅ ³  |
 
@@ -114,7 +114,7 @@ A screen or button needs a UI Allow; it never gives permission by itself.
 
 | Role | In the Instance                                                                                                             | Inside its Organization or Project        |
 | ---- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| BU   | The Groups page, showing the Global Group.                                                                                  | Nothing.                                  |
+| BU   | Nothing. The API still lists the Global Group to it.                                                                        | Nothing.                                  |
 | AD   | Every page and action, except the ACL log, the Statement playground, a person's effective Statements and comment retention. | Nothing.                                  |
 | SO   | Everything.                                                                                                                 | Everything.                               |
 | OA   | Same as BU.                                                                                                                 | Every part of the Organization's screens. |

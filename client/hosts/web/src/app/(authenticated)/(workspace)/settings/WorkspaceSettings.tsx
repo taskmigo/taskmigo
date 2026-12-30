@@ -2,24 +2,46 @@
 
 import { linkButtonVariants } from "@taskmigo/ui/Button";
 import { ChevronRight } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
+import { scopeOf } from "#/internal/runtime/organization/work-organization.ts";
 import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
 import type { SettingsDestination } from "#/app/_layouts/workspace/navigation.ts";
-import { useOrganizationSelection } from "#/app/_layouts/workspace/OrganizationProvider.tsx";
-import { useDestinations } from "#/app/_layouts/workspace/use-destinations.ts";
+import { unknownOrganizationId, useOrganizationSelection } from "#/app/_layouts/workspace/OrganizationProvider.tsx";
+import { useWorkspaceScope } from "#/app/_layouts/workspace/use-destinations.ts";
 
 export function WorkspaceSettings() {
   const t = useTranslations("settings");
   const nav = useTranslations("shell.nav");
-  const { items: access, incomplete } = useDestinations();
-  const { selected } = useOrganizationSelection();
+  const { scope, items: access, incomplete } = useWorkspaceScope();
+  const { id, selected } = useOrganizationSelection();
+  const inAddress = scopeOf(usePathname());
+  const uiAccess = useTranslations("uiAccess");
   const groups = ["ticketManagement", "organizationAccess", "peopleAccess", "system"] as const;
+
+  // The scope falls back to the Organization for somebody without any page of the Instance, whose settings are refused.
+  const withoutInstance = inAddress === "instance" && scope !== "instance" && !!access && !incomplete;
+
+  if (withoutInstance || (inAddress === "organization" && id === unknownOrganizationId)) {
+    return (
+      <Alert>
+        <AlertTitle>{uiAccess("denied")}</AlertTitle>
+      </Alert>
+    );
+  }
 
   return (
     <section className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("heading")}</h1>
-        <p className="text-sm text-muted-foreground">{t("subheading")}</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t(`${scope}.heading`)}</h1>
+        {(scope === "instance" || selected) && (
+          <p className="text-sm text-muted-foreground">
+            {scope === "instance"
+              ? t("instance.subheading")
+              : t("organization.subheading", { name: selected?.name ?? "" })}
+          </p>
+        )}
       </div>
       {!access && <p role="status">{t("loading")}</p>}
       {!incomplete && access?.every((item) => !("group" in item)) && (

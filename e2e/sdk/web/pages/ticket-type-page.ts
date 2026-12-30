@@ -20,11 +20,11 @@ export class TicketTypePage {
   }
 
   async open(id: string): Promise<void> {
-    await this.page.goto("/work/ticket-types/" + id);
+    await this.page.goto("/org/default/ticket-types/" + id);
   }
 
   async startCreating(): Promise<void> {
-    await this.page.goto("/work/ticket-types");
+    await this.page.goto("/org/default/ticket-types");
     await this.create.click();
   }
 

@@ -34,7 +34,7 @@ test.describe("on a device in Vietnam", () => {
 
   test("Time zone suggestion", async ({ page }, testInfo) => {
     await selectScenario(page, "time-zone-unset");
-    await signIn(page, "/work/tickets");
+    await signIn(page, "/org/default/tickets");
     await expect(page.getByRole("region", { name: "Time zone suggestion" })).toBeVisible();
     await expect(page.getByText("Dec 6, 2026").filter({ visible: true }).first()).toBeVisible();
     await captureThemes(page, testInfo, "time-zone-suggestion");

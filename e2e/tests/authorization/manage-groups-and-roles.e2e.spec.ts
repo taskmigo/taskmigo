@@ -17,7 +17,7 @@ test.describe("Manage Groups and Roles", () => {
 
       const roleId = await test.step("Given a Role added with a Statement", async () => {
         await taskmigo.signIn();
-        await page.goto("/access/roles/new");
+        await page.goto("/instance/roles/new");
         await page.getByLabel(/^Name/).fill(role.displayName);
         await page.getByLabel(/^Code/).fill(role.code);
         await page.getByRole("button", { name: "Add statements" }).click();
@@ -26,14 +26,14 @@ test.describe("Manage Groups and Roles", () => {
         await picker.getByRole("checkbox", { name: /ticket_update_object_allow/ }).check();
         await picker.getByRole("button", { name: "Done", exact: true }).click();
         await page.getByRole("button", { name: "Add role", exact: true }).click();
-        await expect(page).toHaveURL(/\/access\/roles$/);
+        await expect(page).toHaveURL(/\/instance\/roles$/);
 
         const roles = await api.get<{ id: string }[]>("roles", {
           filterBy: `object.code == "${role.code}"`,
         });
         expect(roles).toEqual([expect.objectContaining({ ...role, managed: false })]);
         const { id } = roles[0]!;
-        await page.goto("/access/roles/" + id);
+        await page.goto("/instance/roles/" + id);
         await expect(page.getByText("ticket_update_object_allow", { exact: true })).toBeVisible();
 
         return id;
@@ -47,7 +47,7 @@ test.describe("Manage Groups and Roles", () => {
       });
 
       await test.step("When the Group is renamed", async () => {
-        await page.goto("/team/groups/" + office.id);
+        await page.goto("/instance/groups/" + office.id);
         await page.getByRole("link", { name: "Edit", exact: true }).click();
         await page.getByLabel(/^Name/).fill("Renamed " + office.displayName);
         await page.getByRole("button", { name: "Save changes" }).click();

@@ -31,7 +31,7 @@ test.describe("Registration and default label", () => {
       });
 
       const created = await test.step("When the manager registers a numeric Field", async () => {
-        await page.goto("/work/ticket-fields");
+        await page.goto("/org/default/ticket-fields");
         await create.click();
         await keyInput.fill(key);
         await label.fill(labels.en);
@@ -44,7 +44,7 @@ test.describe("Registration and default label", () => {
       const field = await test.step("Then the new Field has a stable identity and immutable key and type", async () => {
         const field = accepted(created, 201);
         expect(field).toMatchObject({ ...effortField, status: "ACTIVE" });
-        await expect(page).toHaveURL(/\/work\/ticket-fields\/[^/]+$/);
+        await expect(page).toHaveURL(/\/org\/default\/ticket-fields\/[^/]+$/);
         await expect(keyInput).toHaveValue(key);
         await expect(keyInput).toHaveAttribute("readonly", "");
         await expect(dataType).toHaveValue(type);
@@ -71,7 +71,7 @@ test.describe("Registration and default label", () => {
       });
 
       const rejected = await test.step("When the manager attempts to register the same key again", async () => {
-        await page.goto("/work/ticket-fields");
+        await page.goto("/org/default/ticket-fields");
         await create.click();
         await keyInput.fill(key);
         await label.fill("Duplicate");
@@ -88,7 +88,7 @@ test.describe("Registration and default label", () => {
       });
 
       await test.step("When the manager archives the Field with an unsaved label", async () => {
-        await page.goto("/work/ticket-fields/" + field.id);
+        await page.goto("/org/default/ticket-fields/" + field.id);
         await label.fill("Unsaved label");
         await page.getByRole("button", { name: "Archive ticket field" }).click();
         const dialog = page.getByRole("alertdialog");
@@ -106,17 +106,17 @@ test.describe("Registration and default label", () => {
           status: "ARCHIVED",
           labels: { en: "Effort", vi: "Công sức" },
         });
-        await page.goto("/work/ticket-fields");
+        await page.goto("/org/default/ticket-fields");
         await expect(
           page
             .getByRole("link", { name: "Effort", exact: true })
-            .and(page.locator(`a[href="/work/ticket-fields/${field.id}"]`))
+            .and(page.locator(`a[href="/org/default/ticket-fields/${field.id}"]`))
             .filter({ visible: true }),
         ).toBeVisible();
       });
 
       await test.step("When the manager renames the archived Field", async () => {
-        await page.goto("/work/ticket-fields/" + field.id);
+        await page.goto("/org/default/ticket-fields/" + field.id);
         await label.fill("Archived effort");
         await save.click();
       });

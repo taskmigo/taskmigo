@@ -12,7 +12,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("./index", () => ({ getSession, SessionRenewalError }));
 
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers({ [returnToHeader]: "/work/tickets?source=link" }),
+  headers: async () => new Headers({ [returnToHeader]: "/org/default/tickets?source=link" }),
 }));
 
 describe("requirePageSession", () => {
@@ -33,7 +33,7 @@ describe("requirePageSession", () => {
     getSession.mockRejectedValueOnce(new SessionRenewalError());
 
     await expect(requirePageSession()).rejects.toMatchObject({
-      digest: expect.stringContaining(";/work/tickets?source=link;"),
+      digest: expect.stringContaining(";/org/default/tickets?source=link;"),
     });
   });
 });

@@ -27,7 +27,7 @@ async function expectAdministrationListLayout(page: Page) {
 }
 
 test("Ticket Type management previews appearance", async ({ page }, testInfo) => {
-  await signIn(page, "/work/ticket-types");
+  await signIn(page, "/org/default/ticket-types");
   await expectAppearance(typeBadge(page, "Bug"), "Bug", bugColor, "BUG");
   await captureThemes(page, testInfo, "ticket-types");
   await expectAdministrationListLayout(page);
@@ -65,7 +65,7 @@ test("Ticket Type management previews appearance", async ({ page }, testInfo) =>
 
 test("Ticket Type creation and retirement confirmation", async ({ page }, testInfo) => {
   await selectScenario(page, "ticket-type-management");
-  await signIn(page, "/work/ticket-types");
+  await signIn(page, "/org/default/ticket-types");
   const create = page.getByRole("button", { name: "Create ticket type" });
   await create.click();
   // The picture shows the form after the server refused a key that is taken.
@@ -84,7 +84,7 @@ test("Ticket Type creation and retirement confirmation", async ({ page }, testIn
   await captureThemes(page, testInfo, "ticket-type-create");
   await useLightTheme(page);
   await create.click();
-  await expect(page).toHaveURL(/\/work\/ticket-types\/[^/]+$/);
+  await expect(page).toHaveURL(/\/org\/default\/ticket-types\/[^/]+$/);
   const name = page.getByLabel("Name", { exact: true });
   const save = page.getByRole("button", { name: "Save changes", exact: true });
   await expect(name).toHaveValue("Incident");
@@ -108,7 +108,7 @@ test("Ticket Type creation and retirement confirmation", async ({ page }, testIn
 
 test("Ticket Field registration, translation and archiving", async ({ page }, testInfo) => {
   await selectScenario(page, "ticket-field-management");
-  await signIn(page, "/work/ticket-fields");
+  await signIn(page, "/org/default/ticket-fields");
   await expect(page.getByRole("link", { name: "Legacy reference" }).filter({ visible: true })).toBeVisible();
   await captureThemes(page, testInfo, "ticket-fields");
   await expectAdministrationListLayout(page);
@@ -125,7 +125,7 @@ test("Ticket Field registration, translation and archiving", async ({ page }, te
   await captureThemes(page, testInfo, "ticket-field-create");
   await useLightTheme(page);
   await create.click();
-  await expect(page).toHaveURL(/\/work\/ticket-fields\/[^/]+$/);
+  await expect(page).toHaveURL(/\/org\/default\/ticket-fields\/[^/]+$/);
   const save = page.getByRole("button", { name: "Save changes" });
   await expect(page.getByRole("heading", { name: "Estimated hours", level: 1 })).toBeVisible();
 
@@ -157,7 +157,7 @@ test("Ticket Field registration, translation and archiving", async ({ page }, te
 
 test("Ticket Template versions, builder, translations and confirmation", async ({ page }, testInfo) => {
   await selectScenario(page, "ticket-type-management");
-  await signIn(page, "/work/ticket-types/00000000-0000-4000-8000-000000000100");
+  await signIn(page, "/org/default/ticket-types/00000000-0000-4000-8000-000000000100");
   await page.getByRole("tab", { name: "Templates" }).click();
   await page.getByRole("button", { name: "View version 2" }).click();
   await expect(page.getByRole("heading", { name: "Components", exact: true })).toBeVisible();
@@ -232,7 +232,7 @@ test("Ticket Template versions, builder, translations and confirmation", async (
 
 test("Date-time limits of a Ticket Template", async ({ page }, testInfo) => {
   await selectScenario(page, "ticket-date-time-limits");
-  await signIn(page, "/work/ticket-types/00000000-0000-4000-8000-000000000100");
+  await signIn(page, "/org/default/ticket-types/00000000-0000-4000-8000-000000000100");
   await page.getByRole("tab", { name: "Templates" }).click();
   await page.getByRole("button", { name: "Create new version" }).click();
   await page.getByRole("button", { name: "Edit Cutover" }).click();

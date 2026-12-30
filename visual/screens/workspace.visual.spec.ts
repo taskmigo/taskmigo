@@ -12,7 +12,7 @@ test(
     await captureThemes(page, testInfo, "workspace");
     await useLightTheme(page);
     await page.getByRole("link", { name: "Open settings", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Organization settings", exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "Ticket types" })).toBeVisible();
     await captureThemes(page, testInfo, "settings");
 

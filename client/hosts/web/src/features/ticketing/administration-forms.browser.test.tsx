@@ -122,7 +122,7 @@ describe("creating a Ticket Type", { meta: { requirement: ["TICKET-TYPE-UI-0001"
       expect(unsaved()).toBe(true);
       await userEvent.click(button("Create ticket type"));
 
-      await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/work/ticket-types/t1"));
+      await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/org/default/ticket-types/t1"));
       await expect.element(button("Creating…")).toBeDisabled();
       expect(unsaved()).toBe(false);
 
@@ -421,7 +421,7 @@ describe("Ticket Fields", { meta: { requirement: ["TICKET-FIELD-UI-0001"] } }, (
       await userEvent.fill(text("Key"), "severity");
       await userEvent.click(button("Create ticket field"));
 
-      await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/work/ticket-fields/f1"));
+      await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/org/default/ticket-fields/f1"));
       expect(create).toHaveBeenLastCalledWith(expect.objectContaining({ key: "severity", labels: { en: "Severity" } }));
       expect(unsaved()).toBe(false);
     },
@@ -517,7 +517,7 @@ describe(
         await userEvent.fill(label, "Severity");
         await userEvent.click(button("Create ticket field"));
 
-        await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/work/ticket-fields/f1"));
+        await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/org/default/ticket-fields/f1"));
       },
     );
 

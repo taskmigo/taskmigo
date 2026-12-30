@@ -18,22 +18,23 @@
     "toggleAppearance": "外観を切り替える",
     "nav": {
       "overview": "概要",
-      "settings": "設定",
       "tickets": "チケット",
-      "people": "メンバー",
-      "groups": "グループ",
+      "people": "ユーザー",
+      "groups": "グローバルグループ",
       "ticketTypes": "チケットタイプ",
       "ticketFields": "チケットフィールド",
-      "roles": "ロール",
+      "roles": "グローバルロール",
       "accessRules": "アクセスルール",
       "configuration": "構成",
       "auditHistory": "監査履歴",
       "aclLog": "ACL ログ",
       "organizations": "組織",
-      "organizationPeople": "アクセス権を持つ人",
-      "organizationGroups": "組織のグループ",
-      "organizationRoles": "組織のロール",
-      "organizationRules": "組織のアクセスルール"
+      "organizationPeople": "メンバー",
+      "organizationGroups": "グループ",
+      "organizationRoles": "ロール",
+      "organizationRules": "組織のアクセスルール",
+      "instanceSettings": "システム設定",
+      "organizationSettings": "組織の設定"
     },
     "breadcrumb": "パンくずリスト"
   },
@@ -46,12 +47,11 @@
   "pages": {
     "workspace": "ワークスペース",
     "overview": "概要",
-    "groups": "グループ",
-    "people": "メンバー",
+    "groups": "グローバルグループ",
+    "people": "ユーザー",
     "accessRules": "アクセスルール",
-    "addPerson": "メンバーを追加",
-    "settings": "設定",
-    "roles": "ロール",
+    "addPerson": "ユーザーを追加",
+    "roles": "グローバルロール",
     "ticketType": "チケットタイプ",
     "ticketField": "チケットフィールド",
     "ticketTypes": "チケットタイプ",
@@ -70,11 +70,13 @@
     "role": "ロール",
     "addRole": "ロールを追加",
     "organizations": "組織",
-    "organizationPeople": "アクセス権を持つ人",
-    "organizationGroups": "組織のグループ",
-    "organizationRoles": "組織のロール",
+    "organizationPeople": "メンバー",
+    "organizationGroups": "グループ",
+    "organizationRoles": "ロール",
     "organizationRules": "組織のアクセスルール",
-    "addRule": "アクセスルールを追加"
+    "addRule": "アクセスルールを追加",
+    "instanceSettings": "システム設定",
+    "organizationSettings": "組織の設定"
   },
   "account": {
     "title": "アカウント",
@@ -143,14 +145,12 @@
       "action": "チームを見る"
     },
     "settings": {
-      "title": "ワークスペース設定",
-      "description": "チケットタイプ、フィールド、アクセス、アプリケーション設定を構成します。",
+      "instanceDescription": "この Taskmigo インスタンスを構成します。",
+      "organizationDescription": "この組織のチケットタイプ、フィールド、アクセスを構成します。",
       "action": "設定を開く"
     }
   },
   "settings": {
-    "heading": "設定",
-    "subheading": "チームの働き方に合わせて Taskmigo を構成します。",
     "loading": "設定を読み込み中…",
     "empty": "お使いのアカウントで利用できる設定はありません。",
     "groups": {
@@ -160,6 +160,9 @@
       "organizationAccess": "組織のアクセス"
     },
     "descriptions": {
+      "tickets": "チームの作業を作成して追跡します。",
+      "people": "サインインできるユーザーを管理します。",
+      "groups": "インスタンス内で複数の人に同じロールを付与します。",
       "ticketTypes": "チームが追跡するチケットの種類を定義します。各タイプのテンプレートを管理します。",
       "ticketFields": "チケットテンプレートで再利用できるフィールドを構成します。",
       "roles": "ロールで付与されるアクセスを管理します。",
@@ -173,7 +176,15 @@
       "organizationRoles": "組織のアクセスルールをロールにまとめます。",
       "organizationRules": "組織のロールが許可または拒否する内容を定義します。"
     },
-    "accessIn": "{name} のアクセス"
+    "accessIn": "{name} のアクセス",
+    "instance": {
+      "heading": "システム設定",
+      "subheading": "この Taskmigo インスタンスを管理します。"
+    },
+    "organization": {
+      "heading": "組織の設定",
+      "subheading": "{name} を設定します。"
+    }
   },
   "home": {
     "signIn": "サインイン",
@@ -245,9 +256,9 @@
       "delete": "削除"
     },
     "list": {
-      "title": "メンバー",
-      "description": "ワークスペースのメンバーです。",
-      "add": "メンバーを追加",
+      "title": "ユーザー",
+      "description": "この Taskmigo インスタンスのユーザーアカウントです。",
+      "add": "ユーザーを追加",
       "selectedGroup": "選択したメンバー",
       "selected": "{count} 件選択中",
       "clear": "選択解除",
@@ -283,7 +294,7 @@
       "failed": "メンバーを追加できません",
       "remove": "{name} を削除",
       "requiredMissing": "必須項目が未入力です。",
-      "title": "メンバーを追加",
+      "title": "ユーザーを追加",
       "mandatoryUnavailableTitle": "グループを読み込めませんでした",
       "mandatoryUnavailable": "全員が所属するグループを読み込めませんでした。保存時には追加されます。",
       "retry": "再試行",
@@ -406,7 +417,7 @@
     "saveRefused": "この内容を保存する権限がありません。何も保存されていません。",
     "saveFailed": "変更を保存できませんでした。何も保存されていません。",
     "groups": {
-      "title": "グループ",
+      "title": "グローバルグループ",
       "subtitle": "メンバーの組織構成です。",
       "subject": "グループ",
       "selectedList": "選択したグループ",
@@ -447,12 +458,12 @@
         "deleting": "削除中…",
         "delete": "削除"
       },
-      "organizationTitle": "組織のグループ",
+      "organizationTitle": "グループ",
       "organizationSubtitle": "この組織内だけでアクセスを付与するグループです。"
     },
     "roles": {
-      "title": "ロール",
-      "subtitle": "このワークスペースのアクセスロールです。",
+      "title": "グローバルロール",
+      "subtitle": "この Taskmigo インスタンスのアクセスロールです。",
       "subject": "ロール",
       "selectedList": "選択したロール",
       "emptyPage": "このページにはロールがありません。",
@@ -492,7 +503,7 @@
         "deleting": "削除中…",
         "delete": "削除"
       },
-      "organizationTitle": "組織のロール",
+      "organizationTitle": "ロール",
       "organizationSubtitle": "この組織内だけでアクセスを付与するロールです。"
     },
     "readOnlyNote": "組織はアーカイブ済みのため、アクセスルールを変更できません。"
@@ -512,7 +523,7 @@
       "EVERYWHERE": "すべての場所"
     },
     "title": "アクセスルール",
-    "subtitle": "このワークスペースに定義された認可ステートメントです。",
+    "subtitle": "この Taskmigo インスタンスの認可ステートメントです。",
     "playground": "Statement playground",
     "organizationTitle": "組織のアクセスルール",
     "organizationSubtitle": "この組織内だけで有効なステートメントです。",
@@ -899,7 +910,9 @@
       },
       "none": "なし",
       "changedTo": "変更後"
-    }
+    },
+    "instance": "インスタンス管理",
+    "unavailable": "組織を読み込めません"
   },
   "tickets": {
     "columns": {
@@ -1684,14 +1697,14 @@
     "retry": "再試行"
   },
   "organizationAccess": {
-    "title": "アクセス権を持つ人",
+    "title": "メンバー",
     "subtitle": "この組織でグループまたはロールが割り当てられている人です。",
     "subject": "人",
     "search": "人を検索",
     "empty": "この組織にアクセスできる人はまだいません。",
     "emptySearch": "一致する人がいません。",
     "emptyPage": "このページには誰もいません。",
-    "add": "人を追加",
+    "add": "メンバーを追加",
     "pick": "アクセスを付与する人を選びます。次にグループとロールを割り当てます。",
     "person": "人",
     "groups": "グループ",

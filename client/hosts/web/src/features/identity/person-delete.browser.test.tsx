@@ -112,7 +112,7 @@ test(
     await expect.element(dialog.getByText("1 deleted, 0 failed.")).toBeVisible();
     expect(replace).not.toHaveBeenCalled();
     await userEvent.click(dialog.getByRole("button", { name: "Close" }));
-    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/team/people"));
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/instance/users"));
     expect(remove.mock.calls).toEqual([[{ id: "ada-id" }]]);
   },
 );
@@ -196,7 +196,7 @@ test.each([
       await expect.element(heading("Ada Lovelace")).toBeVisible();
       await expect.element(deleteButton()).not.toBeInTheDocument();
     } else {
-      await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/team/people"));
+      await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/instance/users"));
     }
   },
 );

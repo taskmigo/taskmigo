@@ -45,10 +45,10 @@ function Editor() {
   return (
     <>
       <input aria-label="Title" value={title} onChange={(event) => setTitle(event.target.value)} />
-      <Link href="/team/people" onClick={follow}>
+      <Link href="/instance/users" onClick={follow}>
         People
       </Link>
-      <Link href="/work/tickets" data-discards-changes onClick={follow}>
+      <Link href="/org/default/tickets" data-discards-changes onClick={follow}>
         Cancel
       </Link>
       <SignOutForm>

@@ -25,7 +25,7 @@ test.describe("Statement playground", () => {
         });
 
         await test.step("When the manager tests a Deny with that Ticket", async () => {
-          await page.goto("/access/rules");
+          await page.goto("/instance/access-rules");
           await page.getByRole("link", { name: "Statement playground" }).click();
           await page.getByRole("combobox", { name: "Method" }).click();
           await page.getByRole("option", { name: "PATCH", exact: true }).click();

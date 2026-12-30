@@ -6,7 +6,7 @@ import { expect, selectScenario, test } from "#/capture/test.ts";
 test("Statement playground", async ({ page }, testInfo) => {
   // This scope has custom Fields and two versions of the Bug Template.
   await selectScenario(page, "ticket-type-management");
-  await signIn(page, "/access/rules");
+  await signIn(page, "/instance/access-rules");
   await page.getByRole("link", { name: "Statement playground" }).click();
   await expect(page.getByRole("heading", { name: "Statement playground", level: 1 })).toBeVisible();
 
@@ -87,7 +87,7 @@ test("Statement playground", async ({ page }, testInfo) => {
 });
 
 test("ACL log", async ({ page }, testInfo) => {
-  await signIn(page, "/access/logs");
+  await signIn(page, "/instance/access-logs");
   await expect(page.getByRole("heading", { name: "ACL log", level: 1 })).toBeVisible();
   await expect(page.getByText("Showing 1–8 of 8 requests")).toBeVisible();
   await expectFitsViewport(page);
@@ -127,7 +127,7 @@ test("ACL log", async ({ page }, testInfo) => {
   await expect(dialog.getByText("Group Engineering", { exact: true })).toBeVisible();
   await captureScreenshot(dialog, ["screens", "acl-log-statement", testInfo.project.name + ".webp"], true);
 
-  await page.goto("/access/logs/019b4f0a-7c31-7a52-8e1d-000000000004");
+  await page.goto("/instance/access-logs/019b4f0a-7c31-7a52-8e1d-000000000004");
   await expect(page.getByText("ticket_hide_security", { exact: true }).locator("visible=true")).toBeVisible();
   await expect(page.getByText("ticket_read_request", { exact: true }).locator("visible=true")).toBeVisible();
   await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
@@ -138,7 +138,7 @@ test("ACL log", async ({ page }, testInfo) => {
 const accessScreens = [
   {
     screen: "group",
-    path: "/team/groups",
+    path: "/instance/groups",
     plural: "groups",
     total: 4,
     installed: "Global",
@@ -156,7 +156,7 @@ const accessScreens = [
   },
   {
     screen: "role",
-    path: "/access/roles",
+    path: "/instance/roles",
     plural: "roles",
     total: 4,
     installed: "Basic User",

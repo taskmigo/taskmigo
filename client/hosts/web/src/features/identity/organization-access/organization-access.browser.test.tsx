@@ -35,7 +35,7 @@ afterEach(cleanup);
 const meta = { requirement: ["AUTHORIZATION-FR-0018", "WORKSPACE-UI-0002"] };
 const organizationId = "11111111-1111-4111-8111-111111111111";
 const accessScope = { organizationId };
-const inAcme = (path: string) => `${path}?organization=${organizationId}`;
+const inAcme = (path: string) => path.replace("/org/", "/org/acme/");
 
 const ok = (data: unknown) => ({
   ok: true,
@@ -83,7 +83,7 @@ function Place({ children, archived }: { children: ReactNode; archived: boolean 
   }, []);
 
   return (
-    <WorkOrganizationContext value={{ id: organizationId, readOnly }}>
+    <WorkOrganizationContext value={{ id: organizationId, key: "acme", readOnly }}>
       <AccessPlaceContext value={{ organizationId, readOnly }}>
         <DialogScope>{children}</DialogScope>
       </AccessPlaceContext>
@@ -117,15 +117,15 @@ test(
 
     await expect
       .element(person.getByRole("link", { name: "Ada Lovelace" }))
-      .toHaveAttribute("href", inAcme("/work/access/people/ada"));
+      .toHaveAttribute("href", inAcme("/org/members/ada"));
 
     await userEvent.fill(page.getByRole("searchbox", { name: "Search people" }), " ada ");
     await expect.poll(() => list.mock.lastCall?.[0]).toEqual({ page: 1, pageSize: 20, search: "ada", accessScope });
 
-    await userEvent.click(page.getByRole("button", { name: "Add person" }));
+    await userEvent.click(page.getByRole("button", { name: "Add member" }));
     await userEvent.click(page.getByRole("checkbox", { name: /Grace Hopper/ }));
     await userEvent.click(page.getByRole("button", { name: "Done" }));
-    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/people/grace")]]);
+    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/org/members/grace")]]);
   },
 );
 
@@ -223,7 +223,7 @@ test.each([
     open(<PeopleWithAccess mayFindPeople={mayFindPeople} />, { grants: { list: async () => ok([ada]) } }, readOnly);
 
     await expect.element(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Add person" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Add member" })).not.toBeInTheDocument();
   },
 );
 
@@ -251,7 +251,7 @@ test(
 
     await userEvent.click(page.getByRole("button", { name: "Save changes" }));
     await userEvent.click(confirmation.getByRole("button", { name: "Confirm and save" }));
-    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/people")]]);
+    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/org/members")]]);
     expect(update.mock.lastCall?.[0]).toEqual({ userId: "ada", accessScope, groupIds: [] });
   },
 );
@@ -314,15 +314,15 @@ test(
     };
 
     open(<AccessResourceList kind="groups" />, sdk);
-    await expect.element(page.getByRole("heading", { name: "Organization groups" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Groups" })).toBeVisible();
 
     await expect
       .element(page.getByRole("link", { name: "Support team" }))
-      .toHaveAttribute("href", inAcme("/work/access/groups/team"));
+      .toHaveAttribute("href", inAcme("/org/groups/team"));
 
     await expect
       .element(page.getByRole("link", { name: "Add group" }))
-      .toHaveAttribute("href", inAcme("/work/access/groups/new"));
+      .toHaveAttribute("href", inAcme("/org/groups/new"));
 
     cleanup();
 
@@ -367,7 +367,7 @@ test(
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     await userEvent.click(add);
 
-    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/rules")]]);
+    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/org/access-rules")]]);
 
     expect(create.mock.lastCall?.[0]).toEqual({
       code: "ticket_read_all",
@@ -429,7 +429,7 @@ test(
     await userEvent.fill(resource, "tickets.*");
     await userEvent.click(add);
 
-    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/rules")]]);
+    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/org/access-rules")]]);
 
     expect(create.mock.lastCall?.[0]).toEqual({
       code: "hide_tickets",
@@ -566,7 +566,7 @@ test(
     await expect.element(condition).toHaveTextContent("return false;");
     await userEvent.click(page.getByRole("button", { name: "Add access rule" }));
 
-    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/rules")]]);
+    await expect.poll(() => push.mock.calls).toEqual([[inAcme("/org/access-rules")]]);
     expect(create.mock.lastCall?.[0]).toMatchObject({ policy: "return false;" });
   },
 );
@@ -585,7 +585,7 @@ test(
 
     await expect
       .element(page.getByRole("link", { name: "Add access rule" }))
-      .toHaveAttribute("href", inAcme("/work/access/rules/new"));
+      .toHaveAttribute("href", inAcme("/org/access-rules/new"));
 
     await expect.element(page.getByRole("link", { name: "Statement playground" })).not.toBeInTheDocument();
   },

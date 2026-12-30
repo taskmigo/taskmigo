@@ -118,17 +118,18 @@ class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
     }
 
     /// Given: somebody with no Role but Basic User, which everybody has.
-    /// Expect: the list of Groups, which is all that they could open before, and nothing else.
+    /// Expect: no page, so no way into Instance administration (#787), while the list of Groups still answers them,
+    /// because Add person shows the Global Group.
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0023")
-    @Tag("testcase:ACCESS-TC-0217:Gxif9PPb")
-    @DisplayName("shows a Basic User only the list of Groups")
-    void shouldShowBasicUserTheGroupsOnly() {
+    @Tag("testcase:ACCESS-TC-0217:GlEZQsEy")
+    @DisplayName("shows a Basic User no page and keeps the list of Groups readable")
+    void shouldShowBasicUserNoPage() {
         // Arrange
         UUID person = this.person(this.installed.role("basic-user"));
 
         // Act + Assert
-        assertThat(this.allowed(person, this.instance)).containsExactly("groups.page");
+        assertThat(this.allowed(person, this.instance)).isEmpty();
         assertThat(
             OPERATIONS.values()
                 .stream()

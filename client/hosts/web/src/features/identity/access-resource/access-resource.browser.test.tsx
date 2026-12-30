@@ -189,7 +189,7 @@ test("saving lists every change first and sends only those", { meta: detailMeta 
   expect(update).not.toHaveBeenCalled();
   await userEvent.click(dialog.getByRole("button", { name: "Confirm and save" }));
 
-  await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/team/groups/engineering"));
+  await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/instance/groups/engineering"));
   expect(update).toHaveBeenCalledWith({ id: "engineering", displayName: "Platform", groupIds: [] });
 });
 
@@ -236,7 +236,7 @@ test(
     create.mockResolvedValue(ok({ id: "tester" }));
     await userEvent.click(submit);
 
-    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/access/roles"));
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/instance/roles"));
     expect(create).toHaveBeenLastCalledWith({ code: "tester", displayName: "Tester" });
   },
 );
@@ -264,7 +264,7 @@ test.each(["groups", "roles"] as const)(
     await expect.element(dialog.getByText("1 deleted, 0 failed.")).toBeVisible();
     await userEvent.click(dialog.getByRole("button", { name: "Close" }));
 
-    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith(`/${kind === "groups" ? "team" : "access"}/${kind}`));
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledWith(`/instance/${kind}`));
   },
 );
 

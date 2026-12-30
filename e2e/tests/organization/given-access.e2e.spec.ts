@@ -19,7 +19,7 @@ test.describe("Given access", () => {
       const code = "read_tickets_" + unique;
 
       const setPassword = async (id: string) => {
-        await page.goto("/team/people/" + id);
+        await page.goto("/instance/users/" + id);
         await page.getByRole("button", { name: "Set password" }).click();
         await page.getByLabel("New password", { exact: true }).fill(password);
         await page.getByLabel("Confirm new password").fill(password);
@@ -31,24 +31,25 @@ test.describe("Given access", () => {
       const administratorTab = await taskmigo.openBrowser();
       const memberTab = await taskmigo.openBrowser();
       try {
-        const { organization, users } = await test.step("Given an Organization and somebody outside it", async () => {
-          await taskmigo.signIn();
-          const { users } = await data.create(organizationPeople);
-          await setPassword(users.administrator.id);
-          await setPassword(users.member.id);
-          // Adding a person to an Organization needs the permission to list People, which belongs to the Instance.
-          const [role] = await api.get<{ id: string }[]>("roles", { filterBy: 'object.code == "administrator"' });
-          await api.patch("users/" + users.administrator.id, { roleIds: [role!.id] });
-          const { id } = await api.post<Created>("organizations", {
-            key: "access-" + unique,
-            name: "Access " + unique,
-            administratorIds: [users.administrator.id],
+        const { organization, key, users } =
+          await test.step("Given an Organization and somebody outside it", async () => {
+            await taskmigo.signIn();
+            const { users } = await data.create(organizationPeople);
+            await setPassword(users.administrator.id);
+            await setPassword(users.member.id);
+            // Adding a person to an Organization needs the permission to list People, which belongs to the Instance.
+            const [role] = await api.get<{ id: string }[]>("roles", { filterBy: 'object.code == "administrator"' });
+            await api.patch("users/" + users.administrator.id, { roleIds: [role!.id] });
+            const { id } = await api.post<Created>("organizations", {
+              key: "access-" + unique,
+              name: "Access " + unique,
+              administratorIds: [users.administrator.id],
+            });
+
+            return { organization: id, key: "access-" + unique, users };
           });
 
-          return { organization: id, users };
-        });
-
-        const inOrganization = (path: string) => path + "?organization=" + organization;
+        const inOrganization = (path: string) => `/org/${key}${path}`;
         const params = { organizationId: organization };
         const administrator = administratorTab.page;
         const visitor = memberTab.page;
@@ -68,7 +69,7 @@ test.describe("Given access", () => {
         await test.step("When the administrator adds rules to read Tickets, and a Role with them", async () => {
           // The rules for the operations let the person read Tickets; the UI rule shows them the Tickets page.
           for (const scope of ["Request", "Object", "UI"]) {
-            await administrator.goto(inOrganization("/work/access/rules/new"));
+            await administrator.goto(inOrganization("/access-rules/new"));
             await administrator.getByLabel(/^Code/).fill(code + "_" + scope.toLowerCase());
             await administrator.getByRole("combobox", { name: "Scope" }).click();
             await administrator.getByRole("option", { name: scope, exact: true }).click();
@@ -81,10 +82,10 @@ test.describe("Given access", () => {
               .getByRole("textbox", { name: "Condition" })
               .fill(scope === "Object" ? "true" : "return true;");
             await administrator.getByRole("button", { name: "Add access rule" }).click();
-            await expect(administrator).toHaveURL(/\/work\/access\/rules\?organization=/);
+            await expect(administrator).toHaveURL(/\/org\/access-[^/]+\/access-rules$/);
           }
 
-          await administrator.goto(inOrganization("/work/access/roles/new"));
+          await administrator.goto(inOrganization("/roles/new"));
           await administrator.getByLabel(/^Name/).fill("Readers " + unique);
           await administrator.getByLabel(/^Code/).fill(code);
           await administrator.getByRole("button", { name: "Add statements" }).click();
@@ -95,12 +96,12 @@ test.describe("Given access", () => {
           }
           await picker.getByRole("button", { name: "Done", exact: true }).click();
           await administrator.getByRole("button", { name: "Add role", exact: true }).click();
-          await expect(administrator).toHaveURL(/\/work\/access\/roles\?organization=/);
+          await expect(administrator).toHaveURL(/\/org\/access-[^/]+\/roles$/);
         });
 
         await test.step("And gives the Role to the person", async () => {
-          await administrator.goto(inOrganization("/work/access/people"));
-          await administrator.getByRole("button", { name: "Add person" }).click();
+          await administrator.goto(inOrganization("/members"));
+          await administrator.getByRole("button", { name: "Add member" }).click();
           const people = administrator.getByRole("dialog");
           await people.getByRole("searchbox").fill(users.member.username);
           await people.getByRole("checkbox", { name: new RegExp(users.member.username) }).check();
@@ -112,11 +113,11 @@ test.describe("Given access", () => {
           await roles.getByRole("button", { name: "Done", exact: true }).click();
           await administrator.getByRole("button", { name: "Save changes" }).click();
           await administrator.getByRole("dialog").getByRole("button", { name: "Confirm and save" }).click();
-          await expect(administrator).toHaveURL(/\/work\/access\/people\?organization=/);
+          await expect(administrator).toHaveURL(/\/org\/access-[^/]+\/members$/);
         });
 
         await test.step("Then the person reads the Tickets of the Organization", async () => {
-          await visitor.goto(inOrganization("/work/tickets"));
+          await visitor.goto(inOrganization("/tickets"));
           await expect(visitor.getByRole("link", { name: title, exact: true })).toBeVisible();
         });
 

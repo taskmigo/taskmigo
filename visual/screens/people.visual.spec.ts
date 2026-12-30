@@ -6,8 +6,8 @@ import { expect, test } from "#/capture/test.ts";
 const everyone = "Everyone belongs to this group, which gives the Basic User role.";
 
 test("People list, filter, empty state and deletion confirmation", async ({ page }, testInfo) => {
-  await signIn(page, "/team/people");
-  await expect(page.getByRole("heading", { name: "People", exact: true })).toBeVisible();
+  await signIn(page, "/instance/users");
+  await expect(page.getByRole("heading", { name: "Users", exact: true })).toBeVisible();
   await expect(page.getByText("Showing 1–7 of 7 people")).toBeVisible();
   await expectFitsViewport(page);
   await captureThemes(page, testInfo, "people");
@@ -38,7 +38,7 @@ test(
   "People selection, sort, columns and expression filter",
   { annotation: [{ type: "testcase", description: "PEOPLE-TC-0056:qpRwA6fm" }] },
   async ({ page }, testInfo) => {
-    await signIn(page, "/team/people");
+    await signIn(page, "/instance/users");
     await expect(page.getByText("Showing 1–7 of 7 people")).toBeVisible();
 
     await page.getByRole("checkbox", { name: "Select Ada Lovelace" }).check();
@@ -99,7 +99,7 @@ test(
 );
 
 test("People details with Effective Statements and an unavailable person", async ({ page }, testInfo) => {
-  await signIn(page, "/team/people");
+  await signIn(page, "/instance/users");
   await expect(page.getByText("Showing 1–7 of 7 people")).toBeVisible();
   await page.getByRole("link", { name: "Ada Lovelace" }).click();
   await expect(page.getByRole("heading", { name: "Ada Lovelace", level: 1 })).toBeVisible();
@@ -139,13 +139,13 @@ test("People details with Effective Statements and an unavailable person", async
   );
   await useLightTheme(page);
 
-  await page.goto("/team/people/00000000-0000-4000-8000-000000000999");
+  await page.goto("/instance/users/00000000-0000-4000-8000-000000000999");
   await expect(page.getByText("This person is not available")).toBeVisible();
   await captureScreenshot(page, ["screens", "person-details", testInfo.project.name + "-unavailable.webp"], true);
 });
 
 test("Edit person", async ({ page }, testInfo) => {
-  await signIn(page, "/team/people/00000000-0000-4000-8000-000000000601/edit");
+  await signIn(page, "/instance/users/00000000-0000-4000-8000-000000000601/edit");
   await expect(page.getByRole("heading", { name: "Edit Ada Lovelace", level: 1 })).toBeVisible();
   await expect(page.getByLabel("First name")).toHaveValue("Ada");
   await expectFitsViewport(page);
@@ -185,14 +185,14 @@ test("Edit person", async ({ page }, testInfo) => {
 });
 
 test("Crowded person details and edit", async ({ page }, testInfo) => {
-  await signIn(page, "/team/people/00000000-0000-4000-8000-000000000605");
+  await signIn(page, "/instance/users/00000000-0000-4000-8000-000000000605");
   await expect(page.getByRole("heading", { name: "Grace Hopper", level: 1 })).toBeVisible();
   await expectFitsViewport(page);
   const access = page.getByRole("region", { name: "Access", exact: true });
   await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
   await captureScreenshot(access, ["screens", "person-details-crowded", testInfo.project.name + ".webp"], true);
 
-  await page.goto("/team/people/00000000-0000-4000-8000-000000000605/edit");
+  await page.goto("/instance/users/00000000-0000-4000-8000-000000000605/edit");
   await expect(page.getByRole("heading", { name: "Edit Grace Hopper", level: 1 })).toBeVisible();
   await expectFitsViewport(page);
   await page.getByRole("button", { name: "Remove Security champions" }).click();
@@ -203,8 +203,8 @@ test("Crowded person details and edit", async ({ page }, testInfo) => {
 });
 
 test("Add person form, assignment picker and duplicate username", async ({ page }, testInfo) => {
-  await signIn(page, "/team/people/new");
-  await expect(page.getByRole("heading", { name: "Add person", exact: true })).toBeVisible();
+  await signIn(page, "/instance/users/new");
+  await expect(page.getByRole("heading", { name: "Add user", exact: true })).toBeVisible();
   await expectFitsViewport(page);
   await expect(page.getByText(everyone).locator("visible=true")).toBeVisible();
   await captureThemes(page, testInfo, "person-create");
@@ -222,7 +222,7 @@ test("Add person form, assignment picker and duplicate username", async ({ page 
   await page.getByLabel("First name").fill("Ada");
   await page.getByLabel("Last name").fill("Lovelace");
   await page.getByLabel("Username").fill("ada.lovelace");
-  await page.getByRole("button", { name: "Add person", exact: true }).click();
+  await page.getByRole("button", { name: "Add user", exact: true }).click();
   await expect(page.getByText("That username or email is already in use.")).toBeVisible();
   // Clicking the below-the-fold submit button on small viewports leaves a timing-dependent scroll offset.
   await scrollToTop(page);

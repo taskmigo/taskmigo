@@ -407,28 +407,45 @@ const leftOut = {
   meta: { requirement: ["AUTHORIZATION-FR-0022", "AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0213:kRypFsit"] },
 };
 
+const link = (name: string) => page.getByRole("link", { name, exact: true });
+
+/** Gives a filtered or sorted list a Ticket of its own, so that the screen tells which list it shows. */
+function answerByQuery() {
+  list.mockImplementation(async ({ expression, sorts }) =>
+    ok([expression || sorts ? { ...listed, id: "two", title: "Salary review" } : listed]),
+  );
+}
+
+// The list from before the filter or sort may still be at hand, so showing it need not read it again.
 test("a filter applied earlier on a Field that is now hidden is left out", leftOut, async () => {
+  answerByQuery();
   const screen = show(<Tickets userId="ada" />);
   await filterBy('object . salary > 1 && object.title != "object.team"');
-  await expect.poll(() => sent()["expression"]).toBeDefined();
-  await expect.element(notice()).not.toBeInTheDocument();
+  await expect.element(link("Salary review")).toBeVisible();
 
+  list.mockClear();
   screen.decide({ denied: [member("filter")] });
 
   await expect.element(notice()).toBeVisible();
-  await expect.poll(() => sent()["expression"]).toBeUndefined();
+  await expect.element(link("VPN is down")).toBeVisible();
+  await expect.element(link("Salary review")).not.toBeInTheDocument();
+  expect(list.mock.calls.filter(([input]) => input["expression"])).toEqual([]);
   await expect.element(button("Filter")).toBeVisible();
 });
 
 test("a sort applied earlier on a Field that is now hidden is left out", leftOut, async () => {
+  answerByQuery();
   const screen = show(<Tickets userId="ada" />);
   await sortBy("salary");
-  await expect.poll(() => sent()["sorts"]).toEqual([{ field: "salary", direction: "desc" }]);
+  await expect.element(link("Salary review")).toBeVisible();
 
+  list.mockClear();
   screen.decide({ denied: [member("sort")] });
 
   await expect.element(notice()).toBeVisible();
-  await expect.poll(() => sent()["sorts"]).toBeUndefined();
+  await expect.element(link("VPN is down")).toBeVisible();
+  await expect.element(link("Salary review")).not.toBeInTheDocument();
+  expect(list.mock.calls.filter(([input]) => input["sorts"])).toEqual([]);
   await expect.element(button("Sort")).toBeVisible();
 });
 

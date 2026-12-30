@@ -372,7 +372,7 @@ test(
     expect(push).not.toHaveBeenCalled();
 
     resolve(ok({ id }));
-    await expect.poll(() => push.mock.calls).toEqual([["/work/tickets"]]);
+    await expect.poll(() => push.mock.calls).toEqual([["/org/default/tickets"]]);
 
     expect(create).toHaveBeenCalledExactlyOnceWith({
       ticketTypeId: "incident",
@@ -474,7 +474,7 @@ test.each([
     expect(push).not.toHaveBeenCalled();
 
     await userEvent.click(button("Create ticket"));
-    await expect.poll(() => push.mock.calls).toEqual([["/work/tickets"]]);
+    await expect.poll(() => push.mock.calls).toEqual([["/org/default/tickets"]]);
     const entered = expect.objectContaining({ ticketTypeId: "request", title: "Printer jam", status: "Open" });
     expect(create.mock.calls).toEqual([[entered], [entered]]);
   },

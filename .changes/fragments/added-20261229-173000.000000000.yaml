@@ -1,0 +1,8 @@
+---
+kind: added
+body: >-
+  The workspace shows Instance administration and each Organization as separate scopes. Pages of the Instance start with
+  /instance and pages of an Organization with /org/ and its key. Users, Global
+  groups and Global roles belong to the Instance, Members, Groups and Roles to an Organization. Basic User no longer sees
+  the Groups page of the Instance.
+time: 2026-12-29T17:30:00Z

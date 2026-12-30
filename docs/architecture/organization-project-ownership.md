@@ -68,7 +68,7 @@ Object Statements can name Ticket Fields. The authorization module asks for the 
 
 ### In the browser
 
-The address of a work page names the Organization, so links, tabs and the browser history keep their scope. The SDK adds the identity to every call about work and about access rules (`withOrganization`), so no feature can forget it. Pages about access always select one, also the default Organization, because without a selection these calls mean the Instance. Work outside the default Organization has a query cache of its own, which ends with the selection. Data of one Organization can therefore not appear in another one, not even for a moment or from a late answer.
+The address of a page of an Organization starts with `/org/` and its key, and that of a page of the Instance with `/instance`, so links, tabs and the browser history keep their scope. The client turns the key into the identity of the Organization and reads nothing of it until it knows that identity; a key it cannot find is asked for as an unknown identity, so the server refuses it. The SDK adds the identity to every call about work and about access rules (`withOrganization`), so no feature can forget it. Pages about access always select one, also the default Organization, because without a selection these calls mean the Instance. Work outside the default Organization has a query cache of its own, which ends with the selection. Data of one Organization can therefore not appear in another one, not even for a moment or from a late answer.
 
 ## Lifecycle
 

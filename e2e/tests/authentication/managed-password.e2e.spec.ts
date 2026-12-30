@@ -40,7 +40,7 @@ test.describe("Administrator-managed passwords", () => {
 
       try {
         await test.step("And the manager sets a temporary password in People details", async () => {
-          await page.goto("/team/people/" + target);
+          await page.goto("/instance/users/" + target);
           await page.getByRole("button", { name: "Set password" }).click();
           await expect(page.getByRole("checkbox", { name: "Temporary password" })).toBeChecked();
           await page.getByLabel("New password", { exact: true }).fill(temporary);

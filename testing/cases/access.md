@@ -719,7 +719,7 @@ Requirements: [access.md](../../docs/product/access.md).
       `@AUTHORIZATION-FR-0023` `@integration` `@high`
 - [x] ACCESS-TC-0216: Administrator, Organization Administrator and Project Administrator are allowed no page, section or action whose operation their installed rules always refuse, and every other one of their access scope.\
       `@AUTHORIZATION-FR-0023` `@integration` `@high`
-- [x] ACCESS-TC-0217: A User with only Basic User sees the list of Groups and no other protected part, and no action on it.\
+- [x] ACCESS-TC-0217: A User with only Basic User is shown no protected part, also not the Groups page, and can still read the list of Groups.\
       `@AUTHORIZATION-FR-0023` `@integration` `@high`
 - [x] ACCESS-TC-0218: A new Role of a manager shows nothing, also with Request Allows, until it has UI Allows.\
       `@AUTHORIZATION-FR-0023` `@integration` `@medium`

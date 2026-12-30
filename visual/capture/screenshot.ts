@@ -62,12 +62,26 @@ export function useLightTheme(page: Page) {
   return test.step("Switch theme", () => page.emulateMedia({ colorScheme: "light" }));
 }
 
+/**
+ * Chromium keeps the tiles that it has painted. What it painted while the page was still changing can stay a colour
+ * level off at a tile edge, for instance below the blur of a dialog, and only in some runs. A switch to the dark theme
+ * and back changes every colour, so the light picture is painted as a whole, as the dark one already is.
+ */
+async function repaint(page: Page) {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await page.screenshot();
+  await useLightTheme(page);
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+}
+
 /** Captures the page in both themes. The caller prepares the light one: a wrong theme fails instead of being corrected. */
 export async function captureThemes(page: Page, testInfo: TestInfo, screen: string) {
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
+  await test.step("Paint the whole page again", () => repaint(page));
   await captureScreenshot(page, ["screens", screen, testInfo.project.name + ".webp"], true);
   await test.step("Switch theme", () => page.emulateMedia({ colorScheme: "dark" }));
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");

@@ -87,7 +87,7 @@ test.describe("Appearance transition timing", () => {
       const { page } = taskmigo;
       await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
       await taskmigo.signIn();
-      await page.goto("/access/rules");
+      await page.goto("/instance/access-rules");
       await page.getByRole("link", { name: "Statement playground" }).click();
       await expect(page.getByRole("heading", { name: "Statement playground" })).toBeVisible();
       const path = page.getByRole("textbox", { name: "API path" });

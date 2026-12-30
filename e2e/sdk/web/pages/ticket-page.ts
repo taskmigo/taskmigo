@@ -16,7 +16,7 @@ export class TicketPage extends TicketForm {
   }
 
   async open(id: string): Promise<void> {
-    await this.page.goto("/work/tickets/" + id);
+    await this.page.goto("/org/default/tickets/" + id);
   }
 
   heading(title: string): Locator {

@@ -64,7 +64,7 @@ test.describe("Submission recovery", () => {
 
       await test.step("Then the editor is not shown a false success and the server has one Ticket", async () => {
         expect(committedIds).toHaveLength(1);
-        await expect(page).toHaveURL(/\/work\/tickets\/new$/);
+        await expect(page).toHaveURL(/\/org\/default\/tickets\/new$/);
         await expect(newTicket.title).toHaveValue(creation.title);
         expect(await creation.created()).toEqual([
           expect.objectContaining({ id: committedIds[0], title: creation.title }),
@@ -81,7 +81,7 @@ test.describe("Submission recovery", () => {
       await test.step("Then the new execution realm reads the already committed Ticket", async () => {
         await page.getByRole("link", { name: creation.title, exact: true }).click();
         await expect(web.ticket.heading(creation.title)).toBeVisible();
-        await expect(page).toHaveURL(new RegExp(`/work/tickets/${committedIds[0]}$`));
+        await expect(page).toHaveURL(new RegExp(`/org/default/tickets/${committedIds[0]}$`));
         expect(await creation.created()).toEqual([
           expect.objectContaining({ id: committedIds[0], title: creation.title }),
         ]);
@@ -121,7 +121,7 @@ test.describe("Submission recovery", () => {
           await web.tickets.search(creation.title);
           await page.getByRole("link", { name: creation.title, exact: true }).click();
           await expect(web.ticket.heading(creation.title)).toBeVisible();
-          await expect(page).toHaveURL(new RegExp(`/work/tickets/${committedIds[0]}$`));
+          await expect(page).toHaveURL(new RegExp(`/org/default/tickets/${committedIds[0]}$`));
           expect(await creation.created()).toEqual([
             expect.objectContaining({ id: committedIds[0], title: creation.title }),
           ]);

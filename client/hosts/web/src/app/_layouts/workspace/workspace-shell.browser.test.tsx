@@ -6,6 +6,9 @@ import { cleanup, render } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import en from "../../../../messages/en.json";
+import ja from "../../../../messages/ja.json";
+import vi_ from "../../../../messages/vi.json";
 import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
 import { WorkspaceSettings } from "#/app/(authenticated)/(workspace)/settings/WorkspaceSettings.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
@@ -14,6 +17,10 @@ import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.ge
 import { destinations } from "./navigation.ts";
 import { useDestinations } from "./use-destinations.ts";
 import { WorkspaceShell } from "./WorkspaceShell.tsx";
+
+const languages = { en, ja, vi: vi_ };
+
+const address = vi.hoisted(() => ({ pathname: "/org/default/tickets" }));
 
 // Navigation styles every link each time it renders.
 const linkStyled = vi.hoisted(() => {
@@ -37,7 +44,7 @@ vi.mock("@taskmigo/ui/Button", async (importOriginal) => {
 });
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/work/tickets",
+  usePathname: () => address.pathname,
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -83,9 +90,12 @@ const offerOrganizations = () =>
 /** The sidebar is hidden without the responsive styles of the host, so read its parts from the document. */
 const sidebarLinks = () => [...document.querySelectorAll("aside nav a")].map((link) => link.getAttribute("aria-label"));
 
+const mainLinks = () => [...document.querySelectorAll("main a")].map((link) => link.getAttribute("href") ?? "");
+
 const organizationChoice = () => document.querySelector<HTMLButtonElement>('button[aria-label^="Organization:"]');
 
 beforeEach(() => {
+  address.pathname = "/org/default/tickets";
   sdk.organizations.available.mockResolvedValue({ ok: true, value: { success: true, data: [] } });
   sdk.uiAccess.get.mockImplementation(async ({ organizationId }) => decisions(pagesOf(organizationId)));
 });
@@ -149,16 +159,17 @@ test(
 
 test(
   "a user who may not manage organizations sees no Organizations in Settings, and no failure",
-  { meta: { testcase: ["WORKSPACE-TC-0146:zdpx19kB"], requirement: ["WORKSPACE-FR-0006"] } },
+  { meta: { testcase: ["WORKSPACE-TC-0146:lxCOimkl"], requirement: ["WORKSPACE-FR-0006"] } },
   async () => {
     sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
       decisions(pagesOf(organizationId).filter((id) => id !== "organizations.page")),
     );
 
+    address.pathname = "/instance/settings";
     renderShell(<WorkspaceSettings />);
 
     await expect.element(page.getByRole("link", { name: /^Configuration/ })).toBeVisible();
-    await expect.element(page.getByRole("link", { name: /^People with access/ })).toBeVisible();
+    expect(mainLinks().filter((href) => !href.startsWith("/instance/"))).toEqual([]);
     await expect.element(page.getByRole("link", { name: /^Organizations/ })).not.toBeInTheDocument();
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
     expect(document.querySelector('button[aria-label^="Organization:"]')).toBeNull();
@@ -196,6 +207,57 @@ test(
 );
 
 test(
+  "Overview offers the pages of the Instance to somebody whose Organization shows them none",
+  { meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0239:uGZwkw3M"] } },
+  async () => {
+    offerOrganizations();
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? [] : ["organizations.page"]),
+    );
+
+    address.pathname = "/overview";
+    renderShell(<WorkspaceOverview />);
+
+    await expect
+      .element(page.getByRole("main").getByRole("link", { name: "Organizations" }))
+      .toHaveAttribute("href", "/instance/organizations");
+
+    await expect
+      .element(page.getByText("No workspace resources are available to your account."))
+      .not.toBeInTheDocument();
+  },
+);
+
+test(
+  "every page that Overview offers has a title and a description in words in each language",
+  { meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0240:bCdBK8MV"] } },
+  async () => {
+    offerOrganizations();
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? [] : pagesOf(organizationId)),
+    );
+
+    address.pathname = "/overview";
+    renderShell(<WorkspaceOverview />);
+
+    await expect
+      .element(page.getByRole("main").getByRole("link", { name: "Users" }))
+      .toHaveAttribute("href", "/instance/users");
+
+    await expect.element(page.getByRole("main").getByRole("link", { name: "Global groups" })).toBeVisible();
+    expect(document.querySelector("main")!.textContent).not.toContain("settings.descriptions");
+    expect(document.querySelector("main")!.textContent).not.toContain("shell.nav");
+    const labels = [...destinations.instance, ...destinations.organization].map(({ label }) => label);
+    for (const messages of Object.values(languages)) {
+      expect(labels.filter((label) => !(label in messages.settings.descriptions))).toEqual([]);
+      expect(labels.filter((label) => !(label in messages.shell.nav))).toEqual([]);
+    }
+  },
+);
+
+test(
   "a group of settings with no page to show leaves no heading",
   {
     meta: {
@@ -208,16 +270,17 @@ test(
       decisions(pagesOf(organizationId).filter((id) => id === "configuration.page")),
     );
 
+    address.pathname = "/instance/settings";
     renderShell(<WorkspaceSettings />);
 
     await expect.element(page.getByRole("link", { name: /^Configuration/ })).toBeVisible();
     expect(document.querySelectorAll("main h2")).toHaveLength(1);
 
     expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual([
-      "/system/configuration",
+      "/instance/configuration",
     ]);
 
-    expect(sidebarLinks()).toEqual(["Overview", "Settings"]);
+    expect(sidebarLinks()).toEqual(["Overview", "System settings"]);
   },
 );
 
@@ -234,11 +297,16 @@ test(
       decisions(pagesOf(organizationId).filter((id) => id === "groups.page")),
     );
 
+    address.pathname = "/overview";
     renderShell(<WorkspaceOverview />);
 
-    await expect.element(page.getByRole("link", { name: "Explore team" })).toHaveAttribute("href", "/team/groups");
-    expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual(["/team/groups"]);
-    expect(sidebarLinks()).toEqual(["Overview", "Groups"]);
+    await expect.element(page.getByRole("link", { name: "Explore team" })).toHaveAttribute("href", "/instance/groups");
+
+    expect([...document.querySelectorAll("main a")].map((link) => link.getAttribute("href"))).toEqual([
+      "/instance/groups",
+    ]);
+
+    expect(sidebarLinks()).toEqual(["Overview", "Global groups"]);
   },
 );
 
@@ -396,5 +464,135 @@ test(
       root.classList.toggle("light", previous === "light");
       root.classList.toggle("dark", previous === "dark");
     }
+  },
+);
+
+test(
+  "the settings of the Instance are refused to somebody without a page of it",
+  { meta: { testcase: ["WORKSPACE-TC-0235:Y7yCsXD8"] } },
+  async () => {
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? pagesOf(organizationId) : []),
+    );
+
+    address.pathname = "/instance/settings";
+    renderShell(<WorkspaceSettings />);
+
+    await expect.element(page.getByText("You do not have access to this page.")).toBeVisible();
+    expect(document.querySelectorAll("main a")).toHaveLength(0);
+  },
+);
+
+test("a user shown only the Organizations of the Instance finds them on the overview", async () => {
+  sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+    decisions(organizationId ? [] : ["organizations.page"]),
+  );
+
+  address.pathname = "/instance/organizations";
+  renderShell(<WorkspaceOverview />);
+
+  await expect.element(page.getByRole("main").getByRole("link", { name: "Organizations" })).toBeVisible();
+});
+
+test(
+  "the settings of an Organization offer no page of the Instance",
+  { meta: { testcase: ["WORKSPACE-TC-0146:lxCOimkl"], requirement: ["WORKSPACE-FR-0006"] } },
+  async () => {
+    address.pathname = "/org/default/settings";
+    renderShell(<WorkspaceSettings />);
+
+    await expect.poll(() => mainLinks().length).toBeGreaterThan(0);
+    expect(mainLinks().filter((href) => !href.startsWith("/org/default/"))).toEqual([]);
+  },
+);
+
+test(
+  "somebody shown only the Roles of an Organization finds a way to them on Overview",
+  { meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0237:GiQZ7HO1"] } },
+  async () => {
+    offerOrganizations();
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? ["organization-roles.page"] : []),
+    );
+
+    address.pathname = "/overview";
+    renderShell(<WorkspaceOverview />);
+
+    await expect
+      .element(page.getByRole("main").getByRole("link", { name: "Explore team" }))
+      .toHaveAttribute("href", "/org/default/roles");
+
+    await expect
+      .element(page.getByText("No workspace resources are available to your account."))
+      .not.toBeInTheDocument();
+  },
+);
+
+const stay = (event: Event) => event.preventDefault();
+
+test(
+  "the Instance is chosen with the keyboard from the drawer of a phone, is announced as selected, and the drawer closes",
+  { meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0232:ju-vyNww"] } },
+  async () => {
+    // The link would leave the test page.
+    document.addEventListener("click", stay, { capture: true });
+    offerOrganizations();
+    await page.viewport(390, 844);
+    renderShell();
+
+    const drawer = page.getByRole("dialog", { name: "Taskmigo" });
+    const open = page.getByRole("button", { name: "Open navigation" });
+
+    const openSwitcher = async (name: string | RegExp) => {
+      (open.element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      const trigger = drawer.getByRole("button", { name });
+      await expect.element(trigger).toBeVisible();
+      (trigger.element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(page.getByRole("searchbox", { name: "Search by name or key" })).toHaveFocus();
+    };
+
+    const entry = page.getByRole("link", { name: "Instance administration" });
+
+    try {
+      await openSwitcher("Organization: Default");
+      await expect.element(entry).not.toHaveAttribute("aria-current");
+      await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+      await expect.element(entry).toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+
+      await expect.element(entry).not.toBeInTheDocument();
+      await expect.element(drawer).not.toBeInTheDocument();
+
+      // The address of the test stands still, so the page of the Instance is opened anew.
+      cleanup();
+      address.pathname = "/instance/users";
+      renderShell();
+      await openSwitcher("Instance administration");
+      await expect.element(entry).toHaveAttribute("aria-current", "true");
+    } finally {
+      document.removeEventListener("click", stay, { capture: true });
+    }
+  },
+);
+
+test(
+  "somebody shown Tickets and Roles, but no people or Groups, finds a way to Roles on Overview",
+  { meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0241:a2JiaRE-"] } },
+  async () => {
+    offerOrganizations();
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? ["tickets.page", "organization-roles.page"] : []),
+    );
+
+    address.pathname = "/overview";
+    renderShell(<WorkspaceOverview />);
+
+    await expect
+      .element(page.getByRole("main").getByRole("link", { name: "Explore team" }))
+      .toHaveAttribute("href", "/org/default/roles");
   },
 );

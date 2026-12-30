@@ -58,16 +58,24 @@ function useScopeDecisions(organizationId: string | undefined, enabled: boolean)
 export function UIAccessProvider({
   organizationId,
   settled,
+  unreadable,
   children,
 }: {
   organizationId: string;
   /** Whether it is settled which Organization the workspace is in. */
   settled: boolean;
+  /** Given while the Organization cannot be found out, to try that again. Its decisions have failed until then. */
+  unreadable?: (() => void) | undefined;
   children: ReactNode;
 }) {
   const client = useQueryClient();
   const instance = useScopeDecisions(undefined, true);
-  const organization = useScopeDecisions(organizationId, settled);
+  const read = useScopeDecisions(organizationId, settled);
+
+  const organization = useMemo(
+    () => (unreadable ? { allowed: undefined, version: undefined, failed: true, retry: unreadable } : read),
+    [read, unreadable],
+  );
 
   const refresh = useCallback(() => void client.invalidateQueries({ queryKey: [uiAccessKey] }), [client]);
   const pathname = usePathname();
