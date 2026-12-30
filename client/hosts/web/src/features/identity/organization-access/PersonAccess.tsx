@@ -27,7 +27,7 @@ import { AssignmentPicker, type Choice } from "../AssignmentPicker.tsx";
 import { ConfirmPersonChanges } from "../ConfirmPersonChanges.tsx";
 import { PersonAvatar } from "../PersonParts.tsx";
 import { PersonSection } from "../PersonSection.tsx";
-import { AffiliationCard } from "./AffiliationCard.tsx";
+import { OrganizationAffiliationCard } from "./OrganizationAffiliationCard.tsx";
 import { organizationPersonParts } from "./organization-person-parts.ts";
 
 const kinds = ["groups", "roles"] as const;
@@ -112,7 +112,7 @@ function Records({ person, hasAccess }: { person: OrganizationPerson; hasAccess:
   return (
     <>
       {showsMemberships && (
-        <AffiliationCard
+        <OrganizationAffiliationCard
           kind="membership"
           personId={person.userId}
           records={person.memberships}
@@ -120,7 +120,7 @@ function Records({ person, hasAccess }: { person: OrganizationPerson; hasAccess:
         />
       )}
       {showsEngagements && (
-        <AffiliationCard
+        <OrganizationAffiliationCard
           kind="engagement"
           personId={person.userId}
           records={person.engagements}

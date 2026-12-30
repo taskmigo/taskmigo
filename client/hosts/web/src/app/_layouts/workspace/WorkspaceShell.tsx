@@ -118,7 +118,8 @@ function Navigation({ close }: { close?: () => void }) {
   const pathname = usePathname();
   const { scope, items } = useWorkspaceScope();
   const access = items ?? [];
-  const settingsItem = settings[scope];
+  // A Project has no settings pages of its own.
+  const settingsItem = settings[scope === "instance" ? "instance" : "organization"];
   const sidebar = access.filter((item) => !("group" in item));
   const team = sidebar.filter((item) => teamRoutes.has(item.href));
 
@@ -154,7 +155,9 @@ function Navigation({ close }: { close?: () => void }) {
         {t("workspace")}
       </p>
       {items ? link(overview) : <Skeleton aria-hidden="true" className="h-11 w-full" />}
-      {sidebar.filter((item) => item.href === routes.tickets).map((item) => link(item))}
+      {sidebar
+        .filter((item) => item.href === routes.tickets || item.href === routes.organizationProjects)
+        .map((item) => link(item))}
       {team.length > 0 && (
         <p className="mt-4 px-3 py-2 text-xs font-semibold text-muted-foreground md:max-lg:hidden lg:group-data-[compact=true]/shell:hidden">
           {t("team")}

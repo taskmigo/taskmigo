@@ -34,7 +34,9 @@
       "organizationRoles": "Vai trò",
       "organizationRules": "Quy tắc của Organization",
       "instanceSettings": "Cài đặt hệ thống",
-      "organizationSettings": "Cài đặt tổ chức"
+      "organizationSettings": "Cài đặt tổ chức",
+      "organizationProjects": "Project",
+      "projectMembers": "Thành viên"
     },
     "breadcrumb": "đường dẫn"
   },
@@ -76,7 +78,10 @@
     "organizationRules": "Quy tắc của Organization",
     "addRule": "Thêm quy tắc",
     "instanceSettings": "Cài đặt hệ thống",
-    "organizationSettings": "Cài đặt tổ chức"
+    "organizationSettings": "Cài đặt tổ chức",
+    "organizationProjects": "Project",
+    "projectMembers": "Thành viên",
+    "projectMember": "Thành viên"
   },
   "account": {
     "title": "Tài khoản",
@@ -174,7 +179,9 @@
       "organizationPeople": "Ghi lại ai thuộc Organization và họ được làm gì.",
       "organizationGroups": "Cấp cùng vai trò trong Organization cho nhiều người.",
       "organizationRoles": "Gộp các quy tắc của Organization thành vai trò.",
-      "organizationRules": "Định nghĩa điều mà vai trò của Organization cho phép hoặc từ chối."
+      "organizationRules": "Định nghĩa điều mà vai trò của Organization cho phép hoặc từ chối.",
+      "organizationProjects": "Tạo và lưu trữ các Project của Organization.",
+      "projectMembers": "Ghi nhận ai là thành viên của Project."
     },
     "accessIn": "Quyền truy cập trong {name}",
     "instance": {
@@ -824,7 +831,11 @@
       "title": "Chuyển Organization",
       "search": "Tìm theo tên hoặc khoá",
       "empty": "Không có Organization phù hợp",
-      "manage": "Quản lý Organization"
+      "manage": "Quản lý Organization",
+      "projectLabel": "Project: {name}",
+      "titleWithProjects": "Chuyển Organization hoặc Project",
+      "emptyWithProjects": "Không có Organization hay Project phù hợp",
+      "listWithProjects": "Organization và Project"
     },
     "actions": {
       "menu": "Thao tác với {name}",
@@ -912,7 +923,9 @@
       "changedTo": "đổi thành"
     },
     "instance": "Quản trị hệ thống",
-    "unavailable": "Không tải được danh sách tổ chức của bạn"
+    "unavailable": "Không tải được danh sách tổ chức của bạn",
+    "unknownProject": "Project không xác định",
+    "loadingProject": "Đang tải…"
   },
   "tickets": {
     "columns": {
@@ -1837,7 +1850,118 @@
       "refused": "Bạn không được phép xoá, hoặc Organization đã được lưu trữ.",
       "unavailable": "Người hoặc bản ghi này không còn nữa.",
       "started": "Bản ghi này đã bắt đầu nên không xoá được. Hãy kết thúc nó.",
+      "startedInProject": "Bản ghi này đã bắt đầu, hoặc Project đã được lưu trữ, nên không xoá được.",
       "unconfirmed": "Hãy xem lại các bản ghi trước khi thử lại."
-    }
+    },
+    "projectRefused": "Bạn không được phép thực hiện thay đổi này, hoặc Project đã được lưu trữ.",
+    "projectConflict": "Các ngày này trùng với bản ghi khác, bản ghi đã được sửa trong lúc đó, hoặc Project đã được lưu trữ. Hãy đóng và xem lại danh sách."
+  },
+  "projectMembers": {
+    "title": "Thành viên",
+    "subtitle": "Mọi người có tư cách thành viên trong Project này.",
+    "subject": "người",
+    "search": "Tìm người",
+    "empty": "Project này chưa ghi nhận tư cách thành viên nào.",
+    "emptySearch": "Không có người nào khớp.",
+    "emptyPage": "Trang này không có ai.",
+    "add": "Thêm người",
+    "person": "Người",
+    "membership": "Tư cách thành viên",
+    "pick": "Chọn một người. Sau đó bạn ghi tư cách thành viên.",
+    "unavailable": "Người này không tồn tại hoặc bạn không có quyền xem thông tin này.",
+    "loadFailed": "Không thể tải thông tin người này",
+    "retry": "Thử lại"
+  },
+  "projects": {
+    "title": "Project",
+    "description": "Các Project của Organization, mỗi Project có thành viên và quản trị viên riêng.",
+    "loading": "Đang tải các Project…",
+    "failed": "Không thể tải các Project",
+    "empty": "Chưa có Project nào.",
+    "retry": "Thử lại",
+    "cancel": "Huỷ",
+    "close": "Đóng",
+    "readOnly": "Project này đã được lưu trữ. Chỉ có thể xem.",
+    "unavailable": "Không tải được danh sách Project của bạn",
+    "columns": {
+      "name": "Tên",
+      "key": "Khoá",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "status": {
+      "ACTIVE": "Đang hoạt động",
+      "ARCHIVED": "Đã lưu trữ"
+    },
+    "actions": {
+      "menu": "Thao tác với {name}",
+      "open": "Mở danh sách thành viên",
+      "rename": "Đổi tên",
+      "history": "Xem lịch sử",
+      "archive": "Lưu trữ",
+      "restore": "Khôi phục"
+    },
+    "form": {
+      "name": "Tên",
+      "key": "Khoá",
+      "keyHelp": "Dùng chữ cái thường không dấu, chữ số và từng dấu gạch nối. Không thể đổi khoá sau khi tạo.",
+      "administrators": "Quản trị viên",
+      "administratorsHelp": "Họ quản lý thành viên của Project. Bạn chỉ có quyền trong đó nếu là một trong số họ.",
+      "chooseAdministrators": "Chọn quản trị viên",
+      "pickAdministrators": "Chọn những người đang hoạt động sẽ quản trị Project.",
+      "removeAdministrator": "Bỏ {name}"
+    },
+    "create": {
+      "title": "Tạo Project",
+      "description": "Project mới chỉ có các quản trị viên của nó.",
+      "submit": "Tạo Project",
+      "pending": "Đang tạo…",
+      "failed": "Chưa tạo được Project"
+    },
+    "rename": {
+      "title": "Đổi tên {name}",
+      "description": "Khoá và mọi thứ thuộc về Project vẫn giữ nguyên.",
+      "submit": "Lưu tên",
+      "pending": "Đang lưu…",
+      "failed": "Chưa đổi được tên Project"
+    },
+    "archive": {
+      "title": "Lưu trữ {name}?",
+      "description": "Project sẽ chỉ có thể xem. Bạn có thể khôi phục sau.",
+      "submit": "Lưu trữ Project",
+      "pending": "Đang lưu trữ…",
+      "failed": "Chưa lưu trữ được Project"
+    },
+    "restore": {
+      "title": "Khôi phục {name}?",
+      "description": "Project có thể thay đổi trở lại.",
+      "submit": "Khôi phục Project",
+      "pending": "Đang khôi phục…",
+      "failed": "Chưa khôi phục được Project"
+    },
+    "failure": {
+      "keyTaken": "Một Project khác của Organization đã dùng khoá này.",
+      "archived": "Project hoặc Organization của nó đã được lưu trữ.",
+      "forbidden": "Bạn không được phép thực hiện thay đổi này, hoặc Organization đã được lưu trữ.",
+      "rejected": "Máy chủ đã từ chối các giá trị đã gửi. Hãy xem lại và thử lại.",
+      "missing": "Project này không còn tồn tại hoặc không khả dụng.",
+      "unconfirmed": "Không thể xác nhận thay đổi. Hãy xem lại danh sách trước khi thử lại."
+    },
+    "history": {
+      "title": "Lịch sử của {name}",
+      "description": "Các thay đổi về tên và trạng thái, mới nhất trước.",
+      "loading": "Đang tải lịch sử…",
+      "failed": "Không thể tải lịch sử",
+      "empty": "Chưa có thay đổi nào được ghi nhận.",
+      "pagination": "Các trang lịch sử",
+      "fields": {
+        "key": "Khoá",
+        "name": "Tên",
+        "status": "Trạng thái"
+      },
+      "none": "Không có",
+      "changedTo": "đổi thành"
+    },
+    "noAccess": "Bạn không có quyền truy cập trong Project này."
   }
 }

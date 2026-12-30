@@ -2,7 +2,6 @@
 
 import { useForm, useSelector } from "@tanstack/react-form";
 import type { AffiliationRecord, EngagementType } from "@taskmigo/protocol";
-import { useSDK } from "@taskmigo/sdk-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
@@ -14,9 +13,10 @@ import { Select, SelectContent, SelectItem, SelectValue } from "@taskmigo/ui/Sel
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { Form } from "#/internal/shared/Form.tsx";
-import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { engagementTypes, periodProblem, todayInUtc } from "./affiliation-model.ts";
+import type { AffiliationStore, AffiliationValues } from "./affiliation-store.ts";
 
 export type AffiliationKind = "membership" | "engagement";
 
@@ -31,16 +31,14 @@ const failures = new Map([
 export function AffiliationDialog({
   action,
   kind,
-  personId,
-  organizationId,
+  store,
   record,
   keepsAccess,
   dialog,
 }: {
   action: "add" | "edit" | "end";
   kind: AffiliationKind;
-  personId: string;
-  organizationId: string;
+  store: AffiliationStore;
   /** The record that changes; none while one is added. */
   record?: AffiliationRecord;
   /**
@@ -51,7 +49,6 @@ export function AffiliationDialog({
   dialog: DialogControl;
 }) {
   const t = useTranslations("affiliations");
-  const sdk = useSDK();
   const client = useQueryClient();
   const errorText = useErrorText();
   const typeId = useId();
@@ -59,26 +56,8 @@ export function AffiliationDialog({
   const endId = useId();
 
   const mutation = useMutation({
-    mutationFn: async (values: { type: EngagementType; startDate: string; endDate: string }) => {
-      const person = { userId: personId, accessScope: { organizationId } };
-      const days = { startDate: values.startDate, ...(values.endDate && { endDate: values.endDate }) };
-      const people = sdk.organizationPeople;
-
-      if (!record) {
-        return unwrapSdkResult(
-          kind === "membership"
-            ? await people.addMembership({ ...person, ...days })
-            : await people.addEngagement({ ...person, ...days, type: values.type }),
-        );
-      }
-
-      const change = { ...person, ...days, recordId: record.id, version: record.version };
-
-      return unwrapSdkResult(
-        kind === "membership" ? await people.updateMembership(change) : await people.updateEngagement(change),
-      );
-    },
-    onSettled: async () => client.invalidateQueries({ queryKey: ["organization-people"] }),
+    mutationFn: async (values: AffiliationValues) => (record ? store.change(record, values) : store.add(values)),
+    onSettled: async () => client.invalidateQueries({ queryKey: store.queryKey }),
   });
 
   const form = useForm({
@@ -123,7 +102,12 @@ export function AffiliationDialog({
             <Alert variant="destructive">
               <AlertTitle>{t(refused ? "saveFailed" : "unconfirmedTitle")}</AlertTitle>
               <AlertDescription>
-                {errorText(dialog.error, t(`failure.${failures.get(status as 400) ?? "unconfirmed"}`))}
+                {errorText(
+                  dialog.error,
+                  store.place === "project" && (status === 403 || status === 409)
+                    ? t(status === 403 ? "projectRefused" : "projectConflict")
+                    : t(`failure.${failures.get(status as 400) ?? "unconfirmed"}`),
+                )}
               </AlertDescription>
             </Alert>
           )}

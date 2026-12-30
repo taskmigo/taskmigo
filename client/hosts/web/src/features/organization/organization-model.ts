@@ -41,7 +41,7 @@ function fold(text: string) {
   return text.normalize("NFD").replaceAll(/\p{M}/gu, "").toLowerCase().replaceAll("đ", "d");
 }
 
-export function matchesOrganization({ name, key }: Organization, search: string) {
+export function matchesOrganization({ name, key }: Pick<Organization, "name" | "key">, search: string) {
   const wanted = fold(search.trim());
 
   return fold(name).includes(wanted) || key.includes(wanted);

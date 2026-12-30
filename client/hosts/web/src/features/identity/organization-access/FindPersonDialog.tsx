@@ -1,7 +1,6 @@
 "use client";
 
 import { useForm, useSelector } from "@tanstack/react-form";
-import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
@@ -11,19 +10,19 @@ import { Label } from "@taskmigo/ui/Label";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { Form } from "#/internal/shared/Form.tsx";
-import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
 /** Finds a person by their exact username, for somebody who may not list the People of the Instance. */
 export function FindPersonDialog({
-  organizationId,
+  find,
   dialog,
 }: {
-  organizationId: string;
+  /** Answers with the identity of the person, where the Organization or Project of the page allows it. */
+  find: (username: string) => Promise<string>;
   dialog: DialogControl<string>;
 }) {
   const t = useTranslations("organizationAccess.find");
-  const sdk = useSDK();
   const errorText = useErrorText();
   const id = useId();
 
@@ -36,11 +35,7 @@ export function FindPersonDialog({
     listeners: { onChange: () => dialog.clearError() },
     onSubmit: async ({ value }) =>
       dialog.run(async () => {
-        const found = unwrapSdkResult(
-          await sdk.organizationPeople.lookup({ username: value.username.trim(), accessScope: { organizationId } }),
-        );
-
-        dialog.close(found.data.userId);
+        dialog.close(await find(value.username.trim()));
       }),
   });
 

@@ -56,6 +56,10 @@ import {
   organizationAccess,
   organizationHistory,
   organizationPeople,
+  availableProjects,
+  projectMember,
+  projectMembers,
+  projects,
   organizationPerson,
   organizations,
 } from "./organizations.ts";
@@ -579,7 +583,10 @@ export function createWorkspaceHandlers() {
   const settingsFor = (request: Request) => settingsWith(initialTimeZone(request));
 
   // Elsewhere the account only works in the default Organization, and neither manages Organizations nor access there.
-  const managesOrganizations = (request: Request) => scopeOf(request)?.startsWith("organizations:") === true;
+  // Projects have a scenario of their own, so that the screens of Organizations stay as they are without any.
+  const hasProjects = (request: Request) => scopeOf(request)?.startsWith("organizations-projects:") === true;
+  const managesOrganizations = (request: Request) =>
+    hasProjects(request) || scopeOf(request)?.startsWith("organizations:") === true;
   const inOrganizations = (request: Request, answer: () => object) =>
     managesOrganizations(request) ? json(answer()) : json({ error: "Forbidden" }, { status: 403 });
   const inOrganization = (answer: (information: Information) => object) => (information: Information) =>
@@ -591,9 +598,12 @@ export function createWorkspaceHandlers() {
     // Everything of the asked access scope is shown, but the parts about Organizations and their access only where the
     // account manages them.
     http.get("/api/v0/ui-access", ({ request }) => {
-      const context = new URL(request.url).searchParams.has("organizationId") ? "organization" : "instance";
+      const query = new URL(request.url).searchParams;
+      const within = query.has("organizationId") ? "organization" : "instance";
+      const context = query.has("projectId") ? "project" : within;
       const shown = (part: { context: string; id: string }) =>
-        part.context === context && (managesOrganizations(request) || !/^organizations?[.-]/.test(part.id));
+        part.context === context &&
+        (managesOrganizations(request) || !/^(?:organizations?|projects)[.-]/.test(part.id));
 
       return json(
         success({
@@ -607,6 +617,14 @@ export function createWorkspaceHandlers() {
     }),
     http.get("/api/v0/me/organizations", ({ request }) =>
       json(success(managesOrganizations(request) ? organizations : organizations.slice(0, 1))),
+    ),
+    http.get("/api/v0/me/projects", ({ request }) => json(success(hasProjects(request) ? availableProjects : []))),
+    http.get("/api/v0/projects", ({ request }) => inOrganizations(request, () => success(projects))),
+    http.get("/api/v0/project-members", ({ request }) =>
+      inOrganizations(request, () => pageOf(projectMembers, new URL(request.url).searchParams)),
+    ),
+    http.get("/api/v0/project-members/:id", ({ request, params }) =>
+      inOrganizations(request, () => success(projectMember(String(params["id"])))),
     ),
     http.get("/api/v0/organizations", ({ request }) => inOrganizations(request, () => success(organizations))),
     http.get("/api/v0/organizations/:id/history", ({ request }) =>

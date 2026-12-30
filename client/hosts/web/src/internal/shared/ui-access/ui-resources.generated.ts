@@ -59,6 +59,14 @@ export type UIResourceId =
   | "people.detail.fields.username"
   | "people.detail.profile"
   | "people.page"
+  | "project-members.actions.manage-memberships"
+  | "project-members.page"
+  | "projects.actions.archive"
+  | "projects.actions.create"
+  | "projects.actions.rename"
+  | "projects.actions.restore"
+  | "projects.detail.history"
+  | "projects.page"
   | "roles.actions.create"
   | "roles.actions.delete"
   | "roles.actions.edit"
@@ -99,4 +107,4 @@ export type UIResourceFamilyId =
   | "tickets.history.custom-fields"
   | "tickets.sort.custom-fields";
 
-export const UI_MANIFEST_VERSION = "9985ff5636fe62ba96c9452396900ab8ab507245d5295f6206ee38d064bbcee1";
+export const UI_MANIFEST_VERSION = "ada6ceacd09fe9e5af41426ea2ae95e103f2e58501db57122e931718ec4ef051";

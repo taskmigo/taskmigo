@@ -10,9 +10,11 @@ import { useWorkspaceScope } from "./use-destinations.ts";
 export function ScopeNameProvider({ children }: { children: ReactNode }) {
   const t = useTranslations("organizations");
   const { scope, hasInstance } = useWorkspaceScope();
-  const { available, selected } = useOrganizationSelection();
+  const { available, projects, selected, selectedProject } = useOrganizationSelection();
 
-  const organization = hasInstance || (available?.length ?? 0) > 1 ? selected?.name : undefined;
+  const elsewhere = hasInstance || (available?.length ?? 0) > 1 || !!projects?.length;
+  const organization = elsewhere ? selected?.name : undefined;
+  const name = scope === "project" ? selectedProject?.name : organization;
 
-  return <ScopeName value={scope === "instance" ? t("instance") : organization}>{children}</ScopeName>;
+  return <ScopeName value={scope === "instance" ? t("instance") : name}>{children}</ScopeName>;
 }

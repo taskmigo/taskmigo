@@ -65,6 +65,7 @@ const sdk = vi.hoisted(() => ({
   organizations: {
     available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] as Organization[] } })),
   },
+  projects: { available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] } })) },
 }));
 
 // The notice has its own tests; here it would only add requests.
@@ -162,6 +163,17 @@ test(
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
   },
 );
+
+test("somebody without an organization can try again when their projects cannot be read", async () => {
+  address.pathname = "/overview";
+  sdk.projects.available.mockResolvedValueOnce({ ok: false, status: 500 } as never);
+  renderShell(<WorkspaceOverview />);
+  await expect.element(page.getByRole("alert")).toBeVisible();
+
+  await userEvent.click(page.getByRole("button", { name: "Try again" }));
+
+  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+});
 
 test(
   "a user who may not manage organizations sees no Organizations in Settings, and no failure",
@@ -600,5 +612,20 @@ test(
     await expect
       .element(page.getByRole("main").getByRole("link", { name: "Explore team" }))
       .toHaveAttribute("href", "/org/default/roles");
+  },
+);
+
+test(
+  "the navigation of an organization leads to its projects",
+  { meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0002"], testcase: ["WORKSPACE-TC-0282:cZl1MUYf"] } },
+  async () => {
+    renderShell();
+    await expect.element(page.getByText("Access loaded")).toBeVisible();
+
+    await expect.poll(sidebarLinks).toContain("Projects");
+
+    expect(document.querySelector('aside nav a[aria-label="Projects"]')?.getAttribute("href")).toBe(
+      "/org/default/projects",
+    );
   },
 );

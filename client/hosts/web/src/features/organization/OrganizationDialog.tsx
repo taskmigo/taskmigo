@@ -1,16 +1,14 @@
 "use client";
 
-import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
-import { Button } from "@taskmigo/ui/Button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@taskmigo/ui/Dialog";
 import type { DialogControl } from "@taskmigo/ui/Dialogs";
 import { useTranslations } from "next-intl";
 import type { ComponentProps, ReactNode } from "react";
-import { Form } from "#/internal/shared/Form.tsx";
+import type { Form } from "#/internal/shared/Form.tsx";
+import { ChangeDialog } from "#/features/shared/ChangeDialog.tsx";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import type { organizationFailure } from "./organization-model.ts";
 
-/** The frame of a form that changes one Organization. It stays open with the reason when the change is refused. */
+/** The frame of a form that changes one Organization. */
 export function OrganizationDialog({
   action,
   name,
@@ -32,30 +30,20 @@ export function OrganizationDialog({
   const errorText = useErrorText();
 
   return (
-    <Dialog {...dialog.root}>
-      <DialogContent>
-        <Form form={form} className="min-w-0 space-y-4">
-          <DialogHeader>
-            <DialogTitle className="pr-6 wrap-anywhere">{t(`${action}.title`, { name })}</DialogTitle>
-            <DialogDescription>{t(`${action}.description`)}</DialogDescription>
-          </DialogHeader>
-          {failure && (
-            <Alert variant="destructive">
-              <AlertTitle>{t(`${action}.failed`)}</AlertTitle>
-              <AlertDescription>{errorText(dialog.error, t(`failure.${failure}`))}</AlertDescription>
-            </Alert>
-          )}
-          {children}
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={dialog.pending} onClick={() => dialog.close()}>
-              {t("cancel")}
-            </Button>
-            <Button type="submit" disabled={!canSubmit || dialog.pending}>
-              {t(dialog.pending ? `${action}.pending` : `${action}.submit`)}
-            </Button>
-          </DialogFooter>
-        </Form>
-      </DialogContent>
-    </Dialog>
+    <ChangeDialog
+      title={t(`${action}.title`, { name })}
+      description={t(`${action}.description`)}
+      form={form}
+      failure={
+        failure
+          ? { title: t(`${action}.failed`), description: errorText(dialog.error, t(`failure.${failure}`)) }
+          : undefined
+      }
+      labels={{ cancel: t("cancel"), submit: t(`${action}.submit`), pending: t(`${action}.pending`) }}
+      canSubmit={canSubmit}
+      dialog={dialog}
+    >
+      {children}
+    </ChangeDialog>
   );
 }

@@ -1,9 +1,13 @@
 import type {
+  AvailableProject,
   GroupInfo,
   HistoryEvent,
   OrganizationInfo,
   OrganizationPerson,
   OrganizationPersonSummary,
+  ProjectInfo,
+  ProjectMember,
+  ProjectMemberSummary,
   RoleInfo,
   ScopedGrantHolder,
   ScopedUserGrants,
@@ -193,6 +197,62 @@ export function organizationPerson(userId: string): OrganizationPerson {
     engagements: [
       { id: id(971), engagementType: "PARTNER", startDate: "2099-01-01", state: "UPCOMING", version: 0 },
       { id: id(972), engagementType: "CONTRACTOR", startDate: "2026-03-01", state: "CURRENT", version: 0 },
+    ],
+  };
+}
+
+const project = (value: number, key: string, name: string, archivedAt?: string): ProjectInfo => ({
+  id: id(value),
+  organizationId: id(902),
+  key,
+  name,
+  status: archivedAt ? "ARCHIVED" : "ACTIVE",
+  createdAt: "2026-10-05T09:00:00Z",
+  ...(archivedAt && { archivedAt }),
+});
+
+/** One the account works in, one it only manages, and an archived one with a name that does not fit one line. */
+export const projects: ProjectInfo[] = [
+  project(981, "customer-website", "Customer website"),
+  project(982, "driver-app", "Driver application"),
+  project(
+    983,
+    "warehouse-pilot",
+    "Pilot of the warehouse scanners for chilled and frozen goods in Cần Thơ and the Southern Region",
+    "2026-11-18T03:00:00Z",
+  ),
+];
+
+const logistics = { id: id(902), key: "nam-phong-logistics", name: "Nam Phong Logistics" };
+
+export const availableProjects: AvailableProject[] = [projects[0]!, projects[2]!].map((item) => ({
+  id: item.id!,
+  key: item.key!,
+  name: item.name!,
+  status: item.status!,
+  organization: logistics,
+}));
+
+export const projectMembers: ProjectMemberSummary[] = organizationPeople.map(
+  ({ userId, username, displayName, membership }) => ({
+    userId: userId!,
+    username: username!,
+    displayName: displayName!,
+    membership: membership!,
+  }),
+);
+
+/** One record of each state, so that every part of the card is shown. */
+export function projectMember(userId: string): ProjectMember {
+  const { username, displayName, memberships } = organizationPerson(userId);
+
+  return {
+    userId,
+    username: username!,
+    displayName: displayName!,
+    memberships: [
+      { id: id(984), startDate: "2099-01-01", state: "UPCOMING", version: 0 },
+      ...memberships!.map((record) => ({ ...record })),
     ],
   };
 }

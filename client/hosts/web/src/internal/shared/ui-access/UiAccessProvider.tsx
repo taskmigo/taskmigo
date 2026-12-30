@@ -13,12 +13,12 @@ const uiAccessKey = "ui-access";
 const RefreshContext = createContext<() => void>(() => {});
 
 /** The decisions of one access scope. Without an Organization, those of the Instance. */
-function useScopeDecisions(organizationId: string | undefined, enabled: boolean) {
+function useScopeDecisions(organizationId: string | undefined, projectId: string | undefined, enabled: boolean) {
   const connection = useConnection();
   const ready = connection.status === "ready";
 
   const { data, error, refetch } = useQuery({
-    queryKey: [uiAccessKey, organizationId ?? "instance"],
+    queryKey: [uiAccessKey, organizationId ?? "instance", projectId ?? "no-project"],
     enabled: ready && enabled,
     // Nothing is kept for later, so what one person or Organization may see is never shown to another.
     gcTime: 0,
@@ -29,7 +29,8 @@ function useScopeDecisions(organizationId: string | undefined, enabled: boolean)
         throw new Error("Workspace is disconnected");
       }
 
-      const result = await connection.sdk.uiAccess.get(organizationId ? { organizationId } : {}, { signal });
+      const selection = organizationId ? { organizationId, ...(projectId && { projectId }) } : {};
+      const result = await connection.sdk.uiAccess.get(selection, { signal });
 
       // A refusal of the scope is an answer, not a failure: nothing is shown there until a later answer says more.
       if (!result.ok && result.status === 403) {
@@ -54,14 +55,19 @@ function useScopeDecisions(organizationId: string | undefined, enabled: boolean)
   );
 }
 
-/** Knows which protected parts the signed-in User may see in the Instance and in the selected Organization. */
+/**
+ * Knows which protected parts the signed-in User may see in the Instance and in the selected Organization or Project.
+ */
 export function UIAccessProvider({
   organizationId,
+  projectId,
   settled,
   unreadable,
   children,
 }: {
   organizationId: string;
+  /** Given on the pages of a Project, whose decisions then stand for those of its Organization. */
+  projectId?: string | undefined;
   /** Whether it is settled which Organization the workspace is in. */
   settled: boolean;
   /** Given while the Organization cannot be found out, to try that again. Its decisions have failed until then. */
@@ -69,8 +75,8 @@ export function UIAccessProvider({
   children: ReactNode;
 }) {
   const client = useQueryClient();
-  const instance = useScopeDecisions(undefined, true);
-  const read = useScopeDecisions(organizationId, settled);
+  const instance = useScopeDecisions(undefined, undefined, true);
+  const read = useScopeDecisions(organizationId, projectId, settled);
 
   const organization = useMemo(
     () => (unreadable ? { allowed: undefined, version: undefined, failed: true, retry: unreadable } : read),

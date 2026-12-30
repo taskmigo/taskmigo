@@ -50,5 +50,27 @@ export function withOrganization(sdk: SdkClient, organizationId: string, onRefus
     statements: ruled(sdk.statements),
     grants: ruled(sdk.grants),
     organizationPeople: ruled(sdk.organizationPeople),
+    // The Projects that the User can open are those of every Organization.
+    projects: Object.freeze({ ...ruled(sdk.projects), available: sdk.projects.available }),
+  });
+}
+
+/**
+ * The same SDK for the pages of one Project. Every call about its members names it, so no feature can forget the
+ * selection.
+ *
+ * `onRefusal` is called when a change may have been refused because the Project was archived meanwhile.
+ */
+export function withProject(
+  sdk: SdkClient,
+  organizationId: string,
+  projectId: string,
+  onRefusal: () => void,
+): SdkClient {
+  const { projectMembers } = sdk;
+
+  return Object.freeze({
+    ...sdk,
+    projectMembers: selecting(projectMembers, { accessScope: { organizationId, projectId } }, 403, onRefusal),
   });
 }

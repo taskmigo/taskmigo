@@ -17,10 +17,11 @@ export function WorkspaceOverview() {
   // An Organization without a page for somebody can leave them the pages of the Instance, which are then offered here.
   const reachable = access?.length === 0 ? everywhere : access;
 
-  const teamPages =
-    scope === "instance"
-      ? [routes.people, routes.groups, routes.roles]
-      : [routes.organizationPeople, routes.organizationGroups, routes.organizationRoles];
+  const teamPages = {
+    instance: [routes.people, routes.groups, routes.roles],
+    organization: [routes.organizationPeople, routes.organizationGroups, routes.organizationRoles],
+    project: [routes.projectMembers],
+  }[scope];
 
   const team = teamPages.find((href) => access?.some((item) => item.href === href));
 

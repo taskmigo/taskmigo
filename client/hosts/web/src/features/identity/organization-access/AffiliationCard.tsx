@@ -1,9 +1,6 @@
 "use client";
 
-import { changeActions } from "#/features/shared/ui-access/actions.ts";
-import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import type { AffiliationRecord } from "@taskmigo/protocol";
-import { useSDK } from "@taskmigo/sdk-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
 import { Badge } from "@taskmigo/ui/Badge";
@@ -11,12 +8,12 @@ import { Button } from "@taskmigo/ui/Button";
 import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { Plus } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
-import { useAccessPlace } from "../access-resource/access-place.ts";
 import { PersonSection } from "../PersonSection.tsx";
 import { accessNotice, canEnd, dayInUtc, todayInUtc } from "./affiliation-model.ts";
 import { AffiliationDialog, type AffiliationKind } from "./AffiliationDialog.tsx";
+import type { AffiliationStore } from "./affiliation-store.ts";
 
 const removeFailures = new Map([
   [403, "refused"],
@@ -27,12 +24,15 @@ const removeFailures = new Map([
 /** The memberships or the engagements of one person, the newest first. */
 export function AffiliationCard({
   kind,
-  personId,
+  store,
+  editable,
   records,
   hasAccess,
 }: {
   kind: AffiliationKind;
-  personId: string;
+  store: AffiliationStore;
+  /** The viewer may change these records, and nothing around them is read-only. */
+  editable: boolean;
   records: readonly AffiliationRecord[];
   /** The person has Groups or Roles here. Undefined when that cannot be read. */
   hasAccess: boolean | undefined;
@@ -40,12 +40,8 @@ export function AffiliationCard({
   const t = useTranslations("affiliations");
   const format = useFormatter();
   const errorText = useErrorText();
-  const sdk = useSDK();
   const client = useQueryClient();
   const { open, confirm } = useDialogs();
-  const { organizationId = "", readOnly } = useAccessPlace();
-  const mayChange = useShown(kind === "membership" ? changeActions.changeMemberships : changeActions.changeEngagements);
-  const editable = mayChange && !readOnly;
   const today = todayInUtc();
   const formatDay = (date: string) => format.dateTime(dayInUtc(date), { dateStyle: "medium", timeZone: "UTC" });
   const notice = kind === "membership" && hasAccess ? accessNotice(records) : undefined;
@@ -54,8 +50,7 @@ export function AffiliationCard({
     void open(AffiliationDialog, {
       action,
       kind,
-      personId,
-      organizationId,
+      store,
       ...(record && { record }),
       keepsAccess: kind === "membership" ? hasAccess : false,
     });
@@ -71,22 +66,26 @@ export function AffiliationCard({
         const status = error instanceof SdkRequestError ? error.status : undefined;
         const refused = status !== undefined && status < 500;
 
+        const known = removeFailures.get(status as 403) ?? "unconfirmed";
+        let reason = t(`removeFailure.${known}`);
+
+        // In a Project the server gives the same answers for an archived one.
+        if (store.place === "project" && status === 403) {
+          reason = t("projectRefused");
+        } else if (store.place === "project" && known === "started") {
+          reason = t("removeFailure.startedInProject");
+        }
+
         return {
           title: t(refused ? "removeFailed" : "unconfirmedTitle"),
-          description: errorText(error, t(`removeFailure.${removeFailures.get(status as 403) ?? "unconfirmed"}`)) ?? "",
+          description: errorText(error, reason) ?? "",
         };
       },
       onConfirm: async () => {
-        const target = { userId: personId, recordId: record.id, accessScope: { organizationId } };
-
         try {
-          unwrapSdkResult(
-            kind === "membership"
-              ? await sdk.organizationPeople.removeMembership(target)
-              : await sdk.organizationPeople.removeEngagement(target),
-          );
+          await store.remove(record);
         } finally {
-          await client.invalidateQueries({ queryKey: ["organization-people"] });
+          await client.invalidateQueries({ queryKey: store.queryKey });
         }
       },
     });

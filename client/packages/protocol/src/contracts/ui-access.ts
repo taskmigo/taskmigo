@@ -5,7 +5,7 @@ import { httpResult, organizationScope, resourceEnvelope } from "#/contracts/res
 const uiResource = z.object({
   id: z.string(),
   label: z.string(),
-  context: z.enum(["instance", "organization"]),
+  context: z.enum(["instance", "organization", "project"]),
 });
 
 export type UIResourceItem = z.infer<typeof uiResource>;
@@ -23,8 +23,10 @@ export const uiResourceListEnvelope = resourceEnvelope(
   z.object({ manifestVersion: z.string(), resources: z.array(uiResource), families: z.array(uiResource) }),
 );
 
-/** Without an Organization, the answer is about the Instance. */
+const selection = organizationScope.extend({ projectId: z.uuid().optional() });
+
+/** Without an Organization, the answer is about the Instance. With a Project, it is about that Project. */
 export const uiAccessContract = defineService({
-  get: { input: organizationScope, output: httpResult(uiAccessEnvelope) },
+  get: { input: selection, output: httpResult(uiAccessEnvelope) },
   resources: { input: organizationScope, output: httpResult(uiResourceListEnvelope) },
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { defaultOrganizationId } from "@taskmigo/protocol";
-import { withOrganization } from "@taskmigo/sdk";
+import { withOrganization, withProject, type SdkClient } from "@taskmigo/sdk";
 import { SDKProvider, useSDK } from "@taskmigo/sdk-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertTitle } from "@taskmigo/ui/Alert";
@@ -9,8 +9,9 @@ import { Button } from "@taskmigo/ui/Button";
 import { Skeleton } from "@taskmigo/ui/Skeleton";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { useTranslations } from "next-intl";
-import { use, useMemo, type ReactNode } from "react";
+import { use, useCallback, useMemo, type ReactNode } from "react";
 import { AccessPlaceContext } from "#/features/identity/access-resource/access-place.ts";
+import { ProjectPlaceContext } from "#/features/identity/project-members/project-place.ts";
 import { QueryProvider } from "#/internal/runtime/query/QueryProvider.tsx";
 import { SharedQueryClientContext } from "#/internal/runtime/organization/shared-query-client.ts";
 import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
@@ -48,9 +49,9 @@ export function OrganizationScope({ children }: { children: ReactNode }) {
   );
 
   return id ? (
-    <Scope key={id} id={id} refresh={refresh}>
+    <ForOrganization key={id} id={id} refresh={refresh}>
       {content}
-    </Scope>
+    </ForOrganization>
   ) : (
     content
   );
@@ -70,23 +71,86 @@ export function OrganizationAccessScope({ children }: { children: ReactNode }) {
   return id || pending || failed ? (
     content
   ) : (
-    <Scope id={organizationId} refresh={refresh}>
+    <ForOrganization id={organizationId} refresh={refresh}>
       {content}
+    </ForOrganization>
+  );
+}
+
+/** Shows the pages of one Project with its data only. */
+export function ProjectScope({ children }: { children: ReactNode }) {
+  const t = useTranslations("projects");
+  const { id, project, readOnly: organizationReadOnly, refresh } = use(WorkOrganizationContext);
+  const organizationId = id ?? defaultOrganizationId;
+  const projectId = project?.id;
+  const readOnly = organizationReadOnly || !!project?.readOnly;
+
+  const place = useMemo(
+    () => ({ organizationId, projectId: projectId ?? "", readOnly }),
+    [organizationId, projectId, readOnly],
+  );
+
+  const select = useCallback(
+    (sdk: SdkClient) => withProject(sdk, organizationId, projectId ?? "", () => refresh?.()),
+    [organizationId, projectId, refresh],
+  );
+
+  if (project?.failed) {
+    return (
+      <Alert variant="destructive">
+        <AlertTitle>{t("unavailable")}</AlertTitle>
+        <Button variant="outline" onClick={refresh}>
+          {t("retry")}
+        </Button>
+      </Alert>
+    );
+  }
+  if (!projectId) {
+    return <Skeleton aria-hidden="true" className="h-48 w-full" />;
+  }
+
+  return (
+    <Scope key={projectId} select={select}>
+      <ProjectPlaceContext value={place}>
+        {/* The notice of an archived Organization already says so. */}
+        {project.readOnly && !organizationReadOnly && (
+          <Alert className="mb-6">
+            <AlertTitle>{t("readOnly")}</AlertTitle>
+          </Alert>
+        )}
+        {children}
+      </ProjectPlaceContext>
     </Scope>
   );
 }
 
+function ForOrganization({
+  id,
+  refresh,
+  children,
+}: {
+  id: string;
+  refresh: (() => void) | undefined;
+  children: ReactNode;
+}) {
+  const select = useCallback((sdk: SdkClient) => withOrganization(sdk, id, () => refresh?.()), [id, refresh]);
+
+  return <Scope select={select}>{children}</Scope>;
+}
+
 /**
- * Has its own cache, so nothing of another Organization can appear in it, and its own dialogs, because a dialog reads
- * the SDK and the cache from where it is shown.
+ * Has its own cache, so nothing of another Organization or Project can appear in it, and its own dialogs, because a
+ * dialog reads the SDK and the cache from where it is shown.
  */
-function Scope({ id, refresh, children }: { id: string; refresh: (() => void) | undefined; children: ReactNode }) {
+function Scope({ select, children }: { select: (sdk: SdkClient) => SdkClient; children: ReactNode }) {
   const shared = useQueryClient();
   const sdk = useSDK();
-  const scoped = useMemo(() => withOrganization(sdk, id, () => refresh?.()), [sdk, id, refresh]);
+  const scoped = useMemo(() => select(sdk), [sdk, select]);
+  // Within a Project, the cache outside the Organization is still the shared one.
+  const outer = use(SharedQueryClientContext);
 
   return (
-    <SharedQueryClientContext value={shared}>
+    <SharedQueryClientContext value={outer ?? shared}>
       <QueryProvider>
         <SDKProvider sdk={scoped}>
           <UIAccessRefresher />

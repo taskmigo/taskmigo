@@ -15,19 +15,8 @@ import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { CreateOrganization } from "./CreateOrganization.tsx";
 import { useOrganizations } from "./organization-queries.ts";
 import { OrganizationActions } from "./OrganizationActions.tsx";
+import { suggestedAdministrator, type Viewer } from "./suggested-administrator.ts";
 import { useOrganizationTree } from "./use-organization-tree.ts";
-
-/** The signed-in User. `id` is missing for a sign-in that does not report it. */
-interface Viewer {
-  id: string | undefined;
-  username: string;
-  name: string;
-}
-
-/** The System User cannot be given access, so it is never suggested. */
-function suggestedAdministrator({ id, username, name }: Viewer) {
-  return id === undefined || username === "system" ? undefined : { id, code: "", displayName: name };
-}
 
 /** Every Organization of the Instance, each below its parent. */
 export function OrganizationList({ viewer }: { viewer: Viewer }) {

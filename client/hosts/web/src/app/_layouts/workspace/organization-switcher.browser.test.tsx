@@ -1,12 +1,12 @@
 // @module-tag feature/access
 // @module-tag feature/organizations
 
-import type { Organization } from "@taskmigo/protocol";
+import type { AvailableProject, Organization } from "@taskmigo/protocol";
 import { SDKProvider, useSDK } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render } from "@testing-library/react";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { OrganizationList } from "#/features/organization/OrganizationList.tsx";
@@ -18,7 +18,7 @@ import { useReadOnlyWork } from "#/internal/runtime/organization/work-organizati
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { OrganizationProvider } from "./OrganizationProvider.tsx";
-import { OrganizationScope } from "./OrganizationScope.tsx";
+import { OrganizationScope, ProjectScope } from "./OrganizationScope.tsx";
 import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.generated.ts";
 import { useWorkspaceScope } from "./use-destinations.ts";
@@ -105,7 +105,9 @@ const sdk = {
     list: vi.fn(async ({ organizationId }: { organizationId?: string }) => fieldsOf(organizationId)),
   },
   organizations: { available: vi.fn(async () => ok([vietnam, old, standard, acme])) },
-  uiAccess: { get: vi.fn<(input: { organizationId?: string }) => Promise<unknown>>() },
+  projects: { available: vi.fn(async () => ok([])) },
+  projectMembers: { list: vi.fn(async (_input: object) => ok([])) },
+  uiAccess: { get: vi.fn<(input: { organizationId?: string; projectId?: string }) => Promise<unknown>>() },
 };
 
 vi.mock("#/internal/runtime/connection/SdkConnectionProvider.tsx", () => ({
@@ -125,15 +127,22 @@ const [manifest] = Object.values(
   ),
 );
 
-/** Every declared part of the access scope that is asked about: an Organization, or the Instance. */
-const partsOf = (organizationId: string | undefined) =>
-  manifest!.resources
-    .filter(({ context }) => context === (organizationId ? "organization" : "instance"))
-    .map(({ id }) => id);
+/** Every declared part of the access scope that is asked about: a Project, an Organization, or the Instance. */
+const partsOf = (organizationId: string | undefined, projectId?: string) => {
+  const within = organizationId ? "organization" : "instance";
+
+  return manifest!.resources.filter(({ context }) => context === (projectId ? "project" : within)).map(({ id }) => id);
+};
 
 beforeEach(() => {
   address.go("/org/default/ticket-fields");
-  sdk.uiAccess.get.mockReset().mockImplementation(async ({ organizationId }) => decisions(partsOf(organizationId)));
+
+  sdk.uiAccess.get
+    .mockReset()
+    .mockImplementation(async ({ organizationId, projectId }) => decisions(partsOf(organizationId, projectId)));
+
+  sdk.projects.available.mockReset().mockImplementation(async () => ok([]));
+  sdk.projectMembers.list.mockClear();
   sdk.ticketFields.list.mockImplementation(async ({ organizationId }) => fieldsOf(organizationId));
   sdk.organizations.available.mockReset().mockImplementation(async () => ok([vietnam, old, standard, acme]));
 });
@@ -738,3 +747,121 @@ test("an address of the Instance offers no way in to somebody without a page of 
   await userEvent.click(switcher("Default"));
   await expect.element(instanceEntry()).not.toBeInTheDocument();
 });
+
+const website: AvailableProject = {
+  id: "44444444-4444-4444-8444-444444444444",
+  key: "website",
+  name: "Website",
+  status: "ACTIVE",
+  organization: { id: acme.id, key: "acme", name: "Acme" },
+};
+
+/** Reads the members of the Project of the page. */
+function Members() {
+  const sdk = useSDK();
+
+  useEffect(() => {
+    void sdk.projectMembers.list({ page: 1, pageSize: 20 } as never);
+  }, [sdk]);
+
+  return <p>Members of the project</p>;
+}
+
+const projectPages = (
+  <ProjectScope>
+    <Members />
+  </ProjectScope>
+);
+
+test(
+  "a project is listed below its organization and opens its members, which every request names",
+  { meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0001"] } },
+  async () => {
+    sdk.projects.available.mockImplementation(async () => ok([website]));
+    address.go("/org/acme/ticket-fields");
+    open();
+    await expect.element(work("Acme")).toBeVisible();
+
+    await userEvent.click(switcher("Acme"));
+    await expect.poll(listed).toEqual(["Acme", "Websitein Acme", "Vietnamin Acme", "Default"]);
+    await userEvent.click(choices.getByRole("link", { name: /^Website/ }));
+
+    expect(address.current).toBe("/org/acme/project/website/members");
+  },
+);
+
+test(
+  "somebody with access in a project only sees the organization's name and starts in the project",
+  { meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0001"] } },
+  async () => {
+    withoutInstancePages();
+    sdk.organizations.available.mockImplementation(async () => ok([]));
+    sdk.projects.available.mockImplementation(async () => ok([website]));
+    address.go("/org/acme/project/website/members");
+    open(projectPages);
+
+    await expect.element(page.getByText("Members of the project")).toBeVisible();
+
+    await expect
+      .poll(() => sdk.projectMembers.list.mock.lastCall?.[0])
+      .toMatchObject({ accessScope: { organizationId: acme.id, projectId: website.id } });
+
+    expect(sdk.uiAccess.get.mock.lastCall?.[0]).toEqual({ organizationId: acme.id, projectId: website.id });
+    // There is nothing else to switch to.
+    await expect.element(page.getByRole("button", { name: "Project: Website", exact: true })).not.toBeInTheDocument();
+  },
+);
+
+const projectMeta = { requirement: ["WORKSPACE-UI-0010"] };
+
+test("a project of an archived organization still offers the way back to it", { meta: projectMeta }, async () => {
+  withoutInstancePages();
+  sdk.organizations.available.mockImplementation(async () => ok([old]));
+
+  sdk.projects.available.mockImplementation(async () =>
+    ok([{ ...website, status: "ARCHIVED", organization: { id: old.id, key: "old", name: "Old" } }]),
+  );
+
+  address.go("/org/old/project/website/members");
+  open(projectPages);
+
+  await userEvent.click(page.getByRole("button", { name: "Project: Website", exact: true }));
+  await expect.element(choices.getByRole("link", { name: /^Old/ })).toBeVisible();
+});
+
+test("somebody without an organization starts in an active project", { meta: projectMeta }, async () => {
+  const projects = [
+    { ...website, id: "66666666-6666-4666-8666-666666666666", key: "alpha", name: "Alpha", status: "ARCHIVED" },
+    website,
+    { ...website, id: "77777777-7777-4777-8777-777777777777", key: "zulu", name: "Zulu" },
+  ];
+
+  withoutInstancePages();
+  sdk.organizations.available.mockImplementation(async () => ok([]));
+  sdk.projects.available.mockImplementation(async () => ok(projects));
+  address.go("/overview");
+  open(<span />);
+
+  await expect.element(page.getByRole("button", { name: "Project: Website", exact: true })).toBeVisible();
+});
+
+test(
+  "an organization whose key is project has its own navigation and name",
+  { meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0001"], testcase: ["WORKSPACE-TC-0283:Gqg7Zaws"] } },
+  async () => {
+    const own = organization("Project", "55555555-5555-4555-8555-555555555555");
+    sdk.organizations.available.mockImplementation(async () => ok([standard, own]));
+    address.go("/org/project/tickets");
+    open();
+
+    await expect.element(switcher("Project")).toBeVisible();
+
+    for (const name of ["tickets", "organizationPeople", "ticketTypes"]) {
+      await expect.element(page.getByRole("link", { name, exact: true })).toBeVisible();
+    }
+
+    await expect
+      .element(page.getByRole("link", { name: "tickets", exact: true }))
+      .toHaveAttribute("href", "/org/project/tickets");
+  },
+);
