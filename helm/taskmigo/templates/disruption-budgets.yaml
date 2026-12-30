@@ -1,0 +1,24 @@
+{{- $budget := .Values.podDisruptionBudget | default dict }}
+{{- if $budget.enabled }}
+{{- range $component := list "web" "worker" "client" }}
+{{- $application := index $.Values $component }}
+{{- /* A budget for a single pod could block a node drain or protect nothing. */}}
+{{- if and (gt (int $application.replicas) 1) (or (ne $component "client") $application.enabled) }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "taskmigo.fullname" $ }}-{{ $component }}
+  labels:
+    {{- include "taskmigo.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+spec:
+  maxUnavailable: {{ $budget.maxUnavailable }}
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector:
+    matchLabels:
+      {{- include "taskmigo.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $component }}
+{{- end }}
+{{- end }}
+{{- end }}

@@ -60,6 +60,11 @@ redis:
     caSecret: ""
     caKey: ca.crt
 
+# Applies to each of web, worker and client that runs more than one replica.
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
 migration:
   enabled: true
   initFirstTicket: true
@@ -100,6 +105,8 @@ web:
       - ReadWriteOnce
     size: 1Gi
     storageClass: ""
+  # Empty leaves spreading to the scheduler, which already prefers different nodes and zones.
+  topologySpreadConstraints: []
   resources: {}
   extraEnv: []
 
@@ -109,6 +116,7 @@ worker:
     repository: ghcr.io/taskmigo/taskmigo-worker
     tag: ""
     pullPolicy: IfNotPresent
+  topologySpreadConstraints: []
   resources: {}
   extraEnv: []
 
@@ -155,6 +163,7 @@ client:
       transactionName: taskmigo_auth_transaction
       transactionAad: taskmigo-client:transaction:v1
       transactionMaxAgeSeconds: 600
+  topologySpreadConstraints: []
   resources: {}
   extraEnv: []
 

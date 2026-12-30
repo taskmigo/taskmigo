@@ -121,6 +121,38 @@ tasks:
         grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$explicit" | grep -q 'value: "false"'
         all="$({{.HELM}} template taskmigo helm/taskmigo --set tests.enabled=true)"
         test "$(grep -c 'automountServiceAccountToken: false' <<<"$all")" -eq 5
+        replicated="$({{.HELM}} template taskmigo helm/taskmigo \
+          --set web.replicas=2 --set worker.replicas=2 --set client.replicas=2 \
+          --set-string web.signingKey.existingSecret=taskmigo-signing-key)"
+        test "$(grep -c 'kind: PodDisruptionBudget' <<<"$replicated")" -eq 3
+        # Own constraints would replace the scheduler's defaults, which also work where nodes have no zone label.
+        if grep -q 'topologySpreadConstraints' <<<"$replicated"; then
+          echo "The chart must not set spread constraints unless the values do." >&2
+          exit 1
+        fi
+        # A budget must select the pods of its own application.
+        budgets="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/disruption-budgets.yaml \
+          --set web.replicas=2 --set worker.replicas=2 --set client.replicas=2 \
+          --set-string web.signingKey.existingSecret=taskmigo-signing-key)"
+        for component in web worker client; do
+          test "$(grep -c "app.kubernetes.io/component: $component" <<<"$budgets")" -eq 2
+        done
+        without="$({{.HELM}} template taskmigo helm/taskmigo --set worker.replicas=2 --set client.replicas=2 \
+          --set client.enabled=false)"
+        test "$(grep -c 'kind: PodDisruptionBudget' <<<"$without")" -eq 1
+        optout="$({{.HELM}} template taskmigo helm/taskmigo --set worker.replicas=2 \
+          --set podDisruptionBudget.enabled=false \
+          --set-string 'worker.topologySpreadConstraints[0].topologyKey=example.com/rack')"
+        grep -q 'topologyKey: example.com/rack' <<<"$optout"
+        if grep -q 'kind: PodDisruptionBudget' <<<"$optout"; then
+          echo "An operator must be able to turn the disruption budgets off." >&2
+          exit 1
+        fi
+        single="$({{.HELM}} template taskmigo helm/taskmigo)"
+        if grep -q 'PodDisruptionBudget' <<<"$single"; then
+          echo "A single replica must get no disruption budget." >&2
+          exit 1
+        fi
 
   kubernetes:cluster:create:
     desc: Create the Kind cluster (KIND_TOPOLOGY=single-node or multi-node) unless it already exists

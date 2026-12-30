@@ -27,6 +27,10 @@ spec:
     spec:
       serviceAccountName: {{ include "taskmigo.serviceAccountName" . }}
       automountServiceAccountToken: {{ default false .Values.automountServiceAccountToken }}
+      {{- with .Values.client.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       terminationGracePeriodSeconds: 45
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
