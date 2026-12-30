@@ -1,5 +1,5 @@
 /** Where a protected part belongs: a page about the Instance, or one about the selected Organization. */
-export type UIContext = "instance" | "organization";
+export type UIContext = "instance" | "organization" | "project";
 
 export type UIResourceDeclaration<Id extends string> = {
   /** Stable name of the part, in lower-case parts joined by dots. Never used again for something else. */

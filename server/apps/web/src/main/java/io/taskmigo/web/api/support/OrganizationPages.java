@@ -13,6 +13,7 @@ public final class OrganizationPages {
         "/api/v0/tickets",
         "/api/v0/ticket-types",
         "/api/v0/ticket-fields",
+        "/api/v0/projects",
         "/api/v0/groups",
         "/api/v0/roles",
         "/api/v0/statements",

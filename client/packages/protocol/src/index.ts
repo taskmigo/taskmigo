@@ -74,6 +74,22 @@ export {
   type OrganizationPersonSummary,
 } from "#/contracts/organization-people.ts";
 export {
+  availableProjectListEnvelope,
+  foundProjectMemberEnvelope,
+  projectEnvelope,
+  projectListEnvelope,
+  projectMemberEnvelope,
+  projectMemberListEnvelope,
+  projectMembershipEnvelope,
+  projectMembersContract,
+  projectsContract,
+  type AvailableProject,
+  type Project,
+  type ProjectMember,
+  type ProjectMembership,
+  type ProjectMemberSummary,
+} from "#/contracts/projects.ts";
+export {
   aclLogListEnvelope,
   aclLogDetailEnvelope,
   aclLogStatementsEnvelope,

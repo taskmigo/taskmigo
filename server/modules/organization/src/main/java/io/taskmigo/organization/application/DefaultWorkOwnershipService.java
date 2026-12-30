@@ -4,8 +4,10 @@ import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.organization.application.api.OrganizationException;
 import io.taskmigo.organization.application.api.WorkOwnershipService;
 import io.taskmigo.organization.domain.Organization;
+import io.taskmigo.organization.domain.Project;
 import io.taskmigo.organization.model.DefaultOrganization;
 import io.taskmigo.organization.model.OwnershipContext;
+import java.util.UUID;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class DefaultWorkOwnershipService implements WorkOwnershipService {
 
     private final OrganizationStore organizations;
+    private final ProjectStore projects;
 
-    public DefaultWorkOwnershipService(OrganizationStore organizations) {
+    public DefaultWorkOwnershipService(OrganizationStore organizations, ProjectStore projects) {
         this.organizations = organizations;
+        this.projects = projects;
     }
 
     @Override
@@ -43,6 +47,18 @@ public class DefaultWorkOwnershipService implements WorkOwnershipService {
             .orElseThrow(OrganizationException::unknown);
         if (!organization.active()) {
             throw new OrganizationException(DomainFailureType.CONFLICT, "The Organization is archived");
+        }
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Override
+    public void requireProjectChangeable(UUID organizationId, UUID projectId) {
+        this.requireWritable(OwnershipContext.organization(organizationId));
+        Project project = this.projects
+            .lockForWork(organizationId, projectId)
+            .orElseThrow(OrganizationException::unknownProject);
+        if (!project.active()) {
+            throw new OrganizationException(DomainFailureType.CONFLICT, "The Project is archived");
         }
     }
 }

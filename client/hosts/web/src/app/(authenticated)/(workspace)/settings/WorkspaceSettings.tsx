@@ -34,7 +34,9 @@ export function WorkspaceSettings() {
   return (
     <section className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">{t(`${scope}.heading`)}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {t(`${scope === "instance" ? "instance" : "organization"}.heading`)}
+        </h1>
         {(scope === "instance" || selected) && (
           <p className="text-sm text-muted-foreground">
             {scope === "instance"

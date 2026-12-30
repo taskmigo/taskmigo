@@ -1,5 +1,5 @@
 {
-  "version": "9985ff5636fe62ba96c9452396900ab8ab507245d5295f6206ee38d064bbcee1",
+  "version": "ada6ceacd09fe9e5af41426ea2ae95e103f2e58501db57122e931718ec4ef051",
   "resources": [
     {
       "id": "access-rules.page",
@@ -353,6 +353,54 @@
       "id": "people.page",
       "label": "People page",
       "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "project-members.actions.manage-memberships",
+      "label": "Add, change and end project memberships",
+      "context": "project",
+      "replaces": []
+    },
+    {
+      "id": "project-members.page",
+      "label": "Project members page",
+      "context": "project",
+      "replaces": []
+    },
+    {
+      "id": "projects.actions.archive",
+      "label": "Archive a project",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "projects.actions.create",
+      "label": "Add a project",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "projects.actions.rename",
+      "label": "Rename a project",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "projects.actions.restore",
+      "label": "Restore a project",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "projects.detail.history",
+      "label": "History of a project",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "projects.page",
+      "label": "Projects page",
+      "context": "organization",
       "replaces": []
     },
     {

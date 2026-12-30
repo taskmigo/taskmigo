@@ -150,3 +150,48 @@ test(
     await captureThemes(page, testInfo, "organization-settings");
   },
 );
+
+test(
+  "Projects of an Organization",
+  { tag: ["@feature/organizations", "@feature/people"] },
+  async ({ page }, testInfo) => {
+    await selectScenario(page, "organizations-projects");
+    const organization = "/org/nam-phong-logistics";
+    await signIn(page, organization + "/projects");
+    await expect(page.getByRole("heading", { name: "Projects", level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Customer website" })).toBeVisible();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "projects");
+    await useLightTheme(page);
+
+    await page.getByRole("button", { name: "New project" }).click();
+    const create = page.getByRole("dialog", { name: "New project" });
+    await create.getByLabel("Name").fill("Đà Nẵng cold store");
+    await expect(create.getByRole("button", { name: "Remove Preview User" })).toBeVisible();
+    await page.mouse.move(0, 0);
+    await captureThemes(page, testInfo, "project-create");
+    await useLightTheme(page);
+    await create.getByRole("button", { name: "Cancel" }).click();
+
+    await page.getByRole("link", { name: "Customer website" }).click();
+    await expect(page.getByRole("heading", { name: "Members", level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Alan Turing" }).locator("visible=true")).toBeVisible();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "project-members");
+    await useLightTheme(page);
+
+    await page.getByRole("link", { name: "Alan Turing" }).locator("visible=true").click();
+    await expect(page.getByRole("heading", { name: "Alan Turing" })).toBeVisible();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "project-person");
+    await useLightTheme(page);
+
+    const navigation = page.getByRole("button", { name: "Open navigation" });
+    if (await navigation.isVisible()) {
+      await navigation.click();
+    }
+    await page.getByRole("button", { name: "Project: Customer website" }).locator("visible=true").click();
+    await expect(page.getByRole("link", { name: /^Nam Phong Logistics/ })).toBeVisible();
+    await captureThemes(page, testInfo, "project-switcher");
+  },
+);

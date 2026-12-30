@@ -1,7 +1,7 @@
 // @module-tag feature/organizations
 
 import { expect, test } from "vitest";
-import { organizationKeyOf, routeOf, scopeOf, workPath } from "./work-organization.ts";
+import { organizationKeyOf, projectKeyOf, routeOf, scopeOf, workPath } from "./work-organization.ts";
 
 const meta = { requirement: ["WORKSPACE-UI-0010"] };
 
@@ -20,4 +20,19 @@ test("the address says whether a page belongs to the instance or to an organizat
   expect(organizationKeyOf("/instance/users")).toBeUndefined();
   expect(routeOf("/org/acme/members/ada")).toBe("/org/members/ada");
   expect(routeOf("/instance/users")).toBe("/instance/users");
+});
+
+test("the address of a project page names its organization and its project", { meta }, () => {
+  expect(workPath("/org/~project/members/ada", "acme", "website")).toBe("/org/acme/project/website/members/ada");
+  expect(scopeOf("/org/acme/project/website/members")).toBe("project");
+  expect(projectKeyOf("/org/acme/project/Website/members")).toBe("website");
+  expect(routeOf("/org/acme/project/website/members/ada")).toBe("/org/~project/members/ada");
+});
+
+test("an organization whose key is project is one like any other", { meta }, () => {
+  expect(scopeOf("/org/project/tickets")).toBe("organization");
+  expect(organizationKeyOf("/org/project/tickets")).toBe("project");
+  expect(projectKeyOf("/org/project/tickets")).toBeUndefined();
+  expect(routeOf("/org/project/tickets")).toBe("/org/tickets");
+  expect(routeOf("/org/project/project/website/members")).toBe("/org/~project/members");
 });

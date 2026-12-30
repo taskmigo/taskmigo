@@ -5,10 +5,19 @@ import type { WorkspaceScope } from "#/internal/runtime/organization/work-organi
 import { destinations, type Destination } from "./navigation";
 import { useOrganizationSelection } from "./OrganizationProvider.tsx";
 
-const every: readonly Destination[] = [...destinations.organization, ...destinations.instance];
+const every: readonly Destination[] = [...destinations.organization, ...destinations.project, ...destinations.instance];
 const ofInstance = new Set<string>(destinations.instance.map(({ href }) => href));
+const ofProject = new Set<string>(destinations.project.map(({ href }) => href));
 
-/** The pages that are shown to the User: those of the Instance and those of the selected Organization. */
+function ofScope(scope: WorkspaceScope, href: string) {
+  if (scope === "instance") {
+    return ofInstance.has(href);
+  }
+
+  return scope === "project" ? ofProject.has(href) : !ofInstance.has(href) && !ofProject.has(href);
+}
+
+/** The pages that are shown to the User: those of the Instance and those of the selected Organization or Project. */
 export function useDestinations(): { items: Destination[] | undefined; incomplete: boolean } {
   const { decide, failed } = useUIAccessState();
   const decisions = every.map((item) => decide(item.resource.id));
@@ -34,7 +43,7 @@ export function useWorkspaceScope() {
 
   return {
     scope,
-    items: scope === "instance" ? instanceItems : items?.filter(({ href }) => !ofInstance.has(href)),
+    items: items?.filter(({ href }) => ofScope(scope, href)),
     hasInstance: !!instanceItems?.length,
     incomplete,
   };

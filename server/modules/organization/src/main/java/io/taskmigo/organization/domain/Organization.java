@@ -43,7 +43,7 @@ public record Organization(
         @Nullable UUID parentId,
         Instant createdAt
     ) {
-        return new Organization(id, key, enteredName(name), parentId, createdAt, null);
+        return new Organization(id, key, enteredName(name, "Organization name"), parentId, createdAt, null);
     }
 
     /// Returns whether the Organization and its work accept changes.
@@ -53,7 +53,14 @@ public record Organization(
 
     public Organization rename(@Nullable String name) {
         this.requireActive();
-        return new Organization(this.id, this.key, enteredName(name), this.parentId, this.createdAt, null);
+        return new Organization(
+            this.id,
+            this.key,
+            enteredName(name, "Organization name"),
+            this.parentId,
+            this.createdAt,
+            null
+        );
     }
 
     /// Changes the place only; `OrganizationHierarchy` decides whether the place is allowed.
@@ -80,8 +87,7 @@ public record Organization(
 
     /// Only a name that a person enters is normalized and checked, so that reading a stored Organization cannot fail
     /// on it.
-    private static String enteredName(@Nullable String name) {
-        String field = "Organization name";
+    static String enteredName(@Nullable String name, String field) {
         if (name == null || HumanName.isBlank(name)) {
             throw OrganizationRuleViolation.invalidName(field);
         }

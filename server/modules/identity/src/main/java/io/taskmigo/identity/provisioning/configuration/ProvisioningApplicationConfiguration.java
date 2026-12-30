@@ -15,12 +15,14 @@ import io.taskmigo.identity.provisioning.application.DefaultAccessScopeProvision
 import io.taskmigo.identity.provisioning.application.DefaultGroupProvisioningService;
 import io.taskmigo.identity.provisioning.application.DefaultIdentityProvisioningService;
 import io.taskmigo.identity.provisioning.application.IdentityOrganizationAccessSetup;
+import io.taskmigo.identity.provisioning.application.IdentityProjectAccessSetup;
 import io.taskmigo.identity.provisioning.application.api.AccessScopeProvisioningService;
 import io.taskmigo.identity.provisioning.application.api.GroupProvisioningService;
 import io.taskmigo.identity.provisioning.application.api.IdentityProvisioningService;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.application.internal.UserDeletionLifecycleService;
 import io.taskmigo.organization.application.api.OrganizationAccessSetup;
+import io.taskmigo.organization.application.api.ProjectAccessSetup;
 import io.taskmigo.organization.application.api.WorkOwnershipService;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
@@ -75,6 +77,11 @@ class ProvisioningApplicationConfiguration {
     @Bean
     OrganizationAccessSetup identityOrganizationAccessSetup(AccessScopeProvisioningService provisioning) {
         return new IdentityOrganizationAccessSetup(provisioning);
+    }
+
+    @Bean
+    ProjectAccessSetup identityProjectAccessSetup(AccessScopeProvisioningService provisioning) {
+        return new IdentityProjectAccessSetup(provisioning);
     }
 
     @Bean

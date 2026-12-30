@@ -1,14 +1,16 @@
 "use client";
 
-import { defaultOrganizationId, type Organization } from "@taskmigo/protocol";
+import { defaultOrganizationId, type AvailableProject, type Organization } from "@taskmigo/protocol";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { createContext, use, useMemo, useState, type ReactNode } from "react";
 import { availableOrganizationsQuery, refreshOrganizations } from "#/features/organization/organization-queries.ts";
+import { availableProjectsQuery, refreshProjects } from "#/features/project/project-queries.ts";
 import { useConnection } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import {
   defaultOrganizationKey,
   organizationKeyOf,
+  projectKeyOf,
   scopeOf,
   WorkOrganizationContext,
   type WorkspaceScope,
@@ -30,6 +32,10 @@ interface Organizations {
   readonly listFailed?: boolean | undefined;
   /** The selected Organization, if it is one of them. */
   readonly selected?: Organization | undefined;
+  /** The Projects that the User can open, in every Organization. */
+  readonly projects?: readonly AvailableProject[] | undefined;
+  /** The selected Project, if it is one of them. */
+  readonly selectedProject?: AvailableProject | undefined;
 }
 
 const OrganizationsContext = createContext<Organizations>({ settled: false });
@@ -49,9 +55,9 @@ function firstChoice(available: readonly Organization[] = []) {
 }
 
 /**
- * Knows which scope and Organization the workspace is in. The address of a page of the Instance or of an Organization
- * decides; other pages keep the last one of this tab. At first that is the default Organization, or another one for a
- * User who cannot open that.
+ * Knows which scope, Organization and Project the workspace is in. The address of a page of the Instance, of an
+ * Organization or of a Project decides; other pages keep the last one of this tab. At first that is the default
+ * Organization, or another one for a User who cannot open that. A User who can open no Organization starts in a Project.
  */
 export function OrganizationProvider({ children }: { children: ReactNode }) {
   const connection = useConnection();
@@ -59,8 +65,10 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const inAddress = organizationKeyOf(pathname);
   const scopeInAddress = scopeOf(pathname);
+  const projectInAddress = projectKeyOf(pathname);
   const [last, setLast] = useState(inAddress);
   const [lastScope, setLastScope] = useState(scopeInAddress);
+  const [lastProject, setLastProject] = useState(projectInAddress);
 
   if (inAddress !== undefined && last !== inAddress) {
     setLast(inAddress);
@@ -68,35 +76,85 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
   if (scopeInAddress !== undefined && lastScope !== scopeInAddress) {
     setLastScope(scopeInAddress);
   }
+  // A page of an Organization or of the Instance leaves the Project.
+  if (scopeInAddress !== undefined && lastProject !== projectInAddress) {
+    setLastProject(projectInAddress);
+  }
 
-  const {
-    data: available,
-    isPending,
-    isFetching,
-    isError,
-  } = useQuery(availableOrganizationsQuery(connection.status === "ready" ? connection.sdk : undefined));
+  const sdk = connection.status === "ready" ? connection.sdk : undefined;
+  const { data: available, isPending, isFetching, isError } = useQuery(availableOrganizationsQuery(sdk));
+  const projectList = useQuery(availableProjectsQuery(sdk));
+  const projects = projectList.data;
+  const projectsPending = projectList.isPending || projectList.isFetching;
+  const projectsFailed = !projects && projectList.isError;
 
-  const key = inAddress ?? last ?? firstChoice(available) ?? defaultOrganizationKey;
+  const home =
+    available?.length === 0 ? (projects?.find(({ status }) => status === "ACTIVE") ?? projects?.[0]) : undefined;
+  // Until the Projects are read, it is unknown where somebody without an Organization starts.
+
+  const homePending = inAddress === undefined && last === undefined && available?.length === 0 && projectList.isPending;
+
+  const key =
+    inAddress ?? last ?? home?.organization.key.toLowerCase() ?? firstChoice(available) ?? defaultOrganizationKey;
+
   const found = available?.find((organization) => organization.key.toLowerCase() === key);
+
+  const inOrganization = useMemo(
+    () => projects?.filter((project) => project.organization.key.toLowerCase() === key),
+    [projects, key],
+  );
+  // Somebody with access in a Project only knows its Organization from the Project.
+
+  const known = found?.id ?? inOrganization?.[0]?.organization.id;
   const isDefault = key === defaultOrganizationKey;
   // A new Organization is missing from the list until it has been read again.
-  const pending = !isDefault && !found && (isPending || isFetching);
-  const failed = !isDefault && !available && isError;
-  const id = isDefault ? undefined : (found?.id ?? (pending || failed ? undefined : unknownOrganizationId));
+  const pending = !isDefault && !known && (isPending || isFetching || projectsPending);
+  // Without the Projects, it stays unknown where somebody without an Organization starts.
+  const homeFailed = inAddress === undefined && last === undefined && available?.length === 0 && projectsFailed;
+  const failed = homeFailed || (!isDefault && !known && ((!available && isError) || projectsFailed));
+  const id = isDefault ? undefined : (known ?? (pending || failed ? undefined : unknownOrganizationId));
   const selected = isDefault ? available?.find((organization) => organization.id === defaultOrganizationId) : found;
-  const scope = scopeInAddress ?? lastScope;
+  const scope = scopeInAddress ?? lastScope ?? (home && "project");
   const listFailed = !available && isError;
   const readOnly = selected?.status === "ARCHIVED";
-  const settled = isDefault ? inAddress !== undefined || !isPending : !pending && !failed;
+
+  const projectKey =
+    scope === "project" ? (scopeInAddress ? projectInAddress : (lastProject ?? home?.key.toLowerCase())) : undefined;
+
+  const selectedProject = inOrganization?.find((project) => project.key.toLowerCase() === projectKey);
+  const projectPending = !!projectKey && !selectedProject && projectsPending;
+  const projectFailed = !!projectKey && !selectedProject && projectsFailed;
+  const projectId = selectedProject?.id ?? (projectPending || projectFailed ? undefined : unknownOrganizationId);
+  const projectReadOnly = selectedProject?.status === "ARCHIVED";
+
+  const knownPlace = isDefault ? (inAddress !== undefined || !isPending) && !homeFailed : !pending && !failed;
+  const settled = knownPlace && !homePending && !projectPending && !projectFailed;
 
   const organizations = useMemo(
-    () => ({ id, scope, settled, available, listFailed, selected }),
-    [id, scope, settled, available, listFailed, selected],
+    () => ({ id, scope, settled, available, listFailed, selected, projects, selectedProject }),
+    [id, scope, settled, available, listFailed, selected, projects, selectedProject],
+  );
+
+  const project = useMemo(
+    () =>
+      projectKey === undefined
+        ? undefined
+        : { id: projectId, pending: projectPending, failed: projectFailed, readOnly: projectReadOnly },
+    [projectKey, projectId, projectPending, projectFailed, projectReadOnly],
   );
 
   const work = useMemo(
-    () => ({ id, key, pending, failed, readOnly, refresh: () => void refreshOrganizations(client) }),
-    [id, key, pending, failed, readOnly, client],
+    () => ({
+      id,
+      key,
+      projectKey,
+      project,
+      pending,
+      failed,
+      readOnly,
+      refresh: () => void Promise.all([refreshOrganizations(client), refreshProjects(client)]),
+    }),
+    [id, key, projectKey, project, pending, failed, readOnly, client],
   );
 
   return (

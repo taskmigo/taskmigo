@@ -3,6 +3,7 @@ package io.taskmigo.identity.user.application.internal;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.user.UserInfo;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.ListQuerySpec;
 import java.util.Collection;
 import java.util.Optional;
@@ -12,10 +13,10 @@ import org.jspecify.annotations.Nullable;
 
 /// Finds the Users who can be people of an Organization: the active ones other than the System User.
 public interface OrganizationPeopleDirectory {
-    /// Lists everybody with a record in the Organization, and those of the access holders whose access the caller may
+    /// Lists everybody with a record of the owner, and those of the access holders whose access the caller may
     /// see.
     OffsetPage<UserInfo> list(
-        UUID organizationId,
+        OwnershipContext owner,
         Set<UUID> holders,
         @Nullable ObjectAuthorizationPredicate<UserInfo> access,
         int page,

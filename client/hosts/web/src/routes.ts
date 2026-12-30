@@ -13,6 +13,8 @@ export const routes = {
   organizationRoles: "/org/roles",
   newOrganizationRole: "/org/roles/new",
   organizationRules: "/org/access-rules",
+  organizationProjects: "/org/projects",
+  projectMembers: "/org/~project/members",
   newOrganizationRule: "/org/access-rules/new",
   people: "/instance/users",
   newPerson: "/instance/users/new",
@@ -40,5 +42,6 @@ export const aclLogPath = (id: string) => routes.aclLogs + "/" + encodeURICompon
 export const ticketPath = (id: string) => routes.tickets + "/" + encodeURIComponent(id);
 export const ticketFieldPath = (id: string) => routes.ticketFields + "/" + encodeURIComponent(id);
 export const ticketTypePath = (id: string) => routes.ticketTypes + "/" + encodeURIComponent(id);
+export const projectMemberPath = (id: string) => routes.projectMembers + "/" + encodeURIComponent(id);
 export const organizationPersonPath = (id: string) => routes.organizationPeople + "/" + encodeURIComponent(id);
 export const matchesRoute = (pathname: string, route: string) => pathname === route || pathname.startsWith(route + "/");

@@ -34,7 +34,9 @@
       "organizationRoles": "ロール",
       "organizationRules": "組織のアクセスルール",
       "instanceSettings": "システム設定",
-      "organizationSettings": "組織の設定"
+      "organizationSettings": "組織の設定",
+      "organizationProjects": "プロジェクト",
+      "projectMembers": "メンバー"
     },
     "breadcrumb": "パンくずリスト"
   },
@@ -76,7 +78,10 @@
     "organizationRules": "組織のアクセスルール",
     "addRule": "アクセスルールを追加",
     "instanceSettings": "システム設定",
-    "organizationSettings": "組織の設定"
+    "organizationSettings": "組織の設定",
+    "organizationProjects": "プロジェクト",
+    "projectMembers": "メンバー",
+    "projectMember": "メンバー"
   },
   "account": {
     "title": "アカウント",
@@ -174,7 +179,9 @@
       "organizationPeople": "組織にいる人と、その人ができることを登録します。",
       "organizationGroups": "組織内で複数の人に同じロールを付与します。",
       "organizationRoles": "組織のアクセスルールをロールにまとめます。",
-      "organizationRules": "組織のロールが許可または拒否する内容を定義します。"
+      "organizationRules": "組織のロールが許可または拒否する内容を定義します。",
+      "organizationProjects": "組織のプロジェクトを作成、アーカイブします。",
+      "projectMembers": "プロジェクトのメンバーを登録します。"
     },
     "accessIn": "{name} のアクセス",
     "instance": {
@@ -824,7 +831,11 @@
       "title": "組織を切り替える",
       "search": "名前またはキーで検索",
       "empty": "一致する組織がありません",
-      "manage": "組織を管理"
+      "manage": "組織を管理",
+      "projectLabel": "プロジェクト: {name}",
+      "titleWithProjects": "組織またはプロジェクトを切り替える",
+      "emptyWithProjects": "一致する組織やプロジェクトがありません",
+      "listWithProjects": "組織とプロジェクト"
     },
     "actions": {
       "menu": "{name} の操作",
@@ -912,7 +923,9 @@
       "changedTo": "変更後"
     },
     "instance": "インスタンス管理",
-    "unavailable": "組織を読み込めません"
+    "unavailable": "組織を読み込めません",
+    "unknownProject": "不明なプロジェクト",
+    "loadingProject": "読み込み中…"
   },
   "tickets": {
     "columns": {
@@ -1837,7 +1850,118 @@
       "refused": "削除する権限がないか、組織がアーカイブされています。",
       "unavailable": "このユーザーまたは記録は利用できません。",
       "started": "この記録は開始済みのため削除できません。終了してください。",
+      "startedInProject": "この記録は開始済みか、プロジェクトがアーカイブ済みのため削除できません。",
       "unconfirmed": "もう一度試す前に記録を確認してください。"
-    }
+    },
+    "projectRefused": "この変更を行う権限がないか、プロジェクトがアーカイブ済みです。",
+    "projectConflict": "期間が別の記録と重なっているか、記録がその間に変更されたか、プロジェクトがアーカイブ済みです。閉じて一覧を確認してください。"
+  },
+  "projectMembers": {
+    "title": "メンバー",
+    "subtitle": "このプロジェクトに所属している全員です。",
+    "subject": "人",
+    "search": "人を検索",
+    "empty": "このプロジェクトにはまだ所属が登録されていません。",
+    "emptySearch": "一致する人がいません。",
+    "emptyPage": "このページには誰もいません。",
+    "add": "ユーザーを追加",
+    "person": "人",
+    "membership": "所属",
+    "pick": "ユーザーを選んでください。次に所属を登録します。",
+    "unavailable": "この人は存在しないか、表示する権限がありません。",
+    "loadFailed": "この人の情報を読み込めません",
+    "retry": "再試行"
+  },
+  "projects": {
+    "title": "プロジェクト",
+    "description": "組織のプロジェクトです。それぞれに独自のメンバーと管理者がいます。",
+    "loading": "プロジェクトを読み込み中…",
+    "failed": "プロジェクトを読み込めません",
+    "empty": "プロジェクトはまだありません。",
+    "retry": "再試行",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "readOnly": "このプロジェクトはアーカイブ済みです。閲覧のみ可能です。",
+    "unavailable": "プロジェクトを読み込めません",
+    "columns": {
+      "name": "名前",
+      "key": "キー",
+      "status": "ステータス",
+      "actions": "操作"
+    },
+    "status": {
+      "ACTIVE": "有効",
+      "ARCHIVED": "アーカイブ済み"
+    },
+    "actions": {
+      "menu": "{name} の操作",
+      "open": "メンバーを開く",
+      "rename": "名前を変更",
+      "history": "履歴を表示",
+      "archive": "アーカイブ",
+      "restore": "復元"
+    },
+    "form": {
+      "name": "名前",
+      "key": "キー",
+      "keyHelp": "英小文字、数字、単独のハイフンを使用できます。作成後にキーは変更できません。",
+      "administrators": "管理者",
+      "administratorsHelp": "プロジェクトのメンバーを管理します。管理者に含まれない場合、あなたはアクセスできません。",
+      "chooseAdministrators": "管理者を選択",
+      "pickAdministrators": "プロジェクトを管理する有効なユーザーを選択します。",
+      "removeAdministrator": "{name} を外す"
+    },
+    "create": {
+      "title": "新しいプロジェクト",
+      "description": "管理者だけがいる状態で始まります。",
+      "submit": "プロジェクトを作成",
+      "pending": "作成中…",
+      "failed": "プロジェクトを作成できませんでした"
+    },
+    "rename": {
+      "title": "{name} の名前を変更",
+      "description": "キーと、プロジェクトに属するものはすべてそのままです。",
+      "submit": "名前を保存",
+      "pending": "保存中…",
+      "failed": "プロジェクトの名前を変更できませんでした"
+    },
+    "archive": {
+      "title": "{name} をアーカイブしますか？",
+      "description": "閲覧のみになります。後で復元できます。",
+      "submit": "プロジェクトをアーカイブ",
+      "pending": "アーカイブ中…",
+      "failed": "プロジェクトをアーカイブできませんでした"
+    },
+    "restore": {
+      "title": "{name} を復元しますか？",
+      "description": "再び変更できるようになります。",
+      "submit": "プロジェクトを復元",
+      "pending": "復元中…",
+      "failed": "プロジェクトを復元できませんでした"
+    },
+    "failure": {
+      "keyTaken": "このキーは組織内の別のプロジェクトで使用されています。",
+      "archived": "プロジェクトまたはその組織はアーカイブ済みです。",
+      "forbidden": "この変更を行う権限がないか、組織がアーカイブ済みです。",
+      "rejected": "サーバーが送信された値を拒否しました。確認してもう一度お試しください。",
+      "missing": "このプロジェクトは存在しないか、利用できません。",
+      "unconfirmed": "変更を確認できませんでした。一覧を確認してから、もう一度お試しください。"
+    },
+    "history": {
+      "title": "{name} の履歴",
+      "description": "名前とステータスの変更を新しい順に表示します。",
+      "loading": "履歴を読み込み中…",
+      "failed": "履歴を読み込めません",
+      "empty": "記録された変更はありません。",
+      "pagination": "履歴のページ",
+      "fields": {
+        "key": "キー",
+        "name": "名前",
+        "status": "ステータス"
+      },
+      "none": "なし",
+      "changedTo": "変更後"
+    },
+    "noAccess": "このプロジェクトへのアクセス権がありません。"
   }
 }

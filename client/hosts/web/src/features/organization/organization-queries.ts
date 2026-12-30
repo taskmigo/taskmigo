@@ -11,6 +11,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { refreshProjects } from "#/features/project/project-queries.ts";
 
 const organizationsKey = ["organizations"] as const;
 
@@ -46,7 +47,8 @@ export function useChangeOrganization<Input>(change: (sdk: SdkClient, input: Inp
 
   return useMutation({
     mutationFn: async (input: Input) => change(sdk, input),
-    onSettled: async () => refreshOrganizations(client),
+    // A Project takes its status and the name of its Organization from there.
+    onSettled: async () => Promise.all([refreshOrganizations(client), refreshProjects(client)]),
   });
 }
 

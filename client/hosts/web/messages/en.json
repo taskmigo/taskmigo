@@ -34,7 +34,9 @@
       "organizationRoles": "Roles",
       "organizationRules": "Organization access rules",
       "instanceSettings": "System settings",
-      "organizationSettings": "Organization settings"
+      "organizationSettings": "Organization settings",
+      "organizationProjects": "Projects",
+      "projectMembers": "Members"
     },
     "breadcrumb": "breadcrumb"
   },
@@ -76,7 +78,10 @@
     "organizationRules": "Organization access rules",
     "addRule": "Add access rule",
     "instanceSettings": "System settings",
-    "organizationSettings": "Organization settings"
+    "organizationSettings": "Organization settings",
+    "organizationProjects": "Projects",
+    "projectMembers": "Members",
+    "projectMember": "Member"
   },
   "account": {
     "title": "Account",
@@ -174,7 +179,9 @@
       "organizationPeople": "Record who is in the organization and what they may do.",
       "organizationGroups": "Give several people the same roles in the organization.",
       "organizationRoles": "Combine access rules of the organization into roles.",
-      "organizationRules": "Define what roles of the organization allow or refuse."
+      "organizationRules": "Define what roles of the organization allow or refuse.",
+      "organizationProjects": "Create and archive the projects of the organization.",
+      "projectMembers": "Record who is a member of the project."
     },
     "accessIn": "Access in {name}",
     "instance": {
@@ -824,7 +831,11 @@
       "title": "Switch organization",
       "search": "Search by name or key",
       "empty": "No matching organizations",
-      "manage": "Manage organizations"
+      "manage": "Manage organizations",
+      "projectLabel": "Project: {name}",
+      "titleWithProjects": "Switch organization or project",
+      "emptyWithProjects": "No matching organizations or projects",
+      "listWithProjects": "Organizations and projects"
     },
     "actions": {
       "menu": "Actions for {name}",
@@ -912,7 +923,9 @@
       "changedTo": "changed to"
     },
     "instance": "Instance administration",
-    "unavailable": "Unable to load your organizations"
+    "unavailable": "Unable to load your organizations",
+    "unknownProject": "Unknown project",
+    "loadingProject": "Loading…"
   },
   "tickets": {
     "columns": {
@@ -1837,7 +1850,118 @@
       "refused": "You are not allowed to remove it, or the organization is archived.",
       "unavailable": "This person or record is no longer available.",
       "started": "This record has started, so it cannot be removed. End it instead.",
+      "startedInProject": "This record has started, or the project is archived, so it cannot be removed.",
       "unconfirmed": "Check the records before you try again."
-    }
+    },
+    "projectRefused": "You are not allowed to make this change, or the project is archived.",
+    "projectConflict": "These days overlap another record, the record was changed meanwhile, or the project is archived. Close and check the list."
+  },
+  "projectMembers": {
+    "title": "Members",
+    "subtitle": "Everyone with a membership in this project.",
+    "subject": "people",
+    "search": "Search people",
+    "empty": "No membership is recorded in this project yet.",
+    "emptySearch": "No matching people.",
+    "emptyPage": "This page has no people.",
+    "add": "Add person",
+    "person": "Person",
+    "membership": "Membership",
+    "pick": "Choose a person. You record their membership next.",
+    "unavailable": "This person does not exist or you do not have access to this information.",
+    "loadFailed": "Unable to load this person",
+    "retry": "Try again"
+  },
+  "projects": {
+    "title": "Projects",
+    "description": "Projects of the organization, each with its own members and administrators.",
+    "loading": "Loading projects…",
+    "failed": "Unable to load projects",
+    "empty": "No project has been created yet.",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "close": "Close",
+    "readOnly": "This project is archived. It is read-only.",
+    "unavailable": "Unable to load your projects",
+    "columns": {
+      "name": "Name",
+      "key": "Key",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "ARCHIVED": "Archived"
+    },
+    "actions": {
+      "menu": "Actions for {name}",
+      "open": "Open members",
+      "rename": "Rename",
+      "history": "View history",
+      "archive": "Archive",
+      "restore": "Restore"
+    },
+    "form": {
+      "name": "Name",
+      "key": "Key",
+      "keyHelp": "Lowercase letters, digits and single hyphens. The key cannot be changed after creation.",
+      "administrators": "Administrators",
+      "administratorsHelp": "They manage the members of the project. You have no access in it unless you are one of them.",
+      "chooseAdministrators": "Choose administrators",
+      "pickAdministrators": "Choose active people who administer the project.",
+      "removeAdministrator": "Remove {name}"
+    },
+    "create": {
+      "title": "New project",
+      "description": "It starts with its administrators only.",
+      "submit": "Create project",
+      "pending": "Creating…",
+      "failed": "The project was not created"
+    },
+    "rename": {
+      "title": "Rename {name}",
+      "description": "The key and everything that belongs to the project stay the same.",
+      "submit": "Save name",
+      "pending": "Saving…",
+      "failed": "The project was not renamed"
+    },
+    "archive": {
+      "title": "Archive {name}?",
+      "description": "It becomes read-only. You can restore it later.",
+      "submit": "Archive project",
+      "pending": "Archiving…",
+      "failed": "The project was not archived"
+    },
+    "restore": {
+      "title": "Restore {name}?",
+      "description": "It can be changed again.",
+      "submit": "Restore project",
+      "pending": "Restoring…",
+      "failed": "The project was not restored"
+    },
+    "failure": {
+      "keyTaken": "Another project of this organization already has this key.",
+      "archived": "The project or its organization is archived.",
+      "forbidden": "You are not allowed to make this change, or the organization is archived.",
+      "rejected": "The server rejected the submitted values. Review them and try again.",
+      "missing": "This project no longer exists or is unavailable.",
+      "unconfirmed": "The change could not be confirmed. Review the list before trying again."
+    },
+    "history": {
+      "title": "History of {name}",
+      "description": "Changes to the name and the status, newest first.",
+      "loading": "Loading history…",
+      "failed": "Unable to load history",
+      "empty": "No changes were recorded.",
+      "pagination": "History pages",
+      "fields": {
+        "key": "Key",
+        "name": "Name",
+        "status": "Status"
+      },
+      "none": "None",
+      "changedTo": "changed to"
+    },
+    "noAccess": "You have no access in this project."
   }
 }

@@ -2,6 +2,7 @@ package io.taskmigo.ticket;
 
 import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.organization.application.api.OrganizationAccessSetup;
+import io.taskmigo.organization.application.api.ProjectAccessSetup;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
@@ -31,5 +32,10 @@ public class TicketTestApplication {
     @Bean
     OrganizationAccessSetup organizationAccessSetup() {
         return (_, _) -> {};
+    }
+
+    @Bean
+    ProjectAccessSetup projectAccessSetup() {
+        return (_, _, _) -> {};
     }
 }

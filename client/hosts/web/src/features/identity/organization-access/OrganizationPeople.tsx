@@ -198,8 +198,11 @@ export function OrganizationPeople({ mayFindPeople }: { mayFindPeople: boolean }
     return picked?.[0]?.id;
   }
 
+  const find = async (username: string) =>
+    unwrapSdkResult(await sdk.organizationPeople.lookup({ username, accessScope: { organizationId } })).data.userId;
+
   async function add() {
-    const id = mayFindPeople ? await pick() : await open(FindPersonDialog, { organizationId });
+    const id = mayFindPeople ? await pick() : await open(FindPersonDialog, { find });
 
     if (id) {
       router.push(workPath(organizationPersonPath(id)));

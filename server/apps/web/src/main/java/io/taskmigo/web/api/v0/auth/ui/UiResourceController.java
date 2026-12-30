@@ -9,6 +9,7 @@ import io.taskmigo.authorization.request.application.api.AccessibleScopes;
 import io.taskmigo.authorization.ui.application.api.UiAccess;
 import io.taskmigo.authorization.ui.application.api.UiResourceCatalog;
 import io.taskmigo.web.api.support.OrganizationPages;
+import io.taskmigo.web.api.support.ProjectPages;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
 import io.taskmigo.web.api.v0.support.response.ApiResponseFactory;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonErrors;
@@ -65,12 +66,12 @@ class UiResourceController {
         @SelectedAccessScope(readOnly = true) AccessScope accessScope
     ) {
         AuthorizationPrincipal principal = principal(authentication);
-        // Anyone may ask, so an Organization that the User cannot open must look like one that does not exist.
+        // Anyone may ask, so an Organization or Project that the User cannot open must look like one that does not exist.
         if (!accessScope.isInstance() && !this.opens(principal, accessScope, false)) {
             throw new UnopenedScopeException();
         }
         List<String> allowed = this.access.allowed(principal, accessScope);
-        if (!accessScope.isInstance() && !this.opens(principal, accessScope, true)) {
+        if (accessScope.type() == AccessScope.Type.ORGANIZATION && !this.opens(principal, accessScope, true)) {
             allowed = allowed
                 .stream()
                 .filter(id -> !this.catalog.isFamilyMember(id))
@@ -124,9 +125,13 @@ class UiResourceController {
     }
 
     private boolean opens(AuthorizationPrincipal principal, AccessScope accessScope, boolean withFields) {
-        return !this.accessible
-            .among(List.of(accessScope), principal, withFields ? OrganizationPages.WITH_FIELDS : OrganizationPages.ANY)
-            .isEmpty();
+        var pages =
+            accessScope.type() == AccessScope.Type.PROJECT
+                ? ProjectPages.ANY
+                : withFields
+                  ? OrganizationPages.WITH_FIELDS
+                  : OrganizationPages.ANY;
+        return !this.accessible.among(List.of(accessScope), principal, pages).isEmpty();
     }
 
     private static AuthorizationPrincipal principal(JwtAuthenticationToken authentication) {
@@ -154,7 +159,11 @@ class UiResourceController {
     record Resources(String manifestVersion, List<Item> resources, List<Item> families) {}
 
     @Schema(name = "UiResource")
-    record Item(String id, String label, @Schema(allowableValues = { "instance", "organization" }) String context) {
+    record Item(
+        String id,
+        String label,
+        @Schema(allowableValues = { "instance", "organization", "project" }) String context
+    ) {
         static Item of(String id, String label, String context) {
             return new Item(id, label, context.toLowerCase(Locale.ROOT));
         }

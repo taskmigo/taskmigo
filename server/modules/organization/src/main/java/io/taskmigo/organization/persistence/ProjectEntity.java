@@ -24,7 +24,7 @@ class ProjectEntity {
     @Column(name = "project_key", nullable = false, length = 100)
     String key;
 
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false)
     String name;
 
     @Column(name = "created_at", nullable = false)
@@ -35,6 +35,19 @@ class ProjectEntity {
     Instant archivedAt;
 
     protected ProjectEntity() {}
+
+    ProjectEntity(Project project) {
+        this.id = project.id();
+        this.organizationId = project.organizationId();
+        this.key = project.key().value();
+        this.createdAt = project.createdAt();
+        this.update(project);
+    }
+
+    final void update(Project project) {
+        this.name = project.name();
+        this.archivedAt = project.archivedAt();
+    }
 
     Project toDomain() {
         return new Project(

@@ -26,13 +26,13 @@ Users retain stable identity through their lifecycle. Groups can contain child G
 
 An Organization keeps two kinds of record about a person. A **membership** says that the person belongs to the Organization. An **engagement** says how the person works with it, and is one of **Employee**, which is internal, or **Contractor**, **Partner** or **Guest**, which are external. A person can have either record without the other, and any number of Organizations can hold records about the same person.
 
-Neither record gives a permission, and neither is inferred: not from the other one, not from the hierarchy of Organizations, not from access and not from a Project. Recording, changing or ending one changes no Group, Role or Statement of anybody.
+A Project keeps memberships only, apart from those of its Organization: neither is inferred from the other. Neither record gives a permission, and neither is inferred: not from the other one, not from the hierarchy of Organizations, not from access and not from a Project. Recording, changing or ending one changes no Group, Role or Statement of anybody.
 
 ### USER-BR-0007 — Date and preserve records
 
 Every record has a start date and an optional end date, which is its last day and is never before the start date; both lie from 1900-01-01 through 9999-12-31. By the date in UTC it is **Upcoming** before its start date, **Current** from its start date through its end date, and **Ended** after that.
 
-Two memberships of one person in one Organization never share a day, and neither do two engagements of the same type. Engagements of different types may. Somebody who comes back gets a new record. A record that has started is never removed; an Upcoming one can be. A started record stays started: its start date can be corrected but never moved after today. An Ended record stays ended: its dates can be corrected, but its end date stays before today. A record entered by mistake that has started cannot be removed; end it on its start date. Deleting a User ([Deletion and privacy](#deletion-and-privacy)) ends their Current records on that day and removes their Upcoming ones in every Organization, also an archived one, together with the rest of their access. Ended records stay with the stable identity.
+Two memberships of one person in one Organization or in one Project never share a day, and neither do two engagements of the same type. Engagements of different types may. Somebody who comes back gets a new record. A record that has started is never removed; an Upcoming one can be. A started record stays started: its start date can be corrected but never moved after today. An Ended record stays ended: its dates can be corrected, but its end date stays before today. A record entered by mistake that has started cannot be removed; end it on its start date. Deleting a User ([Deletion and privacy](#deletion-and-privacy)) ends their Current records on that day and removes their Upcoming ones in every Organization, also an archived one, together with the rest of their access. Ended records stay with the stable identity.
 
 ## Lifecycle
 
@@ -94,19 +94,21 @@ Two memberships of one person in one Organization never share a day, and neither
 
 ### USER-FR-0010 — Record memberships and engagements
 
-**Actor:** A manager authorized in the Organization.
+**Actor:** A manager authorized in the Organization, or for the memberships of a Project, in the Project.
 
-**Preconditions:** The person is an ACTIVE User other than the protected System User; any other identity reads as a User that does not exist. The Organization is active.
+**Preconditions:** The person is an ACTIVE User other than the protected System User; any other identity reads as a User that does not exist. The Organization and the Project are active.
 
-**Business rules (USER-FR-0010):** The manager adds a record with its start date and optionally its end date, later changes those dates, and removes a record that has not started. Ending a record means giving it an end date. The type of an engagement never changes. A change that would break [USER-BR-0007](#user-br-0007--date-and-preserve-records) is refused and nothing changes, also when two managers act at once. A change of a record that somebody else changed since it was read is refused. Permission to change memberships and permission to change engagements are separate from each other, from permission to view them and from permission to manage People or access. A manager may record their own membership and engagements, because these give no permission. Each added, changed or removed record and its audit succeed or fail together; the audit belongs to the person and names the Organization. Deleting a person audits each record it ends or removes. An archived Organization shows its records and refuses every change.
+**Business rules (USER-FR-0010):** The manager adds a record with its start date and optionally its end date, later changes those dates, and removes a record that has not started. Ending a record means giving it an end date. The type of an engagement never changes. A change that would break [USER-BR-0007](#user-br-0007--date-and-preserve-records) is refused and nothing changes, also when two managers act at once. A change of a record that somebody else changed since it was read is refused. Permission to change memberships and permission to change engagements are separate from each other, from permission to view them and from permission to manage People or access. A manager may record their own membership and engagements, because these give no permission. Each added, changed or removed record and its audit succeed or fail together; the audit belongs to the person and names the Organization or Project. Deleting a person audits each record it ends or removes. An archived Organization or Project shows its records and refuses every change.
 
 ### USER-FR-0011 — List the people of an Organization
 
 A manager authorized to view the people of an Organization lists every ACTIVE User who has a membership or an engagement there, of any date, or who has Groups or Roles there, searches them by username and name, and opens one of them with every membership and engagement, newest start first. One permission covers reading both kinds of record. Somebody who has nothing there opens only for a manager who may add them: one who may list People or find them by username. To anybody else they read as unknown. Groups and Roles, and the people who have nothing but those, are shown only to a viewer who may also list access there ([AUTHORIZATION-FR-0018](access.md#authorization-fr-0018--manage-access-in-an-access-scope)). Records of another Organization are never shown or counted.
 
+A manager authorized to view the members of a Project lists every ACTIVE User who has a membership there, of any date, searches them in the same way and opens one of them with the memberships of that Project only. Somebody without a membership there opens for a manager who may add them, as for an Organization; access alone does not list a person as a member. People who have nothing but a record or access in a Project are not among the people of its Organization.
+
 ### USER-FR-0012 — Find a person by username
 
-A manager who may not list People can still add someone to an Organization by entering their exact username; spaces around it are ignored and letter case matters. It finds one ACTIVE User whom the access rules let the manager see, also the manager themselves. An unknown, inactive, hidden or protected account gets one and the same answer. This permission is separate from listing People, and it lets its holder learn whether an exact username exists. It creates no account and sends nothing. The Organization Administrator has it, as part of every operation in their Organization.
+A manager who may not list People can still add someone to an Organization by entering their exact username; spaces around it are ignored and letter case matters. It finds one ACTIVE User whom the access rules let the manager see, also the manager themselves. An unknown, inactive, hidden or protected account gets one and the same answer. This permission is separate from listing People, and it lets its holder learn whether an exact username exists. It creates no account and sends nothing. The Organization Administrator has it, as part of every operation in their Organization. In the same way, a manager of a Project finds someone to add as its member, which the Project Administrator may do in their Project, and an Organization administrator finds someone to name as an administrator of a new Project.
 
 ### GROUP-FR-0002 — Create and list Groups
 
@@ -179,6 +181,8 @@ The **People** entry of an Organization lists its people ([USER-FR-0011](#user-f
 **Add person** picks an active person from the list of People. A manager who may not list People gets a field for the exact username instead ([USER-FR-0012](#user-fr-0012--find-a-person-by-username)). Either way the person's page opens.
 
 The person's page shows a **Membership** card and an **Engagements** card to somebody who may view the people, and the **Access** list of [AUTHORIZATION-UI-0006](access.md#authorization-ui-0006--access-of-an-organization) to somebody who may view it. Each action appears only to somebody who may use it. A card lists the records with their type, dates and state. A manager adds a record, changes its dates, ends it and removes an Upcoming one, each in a dialog that keeps the entered values and says why when it is refused. Ending the membership of somebody who has Groups or Roles there says that they keep that access until it is removed. In an archived Organization nothing can be changed.
+
+The **Members** entry of a Project lists its members with their membership, and works as the People entry does: **Add person** and the person's page with a **Membership** card. In an archived Project nothing can be changed.
 
 ### USER-RETENTION-UI-0001 — Configuration
 

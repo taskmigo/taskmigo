@@ -1,0 +1,4 @@
+---
+kind: added
+body: Manage Projects inside an Organization. Organization administrators create, rename, archive and restore them, and each Project keeps its own members and administrators. Projects do not own work yet. Development databases must be reset, because the schema changed in place.
+time: 2026-12-30T12:10:05.963800616Z

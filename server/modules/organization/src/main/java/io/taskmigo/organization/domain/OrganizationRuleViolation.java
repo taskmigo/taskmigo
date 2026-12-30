@@ -88,6 +88,10 @@ public final class OrganizationRuleViolation extends RuntimeException {
         return conflict("The Organization is archived");
     }
 
+    static OrganizationRuleViolation archivedProject() {
+        return conflict("The Project is archived");
+    }
+
     private static OrganizationRuleViolation conflict(String detail) {
         return new OrganizationRuleViolation(Reason.CONFLICTING_STATE, detail);
     }

@@ -39,7 +39,7 @@
   },
   {
     "title": "Organizations",
-    "screens": ["organizations", "organization-*"]
+    "screens": ["organizations", "organization-*", "projects", "project-*"]
   },
   {
     "title": "Workspace shell and account",

@@ -94,6 +94,36 @@ export const changeActions = {
     label: "History of an organization",
     context: "instance",
   }),
+  createProject: defineUIResource({
+    id: "projects.actions.create",
+    label: "Add a project",
+    context: "organization",
+  }),
+  renameProject: defineUIResource({
+    id: "projects.actions.rename",
+    label: "Rename a project",
+    context: "organization",
+  }),
+  archiveProject: defineUIResource({
+    id: "projects.actions.archive",
+    label: "Archive a project",
+    context: "organization",
+  }),
+  restoreProject: defineUIResource({
+    id: "projects.actions.restore",
+    label: "Restore a project",
+    context: "organization",
+  }),
+  projectHistory: defineUIResource({
+    id: "projects.detail.history",
+    label: "History of a project",
+    context: "organization",
+  }),
+  changeProjectMembers: defineUIResource({
+    id: "project-members.actions.manage-memberships",
+    label: "Add, change and end project memberships",
+    context: "project",
+  }),
   changeCommentRetention: defineUIResource({
     id: "configuration.actions.change-comment-retention",
     label: "Change the comment retention time",

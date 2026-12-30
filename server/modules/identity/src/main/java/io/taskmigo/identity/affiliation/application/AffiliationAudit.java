@@ -9,6 +9,7 @@ import io.taskmigo.identity.affiliation.domain.Affiliation;
 import io.taskmigo.identity.affiliation.domain.AffiliationPeriod;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /// Records each added, changed or removed record in the history of its User.
@@ -24,11 +25,15 @@ final class AffiliationAudit {
     ) {
         String field = "affiliation." + affiliation.type().name().toLowerCase(Locale.ROOT);
         audits.record("user", affiliation.userId(), AuditOperation.UPDATE, () ->
-            AccessScopeAudit.with(
-                AccessScope.organization(affiliation.organizationId()),
-                List.of(AuditChange.visible(field, days(before), days(after)))
-            )
+            AccessScopeAudit.with(scopeOf(affiliation), List.of(AuditChange.visible(field, days(before), days(after))))
         );
+    }
+
+    private static AccessScope scopeOf(Affiliation affiliation) {
+        UUID projectId = affiliation.projectId();
+        return projectId == null
+            ? AccessScope.organization(affiliation.organizationId())
+            : AccessScope.project(projectId);
     }
 
     private static @Nullable String days(@Nullable AffiliationPeriod period) {

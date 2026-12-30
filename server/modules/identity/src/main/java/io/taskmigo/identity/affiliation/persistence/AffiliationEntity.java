@@ -27,6 +27,10 @@ class AffiliationEntity {
     @Column(name = "organization_id", nullable = false, updatable = false)
     UUID organizationId;
 
+    @Nullable
+    @Column(name = "project_id", updatable = false)
+    UUID projectId;
+
     @Column(name = "user_id", nullable = false, updatable = false)
     UUID userId;
 
@@ -54,6 +58,7 @@ class AffiliationEntity {
     AffiliationEntity(Affiliation affiliation, Instant createdAt) {
         this.id = affiliation.id();
         this.organizationId = affiliation.organizationId();
+        this.projectId = affiliation.projectId();
         this.userId = affiliation.userId();
         this.type = affiliation.type();
         this.createdAt = createdAt;
@@ -69,6 +74,7 @@ class AffiliationEntity {
         return new Affiliation(
             this.id,
             this.organizationId,
+            this.projectId,
             this.userId,
             this.type,
             new AffiliationPeriod(this.startDate, this.endDate),

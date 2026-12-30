@@ -2,6 +2,7 @@ import {
   Building2,
   ClipboardList,
   FileText,
+  FolderKanban,
   History,
   House,
   Layers,
@@ -28,6 +29,8 @@ export const pageResources = {
   organizations: defineUIResource({ id: "organizations.page", label: "Organizations page", context: "instance" }),
   configuration: defineUIResource({ id: "configuration.page", label: "Configuration page", context: "instance" }),
   auditHistory: defineUIResource({ id: "audit-history.page", label: "Audit history page", context: "instance" }),
+  organizationProjects: defineUIResource({ id: "projects.page", label: "Projects page", context: "organization" }),
+  projectMembers: defineUIResource({ id: "project-members.page", label: "Project members page", context: "project" }),
   tickets: defineUIResource({ id: "tickets.page", label: "Tickets page", context: "organization" }),
   ticketTypes: defineUIResource({ id: "ticket-types.page", label: "Ticket types page", context: "organization" }),
   ticketFields: defineUIResource({ id: "ticket-fields.page", label: "Ticket fields page", context: "organization" }),
@@ -137,6 +140,12 @@ const organizationDestinations = [
     group: "ticketManagement",
   },
   {
+    label: "organizationProjects",
+    href: routes.organizationProjects,
+    resource: pageResources.organizationProjects,
+    icon: FolderKanban,
+  },
+  {
     label: "organizationPeople",
     href: routes.organizationPeople,
     resource: pageResources.organizationPeople,
@@ -163,7 +172,21 @@ const organizationDestinations = [
   },
 ] as const;
 
-export const destinations = { instance: instanceDestinations, organization: organizationDestinations };
+/** Pages about the selected Project. */
+const projectDestinations = [
+  {
+    label: "projectMembers",
+    href: routes.projectMembers,
+    resource: pageResources.projectMembers,
+    icon: UserRoundCheck,
+  },
+] as const;
+
+export const destinations = {
+  instance: instanceDestinations,
+  organization: organizationDestinations,
+  project: projectDestinations,
+};
 
 export const overview = { label: "overview", href: routes.overview, icon: House } as const;
 
@@ -181,6 +204,7 @@ export const teamRoutes: ReadonlySet<string> = new Set([
   routes.organizationPeople,
   routes.organizationGroups,
   routes.organizationRoles,
+  routes.projectMembers,
 ]);
 
 /** Whether an address belongs to Settings. */
