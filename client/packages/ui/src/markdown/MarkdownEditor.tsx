@@ -170,7 +170,7 @@ export function MarkdownEditor({
           <Button
             type="button"
             size="sm"
-            className="max-sm:size-11 max-sm:p-0 max-md:h-11 pointer-coarse:h-11"
+            className="max-md:h-11 max-sm:size-11 max-sm:p-0 pointer-coarse:h-11"
             variant={mode === "visual" ? "default" : "ghost"}
             aria-label={labels.visual}
             title={labels.visual}
@@ -183,7 +183,7 @@ export function MarkdownEditor({
           <Button
             type="button"
             size="sm"
-            className="max-sm:size-11 max-sm:p-0 max-md:h-11 pointer-coarse:h-11"
+            className="max-md:h-11 max-sm:size-11 max-sm:p-0 pointer-coarse:h-11"
             variant={mode === "markdown" ? "default" : "ghost"}
             aria-label={labels.markdown}
             title={labels.markdown}

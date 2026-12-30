@@ -113,7 +113,7 @@ export function ProjectList({ viewer, mayListPeople }: { viewer: Viewer; mayList
                     {!address && available && (
                       <span className="block text-xs text-muted-foreground">{t("noAccess")}</span>
                     )}
-                    <span className="block font-mono text-xs text-muted-foreground wrap-anywhere md:hidden">
+                    <span className="block font-mono text-xs wrap-anywhere text-muted-foreground md:hidden">
                       {project.key}
                     </span>
                   </div>

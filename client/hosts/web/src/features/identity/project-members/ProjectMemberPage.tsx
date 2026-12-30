@@ -60,7 +60,7 @@ export function ProjectMemberPage({ id, renderTitle }: { id: string; renderTitle
             <PersonAvatar person={person} className="size-12 text-sm" />
             <div className="min-w-0">
               <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{person.displayName}</h1>
-              <p className="text-sm text-muted-foreground wrap-anywhere">{person.username}</p>
+              <p className="text-sm wrap-anywhere text-muted-foreground">{person.username}</p>
             </div>
           </header>
           <AffiliationCard

@@ -55,7 +55,7 @@ export function DisplayPreferences() {
               aria-label={item.label}
               title={item.label}
               aria-pressed={appearance === item.value}
-              className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm focus-visible:outline-2 focus-visible:outline-ring"
+              className="flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
               onClick={() => setAppearance(item.value)}
             >
               <item.icon className="size-4" />
@@ -72,7 +72,7 @@ export function DisplayPreferences() {
               aria-label={t(option.label)}
               title={t(option.label)}
               aria-pressed={themeColor === option.value}
-              className="size-6 rounded-full outline-offset-2 transition-shadow aria-pressed:ring-2 aria-pressed:ring-foreground/70 aria-pressed:ring-offset-2 aria-pressed:ring-offset-popover focus-visible:outline-2 focus-visible:outline-ring"
+              className="size-6 rounded-full outline-offset-2 transition-shadow focus-visible:outline-2 focus-visible:outline-ring aria-pressed:ring-2 aria-pressed:ring-foreground/70 aria-pressed:ring-offset-2 aria-pressed:ring-offset-popover"
               style={{ background: option.swatch }}
               onClick={() => {
                 setThemeColor(option.value);

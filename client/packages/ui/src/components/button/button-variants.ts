@@ -25,7 +25,7 @@ export function resolveButtonSize(size: ButtonSize, iconOnly: boolean) {
   return {
     size: iconOnly ? iconSizes[size] : textSizes[size],
     className: cn(
-      size === "md" && !iconOnly && "h-9 rounded-md px-3 text-sm gap-2",
+      size === "md" && !iconOnly && "h-9 gap-2 rounded-md px-3 text-sm",
       size === "lg" && (iconOnly ? "size-11" : "h-11"),
       !iconOnly && textLayout,
       focusIndicator,

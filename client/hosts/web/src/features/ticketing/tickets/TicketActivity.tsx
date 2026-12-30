@@ -51,7 +51,7 @@ export function TicketActivity({
           <Button
             type="button"
             size="sm"
-            className="mb-1.5 max-sm:px-0 max-sm:w-11"
+            className="mb-1.5 max-sm:w-11 max-sm:px-0"
             aria-label={t("discussions.new")}
             onClick={() => onDiscussionsChange((current) => ({ ...current, view: { kind: "create" } }))}
           >

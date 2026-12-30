@@ -254,7 +254,7 @@ function Choices({
         ))}
         {outside.map((organization) => (
           <Fragment key={organization.id}>
-            <li className="min-h-9 py-2 pe-3 text-muted-foreground wrap-anywhere" style={indent(1)}>
+            <li className="min-h-9 py-2 pe-3 wrap-anywhere text-muted-foreground" style={indent(1)}>
               {organization.name}
             </li>
             {projectRows(organization, 1)}

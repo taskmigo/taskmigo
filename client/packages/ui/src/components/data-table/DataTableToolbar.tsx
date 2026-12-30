@@ -671,7 +671,7 @@ function SortForm({
             return (
               <div key={sort.key} className="space-y-1.5 border-b pb-2">
                 <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-1.5">
-                  <span className="text-xs font-medium tabular-nums text-muted-foreground">{number}</span>
+                  <span className="text-xs font-medium text-muted-foreground tabular-nums">{number}</span>
                   <div className="min-w-0">
                     <Select
                       items={options.map((field) => ({ value: field.id, label: field.label }))}

@@ -14,7 +14,7 @@ mise install --locked
 mise exec -- pnpm install --frozen-lockfile
 ```
 
-The root install points `core.hooksPath` at `.githooks`, replacing hooks in `.git/hooks` and any global hooks path for this repository. If an up-to-date install skips this, run `git config core.hooksPath .githooks`. The `commit-msg` hook runs Commitlint, except on merge, `fixup!`, `squash!` and `amend!` commits; squash those before review. The `pre-push` hook runs the [preflight](docs/runbooks/ci/README.md#pre-ci-preflight), which repeats the CI checks that need only the root tooling. The CI version gate remains authoritative.
+The root install points `core.hooksPath` at `.githooks`, replacing hooks in `.git/hooks` and any global hooks path for this repository. If an up-to-date install skips this, run `git config core.hooksPath .githooks`. The `commit-msg` hook runs Commitlint, except on merge, `fixup!`, `squash!` and `amend!` commits; squash those before review. The `pre-push` hook runs the [preflight](docs/runbooks/ci/README.md#pre-ci-preflight), which repeats the CI checks that need no build or service. The CI version gate remains authoritative.
 
 All workspaces inherit the [root Node.js and pnpm pins](mise.toml). The root tooling, client workspace, E2E package and visual package remain separate dependency boundaries with their own committed pnpm-lock.yaml. Use `pnpm install --frozen-lockfile` in each boundary. For a smaller installation, use `mise install --locked node pnpm` for TypeScript work or `mise install --locked java` for server work; install Changie as well for version and changelog operations.
 
@@ -58,9 +58,10 @@ Run the checks affected by your change before opening or updating a pull request
 
 Repository-wide tooling uses the root package.json and pnpm-lock.yaml; do not introduce nested packages for CI scripts. Expose repository versioning and release operations through the existing `pnpm run repo` CLI (`scripts/cli.mjs`); keep implementation modules import-only, with no standalone executable entry points. Workflows should supply orchestration and credentials, and invoke the CLI for these operations. Existing `github-script` adapters may import release modules where the GitHub API context is required. The Version tests check the Prepare Release workflow's CLI contract. Versioning and release tests: `mise exec -- pnpm run repo test`.
 
-Repository formatting:
+Repository formatting. Oxfmt also sorts Tailwind CSS classes in `className`, `cn()` and `@apply` against the UI theme, so it needs the theme's dependencies from the client workspace. The shadcn components stay ignored. Run `pnpm run format:fix` to apply the order:
 
 ```bash
+pnpm --dir client install --frozen-lockfile
 pnpm run format:check
 ```
 

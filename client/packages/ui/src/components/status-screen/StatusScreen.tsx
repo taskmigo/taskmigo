@@ -47,7 +47,7 @@ export function StatusScreen({
       ref={ref}
       data-slot="status-screen"
       aria-hidden={leaving}
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-background/50 p-6 text-center${leaving ? " pointer-events-none animate-out fade-out fill-mode-forwards duration-180 ease-out" : " status-screen"}`}
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-background/50 p-6 text-center${leaving ? " pointer-events-none animate-out duration-180 ease-out fill-mode-forwards fade-out" : " status-screen"}`}
       onAnimationEnd={finish}
     >
       <div aria-hidden="true" className="status-screen-glow" />

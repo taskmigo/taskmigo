@@ -68,7 +68,7 @@ export function OrganizationList({ viewer }: { viewer: Viewer }) {
                 <div className="min-w-0" style={{ paddingInlineStart: `${level - 1}rem` }}>
                   <span className="block font-medium wrap-anywhere">{organization.name}</span>
                   {parent && <span className="sr-only">{t("below", { name: parent })}</span>}
-                  <span className="block font-mono text-xs text-muted-foreground wrap-anywhere md:hidden">
+                  <span className="block font-mono text-xs wrap-anywhere text-muted-foreground md:hidden">
                     {organization.key}
                   </span>
                 </div>

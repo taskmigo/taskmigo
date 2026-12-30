@@ -8,7 +8,7 @@ export function ContentCard({ className, ...properties }: ComponentProps<"sectio
   return (
     <section
       data-slot="content-card"
-      className={`min-w-0 rounded-lg border bg-background p-4 shadow-sm text-foreground md:p-6 lg:p-8${className ? ` ${className}` : ""}`}
+      className={`min-w-0 rounded-lg border bg-background p-4 text-foreground shadow-sm md:p-6 lg:p-8${className ? ` ${className}` : ""}`}
       {...properties}
     />
   );
