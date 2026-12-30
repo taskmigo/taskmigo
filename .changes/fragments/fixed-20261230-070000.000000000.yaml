@@ -1,0 +1,16 @@
+---
+kind: fixed
+body: |-
+  Harden the Helm chart.
+
+  - `helm test` runs a check again.
+  - HTTPS URLs give a Secure cookie and refuse plain HTTP to the issuer unless the values say otherwise.
+  - Pods mount no API token, and replicated applications get disruption budgets and accept spread constraints.
+  - `client.hostAliases` replaces the unused `web.hostAliases`.
+
+  Before upgrading:
+
+  - With `web.replicas` above 1, set `web.signingKey.existingSecret`. A new key makes users sign in again.
+  - Remove your own disruption budgets for these pods, or set `podDisruptionBudget.enabled=false`.
+  - Pass your values file. `--reuse-values` keeps the old defaults.
+time: 2026-12-30T07:00:00Z

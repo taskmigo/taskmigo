@@ -25,6 +25,11 @@ spec:
       {{- end }}
     spec:
       serviceAccountName: {{ include "taskmigo.serviceAccountName" . }}
+      automountServiceAccountToken: {{ default false .Values.automountServiceAccountToken }}
+      {{- with .Values.worker.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       {{- with .Values.imagePullSecrets }}

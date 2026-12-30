@@ -86,6 +86,73 @@ tasks:
         grep -A1 'name: TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE' <<<"$shared" | grep -q 'value: "false"'
         grep -q 'name: NODE_EXTRA_CA_CERTS' <<<"$shared"
         grep -q 'name: SPRING_SSL_BUNDLE_PEM_REDIS_TRUSTSTORE_CERTIFICATE' <<<"$shared"
+        # `helm test` passes without running anything when the chart has no test hook.
+        smoke="$({{.HELM}} template taskmigo helm/taskmigo --set tests.enabled=true --show-only templates/smoke-test.yaml)"
+        grep -q 'helm.sh/hook: test' <<<"$smoke"
+        # Replicas that create a key on a shared volume at the same time can overwrite each other's.
+        for access in ReadWriteOnce ReadWriteMany; do
+          if refusal="$({{.HELM}} template taskmigo helm/taskmigo --set web.replicas=2 \
+            --set "web.persistence.accessModes[0]=$access" 2>&1)"; then
+            echo "Several web replicas must require a shared signing key, also with a $access volume." >&2
+            exit 1
+          fi
+          grep -q 'needs web.signingKey.existingSecret' <<<"$refusal"
+        done
+        aliases="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          --set-string 'client.hostAliases[0].ip=192.0.2.1' --set-string 'client.hostAliases[0].hostnames[0]=a.example')"
+        grep -q 'hostAliases:' <<<"$aliases"
+        https="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          --set-string web.publicUrl=https://a.example --set-string client.publicUrl=https://a.example)"
+        grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$https" | grep -q 'value: "true"'
+        grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$https" | grep -q 'value: "false"'
+        http="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml)"
+        grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$http" | grep -q 'value: "false"'
+        grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$http" | grep -q 'value: "true"'
+        # The cookie follows the client URL, the transport the issuer, and schemes ignore case.
+        split="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          --set-string client.publicUrl=HTTPS://a.example)"
+        grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$split" | grep -q 'value: "true"'
+        grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$split" | grep -q 'value: "true"'
+        strict="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          --set client.auth.allowInsecureRequests=false)"
+        grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$strict" | grep -q 'value: "false"'
+        explicit="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          --set-string client.publicUrl=https://a.example --set client.auth.cookie.secure=false)"
+        grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$explicit" | grep -q 'value: "false"'
+        all="$({{.HELM}} template taskmigo helm/taskmigo --set tests.enabled=true)"
+        test "$(grep -c 'automountServiceAccountToken: false' <<<"$all")" -eq 5
+        replicated="$({{.HELM}} template taskmigo helm/taskmigo \
+          --set web.replicas=2 --set worker.replicas=2 --set client.replicas=2 \
+          --set-string web.signingKey.existingSecret=taskmigo-signing-key)"
+        test "$(grep -c 'kind: PodDisruptionBudget' <<<"$replicated")" -eq 3
+        # Own constraints would replace the scheduler's defaults, which also work where nodes have no zone label.
+        if grep -q 'topologySpreadConstraints' <<<"$replicated"; then
+          echo "The chart must not set spread constraints unless the values do." >&2
+          exit 1
+        fi
+        # A budget must select the pods of its own application.
+        budgets="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/disruption-budgets.yaml \
+          --set web.replicas=2 --set worker.replicas=2 --set client.replicas=2 \
+          --set-string web.signingKey.existingSecret=taskmigo-signing-key)"
+        for component in web worker client; do
+          test "$(grep -c "app.kubernetes.io/component: $component" <<<"$budgets")" -eq 2
+        done
+        without="$({{.HELM}} template taskmigo helm/taskmigo --set worker.replicas=2 --set client.replicas=2 \
+          --set client.enabled=false)"
+        test "$(grep -c 'kind: PodDisruptionBudget' <<<"$without")" -eq 1
+        optout="$({{.HELM}} template taskmigo helm/taskmigo --set worker.replicas=2 \
+          --set podDisruptionBudget.enabled=false \
+          --set-string 'worker.topologySpreadConstraints[0].topologyKey=example.com/rack')"
+        grep -q 'topologyKey: example.com/rack' <<<"$optout"
+        if grep -q 'kind: PodDisruptionBudget' <<<"$optout"; then
+          echo "An operator must be able to turn the disruption budgets off." >&2
+          exit 1
+        fi
+        single="$({{.HELM}} template taskmigo helm/taskmigo)"
+        if grep -q 'PodDisruptionBudget' <<<"$single"; then
+          echo "A single replica must get no disruption budget." >&2
+          exit 1
+        fi
 
   kubernetes:cluster:create:
     desc: Create the Kind cluster (KIND_TOPOLOGY=single-node or multi-node) unless it already exists

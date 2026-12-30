@@ -48,6 +48,25 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- default (include "taskmigo.webUrl" .) .Values.client.auth.issuer }}
 {{- end }}
 
+{{/*
+Unset browser security settings follow the public URLs, so that an HTTPS installation is strict without more values.
+*/}}
+{{- define "taskmigo.allowInsecureRequests" -}}
+{{- if kindIs "invalid" .Values.client.auth.allowInsecureRequests -}}
+{{- not (hasPrefix "https://" (include "taskmigo.clientIssuer" . | lower)) -}}
+{{- else -}}
+{{- .Values.client.auth.allowInsecureRequests -}}
+{{- end -}}
+{{- end }}
+
+{{- define "taskmigo.secureCookie" -}}
+{{- if kindIs "invalid" .Values.client.auth.cookie.secure -}}
+{{- hasPrefix "https://" (include "taskmigo.clientUrl" . | lower) -}}
+{{- else -}}
+{{- .Values.client.auth.cookie.secure -}}
+{{- end -}}
+{{- end }}
+
 {{- define "taskmigo.gatewayName" -}}
 {{- if .Values.gateway.create -}}
 {{- default (include "taskmigo.fullname" .) .Values.gateway.name | trunc 63 | trimSuffix "-" }}

@@ -27,6 +27,9 @@ Taskmigo does not support Redis Cluster. Both deployments work the same way for 
 
 ## Before you start
 
+No release publishes the images yet. [Build them](../engineering/standards/versioning.md#build-artifacts), push them to a registry that
+the cluster can reach, and set `image.repository` and `image.tag` for `migration`, `web`, `worker` and `client`.
+
 Meet the [chart prerequisites](../../helm/taskmigo/README.md#prerequisites), which include your own PostgreSQL and Redis.
 Then prepare Redis:
 
@@ -77,9 +80,6 @@ client:
   publicUrl: https://taskmigo.example
   auth:
     issuer: https://taskmigo.example
-    allowInsecureRequests: false
-    cookie:
-      secure: true
 ```
 
 ### Production
@@ -112,9 +112,6 @@ client:
   publicUrl: https://taskmigo.example
   auth:
     issuer: https://taskmigo.example
-    allowInsecureRequests: false
-    cookie:
-      secure: true
 ```
 
 To publish the address through a Gateway, add the [Gateway API values](../../helm/taskmigo/README.md#gateway-api).
@@ -170,7 +167,23 @@ helm upgrade --install taskmigo ./helm/taskmigo --namespace taskmigo --values va
 
 Then open Taskmigo and sign in as `system`.
 
+To check the applications from inside the cluster, add `tests.enabled: true` to the values, install again and run
+`helm test taskmigo --namespace taskmigo --logs`.
+
 **Sign-in is the check for Redis.** The pods start even when the Redis settings are wrong. If the page answers HTTP 503, follow [configuration problems](../runbooks/redis.md#configuration-problems).
+
+## Back up, roll back and remove
+
+- Before an upgrade, back up the PostgreSQL database and your Secrets. Without `web.signingKey.existingSecret` the
+  signing key is on a volume instead, and users sign in again if it is lost.
+- `helm rollback` does not run the migration, so older applications would meet the newer database. To go back, delete the
+  Taskmigo Deployments with `kubectl -n taskmigo delete deployment -l app.kubernetes.io/name=taskmigo,app.kubernetes.io/instance=taskmigo`, restore the
+  database backup from before the upgrade and install the older version.
+- A restore undoes later changes. Old passwords, removed users or access and ended sessions come back, so keep users out
+  until you have applied those changes again.
+  Users who signed in or were renewed after the backup have to sign in again.
+- `helm uninstall` keeps your database, your Secrets, the migration Job and the test pod. It deletes a signing key volume
+  that the chart created.
 
 ## Move from sandbox to production
 

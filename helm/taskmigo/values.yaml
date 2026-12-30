@@ -4,6 +4,8 @@ fullnameOverride: ""
 
 imagePullSecrets: []
 serviceAccountName: default
+# No Taskmigo pod calls the Kubernetes API.
+automountServiceAccountToken: false
 
 podAnnotations: {}
 podLabels: {}
@@ -58,6 +60,11 @@ redis:
     caSecret: ""
     caKey: ca.crt
 
+# Applies to each of web, worker and client that runs more than one replica.
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
 migration:
   enabled: true
   initFirstTicket: true
@@ -82,7 +89,6 @@ web:
     tag: ""
     pullPolicy: IfNotPresent
   publicUrl: ""
-  hostAliases: []
   service:
     type: ClusterIP
     port: 8080
@@ -99,6 +105,8 @@ web:
       - ReadWriteOnce
     size: 1Gi
     storageClass: ""
+  # Empty leaves spreading to the scheduler, which already prefers different nodes and zones.
+  topologySpreadConstraints: []
   resources: {}
   extraEnv: []
 
@@ -108,12 +116,15 @@ worker:
     repository: ghcr.io/taskmigo/taskmigo-worker
     tag: ""
     pullPolicy: IfNotPresent
+  topologySpreadConstraints: []
   resources: {}
   extraEnv: []
 
 client:
   enabled: true
   replicas: 1
+  # Extra /etc/hosts entries, for a public address that does not resolve inside the cluster.
+  hostAliases: []
   image:
     repository: ghcr.io/taskmigo/taskmigo-client
     tag: ""
@@ -129,7 +140,8 @@ client:
     clientId: browser
     clientSecretKey: auth-client-secret
     sessionSecretKey: auth-session-secret
-    allowInsecureRequests: true
+    # Plain HTTP to the issuer. null allows it only when the issuer URL is not https://.
+    allowInsecureRequests: null
     scope: openid profile
     oidcStateVersion: v1
     callbackPath: /api/auth/callback
@@ -141,7 +153,8 @@ client:
       version: v1
       httpOnly: true
       sameSite: lax
-      secure: false
+      # null marks the cookie Secure when the client URL is https://.
+      secure: null
       path: /
       sessionName: taskmigo_session
       sessionAad: taskmigo-client:session:v1
@@ -150,6 +163,7 @@ client:
       transactionName: taskmigo_auth_transaction
       transactionAad: taskmigo-client:transaction:v1
       transactionMaxAgeSeconds: 600
+  topologySpreadConstraints: []
   resources: {}
   extraEnv: []
 
