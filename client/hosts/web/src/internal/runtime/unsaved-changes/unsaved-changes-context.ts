@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, use, useEffect, useRef } from "react";
+import { createContext, use, useEffect, useEffectEvent } from "react";
 
 /** Tells whether leaving now would lose something the user entered. */
 export type UnsavedCheck = () => boolean;
@@ -27,11 +27,8 @@ export function useUnsavedChanges() {
 /** Asks before the user leaves the page while the check is true. The check runs only when the user tries to leave. */
 export function useWarnBeforeLeaving(check: UnsavedCheck) {
   const { register } = useUnsavedChanges();
-  const current = useRef(check);
+  // The registered check stays the same, and reads what the latest render gave.
+  const latest = useEffectEvent(check);
 
-  useEffect(() => {
-    current.current = check;
-  });
-
-  useEffect(() => register(() => current.current()), [register]);
+  useEffect(() => register(() => latest()), [register]);
 }
