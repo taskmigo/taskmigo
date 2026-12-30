@@ -16,4 +16,5 @@
 - Start fresh independent SA before readiness for implementation changes and refactorings, using `.claude/agents/sa.md` as the role definition and following the review policy in CONTRIBUTING.md.
 - Start fresh independent SEC before readiness for security-sensitive changes, using `.claude/agents/sec.md` and the impact-based policy in CONTRIBUTING.md.
 - Start fresh independent UX before readiness for material user experience changes, using `.claude/agents/ux.md` and the impact-based review policy in CONTRIBUTING.md.
+- For infrastructure, self-hosting, Helm and Kubernetes design questions, the advisory role in `.claude/agents/infra.md` is available. It does not replace a required review.
 - Keep changes focused, run affected verification sequentially, and resolve current-head CI failures. Report missing evidence or unavailable independent review; never claim completion without required checks.
