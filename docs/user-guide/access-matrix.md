@@ -104,7 +104,7 @@ A Project has access management but no work and no screens yet ([#703](https://g
 
 | Area                  | Operation                           | SO    | PA    |
 | --------------------- | ----------------------------------- | ----- | ----- |
-| People with access    | List, view, change Roles and Groups | ✅ ¹⁰ | ✅ ¹⁰ |
+| Members               | List, view, change Roles and Groups | ✅ ¹⁰ | ✅ ¹⁰ |
 | Project groups, roles | List, view, create, edit, delete    | ✅ ⁷  | ✅ ⁷  |
 | Access rules          | List, create, delete Statements     | ✅    | ✅ ³  |
 

@@ -17,8 +17,12 @@ export function WorkspaceOverview() {
   // An Organization without a page for somebody can leave them the pages of the Instance, which are then offered here.
   const reachable = access?.length === 0 ? everywhere : access;
 
-  const [people, groups] =
-    scope === "instance" ? [routes.people, routes.groups] : [routes.organizationPeople, routes.organizationGroups];
+  const teamPages =
+    scope === "instance"
+      ? [routes.people, routes.groups, routes.roles]
+      : [routes.organizationPeople, routes.organizationGroups, routes.organizationRoles];
+
+  const team = teamPages.find((href) => access?.some((item) => item.href === href));
 
   const cards = [
     {
@@ -32,10 +36,10 @@ export function WorkspaceOverview() {
     {
       title: t("team.title"),
       description: t("team.description"),
-      href: access?.some((item) => item.href === people) ? people : groups,
+      href: team ?? teamPages[0]!,
       action: t("team.action"),
       icon: Users,
-      available: access?.some((item) => item.href === people || item.href === groups),
+      available: !!team,
     },
     {
       title: nav(scope === "instance" ? "instanceSettings" : "organizationSettings"),

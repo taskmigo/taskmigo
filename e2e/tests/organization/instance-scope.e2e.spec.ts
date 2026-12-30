@@ -8,6 +8,8 @@ test.describe("Instance administration", () => {
       annotation: [
         { type: "requirement", description: "WORKSPACE-UI-0010" },
         { type: "requirement", description: "WORKSPACE-FR-0001" },
+        { type: "testcase", description: "WORKSPACE-TC-0221:L-6993LH" },
+        { type: "testcase", description: "WORKSPACE-TC-0226:J8YX-lIy" },
       ],
     },
     async ({ taskmigo }) => {
@@ -69,6 +71,63 @@ test.describe("Instance administration", () => {
         await showsOrganization(page, organizationName);
       });
 
+      await test.step("And the scope is switched in the workspace, without loading a page anew", async () => {
+        const choose = async (from: string, to: string) => {
+          await page.getByRole("button", { name: from, exact: true }).click();
+          const switcher = page.getByRole("dialog", { name: "Switch organization" });
+          if (to === name) await switcher.getByRole("searchbox").fill(key);
+          await switcher.getByRole("link", { name: to }).click();
+        };
+        const inOrganization = async (address: string) => {
+          await expect(page).toHaveURL(address);
+          await expect(page.getByRole("button", { name: "Organization: " + name })).toBeVisible();
+          await expect(trail(page)).toContainText(name);
+          await expect(navigation(page).getByRole("link", { name: "Members", exact: true })).toBeVisible();
+          await expect(navigation(page).getByRole("link", { name: "Users", exact: true })).toHaveCount(0);
+        };
+        const inInstance = async (address: string) => {
+          await expect(page).toHaveURL(address);
+          await expect(page.getByRole("button", { name: "Instance administration", exact: true })).toBeVisible();
+          await expect(trail(page)).toContainText("Instance administration");
+          await expect(navigation(page).getByRole("link", { name: "Users", exact: true })).toBeVisible();
+          await expect(navigation(page).getByRole("link", { name: "Members", exact: true })).toHaveCount(0);
+        };
+        const showsGroupOfInstance = async () => {
+          await inInstance(ofInstance);
+          await expect(page.getByRole("heading", { level: 1, name: instanceName })).toBeVisible();
+        };
+        const listsGroupOfOrganization = async () => {
+          await inOrganization(`/org/${key}/groups`);
+          await expect(page.getByRole("main").getByRole("link", { name: organizationName, exact: true })).toBeVisible();
+          await expect(page.getByRole("main").getByRole("link", { name: instanceName, exact: true })).toHaveCount(0);
+        };
+
+        await page.goto(ofInstance);
+        await showsInstance(page, instanceName);
+        await choose("Instance administration", name);
+        await inOrganization(`/org/${key}/tickets`);
+        await navigation(page).getByRole("link", { name: "Groups", exact: true }).click();
+        await listsGroupOfOrganization();
+        await page.goBack();
+        await inOrganization(`/org/${key}/tickets`);
+        await page.goBack();
+        await showsGroupOfInstance();
+        await page.goForward();
+        await inOrganization(`/org/${key}/tickets`);
+        await page.goForward();
+        await listsGroupOfOrganization();
+        await choose("Organization: " + name, "Instance administration");
+        await inInstance("/instance/users");
+        await page.goBack();
+        await listsGroupOfOrganization();
+        await page.goForward();
+        await inInstance("/instance/users");
+        await page.goto(ofInstance);
+        await showsInstance(page, instanceName);
+        await page.goto(ofOrganization);
+        await showsOrganization(page, organizationName);
+      });
+
       await test.step("Then Back, Forward and reload show the scope of the address", async () => {
         await page.goBack();
         await showsInstance(page, instanceName);
@@ -115,6 +174,7 @@ test.describe("Instance administration", () => {
       annotation: [
         { type: "requirement", description: "AUTHORIZATION-BR-0039" },
         { type: "requirement", description: "AUTHORIZATION-BR-0040" },
+        { type: "testcase", description: "WORKSPACE-TC-0228:rsHjw6-c" },
       ],
     },
     async ({ taskmigo }) => {

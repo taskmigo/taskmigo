@@ -392,6 +392,7 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
     /// Roles in the Instance, the other Organization and the Project as they were.
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0018")
+    @Tag("testcase:WORKSPACE-TC-0231:XLvvhOb0")
     @DisplayName("keeps the account and other access when access to one Organization changes")
     void shouldKeepAccountAndOtherAccessWhenOrganizationGrantsChange() {
         // Arrange

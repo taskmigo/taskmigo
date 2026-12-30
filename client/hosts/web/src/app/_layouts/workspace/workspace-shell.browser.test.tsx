@@ -230,8 +230,8 @@ test(
 );
 
 test(
-  "every page that Overview offers is described in words in each language",
-  { meta: { requirement: ["WORKSPACE-UI-0003"] } },
+  "every page that Overview offers has a title and a description in words in each language",
+  { meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0240:bCdBK8MV"] } },
   async () => {
     offerOrganizations();
 
@@ -246,10 +246,13 @@ test(
       .element(page.getByRole("main").getByRole("link", { name: "Users" }))
       .toHaveAttribute("href", "/instance/users");
 
+    await expect.element(page.getByRole("main").getByRole("link", { name: "Global groups" })).toBeVisible();
     expect(document.querySelector("main")!.textContent).not.toContain("settings.descriptions");
+    expect(document.querySelector("main")!.textContent).not.toContain("shell.nav");
     const labels = [...destinations.instance, ...destinations.organization].map(({ label }) => label);
     for (const messages of Object.values(languages)) {
       expect(labels.filter((label) => !(label in messages.settings.descriptions))).toEqual([]);
+      expect(labels.filter((label) => !(label in messages.shell.nav))).toEqual([]);
     }
   },
 );
@@ -464,17 +467,21 @@ test(
   },
 );
 
-test("the settings of the Instance are refused to somebody without a page of it", async () => {
-  sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
-    decisions(organizationId ? pagesOf(organizationId) : []),
-  );
+test(
+  "the settings of the Instance are refused to somebody without a page of it",
+  { meta: { testcase: ["WORKSPACE-TC-0235:Y7yCsXD8"] } },
+  async () => {
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? pagesOf(organizationId) : []),
+    );
 
-  address.pathname = "/instance/settings";
-  renderShell(<WorkspaceSettings />);
+    address.pathname = "/instance/settings";
+    renderShell(<WorkspaceSettings />);
 
-  await expect.element(page.getByText("You do not have access to this page.")).toBeVisible();
-  expect(document.querySelectorAll("main a")).toHaveLength(0);
-});
+    await expect.element(page.getByText("You do not have access to this page.")).toBeVisible();
+    expect(document.querySelectorAll("main a")).toHaveLength(0);
+  },
+);
 
 test("a user shown only the Organizations of the Instance finds them on the overview", async () => {
   sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
@@ -496,5 +503,96 @@ test(
 
     await expect.poll(() => mainLinks().length).toBeGreaterThan(0);
     expect(mainLinks().filter((href) => !href.startsWith("/org/default/"))).toEqual([]);
+  },
+);
+
+test(
+  "somebody shown only the Roles of an Organization finds a way to them on Overview",
+  { meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0237:GiQZ7HO1"] } },
+  async () => {
+    offerOrganizations();
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? ["organization-roles.page"] : []),
+    );
+
+    address.pathname = "/overview";
+    renderShell(<WorkspaceOverview />);
+
+    await expect
+      .element(page.getByRole("main").getByRole("link", { name: "Explore team" }))
+      .toHaveAttribute("href", "/org/default/roles");
+
+    await expect
+      .element(page.getByText("No workspace resources are available to your account."))
+      .not.toBeInTheDocument();
+  },
+);
+
+const stay = (event: Event) => event.preventDefault();
+
+test(
+  "the Instance is chosen with the keyboard from the drawer of a phone, is announced as selected, and the drawer closes",
+  { meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0232:ju-vyNww"] } },
+  async () => {
+    // The link would leave the test page.
+    document.addEventListener("click", stay, { capture: true });
+    offerOrganizations();
+    await page.viewport(390, 844);
+    renderShell();
+
+    const drawer = page.getByRole("dialog", { name: "Taskmigo" });
+    const open = page.getByRole("button", { name: "Open navigation" });
+
+    const openSwitcher = async (name: string | RegExp) => {
+      (open.element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      const trigger = drawer.getByRole("button", { name });
+      await expect.element(trigger).toBeVisible();
+      (trigger.element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.element(page.getByRole("searchbox", { name: "Search by name or key" })).toHaveFocus();
+    };
+
+    const entry = page.getByRole("link", { name: "Instance administration" });
+
+    try {
+      await openSwitcher("Organization: Default");
+      await expect.element(entry).not.toHaveAttribute("aria-current");
+      await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+      await expect.element(entry).toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+
+      await expect.element(entry).not.toBeInTheDocument();
+      await expect.element(drawer).not.toBeInTheDocument();
+
+      // The address of the test stands still, so the page of the Instance is opened anew.
+      cleanup();
+      address.pathname = "/instance/users";
+      renderShell();
+      await openSwitcher("Instance administration");
+      await expect.element(entry).toHaveAttribute("aria-current", "true");
+    } finally {
+      document.removeEventListener("click", stay, { capture: true });
+    }
+  },
+);
+
+test(
+  "somebody shown Tickets and Roles, but no people or Groups, finds a way to Roles on Overview",
+  { meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0241:a2JiaRE-"] } },
+  async () => {
+    offerOrganizations();
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? ["tickets.page", "organization-roles.page"] : []),
+    );
+
+    address.pathname = "/overview";
+    renderShell(<WorkspaceOverview />);
+
+    await expect
+      .element(page.getByRole("main").getByRole("link", { name: "Explore team" }))
+      .toHaveAttribute("href", "/org/default/roles");
   },
 );
