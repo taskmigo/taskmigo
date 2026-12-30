@@ -43,6 +43,8 @@ scalar:
   show-developer-tools: never
   telemetry: false
   hide-models: true
+  # The reference must not offer to hand the API document to a third-party assistant.
+  hide-open-in-ai-links: true
   agent:
     disabled: true
 

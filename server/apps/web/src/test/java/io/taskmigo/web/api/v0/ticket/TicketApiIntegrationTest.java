@@ -121,7 +121,9 @@ class TicketApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(ticketAnalysis.path("valid").asBoolean()).isFalse();
         var ticketSchema = parse(this.api().get(ticketSchemaPath)).path("data");
         assertThat(ticketSchema.path("fields").toString()).contains("object.title").doesNotContain("object.username");
-        assertThat(ticketAnalysis.path("schemaRevision").asText()).isEqualTo(ticketSchema.path("revision").asText());
+        assertThat(ticketAnalysis.path("schemaRevision").asString()).isEqualTo(
+            ticketSchema.path("revision").asString()
+        );
         assertThat(ticketAnalysis.has("completions")).isFalse();
         String userRequest = """
         {"context":"identity.users.list","source":"object.username"}

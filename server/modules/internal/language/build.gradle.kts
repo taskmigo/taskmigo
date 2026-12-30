@@ -6,12 +6,13 @@ plugins {
 }
 
 tasks.generateGrammarSource {
-    arguments.addAll(listOf("-visitor", "-package", "io.taskmigo.language.antlr"))
+    packageName = "io.taskmigo.language.antlr"
+    arguments.add("-visitor")
 }
 
 // Both targets use the same grammar and the ANTLR version catalog.
 val clientGrammar = layout.projectDirectory.file(
-    "src/main/antlr/io/taskmigo/language/antlr/EmbeddedLanguage.g4",
+    "src/main/antlr/EmbeddedLanguage.g4",
 )
 val clientLexerOutput = layout.buildDirectory.dir("generated-client-lexer")
 

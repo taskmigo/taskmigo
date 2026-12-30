@@ -71,6 +71,7 @@ subprojects {
                 disableAllChecks.set(true)
                 excludedPaths.set(".*/build/generated/.*")
                 error(
+                    "ClasspathShadowing",
                     "JSpecifyUnrecognizedAnnotationLocation",
                     "NullAway",
                     "RequireExplicitNullMarking",
