@@ -14,6 +14,7 @@ tags:
 - Choose where a test belongs with the [test layers standard](standards/test-layers.md).
 - Apply [authorization analysis](standards/authorization-analysis.md) before authorization-sensitive changes and during independent SA review.
 - Review performance, clean code, structure and design with the [code review criteria](standards/code-review.md).
+- Design packaging and deployment with the [deployment design criteria](standards/deployment-design.md).
 - Let an [independent QC](standards/independent-qc.md) find what to test and review the result. It keeps the [test cases](../../testing/cases/README.md).
 - Declare requirement metadata and bug title prefixes on tests and avoid duplicates with the [test traceability standard](standards/test-traceability.md).
 - Check [server tests](server/testing.md), [Java documentation](server/java-documentation.md), [regular expressions](server/regular-expressions.md) or [TypeScript](client/native-typescript.md).

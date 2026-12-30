@@ -73,6 +73,8 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Test layers](engineering/standards/test-layers.md): which layer owns which behavior, and how to move a test.
 - [Authorization analysis](engineering/standards/authorization-analysis.md): required evidence for coding and independently reviewing changes that affect permissions, visibility or eligibility.
 - [Independent QC](engineering/standards/independent-qc.md): how an author and a separate QC agent work together on every change.
+- [Infrastructure advisor](../.claude/agents/infra.md): advice on self-hosting, Helm and Kubernetes design.
+- [Deployment design criteria](engineering/standards/deployment-design.md): goals, product boundary and criteria for packaging and running Taskmigo.
 - [Independent security review](../.claude/agents/sec.md): adversarial review of security-sensitive changes; [activation](../CONTRIBUTING.md#change-quality) and [review regression scenarios](engineering/standards/security-review-scenarios.md).
 - [Independent UX](../.claude/agents/ux.md): evidence-based review of material user experience changes; activation and independence are governed by the [contribution guide](../CONTRIBUTING.md#change-quality).
 - [Test case writer](../.agents/skills/test-case-writer/SKILL.md): how QC finds test cases, ranks what is missing and reviews a change.
