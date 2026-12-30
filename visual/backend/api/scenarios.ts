@@ -50,7 +50,15 @@ import {
   type TicketType,
   types,
 } from "./fixtures.ts";
-import { grantHolders, grantsOf, organizationAccess, organizationHistory, organizations } from "./organizations.ts";
+import {
+  grantHolders,
+  grantsOf,
+  organizationAccess,
+  organizationHistory,
+  organizationPeople,
+  organizationPerson,
+  organizations,
+} from "./organizations.ts";
 import { playgroundOperations, runPlayground } from "./statement-playground.ts";
 import { createDiscussionHandlers } from "./ticket-discussions.ts";
 import {
@@ -620,6 +628,14 @@ export function createWorkspaceHandlers() {
     http.get(
       "/api/v0/grants/users/:id",
       inOrganization(({ params }) => success(grantsOf(String(params["id"])))),
+    ),
+    http.get(
+      "/api/v0/organization-people",
+      inOrganization(({ request }) => pageOf(organizationPeople, new URL(request.url).searchParams)),
+    ),
+    http.get(
+      "/api/v0/organization-people/:id",
+      inOrganization(({ params }) => success(organizationPerson(String(params["id"])))),
     ),
     ...(["groups", "roles", "statements"] as const).map((kind) =>
       http.get(

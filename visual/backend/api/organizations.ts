@@ -2,6 +2,8 @@ import type {
   GroupInfo,
   HistoryEvent,
   OrganizationInfo,
+  OrganizationPerson,
+  OrganizationPersonSummary,
   RoleInfo,
   ScopedGrantHolder,
   ScopedUserGrants,
@@ -155,5 +157,42 @@ export function grantsOf(userId: string): ScopedUserGrants {
         ? [{ ...reference(agent), via: [{ kind: "GROUP", id: support.id, displayName: support.displayName }] }]
         : [],
     },
+  };
+}
+
+const [ada, alan, margaret] = grantHolders;
+
+/** The people of the Organization: members, one who has left, one still to come and one who only has access. */
+export const organizationPeople: OrganizationPersonSummary[] = [
+  { ...ada!, membership: "CURRENT", engagements: ["EMPLOYEE"] },
+  { ...alan!, membership: "CURRENT", engagements: ["CONTRACTOR", "GUEST"] },
+  {
+    userId: id(603),
+    username: "grace.hopper",
+    displayName: "Grace Hopper",
+    membership: "UPCOMING",
+    engagements: [],
+    groups: [],
+    roles: [],
+  },
+  { ...margaret!, membership: "ENDED", engagements: ["PARTNER"] },
+];
+
+/** One record of each state, so that every part of the cards is shown. */
+export function organizationPerson(userId: string): OrganizationPerson {
+  const person = organizationPeople.find((other) => other.userId === userId) ?? organizationPeople[0]!;
+
+  return {
+    userId: person.userId!,
+    username: person.username!,
+    displayName: person.displayName!,
+    memberships: [
+      { id: id(961), startDate: "2026-03-01", state: "CURRENT", version: 0 },
+      { id: id(962), startDate: "2024-01-01", endDate: "2025-06-30", state: "ENDED", version: 1 },
+    ],
+    engagements: [
+      { id: id(971), engagementType: "PARTNER", startDate: "2099-01-01", state: "UPCOMING", version: 0 },
+      { id: id(972), engagementType: "CONTRACTOR", startDate: "2026-03-01", state: "CURRENT", version: 0 },
+    ],
   };
 }
