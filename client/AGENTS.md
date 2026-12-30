@@ -1,5 +1,6 @@
 # Client instructions
 
+- Before writing or changing Next.js code, read [the Web agent instructions](hosts/web/AGENTS.md); it applies to `hosts/web/` only, not to the Vite app in `hosts/authorization/`.
 - Read [DESIGN.md](../DESIGN.md) before designing or changing user-facing UI. Use its semantic tokens, Required component mapping, and responsive/accessibility requirements; do not invent conflicting conventions. For every UI proposal and review identify the route, UI element, mapped Shadcn primitive, public composition, variant, size, and states. Add missing mapped upstream primitives through the shared packages before use; update DESIGN.md for unmapped reusable patterns. Do not use handmade interactive substitutes.
 - Use Ticket, Ticket Type, Ticket Field and Ticket Template consistently in UI copy, frontend names and domain documentation. Work pages are under `/org/{key}/`, pages of the Instance under `/instance/`; do not introduce a parallel domain synonym.
 - Preserve product behavior, authorization and authentication boundaries. The design reference does not override the Taskmigo specification. For visibility, actions, pickers or defaults, follow [authorization ownership](../docs/architecture/integration-contracts.md#authorization-ownership) and the root authorization analysis requirement; consume authoritative decisions and eligible results.
