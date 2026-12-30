@@ -1,4 +1,4 @@
 ---
 kind: documentation
-body: Add an infrastructure advisor agent and deployment design criteria for self-hosting, the Helm chart and Kubernetes.
+body: Add an infrastructure advisor agent and deployment design criteria for self-hosting, the Helm chart and Kubernetes. Installation commands and prerequisites are now written in one place each.
 time: 2026-12-30T06:15:00Z

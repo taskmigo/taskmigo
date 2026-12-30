@@ -27,12 +27,11 @@ Taskmigo does not support Redis Cluster. Both deployments work the same way for 
 
 ## Before you start
 
-You need:
+Meet the [chart prerequisites](../../helm/taskmigo/README.md#prerequisites), which include your own PostgreSQL and Redis.
+Then prepare Redis:
 
-- Kubernetes 1.30 or newer, and Helm.
-- A PostgreSQL database.
-- Redis 8 or newer that meets the [Redis requirements](../runbooks/redis.md#requirements). The chart does not install it. Pay attention to `maxmemory-policy noeviction`: another policy can sign users out at random.
-- The Redis users `web` and `client` with the [documented permissions](../runbooks/redis.md#permissions).
+- Create the users `web` and `client` with the [documented permissions](../runbooks/redis.md#permissions).
+- Set `maxmemory-policy noeviction`. Another policy can sign users out at random.
 
 ## 1. Store the passwords
 
