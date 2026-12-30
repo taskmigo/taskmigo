@@ -342,7 +342,8 @@ cd client
 pnpm dev
 ```
 
-The dev server may create `client/hosts/web/AGENTS.md` and touch `client/hosts/web/next-env.d.ts`. Do not commit them.
+The dev server touches `client/hosts/web/next-env.d.ts`; do not commit that change. It also keeps the managed blocks of the
+[Web agent instructions](../../client/hosts/web/AGENTS.md) current; commit those when `next` changes them.
 
 ### B6. Verify
 

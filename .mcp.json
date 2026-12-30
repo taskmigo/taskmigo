@@ -2,7 +2,7 @@
   "mcpServers": {
     "next-devtools": {
       "command": "pnpm",
-      "args": ["dlx", "next-devtools-mcp@0.4.0"]
+      "args": ["dlx", "next-devtools-mcp@0.4.2"]
     },
     "zod": {
       "url": "https://mcp.inkeep.com/zod/mcp"
