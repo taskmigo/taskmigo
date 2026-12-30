@@ -48,6 +48,8 @@ class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
         Map.entry("organization-rules.page", "statements"),
         Map.entry("organizations.page", "organizations"),
         Map.entry("people.page", "users"),
+        Map.entry("project-members.page", "project-members"),
+        Map.entry("projects.page", "projects"),
         Map.entry("roles.page", "roles"),
         Map.entry("ticket-fields.page", "ticket-fields"),
         Map.entry("ticket-types.page", "ticket-types"),
@@ -116,6 +118,11 @@ class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
             this.organization.administrator(),
             this.organization,
             this.allowed(this.organization.administrator(), this.organization)
+        );
+        this.assertThatPagesAnswer(
+            this.project.administrator(),
+            this.project,
+            this.allowed(this.project.administrator(), this.project)
         );
     }
 

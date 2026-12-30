@@ -22,4 +22,9 @@ public final class OrganizationException extends DomainException {
     public static OrganizationException unknown() {
         return new OrganizationException(DomainFailureType.NOT_FOUND, "Unknown Organization");
     }
+
+    /// Reports a Project that the Organization does not have.
+    public static OrganizationException unknownProject() {
+        return new OrganizationException(DomainFailureType.NOT_FOUND, "Unknown Project");
+    }
 }

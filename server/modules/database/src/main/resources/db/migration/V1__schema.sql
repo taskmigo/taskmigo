@@ -32,7 +32,8 @@ CREATE TABLE projects (
     id UUID PRIMARY KEY,
     organization_id UUID NOT NULL REFERENCES organizations(id),
     project_key VARCHAR(100) NOT NULL,
-    name VARCHAR(200) NOT NULL,
+    -- The limit of 200 counts user-perceived characters, which the application checks.
+    name TEXT NOT NULL,
     created_at timestamptz(3) NOT NULL,
     archived_at timestamptz(3),
     CONSTRAINT uk_projects_organization_key UNIQUE (organization_id, project_key),
@@ -136,10 +137,12 @@ CREATE TABLE user_emails (
     CONSTRAINT ck_user_emails_normalized_email CHECK (normalized_email = lower(btrim(normalized_email)))
 );
 
--- Memberships and engagements of Users in Organizations. They give no access.
+-- Memberships and engagements of Users in Organizations, and memberships in their Projects. They give no access.
 CREATE TABLE organization_affiliations (
     id UUID PRIMARY KEY,
     organization_id UUID NOT NULL REFERENCES organizations(id),
+    -- Set for a membership of one Project of the Organization. A Project records no engagements.
+    project_id UUID,
     user_id UUID NOT NULL REFERENCES users(id),
     affiliation_type VARCHAR(16) NOT NULL,
     start_date date NOT NULL,
@@ -149,11 +152,16 @@ CREATE TABLE organization_affiliations (
     CONSTRAINT ck_organization_affiliations_type CHECK (
         affiliation_type IN ('MEMBERSHIP', 'EMPLOYEE', 'CONTRACTOR', 'PARTNER', 'GUEST')
     ),
-    CONSTRAINT ck_organization_affiliations_period CHECK (end_date IS NULL OR end_date >= start_date)
+    CONSTRAINT ck_organization_affiliations_period CHECK (end_date IS NULL OR end_date >= start_date),
+    CONSTRAINT fk_organization_affiliations_project FOREIGN KEY (project_id, organization_id)
+        REFERENCES projects(id, organization_id),
+    CONSTRAINT ck_organization_affiliations_project CHECK (project_id IS NULL OR affiliation_type = 'MEMBERSHIP')
 );
 CREATE INDEX ix_organization_affiliations_organization_user
     ON organization_affiliations(organization_id, user_id);
 CREATE INDEX ix_organization_affiliations_user_id ON organization_affiliations(user_id);
+CREATE INDEX ix_organization_affiliations_project_user
+    ON organization_affiliations(project_id, user_id) WHERE project_id IS NOT NULL;
 
 CREATE TABLE groups (
     id UUID PRIMARY KEY,

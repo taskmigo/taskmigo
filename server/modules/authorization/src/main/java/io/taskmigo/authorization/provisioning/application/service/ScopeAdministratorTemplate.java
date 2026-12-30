@@ -49,10 +49,11 @@ record ScopeAdministratorTemplate(AccessScope.Type type, String code, String dis
         return Stream.concat(this.ofEveryScope().stream(), this.ofItsType().stream()).toList();
     }
 
-    /// Only an Organization has people, so only its administrator is told what may be recorded about them.
+    /// What may be recorded about people differs: an Organization has memberships and engagements, a Project has
+    /// members.
     private List<StatementDefinition> ofItsType() {
-        if (this.type != AccessScope.Type.ORGANIZATION) {
-            return List.of();
+        if (this.type == AccessScope.Type.PROJECT) {
+            return this.ofProject();
         }
         return List.of(
             this.change(
@@ -90,6 +91,29 @@ record ScopeAdministratorTemplate(AccessScope.Type type, String code, String dis
                 "DELETE",
                 "/api/v0/organization-people/[^/]+/engagements/[^/]+",
                 "Allows removing engagements here."
+            )
+        );
+    }
+
+    private List<StatementDefinition> ofProject() {
+        return List.of(
+            this.change(
+                "member_add",
+                "POST",
+                "/api/v0/project-members/[^/]+/memberships",
+                "Allows adding members here."
+            ),
+            this.change(
+                "member_update",
+                "PATCH",
+                "/api/v0/project-members/[^/]+/memberships/[^/]+",
+                "Allows changing memberships here."
+            ),
+            this.change(
+                "member_delete",
+                "DELETE",
+                "/api/v0/project-members/[^/]+/memberships/[^/]+",
+                "Allows removing memberships here."
             )
         );
     }

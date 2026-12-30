@@ -48,6 +48,8 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
         "/groups",
         "/organization-people",
         "/organizations/{organizationId}/history",
+        "/project-members",
+        "/projects/{projectId}/history",
         "/roles",
         "/statements",
         "/tickets",
@@ -203,6 +205,7 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
                     "/api/v0" +
                     list
                         .replace("{organizationId}", OWNER.organizationId().toString())
+                        .replace("{projectId}", this.project.id().toString())
                         .replace("{ticketId}", ticket.toString())
                         .replace("{discussionId}", discussionId)
                         .replace("{requestId}", requestId)
@@ -222,7 +225,7 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
         );
     }
 
-    /// Reads a list. Who holds something in an Organization is listed for its administrator only.
+    /// Reads a list. Who holds something in an Organization or a Project is listed for its administrator only.
     private Answer read(String list, String option) {
         String organizationList = Stream.of("grants/users", "organization-people")
             .filter(name -> list.endsWith("/" + name))
@@ -231,6 +234,13 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
         if (organizationList != null) {
             String path = this.organization.at(organizationList);
             return this.get(this.organization.administrator(), path + "&" + option);
+        }
+        if (list.endsWith("/project-members")) {
+            return this.get(this.project.administrator(), this.project.at("project-members") + "&" + option);
+        }
+        String history = "projects/" + this.project.id() + "/history";
+        if (list.endsWith("/" + history)) {
+            return this.get(this.operator, this.organization.at(history) + "&" + option);
         }
         String separator = list.contains("?") ? "&" : "?";
         if (list.startsWith("/api/v0/acl-logs/")) {

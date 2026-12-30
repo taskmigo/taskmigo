@@ -13,6 +13,7 @@ import io.taskmigo.identity.user.application.internal.OrganizationPeopleDirector
 import io.taskmigo.identity.user.domain.Username;
 import io.taskmigo.jpaquery.JpaQuerySortSpecifications;
 import io.taskmigo.jpaquery.JpaQuerySpecifications;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.ListQuerySpec;
 import java.util.Collection;
 import java.util.List;
@@ -62,7 +63,7 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
 
     @Override
     public OffsetPage<UserInfo> list(
-        UUID organizationId,
+        OwnershipContext owner,
         Set<UUID> holders,
         @Nullable ObjectAuthorizationPredicate<UserInfo> access,
         int page,
@@ -70,7 +71,7 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
         ListQuerySpec<UserInfo> query,
         ObjectAuthorizationPredicate<UserInfo> authorization
     ) {
-        Specification<UserEntity> belonging = AffiliationSpecifications.recordedIn(organizationId, UserEntity_.id);
+        Specification<UserEntity> belonging = AffiliationSpecifications.recordedIn(owner, UserEntity_.id);
         if (access != null && !holders.isEmpty()) {
             belonging = belonging.or(among(holders).and(this.accessAuthorizationBinder.bind(access)));
         }

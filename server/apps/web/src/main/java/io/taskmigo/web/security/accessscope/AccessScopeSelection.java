@@ -111,10 +111,13 @@ public class AccessScopeSelection {
     }
 
     private Optional<AccessScope> project(UUID organizationId, UUID projectId, boolean archivedToo) {
-        return this.projects
-            .find(organizationId, projectId)
-            .filter(project -> archivedToo || project.active())
-            .map(project -> AccessScope.project(project.id()));
+        // A Project of an archived Organization is archived with it.
+        return this.organization(organizationId, archivedToo).flatMap(_ ->
+            this.projects
+                .find(organizationId, projectId)
+                .filter(project -> archivedToo || project.active())
+                .map(project -> AccessScope.project(project.id()))
+        );
     }
 
     /// Accepts only the canonical form, because the parser of Java also accepts shortened ones.

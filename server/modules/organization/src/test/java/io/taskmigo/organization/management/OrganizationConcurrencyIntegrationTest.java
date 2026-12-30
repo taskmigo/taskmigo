@@ -8,6 +8,7 @@ import io.taskmigo.organization.application.api.OrganizationAccessSetup;
 import io.taskmigo.organization.application.api.OrganizationException;
 import io.taskmigo.organization.application.api.OrganizationManagementService;
 import io.taskmigo.organization.application.api.OrganizationService;
+import io.taskmigo.organization.application.api.ProjectAccessSetup;
 import io.taskmigo.organization.application.api.WorkOwnershipService;
 import io.taskmigo.organization.model.OrganizationInfo;
 import io.taskmigo.organization.model.OwnershipContext;
@@ -345,6 +346,11 @@ class OrganizationConcurrencyIntegrationTest {
         @Bean
         OrganizationAccessSetup organizationAccessSetup() {
             return (_, _) -> {};
+        }
+
+        @Bean
+        ProjectAccessSetup projectAccessSetup() {
+            return (_, _, _) -> {};
         }
     }
 }

@@ -4,6 +4,7 @@ import io.taskmigo.organization.application.api.ProjectService;
 import io.taskmigo.organization.domain.Project;
 import io.taskmigo.organization.domain.ProjectKey;
 import io.taskmigo.organization.model.ProjectInfo;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,7 +35,17 @@ public class DefaultProjectService implements ProjectService {
         return this.projects.list(organizationId).stream().map(DefaultProjectService::info).toList();
     }
 
-    private static ProjectInfo info(Project project) {
+    @Override
+    public List<ProjectInfo> listAll() {
+        return this.projects.listAll().stream().map(DefaultProjectService::info).toList();
+    }
+
+    @Override
+    public List<ProjectInfo> listAmong(Collection<UUID> projectIds) {
+        return this.projects.listAmong(projectIds).stream().map(DefaultProjectService::info).toList();
+    }
+
+    static ProjectInfo info(Project project) {
         return new ProjectInfo(
             project.id(),
             project.organizationId(),

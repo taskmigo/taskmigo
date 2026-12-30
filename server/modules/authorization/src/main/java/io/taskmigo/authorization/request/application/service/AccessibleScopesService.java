@@ -9,11 +9,17 @@ import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.request.application.resolution.HeldStatementResolver;
+import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /// Decides requests in many access scopes from Statements that are read only once.
 public final class AccessibleScopesService implements AccessibleScopes {
@@ -30,6 +36,27 @@ public final class AccessibleScopesService implements AccessibleScopes {
         this.statements = statements;
         this.artifacts = artifacts;
         this.roles = roles;
+    }
+
+    @Override
+    public @Nullable Set<UUID> candidates(AccessScope.Type type, AuthorizationPrincipal principal) {
+        Set<UUID> named = new HashSet<>();
+        for (EffectiveStatement each : this.statements.resolveEverywhere(principal.id())) {
+            StatementInfo statement = each.statement();
+            // Only a request that is allowed opens a scope, so no other Statement adds a candidate.
+            if (statement.effect() != Effect.ALLOW || statement.scope() != Scope.REQUEST) {
+                continue;
+            }
+            Applicability applicability = statement.applicability();
+            if (applicability.kind() == Applicability.Kind.ALL || applicability.scopeType() == type) {
+                return null;
+            }
+            AccessScope only = applicability.scope();
+            if (only != null && only.type() == type) {
+                named.add(Objects.requireNonNull(only.id()));
+            }
+        }
+        return named;
     }
 
     @Override

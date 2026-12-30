@@ -1,6 +1,7 @@
 package io.taskmigo.organization.application.api;
 
 import io.taskmigo.organization.model.OwnershipContext;
+import java.util.UUID;
 
 /// Validates the owner of work for the modules that store work.
 public interface WorkOwnershipService {
@@ -12,4 +13,11 @@ public interface WorkOwnershipService {
     ///
     /// @throws OrganizationException with `NOT_FOUND` when the owner does not exist and `CONFLICT` when it is archived
     void requireWritable(OwnershipContext owner);
+
+    /// Allows the running transaction to change the members or the access of a Project, and keeps the Project and its
+    /// Organization from being archived until the transaction ends.
+    ///
+    /// @throws OrganizationException with `NOT_FOUND` when the Project does not exist and `CONFLICT` when it or its
+    ///     Organization is archived
+    void requireProjectChangeable(UUID organizationId, UUID projectId);
 }

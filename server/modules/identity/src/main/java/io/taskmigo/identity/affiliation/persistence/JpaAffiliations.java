@@ -2,6 +2,7 @@ package io.taskmigo.identity.affiliation.persistence;
 
 import io.taskmigo.identity.affiliation.application.AffiliationRepository;
 import io.taskmigo.identity.affiliation.domain.Affiliation;
+import io.taskmigo.organization.model.OwnershipContext;
 import java.time.Clock;
 import java.util.Collection;
 import java.util.List;
@@ -20,15 +21,23 @@ class JpaAffiliations implements AffiliationRepository {
     }
 
     @Override
-    public List<Affiliation> of(UUID organizationId, Collection<UUID> userIds) {
+    public List<Affiliation> of(OwnershipContext owner, Collection<UUID> userIds) {
         return userIds.isEmpty()
             ? List.of()
-            : domain(this.records.findAllByOrganizationIdAndUserIdIn(organizationId, userIds));
+            : domain(
+                  this.records.findAllByOrganizationIdAndProjectIdAndUserIdIn(
+                      owner.organizationId(),
+                      owner.projectId(),
+                      userIds
+                  )
+              );
     }
 
     @Override
-    public List<Affiliation> of(UUID organizationId, UUID userId) {
-        return domain(this.records.findAllByOrganizationIdAndUserId(organizationId, userId));
+    public List<Affiliation> of(OwnershipContext owner, UUID userId) {
+        return domain(
+            this.records.findAllByOrganizationIdAndProjectIdAndUserId(owner.organizationId(), owner.projectId(), userId)
+        );
     }
 
     @Override
@@ -37,9 +46,9 @@ class JpaAffiliations implements AffiliationRepository {
     }
 
     @Override
-    public Optional<Affiliation> find(UUID organizationId, UUID userId, UUID id) {
+    public Optional<Affiliation> find(OwnershipContext owner, UUID userId, UUID id) {
         return this.records
-            .findByIdAndOrganizationIdAndUserId(id, organizationId, userId)
+            .findByIdAndOrganizationIdAndProjectIdAndUserId(id, owner.organizationId(), owner.projectId(), userId)
             .map(AffiliationEntity::toDomain);
     }
 

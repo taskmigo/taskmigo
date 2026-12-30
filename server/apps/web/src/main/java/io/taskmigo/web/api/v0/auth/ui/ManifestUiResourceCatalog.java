@@ -73,8 +73,7 @@ class ManifestUiResourceCatalog implements UiResourceCatalog {
                 this.fixedIn(UiContext.ORGANIZATION),
                 this.members(accessScope.id()).stream()
             ).toList();
-            // No screen is about a Project yet.
-            case PROJECT -> List.of();
+            case PROJECT -> this.fixedIn(UiContext.PROJECT).toList();
         };
     }
 
@@ -133,8 +132,8 @@ class ManifestUiResourceCatalog implements UiResourceCatalog {
         return names;
     }
 
-    /// Returns where the screens are on which a Statement with this applicability is decided. No screen is about a
-    /// Project yet, so a Statement of Projects is matched against every part, as is one that applies everywhere.
+    /// Returns where the screens are on which a Statement with this applicability is decided. A Statement of Projects,
+    /// like one that applies everywhere, is still matched against every part.
     private static Set<UiContext> contextsOf(Applicability applicability) {
         AccessScope only = applicability.scope();
         AccessScope.Type type = only == null ? applicability.scopeType() : only.type();

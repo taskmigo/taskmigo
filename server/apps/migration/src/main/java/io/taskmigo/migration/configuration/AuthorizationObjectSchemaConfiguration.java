@@ -44,22 +44,30 @@ class AuthorizationObjectSchemaConfiguration {
             case "identity.users.grants.list" -> List.of(new Route("GET", "/api/v0/grants/users", schema));
             case "identity.users.grants.read" -> List.of(new Route("GET", "/api/v0/grants/users/{userId}", schema));
             case "identity.users.grants.update" -> List.of(new Route("PATCH", "/api/v0/grants/users/{userId}", schema));
-            case "identity.users.people.list" -> List.of(new Route("GET", "/api/v0/organization-people", schema));
+            case "identity.users.people.list" -> List.of(
+                new Route("GET", "/api/v0/organization-people", schema),
+                new Route("GET", "/api/v0/project-members", schema)
+            );
             case "identity.users.people.read" -> List.of(
-                new Route("GET", "/api/v0/organization-people/{userId}", schema)
+                new Route("GET", "/api/v0/organization-people/{userId}", schema),
+                new Route("GET", "/api/v0/project-members/{userId}", schema)
             );
             case "identity.users.people.lookup" -> List.of(
-                new Route("GET", "/api/v0/organization-people-lookup", schema)
+                new Route("GET", "/api/v0/organization-people-lookup", schema),
+                new Route("GET", "/api/v0/project-members-lookup", schema)
             );
-            case "identity.users.people.change" -> Stream.of("memberships", "engagements")
-                .flatMap(kind -> {
-                    String records = "/api/v0/organization-people/{userId}/" + kind;
-                    return Stream.of(
+            case "identity.users.people.change" -> Stream.of(
+                "/api/v0/organization-people/{userId}/memberships",
+                "/api/v0/organization-people/{userId}/engagements",
+                "/api/v0/project-members/{userId}/memberships"
+            )
+                .flatMap(records ->
+                    Stream.of(
                         new Route("POST", records, schema),
                         new Route("PATCH", records + "/{recordId}", schema),
                         new Route("DELETE", records + "/{recordId}", schema)
-                    );
-                })
+                    )
+                )
                 .toList();
             case "tickets.list" -> List.of(new Route("GET", "/api/v0/tickets", schema));
             case "tickets.read" -> List.of(new Route("GET", "/api/v0/tickets/{ticketId}", schema));

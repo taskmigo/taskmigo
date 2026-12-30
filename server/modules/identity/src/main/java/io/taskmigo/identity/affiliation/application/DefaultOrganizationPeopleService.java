@@ -8,12 +8,10 @@ import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.affiliation.AffiliationException;
 import io.taskmigo.identity.affiliation.AffiliationInfo;
 import io.taskmigo.identity.affiliation.AffiliationKind;
-import io.taskmigo.identity.affiliation.AffiliationState;
 import io.taskmigo.identity.affiliation.AffiliationType;
 import io.taskmigo.identity.affiliation.OrganizationPerson;
 import io.taskmigo.identity.affiliation.application.api.OrganizationPeopleService;
 import io.taskmigo.identity.affiliation.domain.Affiliation;
-import io.taskmigo.identity.affiliation.domain.AffiliationPeriod;
 import io.taskmigo.identity.authorization.IdentitySubjects;
 import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.user.ScopedGrants;
@@ -24,7 +22,6 @@ import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.ListQuerySpec;
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -41,20 +38,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class DefaultOrganizationPeopleService implements OrganizationPeopleService {
 
-    private static final Comparator<Affiliation> NEWEST_FIRST = Comparator.<Affiliation, LocalDate>comparing(
-        affiliation -> affiliation.period().start()
-    )
-        .reversed()
-        .thenComparing(Affiliation::type)
-        .thenComparing(Affiliation::id);
-
     private final OrganizationPeopleDirectory people;
     private final AffiliationRepository affiliations;
     private final SubjectGrantQueryService grantQueries;
     private final MembershipService groupMemberships;
     private final WorkOwnershipService ownership;
-    private final AuditRecorder audits;
-    private final Clock clock;
+    private final AffiliationRecords records;
 
     public DefaultOrganizationPeopleService(
         OrganizationPeopleDirectory people,
@@ -70,8 +59,7 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
         this.grantQueries = grantQueries;
         this.groupMemberships = groupMemberships;
         this.ownership = ownership;
-        this.audits = audits;
-        this.clock = clock;
+        this.records = new AffiliationRecords(affiliations, audits, clock);
     }
 
     @Transactional(readOnly = true)
@@ -86,8 +74,9 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
     ) {
         UUID organizationId = organizationId(accessScope);
         Map<UUID, ScopedGrants> grants = access == null ? Map.of() : this.grants(accessScope);
+        OwnershipContext owner = OwnershipContext.organization(organizationId);
         OffsetPage<UserInfo> users = this.people.list(
-            organizationId,
+            owner,
             grants.keySet(),
             access,
             page,
@@ -101,7 +90,7 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
                 ? Set.of()
                 : this.people.visible(shown.stream().filter(grants::containsKey).toList(), access);
         Map<UUID, List<Affiliation>> records = this.affiliations
-            .of(organizationId, shown)
+            .of(owner, shown)
             .stream()
             .collect(Collectors.groupingBy(Affiliation::userId));
         return new OffsetPage<>(
@@ -135,7 +124,7 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
         UserInfo user = this.people
             .findForRead(userId, authorization)
             .orElseThrow(DefaultOrganizationPeopleService::unknownUser);
-        List<Affiliation> records = this.affiliations.of(organizationId, userId);
+        List<Affiliation> records = this.affiliations.of(OwnershipContext.organization(organizationId), userId);
         boolean known =
             !records.isEmpty() ||
             (listing != null && this.people.listable(userId, listing)) ||
@@ -183,13 +172,8 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
         LocalDate startDate,
         @Nullable LocalDate endDate
     ) {
-        UUID organizationId = this.lockForChange(accessScope, userId, authorization);
-        AffiliationPeriod period = new AffiliationPeriod(startDate, endDate);
-        Affiliation added = new Affiliation(UUID.randomUUID(), organizationId, userId, type, period, 0);
-        this.requireNoOverlap(added);
-        Affiliation stored = this.affiliations.add(added);
-        AffiliationAudit.record(this.audits, stored, null, period);
-        return this.info(stored);
+        OwnershipContext owner = this.lockForChange(accessScope, userId, authorization);
+        return this.records.add(owner, userId, type, startDate, endDate);
     }
 
     @Override
@@ -203,21 +187,8 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
         @Nullable LocalDate endDate,
         long version
     ) {
-        UUID organizationId = this.lockForChange(accessScope, userId, authorization);
-        Affiliation current = this.find(organizationId, userId, affiliationId, kind);
-        if (current.version() != version) {
-            throw conflict("The record was changed meanwhile. Load it again");
-        }
-        AffiliationPeriod period = new AffiliationPeriod(startDate, endDate);
-        if (period.equals(current.period())) {
-            return this.info(current);
-        }
-        current.period().requireChangeableTo(period, this.today());
-        Affiliation changed = current.during(period);
-        this.requireNoOverlap(changed);
-        Affiliation stored = this.affiliations.update(changed);
-        AffiliationAudit.record(this.audits, stored, current.period(), period);
-        return this.info(stored);
+        OwnershipContext owner = this.lockForChange(accessScope, userId, authorization);
+        return this.records.change(owner, userId, affiliationId, kind, startDate, endDate, version);
     }
 
     @Override
@@ -228,42 +199,18 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
         AffiliationKind kind,
         ObjectAuthorizationPredicate<UserInfo> authorization
     ) {
-        UUID organizationId = this.lockForChange(accessScope, userId, authorization);
-        Affiliation current = this.find(organizationId, userId, affiliationId, kind);
-        if (current.period().state(this.today()) != AffiliationState.UPCOMING) {
-            throw conflict("A record that has started cannot be removed. End it instead");
-        }
-        this.affiliations.delete(current.id());
-        AffiliationAudit.record(this.audits, current, current.period(), null);
+        this.records.remove(this.lockForChange(accessScope, userId, authorization), userId, affiliationId, kind);
     }
 
-    private UUID lockForChange(
+    private OwnershipContext lockForChange(
         AccessScope accessScope,
         UUID userId,
         ObjectAuthorizationPredicate<UserInfo> authorization
     ) {
-        UUID organizationId = organizationId(accessScope);
-        this.ownership.requireWritable(OwnershipContext.organization(organizationId));
+        OwnershipContext owner = OwnershipContext.organization(organizationId(accessScope));
+        this.ownership.requireWritable(owner);
         this.people.findForChange(userId, authorization).orElseThrow(DefaultOrganizationPeopleService::unknownUser);
-        return organizationId;
-    }
-
-    private Affiliation find(UUID organizationId, UUID userId, UUID affiliationId, AffiliationKind kind) {
-        return this.affiliations
-            .find(organizationId, userId, affiliationId)
-            .filter(affiliation -> kind.includes(affiliation.type()))
-            .orElseThrow(() -> new AffiliationException(AffiliationException.Type.NOT_FOUND, "Record not found"));
-    }
-
-    private void requireNoOverlap(Affiliation affiliation) {
-        boolean overlaps = this.affiliations
-            .of(affiliation.organizationId(), affiliation.userId())
-            .stream()
-            .filter(other -> !other.id().equals(affiliation.id()) && other.type() == affiliation.type())
-            .anyMatch(other -> other.period().overlaps(affiliation.period()));
-        if (overlaps) {
-            throw conflict("Another record of this type already covers some of these days");
-        }
+        return owner;
     }
 
     /// Returns the Roles and Groups everybody holds there, whether or not the caller may see them.
@@ -282,23 +229,7 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
     }
 
     private OrganizationPerson person(UserInfo user, List<Affiliation> records, @Nullable ScopedGrants grants) {
-        return new OrganizationPerson(user, records.stream().sorted(NEWEST_FIRST).map(this::info).toList(), grants);
-    }
-
-    private AffiliationInfo info(Affiliation affiliation) {
-        AffiliationPeriod period = affiliation.period();
-        return new AffiliationInfo(
-            affiliation.id(),
-            affiliation.type(),
-            period.start(),
-            period.end(),
-            period.state(this.today()),
-            affiliation.version()
-        );
-    }
-
-    private LocalDate today() {
-        return LocalDate.now(this.clock);
+        return new OrganizationPerson(user, this.records.infos(records), grants);
     }
 
     private static ScopedGrants none(UUID userId) {
@@ -315,9 +246,5 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
 
     private static AffiliationException unknownUser() {
         return new AffiliationException(AffiliationException.Type.NOT_FOUND, "User not found");
-    }
-
-    private static AffiliationException conflict(String message) {
-        return new AffiliationException(AffiliationException.Type.CONFLICT, message);
     }
 }
