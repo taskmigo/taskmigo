@@ -12,7 +12,7 @@ import { ConfigurationView } from "#/features/configuration/ConfigurationView.ts
 import { AccessPlaceContext } from "#/features/identity/access-resource/access-place.ts";
 import { AccessResourceDetail } from "#/features/identity/access-resource/AccessResourceDetail.tsx";
 import { AccessResourceList } from "#/features/identity/access-resource/AccessResourceList.tsx";
-import { PeopleWithAccess } from "#/features/identity/organization-access/PeopleWithAccess.tsx";
+import { OrganizationPeople } from "#/features/identity/organization-access/OrganizationPeople.tsx";
 import { PersonAccess } from "#/features/identity/organization-access/PersonAccess.tsx";
 import { PeopleList } from "#/features/identity/PeopleList.tsx";
 import { PersonDetail } from "#/features/identity/PersonDetail.tsx";
@@ -258,12 +258,17 @@ const screens: Screen[] = [
   ...accessResourceScreens("groups", "organization"),
   ...accessResourceScreens("roles", "organization"),
   {
-    name: "people with access",
-    content: inOrganization(<PeopleWithAccess mayFindPeople />),
-    answers: { "grants.list": ok([{ userId: "ada", displayName: "Ada Lovelace", groups: [], roles: [] }]) },
+    name: "people of an organization",
+    content: inOrganization(<OrganizationPeople mayFindPeople />),
+    answers: {
+      "organizationPeople.list": ok([
+        { userId: "ada", displayName: "Ada Lovelace", engagements: [], groups: [], roles: [] },
+      ]),
+    },
     parts: ["organization-people.page"],
     ready: () => shownText("Ada Lovelace"),
-    actions: { "organization-people.actions.edit": { locator: () => button("Add member") } },
+    // Changing access, memberships or engagements each leads to a person who is added.
+    actions: {},
   },
   {
     name: "access of a person",
@@ -271,10 +276,26 @@ const screens: Screen[] = [
     answers: {
       "grants.get": ok({ groups: { assigned: [], inherited: [] }, roles: { assigned: [], inherited: [] } }),
       "grants.list": ok([{ userId: "ada", displayName: "Ada Lovelace", groups: [], roles: [] }]),
+      "organizationPeople.get": ok({
+        userId: "ada",
+        username: "ada",
+        displayName: "Ada Lovelace",
+        memberships: [],
+        engagements: [],
+      }),
     },
-    parts: ["organization-people.page", "organization-people.detail.access"],
-    ready: () => heading("Access of Ada Lovelace"),
-    actions: { "organization-people.actions.edit": { locator: () => button("Save changes") } },
+    parts: [
+      "organization-people.page",
+      "organization-people.detail.access",
+      "organization-people.detail.memberships",
+      "organization-people.detail.engagements",
+    ],
+    ready: () => heading("Ada Lovelace"),
+    actions: {
+      "organization-people.actions.edit": { locator: () => button("Save changes") },
+      "organization-people.actions.manage-memberships": { locator: () => button("Add membership") },
+      "organization-people.actions.manage-engagements": { locator: () => button("Add engagement") },
+    },
   },
   {
     name: "access rules",
@@ -528,7 +549,7 @@ test(
       "organization-people.actions.edit",
     ]);
 
-    await expect.element(heading("Access of Ada Lovelace")).toBeVisible();
+    await expect.element(heading("Ada Lovelace")).toBeVisible();
     await expect.element(button("Save changes")).not.toBeInTheDocument();
   },
 );

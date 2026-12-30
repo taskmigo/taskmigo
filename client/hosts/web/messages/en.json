@@ -29,7 +29,7 @@
       "auditHistory": "Audit history",
       "aclLog": "ACL log",
       "organizations": "Organizations",
-      "organizationPeople": "Members",
+      "organizationPeople": "People",
       "organizationGroups": "Groups",
       "organizationRoles": "Roles",
       "organizationRules": "Organization access rules",
@@ -70,7 +70,7 @@
     "role": "Role",
     "addRole": "Add role",
     "organizations": "Organizations",
-    "organizationPeople": "Members",
+    "organizationPeople": "People",
     "organizationGroups": "Groups",
     "organizationRoles": "Roles",
     "organizationRules": "Organization access rules",
@@ -171,7 +171,7 @@
       "auditHistory": "Inspect user change history.",
       "aclLog": "See why requests were allowed or refused.",
       "organizations": "Arrange the companies and teams that own work.",
-      "organizationPeople": "Choose who works in the organization and what they may do.",
+      "organizationPeople": "Record who is in the organization and what they may do.",
       "organizationGroups": "Give several people the same roles in the organization.",
       "organizationRoles": "Combine access rules of the organization into roles.",
       "organizationRules": "Define what roles of the organization allow or refuse."
@@ -1697,20 +1697,21 @@
     "retry": "Try again"
   },
   "organizationAccess": {
-    "title": "Members",
-    "subtitle": "Everyone with groups or roles assigned to them in this organization.",
+    "access": "Access",
+    "title": "People",
+    "subtitle": "Everyone with a membership, an engagement or access in this organization.",
     "subject": "people",
     "search": "Search people",
-    "empty": "Nobody has access in this organization yet.",
+    "empty": "Nobody is recorded in this organization yet.",
     "emptySearch": "No matching people.",
     "emptyPage": "This page has no people.",
-    "add": "Add member",
-    "pick": "Choose who gets access. You assign groups and roles next.",
+    "add": "Add person",
+    "pick": "Choose a person. You record their membership, engagement or access next.",
     "person": "Person",
     "groups": "Groups",
     "roles": "Roles",
     "unnamed": "Unknown person",
-    "editTitle": "Access of {name}",
+    "editTitle": "{name}",
     "note": "These groups and roles count in this organization only. Inherited entries refresh after you save.",
     "own": "You cannot change your own access.",
     "none": "Without any group or role, a person loses all access they have in this organization.",
@@ -1728,7 +1729,19 @@
     "saveInvalid": "A selected group or role no longer exists. Nothing was saved.",
     "saveRefused": "You are not allowed to give or take this access. Nothing was saved.",
     "saveUnavailable": "The access of this person cannot be changed. Nothing was saved.",
-    "saveFailed": "Unable to save the changes. Nothing was saved."
+    "saveFailed": "Unable to save the changes. Nothing was saved.",
+    "membership": "Membership",
+    "engagement": "Engagement",
+    "find": {
+      "title": "Add person",
+      "description": "Enter the exact username of an existing account.",
+      "username": "Username",
+      "unknown": "No active account has this username.",
+      "failed": "Unable to look up the person",
+      "cancel": "Cancel",
+      "submit": "Continue",
+      "pending": "Looking up…"
+    }
   },
   "ruleForm": {
     "title": "Add access rule",
@@ -1746,5 +1759,85 @@
     "forbidden": "You are not allowed to add access rules here.",
     "codeTaken": "Another access rule already has this code.",
     "unconfirmed": "The result is unknown. Check the list before you try again."
+  },
+  "affiliations": {
+    "member": "Member",
+    "type": "Type",
+    "startDate": "Start date",
+    "endDate": "End date (optional)",
+    "lastDay": "Last day",
+    "startRequired": "Enter the start date.",
+    "endBeforeStart": "The end date cannot be before the start date.",
+    "daysNote": "The end date is the last day of the record. Days are counted in UTC.",
+    "period": "{start} to {end}",
+    "since": "From {start}, no end date",
+    "add": "Add",
+    "edit": "Edit dates",
+    "end": "End",
+    "remove": "Remove",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "removing": "Removing…",
+    "saveFailed": "Nothing was saved",
+    "removeFailed": "The record was not removed",
+    "removeDescription": "The record that would start on {date} is removed.",
+    "keepsAccess": "This person has groups or roles here and keeps that access until you remove it.",
+    "stillHasAccess": "This person is no longer a member but still has access here.",
+    "types": {
+      "EMPLOYEE": "Employee",
+      "CONTRACTOR": "Contractor",
+      "PARTNER": "Partner",
+      "GUEST": "Guest"
+    },
+    "states": {
+      "UPCOMING": "Upcoming",
+      "CURRENT": "Current",
+      "ENDED": "Ended"
+    },
+    "membershipStates": {
+      "member": "Member",
+      "upcoming": "Upcoming",
+      "former": "Former member"
+    },
+    "failure": {
+      "invalid": "Check the dates.",
+      "refused": "You are not allowed to make this change, or the organization is archived.",
+      "unavailable": "This person or record is no longer available.",
+      "conflict": "These days overlap another record, or the record was changed meanwhile. Close and check the list.",
+      "unconfirmed": "Check the records before you try again."
+    },
+    "membership": {
+      "title": "Membership",
+      "empty": "No membership is recorded.",
+      "add": "Add membership",
+      "addTitle": "Add membership",
+      "editTitle": "Change membership dates",
+      "endTitle": "End membership",
+      "removeTitle": "Remove this membership?"
+    },
+    "engagement": {
+      "title": "Engagements",
+      "empty": "No engagement is recorded.",
+      "add": "Add engagement",
+      "addTitle": "Add engagement",
+      "editTitle": "Change engagement dates",
+      "endTitle": "End engagement",
+      "removeTitle": "Remove this engagement?"
+    },
+    "unconfirmedTitle": "The result is unknown",
+    "mayKeepAccess": "This person may have groups or roles here. Ending the membership does not remove them.",
+    "startedStaysStarted": "This record has started, so its start date cannot be after today.",
+    "endedStaysEnded": "This record has ended. Its end date stays before today; add a new record instead.",
+    "loadFailed": "Unable to load these records",
+    "editNamed": "Edit dates: {record}",
+    "endNamed": "End: {record}",
+    "removeNamed": "Remove: {record}",
+    "removeFailure": {
+      "refused": "You are not allowed to remove it, or the organization is archived.",
+      "unavailable": "This person or record is no longer available.",
+      "started": "This record has started, so it cannot be removed. End it instead.",
+      "unconfirmed": "Check the records before you try again."
+    }
   }
 }

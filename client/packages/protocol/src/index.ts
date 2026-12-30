@@ -62,6 +62,18 @@ export {
   type SortRule,
 } from "#/contracts/identity.ts";
 export {
+  affiliationEnvelope,
+  foundPersonEnvelope,
+  organizationPeopleContract,
+  organizationPersonEnvelope,
+  organizationPersonListEnvelope,
+  type AffiliationRecord,
+  type AffiliationState,
+  type EngagementType,
+  type OrganizationPerson,
+  type OrganizationPersonSummary,
+} from "#/contracts/organization-people.ts";
+export {
   aclLogListEnvelope,
   aclLogDetailEnvelope,
   aclLogStatementsEnvelope,

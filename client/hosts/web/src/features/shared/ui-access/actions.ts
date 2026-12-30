@@ -49,6 +49,16 @@ export const changeActions = {
     label: "Change the access of a person",
     context: "organization",
   }),
+  changeMemberships: defineUIResource({
+    id: "organization-people.actions.manage-memberships",
+    label: "Add, change and end memberships",
+    context: "organization",
+  }),
+  changeEngagements: defineUIResource({
+    id: "organization-people.actions.manage-engagements",
+    label: "Add, change and end engagements",
+    context: "organization",
+  }),
   createStatement: defineUIResource({
     id: "statement-playground.actions.create",
     label: "Create a Statement in the playground",

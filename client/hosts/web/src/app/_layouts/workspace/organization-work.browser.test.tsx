@@ -120,6 +120,7 @@ const sdk = {
   roles: {},
   statements: {},
   grants: {},
+  organizationPeople: {},
   accountSettings: { get: async () => ({ ok: false, status: 404 }) },
 };
 

@@ -33,7 +33,7 @@ export const pageResources = {
   ticketFields: defineUIResource({ id: "ticket-fields.page", label: "Ticket fields page", context: "organization" }),
   organizationPeople: defineUIResource({
     id: "organization-people.page",
-    label: "People with access page",
+    label: "People page",
     context: "organization",
   }),
   organizationGroups: defineUIResource({

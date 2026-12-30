@@ -49,5 +49,6 @@ export function withOrganization(sdk: SdkClient, organizationId: string, onRefus
     roles: ruled(sdk.roles),
     statements: ruled(sdk.statements),
     grants: ruled(sdk.grants),
+    organizationPeople: ruled(sdk.organizationPeople),
   });
 }

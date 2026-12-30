@@ -28,6 +28,7 @@ test("public SDK signatures are inferred without widening", () => {
     | "ticketDiscussions"
     | "users"
     | "groups"
+    | "organizationPeople"
     | "grants"
     | "roles"
     | "statements"

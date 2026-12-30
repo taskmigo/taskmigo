@@ -92,6 +92,7 @@ const sdk = {
   roles: {},
   statements: {},
   grants: {},
+  organizationPeople: {},
   language: {},
   tickets: {},
   ticketTypes: {},
