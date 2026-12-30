@@ -57,7 +57,7 @@ test.describe("Instance administration", () => {
       const showsOrganization = async (tab: typeof page, group: string) => {
         await expect(tab).toHaveURL(ofOrganization);
         await expect(tab.getByRole("button", { name: "Organization: " + name })).toBeVisible();
-        await expect(navigation(tab).getByRole("link", { name: "Members", exact: true })).toBeVisible();
+        await expect(navigation(tab).getByRole("link", { name: "People", exact: true })).toBeVisible();
         await expect(trail(tab)).toContainText(name);
         await expect(tab.getByRole("heading", { level: 1, name: group })).toBeVisible();
       };
@@ -82,7 +82,7 @@ test.describe("Instance administration", () => {
           await expect(page).toHaveURL(address);
           await expect(page.getByRole("button", { name: "Organization: " + name })).toBeVisible();
           await expect(trail(page)).toContainText(name);
-          await expect(navigation(page).getByRole("link", { name: "Members", exact: true })).toBeVisible();
+          await expect(navigation(page).getByRole("link", { name: "People", exact: true })).toBeVisible();
           await expect(navigation(page).getByRole("link", { name: "Users", exact: true })).toHaveCount(0);
         };
         const inInstance = async (address: string) => {
@@ -90,7 +90,7 @@ test.describe("Instance administration", () => {
           await expect(page.getByRole("button", { name: "Instance administration", exact: true })).toBeVisible();
           await expect(trail(page)).toContainText("Instance administration");
           await expect(navigation(page).getByRole("link", { name: "Users", exact: true })).toBeVisible();
-          await expect(navigation(page).getByRole("link", { name: "Members", exact: true })).toHaveCount(0);
+          await expect(navigation(page).getByRole("link", { name: "People", exact: true })).toHaveCount(0);
         };
         const showsGroupOfInstance = async () => {
           await inInstance(ofInstance);
