@@ -49,7 +49,7 @@ function open() {
   return remove;
 }
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+const button = (name: string) => page.getByRole("button", { name });
 const select = (name: string) => page.getByRole("checkbox", { name: `Select ${name}` });
 
 test(
@@ -66,7 +66,7 @@ test(
     await expect.element(dialog.getByRole("heading", { name: "Delete 2 people?" })).toBeVisible();
     expect(remove).not.toHaveBeenCalled();
 
-    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
 
     await expect.element(dialog.getByText("2 deleted, 0 failed.")).toBeVisible();
     await userEvent.click(dialog.getByRole("button", { name: "Close" }));

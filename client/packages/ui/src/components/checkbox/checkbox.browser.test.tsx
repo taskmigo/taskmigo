@@ -30,7 +30,7 @@ test("label and keyboard toggle a checkbox exactly once while the locked choice 
   const title = page.getByRole("checkbox", { name: "Title" });
   await expect.element(title).toBeDisabled();
   await expect.element(title).toHaveAttribute("aria-checked", "true");
-  await page.getByText("Status", { exact: true }).click();
+  await page.getByText("Status").click();
   await expect.element(status).toHaveAttribute("aria-checked", "false");
   (status.element() as HTMLElement).focus();
   await userEvent.keyboard(" ");

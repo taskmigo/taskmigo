@@ -8,7 +8,7 @@ import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { page, userEvent } from "vitest/browser";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { AllowedUi, DecidedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { searchServer } from "#/test/search-server.ts";
@@ -27,11 +27,6 @@ const { push, replace } = vi.hoisted(() => {
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }) }));
 vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
-
-beforeEach(() => {
-  push.mockClear();
-  replace.mockClear();
-});
 
 afterEach(cleanup);
 
@@ -108,7 +103,7 @@ test(
     await expect.element(page.getByText("2 selected")).toBeVisible();
     await userEvent.click(page.getByRole("button", { name: "Delete" }));
     await expect.element(dialog.getByRole("heading", { name: "Delete 2 groups?" })).toBeVisible();
-    await expect.element(dialog.getByText("Global")).not.toBeInTheDocument();
+    await expect.element(dialog.getByText("Global", { exact: false })).not.toBeInTheDocument();
     await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
 
     await expect.element(page.getByText("1 deleted, 1 failed.")).toBeVisible();
@@ -138,7 +133,7 @@ test.each(["groups", "roles"] as const)("deleted %s leave the list", { meta: gro
   await expect.element(page.getByText("1 deleted, 0 failed.")).toBeVisible();
   await userEvent.click(page.getByRole("button", { name: "Close" }));
 
-  await expect.element(page.getByRole("link", { name: "Engineering" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("link", { name: "Engineering", exact: false })).not.toBeInTheDocument();
   await expect.element(page.getByRole("link", { name: "Customer support" })).toBeVisible();
 });
 
@@ -155,9 +150,9 @@ test(
     await expect.element(page.getByRole("heading", { name: "Administrator", level: 1 })).toBeVisible();
     await expect.element(page.getByText("ticket_delete_deny")).toBeVisible();
     await expect.element(page.getByText("Prevents deletion.")).toBeVisible();
-    await expect.element(page.getByText("Deny", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Deny")).toBeVisible();
     await expect.element(page.getByText(/It can be assigned, but not changed or deleted/)).toBeVisible();
-    await expect.element(page.getByRole("link", { name: "Edit" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("link", { name: "Edit", exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -213,7 +208,7 @@ test.each([
     await userEvent.click(page.getByRole("button", { name: "Save changes" }));
     await userEvent.click(page.getByRole("button", { name: "Confirm and save" }));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent(message);
+    await expect.element(page.getByRole("alert")).toMatchTextContent(message);
     await expect.element(page.getByLabelText(/^Name/)).toHaveValue("Platform");
     expect(push).not.toHaveBeenCalled();
   },
@@ -225,7 +220,7 @@ test(
   async () => {
     const create = vi.fn(async (): Promise<unknown> => refused(409));
     open(<CreateAccessResource kind="roles" />, {}, { roles: { create } });
-    const submit = page.getByRole("button", { name: "Add role", exact: true });
+    const submit = page.getByRole("button", { name: "Add role" });
 
     await userEvent.fill(page.getByLabelText(/^Name/), "Tester");
     await expect.element(submit).toBeDisabled();
@@ -261,10 +256,10 @@ test.each(["groups", "roles"] as const)(
     };
 
     open(<AccessResourceDetail kind={kind} id="engineering" />, service, { roles: service });
-    await userEvent.click(page.getByRole("button", { name: "Delete", exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Delete" }));
     const dialog = page.getByRole("alertdialog");
     await expect.element(dialog.getByRole("heading", { name: `Delete 1 ${kind.slice(0, -1)}?` })).toBeVisible();
-    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
     await expect.element(dialog.getByText("1 deleted, 0 failed.")).toBeVisible();
     await userEvent.click(dialog.getByRole("button", { name: "Close" }));
 
@@ -278,9 +273,9 @@ test("a refused deletion keeps the Group's page and shows the reason", { meta: d
     delete: async () => refused(403),
   });
 
-  await userEvent.click(page.getByRole("button", { name: "Delete", exact: true }));
+  await userEvent.click(page.getByRole("button", { name: "Delete" }));
   const dialog = page.getByRole("alertdialog");
-  await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+  await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
   await expect.element(dialog.getByText("0 deleted, 1 failed.")).toBeVisible();
   await userEvent.click(dialog.getByRole("button", { name: "Close" }));
 
@@ -291,7 +286,7 @@ test("a refused deletion keeps the Group's page and shows the reason", { meta: d
 test("an installed Role offers no Delete", { meta: deleteMeta }, async () => {
   open(<AccessResourceDetail kind="roles" id="administrator" />, {}, { roles: { get: async () => ok(administrator) } });
   await expect.element(page.getByText("ticket_delete_deny")).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Delete", exact: true })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Delete" })).not.toBeInTheDocument();
 });
 
 test(
@@ -306,7 +301,7 @@ test(
     );
 
     await expect.element(page.getByRole("link", { name: "Edit" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Delete", exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   },
 );
 
@@ -319,7 +314,7 @@ test("an archived Organization offers no Delete", { meta: deleteMeta }, async ()
   );
 
   await expect.element(page.getByRole("heading", { level: 1, name: "Engineering" })).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Delete", exact: true })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Delete" })).not.toBeInTheDocument();
 });
 
 test(
@@ -331,11 +326,11 @@ test(
     });
 
     await expect.element(page.getByRole("heading", { level: 1, name: "Engineering" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Delete", exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   },
 );
 
-const deleteButton = () => page.getByRole("button", { name: "Delete", exact: true });
+const deleteButton = (options?: { exact: boolean }) => page.getByRole("button", { name: "Delete", ...options });
 const groupHeading = () => page.getByRole("heading", { level: 1, name: "Engineering" });
 
 /** A service whose page shows one deletable record. A `failure` also stops it from being read again. */
@@ -373,10 +368,10 @@ test.each([
 
     for (const attempt of [1, 2]) {
       await userEvent.click(deleteButton());
-      await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+      await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
       await expect.element(dialog.getByText("0 deleted, 1 failed.")).toBeVisible();
       const name = kind === "groups" ? "Engineering" : "Administrator";
-      await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toHaveTextContent(`${name}: `);
+      await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toMatchTextContent(`${name}: `);
       await userEvent.click(dialog.getByRole("button", { name: "Close" }));
       await expect.element(deleteButton()).toBeEnabled();
       expect(service.delete).toHaveBeenCalledTimes(attempt);
@@ -394,9 +389,9 @@ test(
     open(<AccessResourceDetail kind="groups" id="engineering" />, service);
     const dialog = page.getByRole("alertdialog");
     await userEvent.click(deleteButton());
-    await expect.element(dialog.getByRole("list", { name: "Groups to delete" })).toHaveTextContent(/^Engineering$/);
-    await expect.element(dialog).toHaveTextContent("People stay, but lose the roles");
-    await expect.element(dialog).toHaveTextContent("This cannot be undone.");
+    await expect.element(dialog.getByRole("list", { name: "Groups to delete" })).toMatchTextContent(/^Engineering$/);
+    await expect.element(dialog).toMatchTextContent("People stay, but lose the roles");
+    await expect.element(dialog).toMatchTextContent("This cannot be undone.");
     await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
     await expect.element(dialog).not.toBeInTheDocument();
     await userEvent.click(deleteButton());
@@ -433,8 +428,8 @@ test.each(["groups", "roles"] as const)(
         { roles: service },
       );
 
-      await expect.element(page.getByText(record.code, { exact: true }).first()).toBeVisible();
-      expect(deleteButton().query() !== null).toBe(offered);
+      await expect.element(page.getByText(record.code).first()).toBeVisible();
+      expect(deleteButton({ exact: false }).query() !== null).toBe(offered);
       cleanup();
     }
   },
@@ -460,7 +455,7 @@ test(
       );
 
       await expect.element(page.getByText("ticket_delete_deny")).toBeVisible();
-      expect(deleteButton().query() !== null).toBe(offered);
+      expect(deleteButton({ exact: false }).query() !== null).toBe(offered);
       cleanup();
     }
   },
@@ -501,7 +496,7 @@ test.each(["groups", "roles"] as const)(
 
     await userEvent.click(deleteButton());
     const dialog = page.getByRole("alertdialog");
-    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
     await expect.element(dialog.getByText("1 deleted, 0 failed.")).toBeVisible();
     await userEvent.click(dialog.getByRole("button", { name: "Close" }));
 
@@ -520,9 +515,9 @@ test(
 
     await userEvent.click(deleteButton());
     const dialog = page.getByRole("alertdialog");
-    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
     await expect.element(dialog.getByText("0 deleted, 1 failed.")).toBeVisible();
-    await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toHaveTextContent("Engineering: ");
+    await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toMatchTextContent("Engineering: ");
   },
 );
 
@@ -550,12 +545,15 @@ test(
     await userEvent.click(page.getByRole("button", { name: "Add statements" }));
     const picker = page.getByRole("dialog");
     const search = picker.getByRole("searchbox");
-    const choice = (code: string) => picker.getByRole("checkbox", { name: new RegExp(code) });
+
+    const choice = (code: string, options?: { exact: boolean }) =>
+      picker.getByRole("checkbox", { name: new RegExp(code), ...options });
+
     await userEvent.click(choice("rule_01"));
     await userEvent.click(picker.getByRole("button", { name: "Go to next page" }));
     await userEvent.click(choice("rule_12"));
     await userEvent.fill(search, "group");
-    await expect.element(choice("rule_12")).not.toBeInTheDocument();
+    await expect.element(choice("rule_12", { exact: false })).not.toBeInTheDocument();
     await userEvent.click(choice("group_read"));
     await userEvent.click(choice("group_read"));
     await expect.element(picker.getByText("3 selected")).toBeVisible();

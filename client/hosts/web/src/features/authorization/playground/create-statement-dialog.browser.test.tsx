@@ -59,7 +59,11 @@ test(
     await userEvent.fill(code, " ticket_deny ");
     await userEvent.fill(page.getByRole("textbox", { name: "Description" }), " Blocks reading. ");
     await userEvent.click(create);
-    await expect.element(page.getByRole("alert")).toHaveTextContent("A chosen Role is built in and cannot be changed.");
+
+    await expect
+      .element(page.getByRole("alert"))
+      .toMatchTextContent("A chosen Role is built in and cannot be changed.");
+
     await expect.element(code).toHaveValue(" ticket_deny ");
     await userEvent.click(create);
     await expect.poll(() => createStatement.mock.calls.length).toBe(2);

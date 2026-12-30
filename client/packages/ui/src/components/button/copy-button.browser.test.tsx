@@ -16,14 +16,14 @@ it("tells the user when it is copying, has copied and is ready again", async () 
   render(<CopyButton text="a" label="Copy" />);
   const button = page.getByRole("button", { name: "Copy" });
   const status = page.getByRole("status");
-  await expect.element(status).toHaveTextContent(/^$/);
+  await expect.element(status).toHaveTextContent("");
   await button.click();
   await expect.element(status).toHaveTextContent("Copying…");
   await button.click();
   expect(write).toHaveBeenCalledOnce();
   resolve();
   await expect.element(status).toHaveTextContent("Copied");
-  await expect.element(status, { timeout: 5000 }).toHaveTextContent(/^$/);
+  await expect.element(status, { timeout: 5000 }).toHaveTextContent("");
 });
 
 it("keeps a failure visible until the next attempt", async () => {

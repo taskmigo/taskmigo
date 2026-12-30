@@ -87,8 +87,8 @@ function open(server = createServer(), viewer: ComponentProps<typeof Organizatio
   return server;
 }
 
-const row = (name: string) => page.getByRole("row").filter({ has: page.getByText(name, { exact: true }) });
-const menu = (name: string) => page.getByRole("button", { name: `Actions for ${name}`, exact: true });
+const row = (name: string) => page.getByRole("row").filter({ has: page.getByText(name) });
+const menu = (name: string) => page.getByRole("button", { name: `Actions for ${name}` });
 const dialog = page.getByRole("dialog").last();
 
 const options = () =>
@@ -99,7 +99,7 @@ const options = () =>
 
 async function choose(name: string, action: string) {
   await userEvent.click(menu(name));
-  await userEvent.click(page.getByRole("button", { name: action, exact: true }));
+  await userEvent.click(page.getByRole("button", { name: action }));
 }
 
 const meta = { requirement: ["WORKSPACE-UI-0011"] };
@@ -111,13 +111,13 @@ test("the page shows every organization below its parent with key and status", h
   const answer = Promise.withResolvers<object>();
   server.list.mockReturnValueOnce(answer.promise);
   open(server);
-  await expect.element(page.getByRole("status")).toHaveTextContent("Loading");
+  await expect.element(page.getByRole("status")).toMatchTextContent("Loading");
   await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 
   answer.resolve(ok([vietnam, old, standard, acme]));
   await expect.element(row("Vietnam")).toBeVisible();
   await expect.element(page.getByRole("status")).not.toBeInTheDocument();
-  await expect.element(row("Vietnam")).toHaveTextContent("vietnam");
+  await expect.element(row("Vietnam")).toMatchTextContent("vietnam");
 
   const names = page
     .getByRole("button", { name: /^Actions for/ })
@@ -125,15 +125,15 @@ test("the page shows every organization below its parent with key and status", h
     .map((element) => element.getAttribute("aria-label"));
 
   expect(names).toEqual(["Actions for Acme", "Actions for Vietnam", "Actions for Default", "Actions for Old"]);
-  await expect.element(row("Vietnam")).toHaveTextContent("in Acme");
-  await expect.element(row("Old")).toHaveTextContent("Archived");
+  await expect.element(row("Vietnam")).toMatchTextContent("in Acme");
+  await expect.element(row("Old")).toMatchTextContent("Archived");
 });
 
 test("a failed load offers a retry", hierarchy, async () => {
   const server = createServer();
   server.list.mockResolvedValueOnce(refused(500));
   open(server);
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to load organizations");
+  await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to load organizations");
 
   await userEvent.click(page.getByRole("button", { name: "Try again" }));
 
@@ -166,7 +166,7 @@ test(
     await expect.element(key).toHaveValue("acme");
     await userEvent.click(submit);
 
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent("Another organization already has this key.");
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("Another organization already has this key.");
     await expect.element(name).toHaveValue("Acme Đà Nẵng");
     await userEvent.fill(key, "acme-dn");
     await expect.element(dialog.getByRole("alert")).not.toBeInTheDocument();
@@ -205,7 +205,7 @@ test(
     await expect.element(picker).not.toBeInTheDocument();
     await userEvent.click(submit);
 
-    await expect.element(form.getByRole("alert")).toHaveTextContent("The organization was not created");
+    await expect.element(form.getByRole("alert")).toMatchTextContent("The organization was not created");
     await expect.element(form.getByRole("button", { name: "Remove Grace Hopper" })).toBeVisible();
     await userEvent.click(submit);
     await expect.element(row("Paris")).toBeVisible();
@@ -271,11 +271,11 @@ test(
     await expect.poll(options).toEqual(["No parent", "Default"]);
     await userEvent.click(page.getByRole("option", { name: "Default" }));
     await userEvent.click(dialog.getByRole("button", { name: "Move organization" }));
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent("The organization was not moved");
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("The organization was not moved");
     await expect.element(parent).toHaveTextContent("Default");
 
     await userEvent.click(dialog.getByRole("button", { name: "Move organization" }));
-    await expect.element(row("Acme")).toHaveTextContent("in Default");
+    await expect.element(row("Acme")).toMatchTextContent("in Default");
     expect(server.move.mock.lastCall?.[0]).toEqual({ id: acme.id, parentId: standard.id });
   },
 );
@@ -300,7 +300,7 @@ test(
     await userEvent.click(page.getByRole("option", { name: "Old" }));
     await userEvent.click(dialog.getByRole("button", { name: "Move organization" }));
 
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent("The chosen parent can no longer be used.");
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("The chosen parent can no longer be used.");
     await expect.element(parent).toHaveTextContent("Old");
     await userEvent.click(parent);
     await expect.poll(options).toEqual(["No parent", "Default"]);
@@ -315,21 +315,21 @@ test(
     server.archive.mockResolvedValueOnce(refused(409) as never);
     open(server);
     await userEvent.click(menu("Default"));
-    await expect.element(page.getByRole("button", { name: "Rename", exact: true })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Archive", exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Rename" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Archive" })).not.toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
 
     await choose("Acme", "Archive");
     const question = page.getByRole("alertdialog");
-    await expect.element(question).toHaveTextContent("become read-only");
+    await expect.element(question).toMatchTextContent("become read-only");
     expect(server.archive).not.toHaveBeenCalled();
     await userEvent.click(question.getByRole("button", { name: "Archive organization" }));
-    await expect.element(question.getByRole("alert")).toHaveTextContent("Archive or move the active organizations");
+    await expect.element(question.getByRole("alert")).toMatchTextContent("Archive or move the active organizations");
     await userEvent.click(question.getByRole("button", { name: "Cancel" }));
 
     await choose("Vietnam", "Archive");
     await userEvent.click(question.getByRole("button", { name: "Archive organization" }));
-    await expect.element(row("Vietnam")).toHaveTextContent("Archived");
+    await expect.element(row("Vietnam")).toMatchTextContent("Archived");
   },
 );
 
@@ -343,8 +343,8 @@ test(
     await userEvent.keyboard("{Escape}");
 
     await userEvent.click(menu("Acme"));
-    await expect.element(page.getByRole("button", { name: "Rename", exact: true })).toBeVisible();
-    await expect.element(page.getByRole("link", { name: "Open tickets" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Rename" })).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Open tickets", exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -355,12 +355,12 @@ test(
     open();
     await userEvent.click(menu("Old"));
     await expect.element(page.getByRole("link", { name: "Open tickets" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Rename", exact: true })).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "Move", exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Rename" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Move" })).not.toBeInTheDocument();
 
-    await userEvent.click(page.getByRole("button", { name: "Restore", exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Restore" }));
     await userEvent.click(page.getByRole("alertdialog").getByRole("button", { name: "Restore organization" }));
-    await expect.element(row("Old")).toHaveTextContent("Active");
+    await expect.element(row("Old")).toMatchTextContent("Active");
   },
 );
 
@@ -404,12 +404,12 @@ test(
     open(server);
     await choose("Vietnam", "View history");
 
-    await expect.element(dialog).toHaveTextContent("jane");
-    await expect.element(dialog.getByText("Parent", { exact: true })).toBeVisible();
-    await expect.element(dialog.getByText("None", { exact: true })).toBeVisible();
-    await expect.element(dialog.getByText("Acme", { exact: true })).toBeVisible();
-    await expect.element(dialog.getByText("Archived", { exact: true })).toBeVisible();
-    await expect.element(dialog.getByText("Hanoi", { exact: true })).toBeVisible();
+    await expect.element(dialog).toMatchTextContent("jane");
+    await expect.element(dialog.getByText("Parent")).toBeVisible();
+    await expect.element(dialog.getByText("None")).toBeVisible();
+    await expect.element(dialog.getByText("Acme")).toBeVisible();
+    await expect.element(dialog.getByText("Archived")).toBeVisible();
+    await expect.element(dialog.getByText("Hanoi")).toBeVisible();
 
     const events = dialog
       .getByRole("listitem")
@@ -460,7 +460,7 @@ test.each([
   await expect.element(question.getByRole("alert")).toBeVisible();
   await userEvent.click(question.getByRole("button", { name: confirm }));
   await expect.element(question).not.toBeInTheDocument();
-  await expect.element(row(name)).toHaveTextContent(status);
+  await expect.element(row(name)).toMatchTextContent(status);
 });
 
 test(
@@ -471,7 +471,7 @@ test(
     await expect.element(menu("Vietnam")).toBeVisible();
     (menu("Vietnam").element() as HTMLElement).focus();
     await userEvent.keyboard("{Enter}");
-    const rename = page.getByRole("button", { name: "Rename", exact: true });
+    const rename = page.getByRole("button", { name: "Rename" });
     await expect.element(rename).toBeVisible();
     (rename.element() as HTMLElement).focus();
     await userEvent.keyboard("{Enter}");
@@ -499,8 +499,8 @@ test(
     await userEvent.fill(name, "Acme\u200B  Group");
     await userEvent.click(save);
 
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent("rejected");
-    await expect.element(dialog.getByRole("alert")).not.toHaveTextContent(/empty|required/i);
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("rejected");
+    await expect.element(dialog.getByRole("alert")).not.toMatchTextContent(/empty|required/i);
     await expect.element(name).toHaveValue("Acme\u200B  Group");
 
     await userEvent.fill(name, "Acme\u00A0 Group");
@@ -528,8 +528,8 @@ test(
     await userEvent.fill(key, "paris");
     await userEvent.click(submit);
 
-    await expect.element(form.getByRole("alert")).toHaveTextContent("rejected");
-    await expect.element(form.getByRole("alert")).not.toHaveTextContent(/empty|required/i);
+    await expect.element(form.getByRole("alert")).toMatchTextContent("rejected");
+    await expect.element(form.getByRole("alert")).not.toMatchTextContent(/empty|required/i);
     await expect.element(name).toHaveValue("Paris\u200B  Office");
     await expect.element(key).toHaveValue("paris");
     await expect.element(form.getByRole("button", { name: "Remove Ada" })).toBeVisible();

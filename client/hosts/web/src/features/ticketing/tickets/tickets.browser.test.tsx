@@ -64,12 +64,12 @@ function open(respond?: (input: Input) => Promise<unknown> | undefined) {
   );
 }
 
-const ticket = (title: string) => page.getByRole("link", { name: title, exact: true });
+const ticket = (title: string, options?: { exact: boolean }) => page.getByRole("link", { name: title, ...options });
 const search = page.getByLabelText("Search by title");
 const apply = page.getByRole("button", { name: "Apply filters" });
 
 async function filterBy(name: string, title: string) {
-  await userEvent.click(page.getByRole("button", { name, exact: true }));
+  await userEvent.click(page.getByRole("button", { name }));
   await userEvent.fill(search, title);
   await userEvent.click(apply);
 }
@@ -90,15 +90,15 @@ test("a pending filter keeps the applied results and cannot be submitted again",
 
   release.resolve();
 
-  await expect.element(ticket("Printer is empty")).not.toBeInTheDocument();
+  await expect.element(ticket("Printer is empty", { exact: false })).not.toBeInTheDocument();
   await expect.element(ticket("VPN is down")).toBeVisible();
 
   await filterBy("Filter (1)", "Printer");
 
   await expect.element(ticket("Printer is empty")).toBeVisible();
-  await expect.element(ticket("VPN is down")).not.toBeInTheDocument();
-  await expect.element(page.getByText("Showing 1–1 of 1 tickets", { exact: true })).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Filter (1)", exact: true }));
+  await expect.element(ticket("VPN is down", { exact: false })).not.toBeInTheDocument();
+  await expect.element(page.getByText("Showing 1–1 of 1 tickets")).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Filter (1)" }));
   await expect.element(search).toHaveValue("Printer");
 });
 
@@ -109,8 +109,8 @@ test.each([
   {
     kind: "an expression",
     enter: async () => {
-      await userEvent.click(page.getByRole("tab", { name: "Expression", exact: true }));
-      await userEvent.fill(page.getByLabelText("Filter expression", { exact: true }), "false");
+      await userEvent.click(page.getByRole("tab", { name: "Expression" }));
+      await userEvent.fill(page.getByLabelText("Filter expression"), "false");
     },
   },
 ])("a filter by $kind that could not be cleared stays applied until clearing succeeds", clearing, async ({ enter }) => {
@@ -121,19 +121,19 @@ test.each([
   );
 
   await expect.element(ticket("VPN is down")).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Filter", exact: true }));
+  await userEvent.click(page.getByRole("button", { name: "Filter" }));
   await enter();
   await userEvent.click(apply);
-  const empty = page.getByText("No tickets found", { exact: true });
-  const failure = page.getByText("Unable to clear filters", { exact: true });
-  const clear = page.getByRole("button", { name: "Clear filters", exact: true });
+  const empty = page.getByText("No tickets found");
+  const failure = page.getByText("Unable to clear filters");
+  const clear = page.getByRole("button", { name: "Clear filters" });
   await expect.element(empty).toBeVisible();
 
   offline = true;
   await userEvent.click(clear);
 
   await expect.element(failure).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Filter (1)", exact: true })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Filter (1)" })).toBeVisible();
   await expect.element(empty).toBeVisible();
 
   offline = false;
@@ -141,7 +141,7 @@ test.each([
 
   await expect.element(ticket("VPN is down")).toBeVisible();
   await expect.element(ticket("Printer is empty")).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Filter", exact: true })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Filter" })).toBeVisible();
   await expect.element(failure).not.toBeInTheDocument();
 });
 
@@ -150,14 +150,14 @@ const header = () => document.querySelector("thead")?.textContent;
 
 async function openColumns() {
   await expect.element(ticket("VPN is down")).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Columns", exact: true }));
+  await userEvent.click(page.getByRole("button", { name: "Columns" }));
 }
 
 test(
   "the chosen columns are still chosen at the next visit, until they are reset",
   { meta: { requirement: ["TICKET-UI-0001"] } },
   async () => {
-    const status = page.getByRole("checkbox", { name: "Status", exact: true });
+    const status = page.getByRole("checkbox", { name: "Status" });
     open();
     await openColumns();
     await expect.element(status).toBeChecked();
@@ -171,7 +171,7 @@ test(
 
     await expect.element(status).not.toBeChecked();
     await expect.poll(header).not.toContain("Status");
-    await userEvent.click(page.getByRole("button", { name: "Reset", exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Reset" }));
     await expect.element(status).toBeChecked();
     await expect.poll(header).toContain("Status");
   },

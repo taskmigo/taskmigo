@@ -238,24 +238,29 @@ jobs:
           # Divided by project: a Vitest shard does not promise the same order of projects on every runner, so shards
           # could run one browser of a file twice and another never. No part runs more than two browsers at once.
           - browsers: modern Chromium
+            workers: 4
             playwright: 1.65.2
             project: chromium-*
             options: --project storybook
           - browsers: modern Firefox and WebKit
+            workers: 4
             playwright: 1.65.2
             project: firefox-*
             options: --project 'webkit-*'
           # The Browserslist minimums, each from the Playwright release that bundles it or the closest older version.
           - browsers: Chromium 125
+            workers: 4
             playwright: 1.44.1
             ubuntu: jammy
             project: chromium-*
           - browsers: Firefox 137
+            workers: 2
             playwright: 1.52.0
             project: firefox-*
             # This release reports that a page has no focus while another page is active.
             options: --no-file-parallelism
           - browsers: WebKit 17.4
+            workers: 2
             playwright: 1.45.3
             project: webkit-*
     env:
@@ -302,15 +307,15 @@ jobs:
         env:
           # Firefox refuses to start when another user owns the home directory.
           HOME: /root
-          # #745: Pages for each browser. Vitest does not apply its command-line option to browser projects.
-          VITEST_MAX_WORKERS: 2
-        run: pnpm test --project '${{ matrix.project }}' ${{ matrix.options }}
+        # #745: The browsers that run at once share --maxWorkers pages, so a part with two of them gets twice as many.
+        run: pnpm test --project '${{ matrix.project }}' ${{ matrix.options }} --maxWorkers=${{ matrix.workers }}
 
       - name: Upload browser failure screenshots
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: client-browser-screenshots-${{ strategy.job-index }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: client/**/__screenshots__/
+          path: client/.vitest/attachments/
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7

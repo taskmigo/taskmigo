@@ -142,7 +142,6 @@ beforeEach(() => {
     .mockImplementation(async ({ organizationId, projectId }) => decisions(partsOf(organizationId, projectId)));
 
   sdk.projects.available.mockReset().mockImplementation(async () => ok([]));
-  sdk.projectMembers.list.mockClear();
   sdk.ticketFields.list.mockImplementation(async ({ organizationId }) => fieldsOf(organizationId));
   sdk.organizations.available.mockReset().mockImplementation(async () => ok([vietnam, old, standard, acme]));
 });
@@ -224,9 +223,9 @@ function open(extra?: ReactNode) {
   return client;
 }
 
-const switcher = (name: string) => page.getByRole("button", { name: `Organization: ${name}`, exact: true });
-const choices = page.getByRole("list", { name: "Organizations" });
-const work = (name: string) => page.getByText(`Field of ${name}`);
+const switcher = (name: string) => page.getByRole("button", { name: `Organization: ${name}` });
+const choices = page.getByRole("list", { name: /^Organizations( and projects)?$/ });
+const work = (name: string, options?: { exact: boolean }) => page.getByText(`Field of ${name}`, options);
 
 const listed = () =>
   choices
@@ -249,7 +248,7 @@ test(
     await userEvent.click(choices.getByRole("link", { name: /^Vietnam/ }));
 
     await expect.element(work("Vietnam")).toBeVisible();
-    await expect.element(work("Default")).not.toBeInTheDocument();
+    await expect.element(work("Default", { exact: false })).not.toBeInTheDocument();
     await expect.element(switcher("Vietnam")).toBeVisible();
     await expect.element(choices).not.toBeInTheDocument();
     expect(address.current).toBe("/org/vietnam/tickets");
@@ -271,11 +270,11 @@ test(
     late.resolve(fieldsOf());
     await expect.poll(() => sdk.ticketFields.list.mock.lastCall?.[0]).toEqual({ organizationId: acme.id });
     await expect.element(page.getByText("Loading work")).toBeVisible();
-    await expect.element(work("Default")).not.toBeInTheDocument();
+    await expect.element(work("Default", { exact: false })).not.toBeInTheDocument();
 
     next.resolve(fieldsOf(acme.id));
     await expect.element(work("Acme")).toBeVisible();
-    await expect.element(work("Default")).not.toBeInTheDocument();
+    await expect.element(work("Default", { exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -294,7 +293,7 @@ test(
     await expect.element(work("Vietnam")).toBeVisible();
     answer.resolve(fieldsOf(acme.id));
 
-    await expect.element(work("Acme")).not.toBeInTheDocument();
+    await expect.element(work("Acme", { exact: false })).not.toBeInTheDocument();
 
     expect(sdk.ticketFields.create.mock.calls).toEqual([
       [expect.objectContaining({ organizationId: acme.id }), undefined],
@@ -330,7 +329,7 @@ test(
 
     await expect.element(page.getByText("This organization is archived. Its work is read-only.")).toBeVisible();
     await expect.element(work("Old")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Create" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Create", exact: false })).not.toBeInTheDocument();
     await userEvent.click(switcher("Old"));
     await expect.element(choices.getByRole("link", { name: /^Old/ })).toHaveAttribute("aria-current", "true");
   },
@@ -348,7 +347,7 @@ test.each([
 
     await expect.element(page.getByRole("alert")).toHaveTextContent("You do not have access to this resource.");
     await expect.element(switcher("Unknown organization")).toBeVisible();
-    await expect.element(work("Default")).not.toBeInTheDocument();
+    await expect.element(work("Default", { exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -401,8 +400,12 @@ test(
 
     await expect.poll(pages).toEqual(["tickets"]);
     await userEvent.click(switcher("Default"));
-    await expect.element(page.getByRole("link", { name: "Manage organizations" })).not.toBeInTheDocument();
-    await userEvent.click(choices.getByRole("link", { name: "Acme", exact: true }));
+
+    await expect
+      .element(page.getByRole("link", { name: "Manage organizations", exact: false }))
+      .not.toBeInTheDocument();
+
+    await userEvent.click(choices.getByRole("link", { name: "Acme" }));
 
     await expect.poll(pages).toEqual(["organizationPeople"]);
 
@@ -416,14 +419,14 @@ test(
     await expect.poll(pages).toEqual(["groups"]);
     await expect.element(menu.getByRole("link", { name: "groups" })).toHaveAttribute("href", "/instance/groups");
 
-    const instance = page.getByRole("button", { name: "Instance administration", exact: true });
+    const instance = page.getByRole("button", { name: "Instance administration" });
     await userEvent.click(instance);
 
     await expect
       .element(page.getByRole("link", { name: "Instance administration" }))
       .toHaveAttribute("aria-current", "true");
 
-    await expect.element(choices.getByRole("link", { name: "Acme", exact: true })).not.toHaveAttribute("aria-current");
+    await expect.element(choices.getByRole("link", { name: "Acme" })).not.toHaveAttribute("aria-current");
   },
 );
 
@@ -506,8 +509,8 @@ test("the switcher works with the keyboard and gives the focus back", keyboardCa
 });
 
 async function chooseAction(name: string, action: string) {
-  await userEvent.click(page.getByRole("button", { name: `Actions for ${name}`, exact: true }));
-  await userEvent.click(page.getByRole("button", { name: action, exact: true }));
+  await userEvent.click(page.getByRole("button", { name: `Actions for ${name}` }));
+  await userEvent.click(page.getByRole("button", { name: action }));
 }
 
 test(
@@ -628,8 +631,10 @@ test(
   },
 );
 
-const instanceEntry = () => page.getByRole("link", { name: "Instance administration" });
-const instanceSwitcher = () => page.getByRole("button", { name: "Instance administration", exact: true });
+const instanceEntry = (options?: { exact: boolean }) =>
+  page.getByRole("link", { name: "Instance administration", ...options });
+
+const instanceSwitcher = () => page.getByRole("button", { name: "Instance administration" });
 
 const menuLabels = () =>
   page
@@ -715,8 +720,11 @@ test(
     open(<span />);
     await userEvent.click(switcher("Default"));
 
-    await expect.element(choices.getByRole("link", { name: "Acme", exact: true })).toBeVisible();
-    await expect.element(page.getByRole("link", { name: "Manage organizations" })).not.toBeInTheDocument();
+    await expect.element(choices.getByRole("link", { name: "Acme" })).toBeVisible();
+
+    await expect
+      .element(page.getByRole("link", { name: "Manage organizations", exact: false }))
+      .not.toBeInTheDocument();
   },
 );
 
@@ -745,7 +753,7 @@ test("an address of the Instance offers no way in to somebody without a page of 
 
   await expect.element(switcher("Default")).toBeVisible();
   await userEvent.click(switcher("Default"));
-  await expect.element(instanceEntry()).not.toBeInTheDocument();
+  await expect.element(instanceEntry({ exact: false })).not.toBeInTheDocument();
 });
 
 const website: AvailableProject = {
@@ -808,7 +816,7 @@ test(
 
     expect(sdk.uiAccess.get.mock.lastCall?.[0]).toEqual({ organizationId: acme.id, projectId: website.id });
     // There is nothing else to switch to.
-    await expect.element(page.getByRole("button", { name: "Project: Website", exact: true })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Project: Website" })).not.toBeInTheDocument();
   },
 );
 
@@ -825,7 +833,7 @@ test("a project of an archived organization still offers the way back to it", { 
   address.go("/org/old/project/website/members");
   open(projectPages);
 
-  await userEvent.click(page.getByRole("button", { name: "Project: Website", exact: true }));
+  await userEvent.click(page.getByRole("button", { name: "Project: Website" }));
   await expect.element(choices.getByRole("link", { name: /^Old/ })).toBeVisible();
 });
 
@@ -842,7 +850,7 @@ test("somebody without an organization starts in an active project", { meta: pro
   address.go("/overview");
   open(<span />);
 
-  await expect.element(page.getByRole("button", { name: "Project: Website", exact: true })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Project: Website" })).toBeVisible();
 });
 
 test(
@@ -857,11 +865,9 @@ test(
     await expect.element(switcher("Project")).toBeVisible();
 
     for (const name of ["tickets", "organizationPeople", "ticketTypes"]) {
-      await expect.element(page.getByRole("link", { name, exact: true })).toBeVisible();
+      await expect.element(page.getByRole("link", { name })).toBeVisible();
     }
 
-    await expect
-      .element(page.getByRole("link", { name: "tickets", exact: true }))
-      .toHaveAttribute("href", "/org/project/tickets");
+    await expect.element(page.getByRole("link", { name: "tickets" })).toHaveAttribute("href", "/org/project/tickets");
   },
 );

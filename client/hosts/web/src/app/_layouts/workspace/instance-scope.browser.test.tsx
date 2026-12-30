@@ -188,7 +188,6 @@ beforeEach(async () => {
   showEverything();
   listGroups.mockReset().mockImplementation(async ({ accessScope }) => ok([groupOf(accessScope?.organizationId)]));
   createGroup.mockReset();
-  listRoles.mockClear();
   listUsers.mockReset().mockResolvedValue(ok(instancePeople));
   listMembers.mockReset().mockResolvedValue(ok(members));
   deleteGroup.mockReset().mockResolvedValue(ok({}));
@@ -280,14 +279,14 @@ function open(path = "/instance/groups", guard: (children: ReactNode) => ReactNo
 }
 
 const go = (path: string) => act(() => address.go(path));
-const text = (name: string) => page.getByText(name, { exact: true });
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+const text = (name: string, options?: { exact: boolean }) => page.getByText(name, options);
+const button = (name: string) => page.getByRole("button", { name });
 const main = () => page.getByRole("main");
-const row = (name: string) => page.getByRole("link", { name, exact: true });
+const row = (name: string, options?: { exact: boolean }) => page.getByRole("link", { name, ...options });
 
-const pagesOfMenu = () =>
+const pagesOfMenu = (options?: { exact: boolean }) =>
   page
-    .getByRole("navigation", { name: "Pages" })
+    .getByRole("navigation", { name: "Pages", ...options })
     .getByRole("link")
     .elements()
     .map((link) => link.getAttribute("href"));
@@ -309,7 +308,8 @@ function later() {
   return { promise, answer };
 }
 
-const instanceEntry = () => page.getByRole("link", { name: "Instance administration" });
+const instanceEntry = (options?: { exact: boolean }) =>
+  page.getByRole("link", { name: "Instance administration", ...options });
 
 test(
   "with an organization selected, neither the navigation nor Settings offers a page of the Instance",
@@ -351,11 +351,11 @@ test(
     open();
     await expect.element(row("Instance group")).toBeVisible();
 
-    await expect.poll(pagesOfMenu).toEqual(["/instance/users", "/instance/groups"]);
+    await expect.poll(() => pagesOfMenu()).toEqual(["/instance/users", "/instance/groups"]);
     // The operation of Roles answers this person, which shows nothing by itself.
     go("/instance/roles");
     await expect.element(main().getByRole("alert")).toBeVisible();
-    await expect.poll(pagesOfMenu).toEqual(["/instance/users", "/instance/groups"]);
+    await expect.poll(() => pagesOfMenu()).toEqual(["/instance/users", "/instance/groups"]);
     go("/instance/settings");
     await expect.poll(hrefsOfMain).toEqual([]);
   },
@@ -376,15 +376,15 @@ test(
     open();
     await userEvent.click(button("Instance administration"));
     await expect.element(page.getByRole("list", { name: "Organizations" })).toBeVisible();
-    await expect.element(instanceEntry()).not.toBeInTheDocument();
-    expect(pagesOfMenu()).toEqual([]);
+    await expect.element(instanceEntry({ exact: false })).not.toBeInTheDocument();
+    expect(pagesOfMenu({ exact: false })).toEqual([]);
     expect(listGroups).not.toHaveBeenCalled();
 
     act(() => first.answer({ ok: false, status: 500 }));
 
     await expect.element(button("Try again").first()).toBeVisible();
-    await expect.element(instanceEntry()).not.toBeInTheDocument();
-    expect(pagesOfMenu()).toEqual([]);
+    await expect.element(instanceEntry({ exact: false })).not.toBeInTheDocument();
+    expect(pagesOfMenu({ exact: false })).toEqual([]);
     expect(listGroups).not.toHaveBeenCalled();
 
     showEverything();
@@ -392,7 +392,7 @@ test(
     await userEvent.click(button("Try again").first());
 
     await expect.element(row("Instance group")).toBeVisible();
-    await expect.poll(pagesOfMenu).toContain("/instance/groups");
+    await expect.poll(() => pagesOfMenu()).toContain("/instance/groups");
   },
 );
 
@@ -425,12 +425,12 @@ describe("nothing of one scope appears in the other", { meta: { requirement: ["W
 
     go(to);
 
-    await expect.element(row(before)).not.toBeInTheDocument();
-    await expect.element(text("1 selected")).not.toBeInTheDocument();
+    await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
+    await expect.element(text("1 selected", { exact: false })).not.toBeInTheDocument();
     act(() => next.answer(ok([groupOf(to.startsWith("/org/") ? acme.id : undefined)])));
     await expect.element(row(after)).toBeVisible();
     await expect.element(text("0 selected")).toBeVisible();
-    await expect.element(row(before)).not.toBeInTheDocument();
+    await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
   });
 
   test.each([
@@ -443,7 +443,7 @@ describe("nothing of one scope appears in the other", { meta: { requirement: ["W
     go(to);
 
     await expect.element(row(after)).toBeVisible();
-    await expect.element(row(before)).not.toBeInTheDocument();
+    await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
   });
 
   test.each([
@@ -461,7 +461,7 @@ describe("nothing of one scope appears in the other", { meta: { requirement: ["W
     await act(async () => old.answer(ok(from.startsWith("/instance/") ? instancePeople : members)));
 
     await expect.element(text(after).first()).toBeVisible();
-    await expect.element(text(before)).not.toBeInTheDocument();
+    await expect.element(text(before, { exact: false })).not.toBeInTheDocument();
   });
 
   test("a selection and a count of the Users are gone among the members", mixing, async () => {
@@ -472,8 +472,8 @@ describe("nothing of one scope appears in the other", { meta: { requirement: ["W
     go("/org/acme/members");
     await expect.element(text("Oren Acme").first()).toBeVisible();
 
-    await expect.element(text("Ida Instance")).not.toBeInTheDocument();
-    await expect.element(text("1 selected")).not.toBeInTheDocument();
+    await expect.element(text("Ida Instance", { exact: false })).not.toBeInTheDocument();
+    await expect.element(text("1 selected", { exact: false })).not.toBeInTheDocument();
     go("/instance/users");
     await expect.element(text("0 selected")).toBeVisible();
   });
@@ -519,7 +519,7 @@ describe("nothing of one scope appears in the other", { meta: { requirement: ["W
       await act(async () => old.answer(ok([groupOf(acme.id)])));
 
       await expect.element(row(after)).toBeVisible();
-      await expect.element(row(before)).not.toBeInTheDocument();
+      await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
     },
   );
 
@@ -538,7 +538,7 @@ describe("nothing of one scope appears in the other", { meta: { requirement: ["W
     await act(async () => old.answer(ok([groupOf("")])));
 
     await expect.element(row("Acme group")).toBeVisible();
-    await expect.element(row("Instance group")).not.toBeInTheDocument();
+    await expect.element(row("Instance group", { exact: false })).not.toBeInTheDocument();
   });
 
   test.each([
@@ -642,7 +642,7 @@ test(
     await expect.element(row("Instance group")).toBeVisible();
     await expect.element(button("Try again").first()).toBeVisible();
 
-    await expect.poll(pagesOfMenu).toContain("/instance/users");
-    expect(pagesOfMenu().filter((href) => !href!.startsWith("/instance/"))).toEqual([]);
+    await expect.poll(() => pagesOfMenu()).toContain("/instance/users");
+    expect(pagesOfMenu({ exact: false }).filter((href) => !href!.startsWith("/instance/"))).toEqual([]);
   },
 );

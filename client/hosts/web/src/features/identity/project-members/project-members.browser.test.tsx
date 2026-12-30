@@ -7,7 +7,7 @@ import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
 import { AllowedUi } from "#/test/AllowedUi.tsx";
@@ -26,7 +26,6 @@ const push = vi.hoisted(() => {
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("#/internal/runtime/session/session-recovery.ts", () => ({ useSessionRecovery: () => () => false }));
 
-beforeEach(() => push.mockClear());
 afterEach(cleanup);
 
 const accessScope = { organizationId: "acme", projectId: "website" };
@@ -116,7 +115,7 @@ function open(children: ReactNode, server = createServer(), readOnly = false) {
 
 const member = <ProjectMemberPage id="ada" renderTitle={() => false} />;
 const dialog = page.getByRole("dialog").last();
-const button = (name: string | RegExp) => page.getByRole("button", { name });
+const button = (name: string | RegExp, options?: { exact: boolean }) => page.getByRole("button", { name, ...options });
 
 const meta = { requirement: ["USER-FR-0010"] };
 
@@ -130,7 +129,7 @@ test(
 
     await expect
       .element(dialog)
-      .toHaveTextContent("This person may have groups or roles here. Ending the membership does not remove them.");
+      .toMatchTextContent("This person may have groups or roles here. Ending the membership does not remove them.");
   },
 );
 
@@ -157,7 +156,7 @@ test(
     await userEvent.click(button("Add membership"));
     await userEvent.fill(dialog.getByLabelText("Start date"), day(40));
     await userEvent.click(dialog.getByRole("button", { name: "Add" }));
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent("overlap another record");
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("overlap another record");
     await expect.element(dialog.getByLabelText("Start date")).toHaveValue(day(40));
     expect(server.addMembership.mock.lastCall?.[0]).toMatchObject({ startDate: day(40), accessScope });
     await userEvent.click(dialog.getByRole("button", { name: "Add" }));
@@ -167,7 +166,7 @@ test(
     await userEvent.click(button(/^Edit dates: .*From/).first());
     await userEvent.fill(dialog.getByLabelText("End date (optional)"), day(60));
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent("or the project is archived");
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("or the project is archived");
     await expect.element(dialog.getByLabelText("End date (optional)")).toHaveValue(day(60));
 
     expect(server.updateMembership.mock.lastCall?.[0]).toMatchObject({
@@ -185,19 +184,19 @@ test(
     await userEvent.click(button(/^End: /));
     await userEvent.click(dialog.getByRole("button", { name: "End" }));
     // The notice about access is an alert too, so the refusal is the first one.
-    await expect.element(dialog.getByRole("alert").first()).toHaveTextContent("the project is archived");
+    await expect.element(dialog.getByRole("alert").first()).toMatchTextContent("the project is archived");
     expect(server.updateMembership.mock.lastCall?.[0]).toMatchObject({ recordId: "record", endDate: day(0) });
     await userEvent.click(dialog.getByRole("button", { name: "End" }));
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    await expect.element(button(/^End: /)).not.toBeInTheDocument();
+    await expect.element(button(/^End: /, { exact: false })).not.toBeInTheDocument();
 
     await userEvent.click(button(/^Remove: /).first());
     const question = page.getByRole("alertdialog");
     // The question stays open after a refusal, so the same button tries again.
     await userEvent.click(question.getByRole("button", { name: "Remove" }));
-    await expect.element(question.getByRole("alert")).toHaveTextContent("or the project is archived");
+    await expect.element(question.getByRole("alert")).toMatchTextContent("or the project is archived");
     await userEvent.click(question.getByRole("button", { name: "Remove" }));
-    await expect.element(question.getByRole("alert")).toHaveTextContent("has started, or the project is archived");
+    await expect.element(question.getByRole("alert")).toMatchTextContent("has started, or the project is archived");
     await userEvent.click(question.getByRole("button", { name: "Remove" }));
     await expect.element(question).not.toBeInTheDocument();
     await expect.poll(count(/^Edit dates: /)).toBe(2);
@@ -207,15 +206,15 @@ test(
 
     open(member, createServer([record(), record({ id: "later", startDate: day(30), state: "UPCOMING" })]), true);
     await expect.element(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
-    await expect.element(button("Add membership")).not.toBeInTheDocument();
-    await expect.element(button(/^End: /)).not.toBeInTheDocument();
-    await expect.element(button(/^Edit dates: /)).not.toBeInTheDocument();
-    await expect.element(button(/^Remove: /)).not.toBeInTheDocument();
+    await expect.element(button("Add membership", { exact: false })).not.toBeInTheDocument();
+    await expect.element(button(/^End: /, { exact: false })).not.toBeInTheDocument();
+    await expect.element(button(/^Edit dates: /, { exact: false })).not.toBeInTheDocument();
+    await expect.element(button(/^Remove: /, { exact: false })).not.toBeInTheDocument();
     cleanup();
 
     open(<ProjectMembers mayFindPeople />, createServer(), true);
     await expect.element(page.getByText("Ada Lovelace").first()).toBeVisible();
-    await expect.element(button("Add person")).not.toBeInTheDocument();
+    await expect.element(button("Add person", { exact: false })).not.toBeInTheDocument();
   },
 );
 

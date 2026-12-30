@@ -152,10 +152,10 @@ const logEntry = {
   actorUsername: "ada.l",
 };
 
-const button = (name: string | RegExp) => page.getByRole("button", { name, exact: true });
-const link = (name: string | RegExp) => page.getByRole("link", { name, exact: true });
-const heading = (name: string) => page.getByRole("heading", { name, exact: true });
-const shownText = (name: string) => page.getByText(name, { exact: true }).first();
+const button = (name: string | RegExp, options?: { exact: boolean }) => page.getByRole("button", { name, ...options });
+const link = (name: string | RegExp, options?: { exact: boolean }) => page.getByRole("link", { name, ...options });
+const heading = (name: string, options?: { exact: boolean }) => page.getByRole("heading", { name, ...options });
+const shownText = (name: string, options?: { exact: boolean }) => page.getByText(name, options).first();
 
 interface Control {
   locator: () => Locator;
@@ -401,7 +401,7 @@ const screens: Screen[] = [
   },
 ];
 
-const tab = (name: string) => page.getByRole("tab", { name });
+const tab = (name: string, options?: { exact: boolean }) => page.getByRole("tab", { name, ...options });
 
 async function expectAbsent(control: Control) {
   await control.reveal?.();
@@ -470,7 +470,7 @@ test(
     );
 
     await expect.element(shownText("Engineering")).toBeVisible();
-    await expect.element(link("Add group")).not.toBeInTheDocument();
+    await expect.element(link("Add group", { exact: false })).not.toBeInTheDocument();
     await expect.element(page.getByRole("checkbox")).not.toBeInTheDocument();
     cleanup();
 
@@ -481,7 +481,7 @@ test(
     ]);
 
     await expect.element(shownText("Engineering")).toBeVisible();
-    await expect.element(link("Add group")).not.toBeInTheDocument();
+    await expect.element(link("Add group", { exact: false })).not.toBeInTheDocument();
     await expect.element(page.getByRole("checkbox")).not.toBeInTheDocument();
     cleanup();
 
@@ -498,9 +498,9 @@ test(
       ]);
 
       await expect.element(heading("Engineering")).toBeVisible();
-      await expect.element(heading("Details")).not.toBeInTheDocument();
-      await expect.element(heading("Access")).not.toBeInTheDocument();
-      await expect.element(link("Edit")).not.toBeInTheDocument();
+      await expect.element(heading("Details", { exact: false })).not.toBeInTheDocument();
+      await expect.element(heading("Access", { exact: false })).not.toBeInTheDocument();
+      await expect.element(link("Edit", { exact: false })).not.toBeInTheDocument();
       cleanup();
     }
   },
@@ -531,7 +531,7 @@ test(
     );
 
     await expect.element(shownText("Engineering")).toBeVisible();
-    await expect.element(link("Add group")).not.toBeInTheDocument();
+    await expect.element(link("Add group", { exact: false })).not.toBeInTheDocument();
     cleanup();
 
     show(
@@ -543,7 +543,7 @@ test(
     );
 
     await expect.element(heading("Engineering")).toBeVisible();
-    await expect.element(link("Edit")).not.toBeInTheDocument();
+    await expect.element(link("Edit", { exact: false })).not.toBeInTheDocument();
     cleanup();
 
     const access = screens.find((candidate) => candidate.name === "access of a person")!;
@@ -554,7 +554,7 @@ test(
     ]);
 
     await expect.element(heading("Ada Lovelace")).toBeVisible();
-    await expect.element(button("Save changes")).not.toBeInTheDocument();
+    await expect.element(button("Save changes", { exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -562,56 +562,71 @@ const columnHeaders = () => [...document.querySelectorAll("th")].map((header) =>
 const checkboxCount = () => document.querySelectorAll("[role=checkbox]").length;
 
 describe("sections and fields", { meta: { requirement: ["AUTHORIZATION-UI-0007"] } }, () => {
-  const sections: { screen: string; part: UIResourceId; content: () => Locator }[] = [
-    { screen: "person detail", part: "people.detail.profile", content: () => heading("Profile") },
-    { screen: "person detail", part: "people.detail.access", content: () => heading("Access") },
-    { screen: "groups detail", part: "groups.detail.details", content: () => heading("Details") },
-    { screen: "groups detail", part: "groups.detail.access", content: () => heading("Access") },
-    { screen: "roles detail", part: "roles.detail.details", content: () => heading("Details") },
-    { screen: "roles detail", part: "roles.detail.access", content: () => heading("Access") },
+  const sections: { screen: string; part: UIResourceId; content: (options?: { exact: boolean }) => Locator }[] = [
+    { screen: "person detail", part: "people.detail.profile", content: (options) => heading("Profile", options) },
+    { screen: "person detail", part: "people.detail.access", content: (options) => heading("Access", options) },
+    { screen: "groups detail", part: "groups.detail.details", content: (options) => heading("Details", options) },
+    { screen: "groups detail", part: "groups.detail.access", content: (options) => heading("Access", options) },
+    { screen: "roles detail", part: "roles.detail.details", content: (options) => heading("Details", options) },
+    { screen: "roles detail", part: "roles.detail.access", content: (options) => heading("Access", options) },
     {
       screen: "organization-groups detail",
       part: "organization-groups.detail.details",
-      content: () => heading("Details"),
+      content: (options) => heading("Details", options),
     },
     {
       screen: "organization-groups detail",
       part: "organization-groups.detail.access",
-      content: () => heading("Access"),
+      content: (options) => heading("Access", options),
     },
     {
       screen: "organization-roles detail",
       part: "organization-roles.detail.details",
-      content: () => heading("Details"),
+      content: (options) => heading("Details", options),
     },
-    { screen: "organization-roles detail", part: "organization-roles.detail.access", content: () => heading("Access") },
+    {
+      screen: "organization-roles detail",
+      part: "organization-roles.detail.access",
+      content: (options) => heading("Access", options),
+    },
     {
       screen: "access of a person",
       part: "organization-people.detail.access",
-      content: () =>
-        shownText("These groups and roles count in this organization only. Inherited entries refresh after you save."),
+      content: (options) =>
+        shownText(
+          "These groups and roles count in this organization only. Inherited entries refresh after you save.",
+          options,
+        ),
     },
-    { screen: "configuration", part: "configuration.detail.user-retention", content: () => heading("User retention") },
+    {
+      screen: "configuration",
+      part: "configuration.detail.user-retention",
+      content: (options) => heading("User retention", options),
+    },
     {
       screen: "configuration",
       part: "configuration.detail.comment-retention",
-      content: () => heading("Deleted comment retention"),
+      content: (options) => heading("Deleted comment retention", options),
     },
     {
       screen: "ticket type detail",
       part: "ticket-types.detail.general",
-      content: () => page.getByRole("tab", { name: "General" }),
+      content: (options) => page.getByRole("tab", { name: "General", ...options }),
     },
     {
       screen: "ticket type detail",
       part: "ticket-types.detail.templates",
-      content: () => page.getByRole("tab", { name: "Templates" }),
+      content: (options) => page.getByRole("tab", { name: "Templates", ...options }),
     },
-    { screen: "ticket field detail", part: "ticket-fields.detail.properties", content: () => heading("Properties") },
+    {
+      screen: "ticket field detail",
+      part: "ticket-fields.detail.properties",
+      content: (options) => heading("Properties", options),
+    },
     {
       screen: "ticket field detail",
       part: "ticket-fields.detail.capabilities",
-      content: () => heading("Query capabilities"),
+      content: (options) => heading("Query capabilities", options),
     },
   ];
 
@@ -629,7 +644,7 @@ describe("sections and fields", { meta: { requirement: ["AUTHORIZATION-UI-0007"]
       for (const other of others) {
         await expect.element(other.content()).toBeInTheDocument();
       }
-      await expect.element(content()).not.toBeInTheDocument();
+      await expect.element(content({ exact: false })).not.toBeInTheDocument();
       cleanup();
 
       show(screen, [page, ...names, part]);
@@ -677,7 +692,7 @@ describe("sections and fields", { meta: { requirement: ["AUTHORIZATION-UI-0007"]
       focusManager.setFocused(false);
       focusManager.setFocused(true);
 
-      await expect.element(tab("General")).not.toBeInTheDocument();
+      await expect.element(tab("General", { exact: false })).not.toBeInTheDocument();
       await expect.element(tab("Templates")).toHaveAttribute("aria-selected", "true");
       await expect.element(page.getByRole("tabpanel")).toBeVisible();
     },
@@ -702,7 +717,7 @@ describe("sections and fields", { meta: { requirement: ["AUTHORIZATION-UI-0007"]
 
       show(screen, [...base, ...others.map((field) => `people.detail.fields.${field.part}` as const)]);
       await expect.element(heading("Profile")).toBeVisible();
-      await expect.element(page.getByText(value, { exact: true }).first()).not.toBeInTheDocument();
+      await expect.element(page.getByText(value).first()).not.toBeInTheDocument();
       cleanup();
 
       show(screen, [...base, `people.detail.fields.${part}`]);
@@ -725,14 +740,14 @@ describe("sections and fields", { meta: { requirement: ["AUTHORIZATION-UI-0007"]
       show(screen, ["acl-log.page"]);
       await expect.element(heading("log-1")).toBeVisible();
       for (const name of ["Actor", "Input", "Statement"]) {
-        await expect.element(heading(name)).not.toBeInTheDocument();
+        await expect.element(heading(name, { exact: false })).not.toBeInTheDocument();
       }
       expect(server.calls.filter((call) => call.startsWith("aclLogs."))).toEqual(["aclLogs.get"]);
       cleanup();
 
       show(screen, ["acl-log.page", "acl-log.detail.actor"]);
       await expect.element(heading("Actor")).toBeVisible();
-      await expect.element(heading("Input")).not.toBeInTheDocument();
+      await expect.element(heading("Input", { exact: false })).not.toBeInTheDocument();
     },
   );
 
@@ -744,7 +759,7 @@ describe("sections and fields", { meta: { requirement: ["AUTHORIZATION-UI-0007"]
 
       show(screen, ["statement-playground.page"]);
       await expect.element(heading("Statement playground")).toBeVisible();
-      await expect.element(button("Create Statement")).not.toBeInTheDocument();
+      await expect.element(button("Create Statement", { exact: false })).not.toBeInTheDocument();
       cleanup();
 
       show(screen, ["statement-playground.page", "statement-playground.actions.create"]);

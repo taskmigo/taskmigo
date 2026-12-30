@@ -45,12 +45,10 @@ function Field({ notice, cities = options }: { notice?: string; cities?: typeof 
 }
 
 function open(notice?: string, cities = options) {
-  changed.mockClear();
-
   return render(<Field cities={cities} {...(notice !== undefined && { notice })} />);
 }
 
-const field = page.getByRole("combobox", { name: "City", exact: true });
+const field = page.getByRole("combobox", { name: "City" });
 
 test(
   "the keyboard searches beyond the label and chooses one option",
@@ -154,7 +152,7 @@ test("a notice replaces the options, and a search without a match says so", asyn
   const { rerender } = open("Loading cities…");
   await field.click();
   await expect.element(page.getByText("Loading cities…")).toBeVisible();
-  await expect.element(page.getByRole("option", { name: "Tokyo" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("option", { name: "Tokyo", exact: false })).not.toBeInTheDocument();
 
   rerender(<Field />);
   await userEvent.keyboard("zzz");

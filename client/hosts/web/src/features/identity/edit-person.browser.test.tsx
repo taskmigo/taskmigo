@@ -94,7 +94,7 @@ test(
     );
 
     await expect.element(page.getByRole("button", { name: "Remove Engineering" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Remove Global" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Remove Global", exact: false })).not.toBeInTheDocument();
 
     await userEvent.click(page.getByRole("button", { name: "Add groups" }));
     await expect.element(page.getByRole("checkbox", { name: /Global/ })).toBeDisabled();
@@ -129,7 +129,7 @@ test(
 
     const role = page.getByRole("listitem").filter({ hasText: "Customer support" });
     await userEvent.click(page.getByRole("button", { name: "Remove Product team" }));
-    await expect.element(role).toHaveTextContent("via group Engineering");
+    await expect.element(role).toMatchTextContent("via group Engineering");
     await expect.element(role).toHaveAttribute("data-state", "inherited");
 
     await userEvent.click(page.getByRole("button", { name: "Remove Engineering" }));
@@ -139,6 +139,6 @@ test(
 
     await expect
       .element(page.getByRole("dialog", { name: "Confirm changes" }))
-      .toHaveTextContent("1 inherited entry will be lost");
+      .toMatchTextContent("1 inherited entry will be lost");
   },
 );

@@ -19,9 +19,7 @@ it("keeps code readable when its colors fail to load, and tries again on the nex
 
   rerender(<MarkdownContent value={"```ts\nconst second = 2;\n```"} />);
 
-  await expect
-    .poll(() => page.getByText("const", { exact: true }).element().getAttribute("style"))
-    .toContain("--x-syntax");
+  await expect.poll(() => page.getByText("const").element().getAttribute("style")).toContain("--x-syntax");
 
   expect(load).toHaveBeenCalledTimes(2);
 });

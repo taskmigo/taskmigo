@@ -143,7 +143,7 @@ const row = (name: string) => page.getByRole("row", { name: new RegExp(name) });
 
 async function expectResult(name: string) {
   await userEvent.click(page.getByRole("combobox", { name: "Expected" }));
-  await userEvent.click(page.getByRole("option", { name, exact: true }));
+  await userEvent.click(page.getByRole("option", { name }));
 }
 
 /** Clears the document with keys first: `fill` over several lines loses the text in Firefox. */
@@ -278,10 +278,10 @@ describe(
 
       await userEvent.click(page.getByRole("button", { name: "ticket_update" }));
       const dialog = page.getByRole("dialog", { name: "ticket_update" });
-      await expect.element(dialog).toHaveTextContent("Allows updates.");
-      await expect.element(dialog).toHaveTextContent("Received from (2)");
-      await expect.element(dialog).toHaveTextContent("Role Administrator");
-      await expect.element(dialog).toHaveTextContent("Group Operations");
+      await expect.element(dialog).toMatchTextContent("Allows updates.");
+      await expect.element(dialog).toMatchTextContent("Received from (2)");
+      await expect.element(dialog).toMatchTextContent("Role Administrator");
+      await expect.element(dialog).toMatchTextContent("Group Operations");
     });
 
     test("tests a User who does not exist and shows what the condition compared", async () => {
@@ -295,19 +295,19 @@ describe(
 
       await expect
         .element(page.getByRole("textbox", { name: "JSON of Input 1" }))
-        .toHaveTextContent(/new\.hire.*new\.hire/);
+        .toMatchTextContent(/new\.hire.*new\.hire/);
 
       await runAll();
       await userEvent.click(page.getByRole("button", { name: "Draft Statement" }));
       const dialog = page.getByRole("dialog", { name: "Draft Statement" });
 
-      await expect.element(dialog.getByRole("row", { name: "object.severity" })).toHaveTextContent(/low$/);
+      await expect.element(dialog.getByRole("row", { name: /^object\.severity / })).toMatchTextContent(/low$/);
 
       await expect
-        .element(dialog.getByRole("row", { name: "object.createdBy" }))
-        .toHaveTextContent("new.hire" + madeUp);
+        .element(dialog.getByRole("row", { name: /^object\.createdBy / }))
+        .toMatchTextContent("new.hire" + madeUp);
 
-      await expect.element(dialog.getByRole("row", { name: "principal.id" })).toHaveTextContent(/linh\.tran/);
+      await expect.element(dialog.getByRole("row", { name: /^principal\.id / })).toMatchTextContent(/linh\.tran/);
 
       expect(api.run).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
@@ -333,9 +333,9 @@ describe(
       await userEvent.click(page.getByRole("button", { name: /VPN is down/ }));
 
       const editor = page.getByRole("textbox", { name: "JSON of Input 1" });
-      await expect.element(editor).toHaveTextContent('"title": "VPN is down"');
-      await expect.element(editor).toHaveTextContent('"username": "new.hire"');
-      await expect.element(editor).toHaveTextContent('"template": "incident@2"');
+      await expect.element(editor).toMatchTextContent('"title": "VPN is down"');
+      await expect.element(editor).toMatchTextContent('"username": "new.hire"');
+      await expect.element(editor).toMatchTextContent('"template": "incident@2"');
       await vi.waitFor(() => expect(ticketing.ticketTypes.getTemplate).toHaveBeenCalledOnce());
 
       expect(ticketing.ticketTypes.list).toHaveBeenCalledOnce();
@@ -361,7 +361,7 @@ describe(
 
       await expect
         .element(page.getByRole("textbox", { name: "JSON of Input 1" }))
-        .toHaveTextContent('"title": "VPN is down"');
+        .toMatchTextContent('"title": "VPN is down"');
 
       expect(loadOperations).toHaveBeenCalledOnce();
     });
@@ -382,7 +382,7 @@ describe(
         await writeDraft();
         await runAll();
         await expect.element(page.getByRole("heading", { name: "Result: Input 1" })).toBeVisible();
-        await expect.element(page.getByText("Changed since this run")).not.toBeInTheDocument();
+        await expect.element(page.getByText("Changed since this run", { exact: false })).not.toBeInTheDocument();
 
         await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), 'object.severity == "low"');
         await expect.element(page.getByText("Changed since this run")).toBeVisible();
@@ -396,7 +396,7 @@ describe(
       await runAll();
 
       await expect.element(page.getByText("The condition is not complete")).toBeVisible();
-      await expect.element(row("Input 1")).toHaveTextContent(/^Input 1AllowedNot allowed$/);
+      await expect.element(row("Input 1")).toMatchTextContent(/^Input 1AllowedNot allowed$/);
       await expect.element(page.getByRole("button", { name: "Create Statement" })).toBeDisabled();
     });
 
@@ -405,7 +405,7 @@ describe(
       await writeDraft(undefined, '{\n"user": 5,\n"request": "tickets"}');
       await runAll();
 
-      await expect.element(row("Input 1")).toHaveTextContent("Not run");
+      await expect.element(row("Input 1")).toMatchTextContent("Not run");
 
       expect(
         page
@@ -418,7 +418,7 @@ describe(
       expect(api.run).not.toHaveBeenCalled();
 
       await userEvent.click(page.getByRole("button", { name: "Add input" }));
-      await expect.element(row("Input 2")).toHaveTextContent(/^Input 2$/);
+      await expect.element(row("Input 2")).toMatchTextContent(/^Input 2$/);
     });
 
     test("creates the draft under a code", { meta: { testcase: ["ACCESS-TC-0156:b_MUuMlf"] } }, async () => {
@@ -426,7 +426,7 @@ describe(
       await writeDraft();
       await userEvent.click(page.getByRole("button", { name: "Create Statement" }));
       const dialog = page.getByRole("dialog", { name: "Create Statement" });
-      await expect.element(dialog).toHaveTextContent("it applies to nobody until it is assigned");
+      await expect.element(dialog).toMatchTextContent("it applies to nobody until it is assigned");
       await userEvent.fill(dialog.getByRole("textbox", { name: "Code" }), "ticket_critical_deny");
       await userEvent.click(dialog.getByRole("button", { name: "Create" }));
 
@@ -485,7 +485,7 @@ describe(
         );
 
         await userEvent.click(page.getByRole("combobox", { name: "Scope" }));
-        await userEvent.click(page.getByRole("option", { name: "UI", exact: true }));
+        await userEvent.click(page.getByRole("option", { name: "UI" }));
         await userEvent.click(page.getByRole("combobox", { name: "Part" }));
         await userEvent.click(page.getByRole("option", { name: "Tickets page · tickets.page" }));
         await userEvent.fill(page.getByRole("textbox", { name: "Condition" }), 'return principal.username == "ann";');
@@ -493,7 +493,7 @@ describe(
         await runAll();
 
         await expect.element(row("Input 1")).toHaveTextContent("Input 1AllowedNot allowed");
-        await expect.element(page.getByText("The input has no object")).not.toBeInTheDocument();
+        await expect.element(page.getByText("The input has no object", { exact: false })).not.toBeInTheDocument();
 
         expect(api.run).toHaveBeenCalledExactlyOnceWith({
           draft: {

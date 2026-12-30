@@ -27,26 +27,24 @@ export default defineConfig({
         : ["agent"],
     environment: "node",
     tags: Object.entries(features).map(([name, description]) => ({ name: `feature/${name}`, description })),
-    setupFiles: ["./test/setup.ts"],
     projects: [
       {
-        extends: true,
         test: {
           name: "unit",
+          setupFiles: ["./test/setup.ts"],
           include: ["**/*.unit.test.{ts,tsx}"],
           exclude: [...configDefaults.exclude, colorRoundTrips],
         },
       },
       {
         // Exhaustive and outside the coverage scope.
-        extends: true,
         test: { name: "color", include: [colorRoundTrips] },
       },
       {
         // These tests need Docker. Without it, run `pnpm test --project '!integration'`.
-        extends: true,
         test: {
           name: "integration",
+          setupFiles: ["./test/setup.ts"],
           include: ["**/*.integration.test.ts"],
           // Discovery only lists these tests, so it needs no server.
           globalSetup: process.env["TEST_CASE_DISCOVERY"] ? [] : ["./packages/redis/test/redis-server.ts"],
@@ -73,6 +71,13 @@ export default defineConfig({
             headless: true,
             provider: playwright(),
             viewport: { width: 1024, height: 768 },
+            // Vitest 5 resizes the whole page for `page.viewport`. An emulated mobile page then zooms in on a small
+            // size and stays zoomed for later files, which puts their controls outside of the screen.
+            orchestratorScripts: [
+              {
+                content: `document.querySelector('meta[name="viewport"]').content += ", minimum-scale=1, maximum-scale=1";`,
+              },
+            ],
             instances: [
               { browser: "chromium", name: "chromium-fine" },
               { browser: "firefox", name: "firefox-fine" },

@@ -4,6 +4,7 @@
 /.idea/
 /.vscode/
 node_modules/
+client/.vitest/
 **/data/
 e2e/blob-report/
 e2e/blob-reports/

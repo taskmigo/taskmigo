@@ -121,9 +121,9 @@ function open({
   return server;
 }
 
-const row = (name: string) => page.getByRole("row").filter({ has: page.getByText(name, { exact: true }) });
-const menu = (name: string) => page.getByRole("button", { name: `Actions for ${name}`, exact: true });
-const action = (name: string) => page.getByRole("button", { name, exact: true });
+const row = (name: string) => page.getByRole("row").filter({ has: page.getByText(name) });
+const menu = (name: string) => page.getByRole("button", { name: `Actions for ${name}` });
+const action = (name: string, options?: { exact: boolean }) => page.getByRole("button", { name, ...options });
 const dialog = page.getByRole("dialog").last();
 
 async function choose(name: string, entry: string) {
@@ -144,8 +144,8 @@ test(
       .element(page.getByRole("link", { name: "Website" }))
       .toHaveAttribute("href", "/org/acme/project/website/members");
 
-    await expect.element(page.getByRole("link", { name: "Mobile" })).not.toBeInTheDocument();
-    await expect.element(row("Mobile")).toHaveTextContent("You have no access in this project.");
+    await expect.element(page.getByRole("link", { name: "Mobile", exact: false })).not.toBeInTheDocument();
+    await expect.element(row("Mobile")).toMatchTextContent("You have no access in this project.");
 
     await userEvent.click(page.getByRole("button", { name: "New project" }));
     await expect.element(dialog.getByRole("button", { name: "Remove Ada" })).toBeVisible();
@@ -198,19 +198,19 @@ test(
     const name = dialog.getByRole("textbox", { name: "Name" });
     await userEvent.fill(name, "Website");
     await userEvent.click(dialog.getByRole("button", { name: "Create project" }));
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent("already has this key");
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("already has this key");
     await expect.element(name).toHaveValue("Website");
 
     await userEvent.fill(name, "Another");
     await userEvent.click(dialog.getByRole("button", { name: "Create project" }));
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent("or the organization is archived");
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("or the organization is archived");
     await expect.element(name).toHaveValue("Another");
     await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
 
     await choose("Mobile", "Rename");
     await userEvent.fill(name, "Apps");
     await userEvent.click(dialog.getByRole("button", { name: "Save name" }));
-    await expect.element(dialog.getByRole("alert")).toHaveTextContent("The project or its organization is archived.");
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("The project or its organization is archived.");
     await expect.element(name).toHaveValue("Apps");
   },
 );
@@ -222,15 +222,15 @@ test(
     const server = open();
     await choose("Website", "Archive");
     const question = page.getByRole("alertdialog");
-    await expect.element(question).toHaveTextContent("It becomes read-only.");
+    await expect.element(question).toMatchTextContent("It becomes read-only.");
     expect(server.archive).not.toHaveBeenCalled();
     await userEvent.click(question.getByRole("button", { name: "Archive project" }));
 
-    await expect.element(row("Website")).toHaveTextContent("Archived");
+    await expect.element(row("Website")).toMatchTextContent("Archived");
     await userEvent.click(menu("Website"));
     await expect.element(action("Restore")).toBeVisible();
-    await expect.element(action("Rename")).not.toBeInTheDocument();
-    await expect.element(action("Archive")).not.toBeInTheDocument();
+    await expect.element(action("Rename", { exact: false })).not.toBeInTheDocument();
+    await expect.element(action("Archive", { exact: false })).not.toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     cleanup();
 
@@ -242,13 +242,13 @@ test(
 
     await userEvent.click(menu("Mobile"));
     await expect.element(action("View history")).toBeVisible();
-    await expect.element(action("Rename")).not.toBeInTheDocument();
-    await expect.element(action("Archive")).not.toBeInTheDocument();
-    await expect.element(page.getByRole("button", { name: "New project" })).not.toBeInTheDocument();
+    await expect.element(action("Rename", { exact: false })).not.toBeInTheDocument();
+    await expect.element(action("Archive", { exact: false })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "New project", exact: false })).not.toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
     await userEvent.click(menu("Website"));
     await expect.element(action("View history")).toBeVisible();
-    await expect.element(action("Restore")).not.toBeInTheDocument();
+    await expect.element(action("Restore", { exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -257,7 +257,7 @@ test("a list of openable projects that cannot be read says so and can be read ag
   server.available.mockResolvedValueOnce(refused(500) as never);
   open({ server });
 
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to load your projects");
+  await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to load your projects");
   await userEvent.click(page.getByRole("button", { name: "Try again" }));
   await expect.element(page.getByRole("link", { name: "Website" })).toBeVisible();
 });
@@ -266,6 +266,6 @@ test("the history does not show the identity of the organization", { meta }, asy
   open();
   await choose("Website", "View history");
 
-  await expect.element(dialog.getByText("Website", { exact: true })).toBeVisible();
-  await expect.element(dialog.getByText(acme)).not.toBeInTheDocument();
+  await expect.element(dialog.getByText("Website")).toBeVisible();
+  await expect.element(dialog.getByText(acme, { exact: false })).not.toBeInTheDocument();
 });

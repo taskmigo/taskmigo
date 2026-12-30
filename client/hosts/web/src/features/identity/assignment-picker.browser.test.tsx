@@ -308,7 +308,7 @@ describe("[#807] states", () => {
 
       const expectSearching = () => {
         expect(status.element().textContent).toBe("Searching…");
-        expect(dialog.getByText(shown).elements()).toHaveLength(0);
+        expect(dialog.getByText(shown, { exact: false }).elements()).toHaveLength(0);
         for (const checkbox of dialog.getByRole("checkbox").elements()) {
           expect(checkbox.closest("[inert]")).not.toBeNull();
         }
@@ -340,7 +340,7 @@ describe("[#807] states", () => {
       }
 
       await expect.element(dialog.getByRole("alert")).toBeVisible();
-      await expect.element(dialog.getByText("No statements found.")).not.toBeInTheDocument();
+      await expect.element(dialog.getByText("No statements found.", { exact: false })).not.toBeInTheDocument();
       await expect.element(dialog.getByText(/^Page/)).not.toBeInTheDocument();
 
       server.failing = false;
@@ -419,7 +419,7 @@ describe("[#807] states", () => {
 
       server.failing = true;
       search("org");
-      await expect.element(dialog.getByRole("alert")).toHaveTextContent(/Unable|try again/i);
+      await expect.element(dialog.getByRole("alert")).toMatchTextContent(/Unable|try again/i);
       expect(spoken()).toBe("");
     },
   );
@@ -714,7 +714,7 @@ describe("[#807] layout", () => {
       const fixed = [
         dialog.getByRole("heading"),
         field,
-        dialog.getByText(selectedText.replace("{count}", String(count)), { exact: true }),
+        dialog.getByText(selectedText.replace("{count}", String(count))),
         dialog.getByRole("button", { name: cancel }),
         dialog.getByRole("button", { name: doneText }),
       ];
@@ -904,7 +904,7 @@ describe("choices", () => {
         await userEvent.click(page.getByRole("button", { name: "Pick" }));
         if (held) {
           await expect.element(status).toHaveTextContent("Searching…");
-          expect(dialog.getByText(shown).elements()).toHaveLength(0);
+          expect(dialog.getByText(shown, { exact: false }).elements()).toHaveLength(0);
           held.answer();
           shown = code;
         }

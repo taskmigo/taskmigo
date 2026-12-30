@@ -24,7 +24,7 @@ const sizes = [
 }[];
 
 function element(name: string) {
-  return page.getByRole("button", { name, exact: true }).element() as HTMLElement;
+  return page.getByRole("button", { name }).element() as HTMLElement;
 }
 
 function computedColor(value: string) {
@@ -214,7 +214,7 @@ test.each([100, 200])("long labels stay on one line at 320px and %i percent root
         expect(icon.getBoundingClientRect().width).toBe(expectedSize.icon * scale);
       }
 
-      const action = page.getByRole("button", { name, exact: true });
+      const action = page.getByRole("button", { name });
       await expect.element(action).toBeVisible();
       await expect.element(action).toHaveAccessibleName(name);
       await action.click();

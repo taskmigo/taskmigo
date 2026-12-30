@@ -83,11 +83,11 @@ test(
 
     await choose("日本語");
     await expect.element(interfaceLanguage).toHaveTextContent("ja");
-    await expect.element(setting).toHaveTextContent("日本語");
+    await expect.element(setting).toMatchTextContent("日本語");
 
     await choose("Tiếng Việt");
     await expect.element(interfaceLanguage).toHaveTextContent("vi");
-    await expect.element(setting).toHaveTextContent("Tiếng Việt");
+    await expect.element(setting).toMatchTextContent("Tiếng Việt");
 
     expect(setLanguage.mock.calls).toEqual([["ja"], ["vi"]]);
   },
@@ -117,7 +117,7 @@ test(
     open({ account: "ja", cookie: "provider" });
 
     await expect.element(interfaceLanguage).toHaveTextContent("ja");
-    await expect.element(setting).toHaveTextContent("日本語");
+    await expect.element(setting).toMatchTextContent("日本語");
   },
 );
 
@@ -131,7 +131,7 @@ test(
     await choose("Tiếng Việt");
 
     await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to change the language. Try again.");
-    await expect.element(setting).toHaveTextContent("日本語");
+    await expect.element(setting).toMatchTextContent("日本語");
     expect(setLanguage).not.toHaveBeenCalled();
   },
 );

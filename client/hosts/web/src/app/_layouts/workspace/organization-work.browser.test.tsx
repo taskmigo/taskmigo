@@ -133,10 +133,7 @@ const sdk = {
 
 beforeEach(async () => {
   await page.viewport(1440, 900);
-  listTickets.mockClear();
   updateTicket.mockReset();
-  updateLabels.mockClear();
-  updateType.mockClear();
   localStorage.clear();
 });
 
@@ -177,7 +174,7 @@ function open(screen: ReactNode, readOnly = false) {
   );
 }
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+const button = (name: string) => page.getByRole("button", { name });
 const lastList = () => listTickets.mock.lastCall![0];
 
 test(
@@ -186,7 +183,7 @@ test(
   async () => {
     open(<Tickets userId="ada" />);
     await userEvent.click(button("Filter"));
-    await userEvent.fill(page.getByLabelText("Search by title", { exact: true }), "vpn");
+    await userEvent.fill(page.getByLabelText("Search by title"), "vpn");
     await userEvent.click(button("Apply filters"));
     await expect.element(button("Filter (1)")).toBeVisible();
     await userEvent.click(page.getByRole("button", { name: /next page/i }));
@@ -219,7 +216,7 @@ test.each([
     "Ticket type",
     <TicketTypeDetails key="type" id="incident" />,
     async () => {
-      await userEvent.fill(page.getByRole("textbox", { name: "Name", exact: true }), "Outage");
+      await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Outage");
       await userEvent.click(button("Save changes").first());
     },
     updateType,
@@ -274,7 +271,7 @@ test(
     updateTicket.mockResolvedValue({ ok: false, status: 409 });
     open(<TicketDetail id="vpn" />);
     await userEvent.click(button("Edit ticket"));
-    const title = page.getByLabelText("Title", { exact: true });
+    const title = page.getByLabelText("Title");
     await userEvent.fill(title, "VPN is still down");
 
     await userEvent.click(button("Save changes"));

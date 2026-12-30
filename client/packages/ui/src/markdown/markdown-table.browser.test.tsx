@@ -15,10 +15,10 @@ test(
     render(<DocumentEditor />);
     await page.getByRole("textbox").click();
     await userEvent.keyboard("/table");
-    await page.getByRole("option", { name: "Table", exact: true }).click();
+    await page.getByRole("option", { name: "Table" }).click();
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    await page.getByRole("option", { name: "2 columns", exact: true }).click();
-    await page.getByRole("option", { name: "2 rows", exact: true }).click();
+    await page.getByRole("option", { name: "2 columns" }).click();
+    await page.getByRole("option", { name: "2 rows" }).click();
     await expect.element(page.getByRole("table")).toBeVisible();
     await userEvent.keyboard("A{Tab}B{Tab}C");
     await expect.element(page.getByRole("cell").first()).toHaveTextContent("C");
@@ -55,7 +55,7 @@ function pasteTable(editor: Element) {
 
 test("keeps pasted Markdown literal inside a code block", async () => {
   render(<DocumentEditor source={"```text\nexample\n```"} />);
-  await page.getByText("example", { exact: true }).click();
+  await page.getByText("example").click();
   await userEvent.keyboard("{End}");
   // The browser reports the new caret position to the editor in a later task.
   await expect.poll(() => getSelection()?.focusOffset).toBe("example".length);
@@ -74,7 +74,7 @@ test(
     pasteTable(editor.element());
     const table = page.getByRole("table");
     await expect.element(table).toBeVisible();
-    await page.getByText("Key", { exact: true }).click();
+    await page.getByText("Key").click();
     await button("Table actions").click();
     await expect.element(button("Delete row")).not.toBeInTheDocument();
     await expect.element(button("Delete column")).not.toBeInTheDocument();
@@ -83,12 +83,12 @@ test(
     await button("Table actions").click();
     await button("Insert row below").click();
     await userEvent.keyboard("Jane");
-    await expect.element(table).toHaveTextContent("Jane");
+    await expect.element(table).toMatchTextContent("Jane");
     await button("Table actions").click();
     await button("Delete table").click();
     await expect.element(table).not.toBeInTheDocument();
     await userEvent.keyboard("{Control>}z{/Control}");
-    await expect.element(table).toHaveTextContent("Jane");
+    await expect.element(table).toMatchTextContent("Jane");
   },
 );
 
@@ -109,9 +109,9 @@ test.each([360, 768, 1280])("contains wide tables at %i pixels", async (width) =
 
 test("leaves a header-only table with Tab and keeps typed text outside", async () => {
   render(<DocumentEditor source={"| Only |\n| --- |"} />);
-  await page.getByText("Only", { exact: true }).click();
+  await page.getByText("Only").click();
   await userEvent.keyboard("{Tab}Outside");
-  await expect.element(page.getByRole("table")).not.toHaveTextContent("Outside");
+  await expect.element(page.getByRole("table")).not.toMatchTextContent("Outside");
   await button("Markdown").click();
   await expect.element(page.getByRole("textbox")).toHaveValue("| Only |\n| --- |\n\nOutside");
 });
@@ -122,9 +122,9 @@ test("preserves task status when editing a table surrounded by incident notes", 
   );
 
   render(<DocumentEditor source={source} />);
-  await expect.element(page.getByRole("checkbox", { name: "Reported" })).toBeChecked();
+  await expect.element(page.getByRole("checkbox", { name: "Reported", exact: false })).toBeChecked();
   await expect.element(page.getByRole("checkbox", { name: "Resolved" })).not.toBeChecked();
-  await page.getByText("Open", { exact: true }).click();
+  await page.getByText("Open").click();
   await userEvent.keyboard("{End} now");
   await button("Markdown").click();
 
@@ -133,7 +133,7 @@ test("preserves task status when editing a table surrounded by incident notes", 
     .toHaveValue("## Summary\n\n| Status |\n| --- |\n| Open now |\n\n- [x] Reported\n- [ ] Resolved");
 
   await button("Visual").click();
-  await expect.element(page.getByRole("checkbox", { name: "Reported" })).toBeChecked();
+  await expect.element(page.getByRole("checkbox", { name: "Reported", exact: false })).toBeChecked();
 });
 
 test("picks two columns and three body rows without leaving the slash menu", async () => {
@@ -141,11 +141,11 @@ test("picks two columns and three body rows without leaving the slash menu", asy
   const editor = page.getByRole("textbox");
   await editor.click();
   await userEvent.keyboard("/table");
-  await expect.element(page.getByRole("option", { name: "Table", exact: true })).toBeVisible();
+  await expect.element(page.getByRole("option", { name: "Table" })).toBeVisible();
   await userEvent.keyboard("{Enter}");
-  await expect.element(page.getByText("Slash / Table / Columns", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("Slash / Table / Columns")).toBeVisible();
   await userEvent.keyboard("{ArrowDown}{Enter}");
-  await expect.element(page.getByText("Slash / Table / Columns / Rows", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("Slash / Table / Columns / Rows")).toBeVisible();
   await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
   await expect.element(page.getByRole("table")).toBeVisible();
   expect(page.getByRole("columnheader").elements()).toHaveLength(2);
@@ -159,10 +159,10 @@ test("cancels table sizing without deleting the query", async () => {
   const editor = page.getByRole("textbox");
   await editor.click();
   await userEvent.keyboard("/table");
-  await expect.element(page.getByRole("option", { name: "Table", exact: true })).toBeVisible();
+  await expect.element(page.getByRole("option", { name: "Table" })).toBeVisible();
   await userEvent.keyboard("{Enter}");
-  await expect.element(page.getByRole("option", { name: "1 column", exact: true })).toBeVisible();
+  await expect.element(page.getByRole("option", { name: "1 column" })).toBeVisible();
   await userEvent.keyboard("{Escape}");
-  await expect.element(page.getByRole("option", { name: "1 column", exact: true })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("option", { name: "1 column" })).not.toBeInTheDocument();
   await expect.element(editor).toHaveTextContent("/table");
 });

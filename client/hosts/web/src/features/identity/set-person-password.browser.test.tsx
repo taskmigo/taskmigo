@@ -35,7 +35,7 @@ function open({ permission = ok, result = ok }: { permission?: object; result?: 
   return { passwordPermission, setPassword };
 }
 
-const field = (name: string) => page.getByLabelText(name, { exact: true });
+const field = (name: string) => page.getByLabelText(name);
 
 async function submit(password: string, confirmation: string) {
   await userEvent.fill(field("New password"), password);
@@ -47,7 +47,7 @@ test("the action is absent when the viewer may not set this password", { meta },
   const { passwordPermission } = open({ permission: refused });
 
   await vi.waitFor(() => expect(passwordPermission).toHaveBeenCalled());
-  await expect.element(page.getByRole("button", { name: "Set password" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Set password", exact: false })).not.toBeInTheDocument();
 });
 
 test(
@@ -60,7 +60,7 @@ test(
     await submit(passphrase, "another passphrase");
     await expect.element(page.getByRole("alert")).toHaveTextContent("Passwords do not match.");
     await submit("short", "short");
-    await expect.element(page.getByRole("alert")).toHaveTextContent("At least 15 characters");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("At least 15 characters");
 
     expect(setPassword).not.toHaveBeenCalled();
   },
@@ -76,7 +76,7 @@ test(
     await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
     await submit(passphrase, passphrase);
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to set password.");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to set password.");
     await expect.element(page.getByRole("checkbox", { name: "Temporary password" })).not.toBeChecked();
     await expect.element(field("New password")).toHaveValue("");
     await expect.element(field("Confirm new password")).toHaveValue("");

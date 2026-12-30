@@ -41,8 +41,8 @@
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
     "@vitejs/plugin-react": "6.1.0",
-    "@vitest/browser-playwright": "4.1.11",
-    "@vitest/coverage-v8": "4.1.11",
+    "@vitest/browser-playwright": "5.1.2",
+    "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.1",
     "browserslist": "4.30.0",
     "eslint-plugin-react": "7.37.5",
@@ -64,7 +64,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
     "vite": "8.4.6",
-    "vitest": "4.1.11",
+    "vitest": "5.1.2",
     "vscode-languageserver": "11.0.2"
   }
 }

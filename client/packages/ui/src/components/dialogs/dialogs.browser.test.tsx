@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 const dialog = page.getByRole("dialog", { name: "Rename" });
 const question = page.getByRole("alertdialog", { name: "Archive field?" });
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+const button = (name: string) => page.getByRole("button", { name });
 
 const text = {
   title: "Archive field?",

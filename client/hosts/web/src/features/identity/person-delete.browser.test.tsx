@@ -3,7 +3,7 @@
 
 import { cleanup, render } from "@testing-library/react";
 import { useEffect, useState, type ReactNode } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { DecidedUi } from "#/test/AllowedUi.tsx";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
@@ -18,7 +18,6 @@ const replace = vi.hoisted(() => {
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace }) }));
 
-beforeEach(() => replace.mockClear());
 afterEach(cleanup);
 
 const meta = { requirement: ["USER-UI-0007"] };
@@ -96,7 +95,7 @@ function open({
   return Object.assign(remove, { get });
 }
 
-const deleteButton = () => page.getByRole("button", { name: "Delete", exact: true });
+const deleteButton = (options?: { exact: boolean }) => page.getByRole("button", { name: "Delete", ...options });
 const heading = (name: string) => page.getByRole("heading", { level: 1, name });
 
 test(
@@ -110,7 +109,7 @@ test(
     await expect.element(dialog.getByText("Ada Lovelace")).toBeVisible();
     expect(remove).not.toHaveBeenCalled();
 
-    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
 
     await expect.element(dialog.getByText("1 deleted, 0 failed.")).toBeVisible();
     expect(replace).not.toHaveBeenCalled();
@@ -129,8 +128,8 @@ test.each([403, 500, "unanswered"] as const)(
 
     for (const attempt of [1, 2]) {
       await userEvent.click(deleteButton());
-      await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
-      await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toHaveTextContent("Ada Lovelace: ");
+      await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
+      await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toMatchTextContent("Ada Lovelace: ");
       await userEvent.click(dialog.getByRole("button", { name: "Close" }));
       await expect.element(heading("Ada Lovelace")).toBeVisible();
       await expect.element(deleteButton()).toBeEnabled();
@@ -167,7 +166,7 @@ test.each([
   async (_name, options) => {
     open(options);
     await expect.element(heading("Ada Lovelace")).toBeVisible();
-    await expect.element(deleteButton()).not.toBeInTheDocument();
+    await expect.element(deleteButton({ exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -177,7 +176,7 @@ test(
   async () => {
     open({ denied: ["people.actions.delete"] });
     await expect.element(heading("Ada Lovelace")).toBeVisible();
-    await expect.element(deleteButton()).not.toBeInTheDocument();
+    await expect.element(deleteButton({ exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -191,13 +190,13 @@ test.each([
     open({ revoking: true, ...(failure ? { failure } : {}) });
     await userEvent.click(deleteButton());
     const dialog = page.getByRole("alertdialog");
-    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
     await expect.element(dialog.getByText(result)).toBeVisible();
     await userEvent.click(dialog.getByRole("button", { name: "Close" }));
 
     if (failure) {
       await expect.element(heading("Ada Lovelace")).toBeVisible();
-      await expect.element(deleteButton()).not.toBeInTheDocument();
+      await expect.element(deleteButton({ exact: false })).not.toBeInTheDocument();
     } else {
       await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/instance/users"));
     }
@@ -212,7 +211,7 @@ test(
     const remove = open({ hold });
     await userEvent.click(deleteButton());
     const dialog = page.getByRole("alertdialog");
-    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
     await expect.element(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
     await expect.element(dialog.getByRole("button", { name: "Deleting…" })).toBeDisabled();
     await userEvent.keyboard("{Escape}");
@@ -231,10 +230,10 @@ test(
     await userEvent.click(deleteButton());
     const dialog = page.getByRole("alertdialog");
     await expect.element(dialog.getByRole("list", { name: "People to delete" })).toHaveTextContent("Unknown person");
-    await expect.element(dialog).not.toHaveTextContent(/Ada|ada/);
-    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
-    await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toHaveTextContent("Unknown person");
-    await expect.element(dialog).not.toHaveTextContent(/Ada|ada/);
+    await expect.element(dialog).not.toMatchTextContent(/Ada|ada/);
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
+    await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toMatchTextContent("Unknown person");
+    await expect.element(dialog).not.toMatchTextContent(/Ada|ada/);
   },
 );
 
@@ -245,9 +244,9 @@ test(
     open({ failure: 404 });
     await userEvent.click(deleteButton());
     const dialog = page.getByRole("alertdialog");
-    await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
     await expect.element(dialog.getByText("0 deleted, 1 failed.")).toBeVisible();
-    await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toHaveTextContent("Ada Lovelace: ");
+    await expect.element(dialog.getByRole("list", { name: "Failed deletions" })).toMatchTextContent("Ada Lovelace: ");
   },
 );
 
@@ -258,9 +257,9 @@ test(
     const remove = open();
     const dialog = page.getByRole("alertdialog");
     await userEvent.click(deleteButton());
-    await expect.element(dialog.getByRole("list", { name: "People to delete" })).toHaveTextContent(/^Ada Lovelace$/);
-    await expect.element(dialog).toHaveTextContent("They lose access immediately and cannot be restored.");
-    await expect.element(dialog).toHaveTextContent("after the configured retention period");
+    await expect.element(dialog.getByRole("list", { name: "People to delete" })).toMatchTextContent(/^Ada Lovelace$/);
+    await expect.element(dialog).toMatchTextContent("They lose access immediately and cannot be restored.");
+    await expect.element(dialog).toMatchTextContent("after the configured retention period");
     await userEvent.keyboard("{Escape}");
     await expect.element(dialog).not.toBeInTheDocument();
     await userEvent.click(deleteButton());
@@ -275,7 +274,7 @@ test("a refused deletion reads the person again", { meta }, async () => {
   const remove = open({ failure: 403 });
   await userEvent.click(deleteButton());
   const dialog = page.getByRole("alertdialog");
-  await userEvent.click(dialog.getByRole("button", { name: "Delete", exact: true }));
+  await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
   await userEvent.click(dialog.getByRole("button", { name: "Close" }));
 
   await vi.waitFor(() => expect(remove.get).toHaveBeenCalledTimes(2));
@@ -285,7 +284,7 @@ test("someone who left while the deletion was sent is not taken to the list", { 
   const { promise: hold, resolve: finish } = Promise.withResolvers<void>();
   const remove = open({ hold });
   await userEvent.click(deleteButton());
-  await userEvent.click(page.getByRole("alertdialog").getByRole("button", { name: "Delete", exact: true }));
+  await userEvent.click(page.getByRole("alertdialog").getByRole("button", { name: "Delete" }));
   await vi.waitFor(() => expect(remove).toHaveBeenCalled());
   cleanup();
   finish();

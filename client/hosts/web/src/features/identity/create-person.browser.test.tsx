@@ -39,11 +39,11 @@ test(
     await userEvent.fill(page.getByRole("textbox", { name: /^First name/ }), "Ada");
     await userEvent.fill(page.getByRole("textbox", { name: /^Last name/ }), "Lovelace");
     await userEvent.fill(page.getByRole("textbox", { name: /^Username/ }), "ada");
-    await userEvent.click(page.getByRole("button", { name: "Add user", exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Add user" }));
 
     await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("You are not allowed to add this person with the selected access.");
+      .element(page.getByText("You are not allowed to add this person with the selected access."))
+      .toBeVisible();
 
     await expect.element(page.getByRole("textbox", { name: /^Username/ })).toHaveValue("ada");
   },
@@ -73,12 +73,12 @@ test(
     );
 
     await expect.element(page.getByText("Global")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Remove Global" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Remove Global", exact: false })).not.toBeInTheDocument();
 
     await userEvent.fill(page.getByRole("textbox", { name: /^First name/ }), "Ada");
     await userEvent.fill(page.getByRole("textbox", { name: /^Last name/ }), "Lovelace");
     await userEvent.fill(page.getByRole("textbox", { name: /^Username/ }), "ada");
-    await userEvent.click(page.getByRole("button", { name: "Add user", exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Add user" }));
 
     await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
 

@@ -63,8 +63,8 @@ test(
     open(<OrderSettings />, { accountSettings: { get: async () => ok({}), change } });
 
     const comments = page.getByRole("combobox", { name: "Comment order" });
-    await expect.element(page.getByRole("combobox", { name: "Discussion order" })).toHaveTextContent("Newest first");
-    await expect.element(comments).toHaveTextContent("Newest first");
+    await expect.element(page.getByRole("combobox", { name: "Discussion order" })).toMatchTextContent("Newest first");
+    await expect.element(comments).toMatchTextContent("Newest first");
     await userEvent.click(comments);
     await userEvent.click(page.getByRole("option", { name: "Oldest first" }));
     await expect.poll(() => change.mock.calls).toEqual([[{ commentOrder: "asc" }]]);

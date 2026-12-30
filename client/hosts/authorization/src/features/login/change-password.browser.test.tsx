@@ -8,7 +8,7 @@ import { LoginScreen } from "./LoginScreen";
 afterEach(cleanup);
 
 const meta = { requirement: ["AUTHENTICATION-UI-0002"] };
-const newPassword = page.getByLabelText("New password", { exact: true });
+const newPassword = page.getByLabelText("New password");
 
 /** Whether the browser would ask before it leaves the page. */
 function asksToLeave() {

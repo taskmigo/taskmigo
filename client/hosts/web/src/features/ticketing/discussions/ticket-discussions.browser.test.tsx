@@ -258,7 +258,7 @@ function open(server: ReturnType<typeof createServer>, readOnly = false, denied:
   );
 }
 
-const button = (name: string) => page.getByRole("button", { name, exact: true });
+const button = (name: string, options?: { exact: boolean }) => page.getByRole("button", { name, ...options });
 const comments = page.getByRole("region", { name: "Comments" }).getByRole("article");
 
 /** Both clicks arrive before the page renders again, like a double click on a busy page. */
@@ -285,18 +285,18 @@ test(
     await expect.element(page.getByText("No discussions yet")).toBeVisible();
     await userEvent.click(button("New discussion"));
     await expect.element(page.getByRole("heading", { name: "New discussion" })).toHaveFocus();
-    await expect.element(button("New discussion")).not.toBeInTheDocument();
+    await expect.element(button("New discussion", { exact: false })).not.toBeInTheDocument();
 
-    await userEvent.fill(page.getByLabelText("Title", { exact: true }), "Root cause");
+    await userEvent.fill(page.getByLabelText("Title"), "Root cause");
     await userEvent.click(button("Create discussion"));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Enter Description.");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Enter Description.");
     expect(server.sdk.ticketDiscussions.create).not.toHaveBeenCalled();
 
     await write("Description", "Seen **twice**");
     server.fail("create", 403);
     await userEvent.click(button("Create discussion"));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to create discussion");
-    await expect.element(page.getByLabelText("Title", { exact: true })).toHaveValue("Root cause");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to create discussion");
+    await expect.element(page.getByLabelText("Title")).toHaveValue("Root cause");
 
     server.recover();
     await userEvent.click(button("Create discussion"));
@@ -327,21 +327,21 @@ test(
 
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
     await expect.element(page.getByText("About Rollback")).toBeVisible();
-    await expect.element(comments.first()).toHaveTextContent("Jane Miller");
-    await expect.element(comments.first()).toHaveTextContent("Comment 20");
+    await expect.element(comments.first()).toMatchTextContent("Jane Miller");
+    await expect.element(comments.first()).toMatchTextContent("Comment 20");
     expect(comments.elements()).toHaveLength(20);
 
     await userEvent.click(button("Write a comment"));
     await write("Add a comment", "Done");
     server.fail("addComment", 403);
     await userEvent.click(button("Comment"));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to add comment");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to add comment");
     await expect.element(page.getByRole("textbox", { name: "Add a comment" })).toHaveTextContent("Done");
 
     server.recover();
     await userEvent.click(button("Comment"));
     await expect.element(page.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
-    await expect.element(comments.first()).toHaveTextContent("Done");
+    await expect.element(comments.first()).toMatchTextContent("Done");
     await expect.element(page.getByText("21 comments")).toBeVisible();
     await expect.element(button("Write a comment")).toHaveFocus();
   },
@@ -358,7 +358,7 @@ test(
     await write("Add a comment", "Half a thought");
 
     await userEvent.click(page.getByRole("tab", { name: "History" }));
-    await expect.element(button("New discussion")).not.toBeInTheDocument();
+    await expect.element(button("New discussion", { exact: false })).not.toBeInTheDocument();
     await userEvent.click(page.getByRole("tab", { name: "Discussions" }));
     await userEvent.click(button("Back to discussions"));
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
@@ -370,7 +370,7 @@ test(
     await userEvent.click(button("Cancel"));
     await userEvent.click(button("Discard"));
     await expect.element(button("Write a comment")).toHaveFocus();
-    await expect.element(page.getByText("Half a thought")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Half a thought", { exact: false })).not.toBeInTheDocument();
   },
 );
 
@@ -388,14 +388,14 @@ test(
     await userEvent.click(button("Comment"));
     await userEvent.click(button("Back to discussions"));
     await userEvent.click(button("New discussion"));
-    await userEvent.fill(page.getByLabelText("Title", { exact: true }), "Next topic");
+    await userEvent.fill(page.getByLabelText("Title"), "Next topic");
 
     release();
     await expect.poll(() => server.sdk.ticketDiscussions.addComment.mock.settledResults).toHaveLength(1);
-    await expect.element(page.getByLabelText("Title", { exact: true })).toHaveValue("Next topic");
+    await expect.element(page.getByLabelText("Title")).toHaveValue("Next topic");
     await userEvent.click(button("Cancel"));
     await userEvent.click(button("Keep writing"));
-    await expect.element(page.getByLabelText("Title", { exact: true })).toHaveValue("Next topic");
+    await expect.element(page.getByLabelText("Title")).toHaveValue("Next topic");
   },
 );
 
@@ -429,7 +429,7 @@ test(
 
     release();
     await expect.element(page.getByRole("button", { name: "Page 1" })).toHaveAttribute("aria-current", "page");
-    await expect.element(comments.first()).toHaveTextContent("Only once");
+    await expect.element(comments.first()).toMatchTextContent("Only once");
     await expect.element(button("Write a comment")).toBeVisible();
     expect(server.sdk.ticketDiscussions.addComment).toHaveBeenCalledOnce();
   },
@@ -451,13 +451,13 @@ test(
     await expect.element(button("Stay")).toHaveFocus();
     release();
     // An open question hides the page from assistive technology, so its content is found by text only.
-    await expect.element(page.getByText("1 comment", { exact: true })).toBeInTheDocument();
+    await expect.element(page.getByText("1 comment")).toBeInTheDocument();
     await expect.element(button("Stay")).toHaveFocus();
     await userEvent.click(button("Stay"));
 
     await userEvent.click(button("Back to discussions"));
     await userEvent.click(button("New discussion"));
-    await userEvent.fill(page.getByLabelText("Title", { exact: true }), "Root cause");
+    await userEvent.fill(page.getByLabelText("Title"), "Root cause");
     await write("Description", "Seen twice");
     release = server.hold();
     await userEvent.click(button("Create discussion"));
@@ -486,7 +486,7 @@ test(
     release();
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to add comment");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to add comment");
     await expect.element(page.getByText("Refused")).toBeVisible();
     await userEvent.click(button("Cancel"));
     await userEvent.click(button("Discard"));
@@ -503,13 +503,13 @@ test(
     open(server);
 
     await userEvent.click(button("New discussion"));
-    await userEvent.fill(page.getByLabelText("Title", { exact: true }), "a".repeat(201));
+    await userEvent.fill(page.getByLabelText("Title"), "a".repeat(201));
     await write("Description", "Text");
     await userEvent.click(button("Create discussion"));
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("Title can have at most 200 characters. It has 201.");
+      .toMatchTextContent("Title can have at most 200 characters. It has 201.");
 
     expect(server.sdk.ticketDiscussions.create).not.toHaveBeenCalled();
 
@@ -524,7 +524,7 @@ test(
 
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("Comment can have at most 10,000 characters. It has 10,001.");
+      .toMatchTextContent("Comment can have at most 10,000 characters. It has 10,001.");
 
     expect(server.sdk.ticketDiscussions.addComment).not.toHaveBeenCalled();
   },
@@ -555,7 +555,7 @@ test(
     await expect.element(page.getByRole("alert")).toBeVisible();
     server.recover();
     await userEvent.click(button("Try again"));
-    await expect.element(page.getByRole("button", { name: /Rollback/ })).toHaveTextContent("Unknown user");
+    await expect.element(page.getByRole("button", { name: /Rollback/ })).toMatchTextContent("Unknown user");
 
     cleanup();
     server.fail("list", 404);
@@ -591,14 +591,14 @@ test(
 
     open(server);
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
-    await expect.element(comments.first()).toHaveTextContent("Comment 21.");
+    await expect.element(comments.first()).toMatchTextContent("Comment 21.");
 
     await sortByOption("Oldest first");
-    await expect.element(comments.first()).toHaveTextContent("Comment 1.");
+    await expect.element(comments.first()).toMatchTextContent("Comment 1.");
 
     await userEvent.click(button("Back to discussions"));
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
-    await expect.element(comments.first()).toHaveTextContent("Comment 21.");
+    await expect.element(comments.first()).toMatchTextContent("Comment 21.");
     expect(server.sdk.accountSettings.change).not.toHaveBeenCalled();
   },
 );
@@ -613,11 +613,11 @@ test(
     open(server, true);
 
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
-    await expect.element(comments.first()).toHaveTextContent("Kept");
+    await expect.element(comments.first()).toMatchTextContent("Kept");
     expect(comments.elements()).toHaveLength(2);
 
     for (const name of ["Edit", "Delete", "Restore", "Write a comment"]) {
-      await expect.element(button(name)).not.toBeInTheDocument();
+      await expect.element(button(name, { exact: false })).not.toBeInTheDocument();
     }
   },
 );
@@ -631,21 +631,21 @@ test(
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
 
     await userEvent.click(button("Edit"));
-    await write("Comment", "The second text");
+    await write("Edit comment", "The second text");
     server.fail("editComment", 409);
     await userEvent.click(button("Save"));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Unable to save the comment");
-    await expect.element(page.getByRole("textbox", { name: "Comment" })).toHaveTextContent("The second text");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to save the comment");
+    await expect.element(page.getByRole("textbox", { name: "Edit comment" })).toHaveTextContent("The second text");
 
     server.recover();
     await userEvent.click(button("Save"));
-    await expect.element(comments.first()).toHaveTextContent("The second text");
+    await expect.element(comments.first()).toMatchTextContent("The second text");
     await userEvent.click(page.getByRole("button", { name: /^Edited .* Show revision history$/ }));
 
     const history = page.getByRole("dialog", { name: "Revision history" });
-    await expect.element(history).toHaveTextContent("Revision 2");
-    await expect.element(history).toHaveTextContent("Original");
-    await expect.element(history).toHaveTextContent("The first text");
+    await expect.element(history).toMatchTextContent("Revision 2");
+    await expect.element(history).toMatchTextContent("Original");
+    await expect.element(history).toMatchTextContent("The first text");
   },
 );
 
@@ -663,11 +663,11 @@ test(
 
     await userEvent.click(button("Delete"));
     await userEvent.click(button("Delete comment"));
-    await expect.element(comments.first()).toHaveTextContent("This comment was deleted.");
-    await expect.element(page.getByText("Secret text")).not.toBeInTheDocument();
+    await expect.element(comments.first()).toMatchTextContent("This comment was deleted.");
+    await expect.element(page.getByText("Secret text", { exact: false })).not.toBeInTheDocument();
 
     await userEvent.click(button("Restore"));
-    await expect.element(comments.first()).toHaveTextContent("Secret text");
+    await expect.element(comments.first()).toMatchTextContent("Secret text");
   },
 );
 
@@ -680,19 +680,19 @@ test(
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
 
     await userEvent.click(button("Edit"));
-    await write("Comment", "My rewrite");
+    await write("Edit comment", "My rewrite");
     await server.sdk.ticketDiscussions.deleteComment({ commentId: "c0" });
     server.fail("editComment", 409);
     await userEvent.click(button("Save"));
 
-    await expect.element(page.getByRole("alert")).toHaveTextContent("My rewrite");
+    await expect.element(page.getByRole("alert")).toMatchTextContent("My rewrite");
     await userEvent.click(button("Discard my changes"));
-    await expect.element(page.getByText("My rewrite")).not.toBeInTheDocument();
+    await expect.element(page.getByText("My rewrite", { exact: false })).not.toBeInTheDocument();
   },
 );
 
 const commentControl = (name: string | RegExp) =>
-  page.getByRole("button", typeof name === "string" ? { name, exact: true } : { name });
+  page.getByRole("button", typeof name === "string" ? { name } : { name });
 
 test.each([
   { part: "tickets.detail.actions.comment", control: "Write a comment" },
@@ -709,7 +709,7 @@ test.each([
     await server.sdk.ticketDiscussions.editComment({ commentId: "c1", body: "Kept, then changed" });
     open(server, false, [part]);
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
-    await expect.element(comments.first()).toHaveTextContent("Kept, then changed");
+    await expect.element(comments.first()).toMatchTextContent("Kept, then changed");
 
     const controls = ["Write a comment", "Edit", "Delete", "Restore", /^Edited .* Show revision history$/];
     for (const name of controls) {
@@ -747,10 +747,10 @@ test(
 
     await userEvent.click(button("Revoke"));
 
-    await expect.element(button("Save")).not.toBeInTheDocument();
-    await expect.element(button("Comment")).not.toBeInTheDocument();
-    await expect.element(button("Write a comment")).not.toBeInTheDocument();
-    await expect.element(button("Edit")).not.toBeInTheDocument();
+    await expect.element(button("Save", { exact: false })).not.toBeInTheDocument();
+    await expect.element(button("Comment", { exact: false })).not.toBeInTheDocument();
+    await expect.element(button("Write a comment", { exact: false })).not.toBeInTheDocument();
+    await expect.element(button("Edit", { exact: false })).not.toBeInTheDocument();
     await expect.element(page.getByText("The first text")).toBeVisible();
   },
 );
@@ -775,13 +775,13 @@ test(
       open(server, false, denied);
       await expect.element(page.getByRole("button", { name: /Rollback/ })).toBeVisible();
       for (const { control } of changes.filter((change) => change.inList)) {
-        expect(button(control).query() !== null, control).toBe(control === allowed?.control);
+        expect(button(control, { exact: false }).query() !== null, control).toBe(control === allowed?.control);
       }
 
       await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
       await expect.element(page.getByText("Mine")).toBeVisible();
       for (const { control } of changes.filter((change) => !change.inList)) {
-        expect(button(control).query() !== null, control).toBe(control === allowed?.control);
+        expect(button(control, { exact: false }).query() !== null, control).toBe(control === allowed?.control);
       }
       cleanup();
     }
@@ -799,7 +799,7 @@ test(
     await userEvent.click(page.getByRole("button", { name: /Rollback/ }));
     await expect.element(page.getByText("Theirs")).toBeVisible();
     await expect.element(button("Write a comment")).toBeVisible();
-    await expect.element(button("Edit")).not.toBeInTheDocument();
-    await expect.element(button("Delete")).not.toBeInTheDocument();
+    await expect.element(button("Edit", { exact: false })).not.toBeInTheDocument();
+    await expect.element(button("Delete", { exact: false })).not.toBeInTheDocument();
   },
 );

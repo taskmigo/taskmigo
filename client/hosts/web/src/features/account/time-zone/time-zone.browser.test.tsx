@@ -94,7 +94,7 @@ function open(timeZone: string | null, overrides: object = {}, locale: Locale = 
 
 const time = page.getByTestId("time");
 const date = page.getByTestId("date");
-const setting = page.getByRole("combobox", { name: "Time zone", exact: true });
+const setting = page.getByRole("combobox", { name: "Time zone" });
 const suggestion = page.getByRole("region", { name: "Time zone suggestion" });
 
 describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] } }, () => {
@@ -106,7 +106,7 @@ describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] 
       open("Asia/Ho_Chi_Minh");
 
       await expect.element(time).toHaveTextContent("Dec 21, 2026, 01:00 (UTC+07:00)");
-      await expect.element(date).toHaveTextContent(/^Dec 21, 2026$/);
+      await expect.element(date).toMatchTextContent(/^Dec 21, 2026$/);
       await expect.element(suggestion).not.toBeInTheDocument();
     },
   );
@@ -117,11 +117,11 @@ describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] 
     async (locale) => {
       open("Asia/Ho_Chi_Minh", {}, locale);
 
-      await expect.element(time).toHaveTextContent(/01:00/);
-      await expect.element(time).toHaveTextContent("(UTC+07:00)");
-      await expect.element(time).toHaveTextContent(/2026/);
-      await expect.element(time).toHaveTextContent(/21/);
-      await expect.element(time).not.toHaveTextContent(/Dec|PM|AM/);
+      await expect.element(time).toMatchTextContent(/01:00/);
+      await expect.element(time).toMatchTextContent("(UTC+07:00)");
+      await expect.element(time).toMatchTextContent(/2026/);
+      await expect.element(time).toMatchTextContent(/21/);
+      await expect.element(time).not.toMatchTextContent(/Dec|PM|AM/);
     },
   );
 
@@ -134,8 +134,8 @@ describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] 
 
       await expect.element(setting).toBeDisabled();
       await expect.element(setting).toHaveTextContent("Loading…");
-      await expect.element(page.getByText("It is now")).not.toBeInTheDocument();
-      await expect.element(time).toHaveTextContent(/^$/);
+      await expect.element(page.getByText("It is now", { exact: false })).not.toBeInTheDocument();
+      await expect.element(time).toHaveTextContent("");
       // The placeholder is inside a paragraph, which must not contain a div.
       expect(time.element().querySelector("div")).toBeNull();
       expect(time.element().children).toHaveLength(1);
@@ -152,7 +152,7 @@ describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] 
       const { change } = open("Asia/Ho_Chi_Minh", { get });
 
       await expect.element(time).toHaveTextContent("Dec 20, 2026, 18:00 (UTC+00:00)");
-      await expect.element(page.getByRole("alert")).toHaveTextContent("times are shown in UTC");
+      await expect.element(page.getByRole("alert")).toMatchTextContent("times are shown in UTC");
       await userEvent.click(page.getByRole("button", { name: "Try again" }));
 
       await expect.element(time).toHaveTextContent("Dec 21, 2026, 01:00 (UTC+07:00)");
@@ -167,8 +167,8 @@ describe("times", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] 
     async () => {
       open("Europe/Atlantis");
 
-      await expect.element(page.getByRole("alert")).toHaveTextContent("Europe/Atlantis is no longer supported");
-      await expect.element(time).toHaveTextContent("(UTC+00:00)");
+      await expect.element(page.getByRole("alert")).toMatchTextContent("Europe/Atlantis is no longer supported");
+      await expect.element(time).toMatchTextContent("(UTC+00:00)");
     },
   );
 });
@@ -184,12 +184,12 @@ describe("suggestion", { meta: { requirement: ["WORKSPACE-UI-0009", "GENERAL-AC-
       deviceIn("Asia/Saigon");
       const { change } = open(unset);
 
-      await expect.element(suggestion).toHaveTextContent("Your device uses Asia/Ho_Chi_Minh.");
-      await expect.element(time).toHaveTextContent("(UTC+00:00)");
+      await expect.element(suggestion).toMatchTextContent("Your device uses Asia/Ho_Chi_Minh.");
+      await expect.element(time).toMatchTextContent("(UTC+00:00)");
       await userEvent.click(suggestion.getByRole("button", { name: answer }));
 
       await expect.element(suggestion).not.toBeInTheDocument();
-      await expect.element(time).toHaveTextContent(offset);
+      await expect.element(time).toMatchTextContent(offset);
       expect(change.mock.calls).toEqual([[{ timeZone: saved }]]);
     },
   );
@@ -201,7 +201,7 @@ describe("suggestion", { meta: { requirement: ["WORKSPACE-UI-0009", "GENERAL-AC-
       deviceIn(device);
       open(unset);
 
-      await expect.element(time).toHaveTextContent("(UTC+00:00)");
+      await expect.element(time).toMatchTextContent("(UTC+00:00)");
       await expect.element(suggestion).not.toBeInTheDocument();
     },
   );
@@ -215,7 +215,7 @@ describe("suggestion", { meta: { requirement: ["WORKSPACE-UI-0009", "GENERAL-AC-
 
       await userEvent.click(suggestion.getByRole("button", { name: "Keep UTC" }));
 
-      await expect.element(suggestion.getByRole("alert")).toHaveTextContent("Unable to save your answer.");
+      await expect.element(suggestion.getByRole("alert")).toMatchTextContent("Unable to save your answer.");
     },
   );
 });
@@ -313,7 +313,7 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
       expect(change).toHaveBeenCalledOnce();
       first.resolve(ok(settings("America/New_York")));
       await expect.element(setting).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
-      await expect.element(time).toHaveTextContent("(UTC+07:00)");
+      await expect.element(time).toMatchTextContent("(UTC+07:00)");
     },
   );
 
@@ -368,20 +368,20 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
       answer.resolve(ok({ ...settings("UTC"), language: "vi" }));
 
       await expect.element(setting).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
-      await expect.element(page.getByRole("combobox", { name: "Language" })).toHaveTextContent("Tiếng Việt");
+      await expect.element(page.getByRole("combobox", { name: "Language" })).toMatchTextContent("Tiếng Việt");
     },
   );
 
   test("the current time keeps up with the clock", { meta: { testcase: ["WORKSPACE-TC-0055:wZNDKHE3"] } }, async () => {
     vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"], now: new Date("2026-12-20T17:59:30Z") });
     open("Asia/Ho_Chi_Minh");
-    await expect.element(page.getByText(/It is now/)).toHaveTextContent("Dec 21, 2026, 00:59 (UTC+07:00)");
+    await expect.element(page.getByText(/It is now/)).toMatchTextContent("Dec 21, 2026, 00:59 (UTC+07:00)");
 
     act(() => {
       vi.advanceTimersByTime(60_000);
     });
 
-    await expect.element(page.getByText(/It is now/)).toHaveTextContent("Dec 21, 2026, 01:00 (UTC+07:00)");
+    await expect.element(page.getByText(/It is now/)).toMatchTextContent("Dec 21, 2026, 01:00 (UTC+07:00)");
   });
 
   test(
@@ -392,11 +392,11 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
       open("Asia/Ho_Chi_Minh", { timeZones });
       await userEvent.click(setting);
 
-      await expect.element(page.getByRole("alert")).toHaveTextContent("Your time zone has not changed.");
+      await expect.element(page.getByRole("alert")).toMatchTextContent("Your time zone has not changed.");
       await userEvent.click(page.getByRole("button", { name: "Try again" }));
 
       await expect.element(page.getByRole("option", { name: "America/New_York (UTC-05:00)" })).toBeVisible();
-      await expect.element(time).toHaveTextContent("(UTC+07:00)");
+      await expect.element(time).toMatchTextContent("(UTC+07:00)");
     },
   );
 
@@ -432,9 +432,9 @@ describe("setting", { meta: { requirement: ["WORKSPACE-UI-0004", "GENERAL-AC-000
       await userEvent.click(setting);
       await userEvent.click(page.getByRole("option", { name: "UTC (UTC+00:00)" }));
 
-      await expect.element(page.getByRole("alert")).toHaveTextContent("It has not changed.");
+      await expect.element(page.getByRole("alert")).toMatchTextContent("It has not changed.");
       await expect.element(setting).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
-      await expect.element(time).toHaveTextContent("(UTC+07:00)");
+      await expect.element(time).toMatchTextContent("(UTC+07:00)");
     },
   );
 });

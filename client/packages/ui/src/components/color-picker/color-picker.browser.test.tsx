@@ -11,14 +11,14 @@ import { ColorPicker } from "./ColorPicker";
 
 const red = "oklch(0.637 0.237 25.331)";
 
-const picker = page.getByRole("button", { name: "Color", exact: true });
+const picker = page.getByRole("button", { name: "Color" });
 const popup = page.getByRole("dialog", { name: "Choose color" });
-const hex = popup.getByLabelText("HEX", { exact: true });
+const hex = popup.getByLabelText("HEX");
 
 afterEach(cleanup);
 
 function preset(name: string) {
-  return popup.getByRole("button", { name, exact: true });
+  return popup.getByRole("button", { name });
 }
 
 function check(name: string) {
@@ -208,7 +208,7 @@ test("a wide-gamut color has no HEX and stays until another color is chosen", wi
 
 test("the arrow keys change the hue", async () => {
   const onChange = await openPicker();
-  (popup.getByRole("slider", { name: "Hue", exact: true }).element() as HTMLElement).focus();
+  (popup.getByRole("slider", { name: "Hue" }).element() as HTMLElement).focus();
   await userEvent.keyboard("{ArrowRight}");
 
   await expect.element(hex).not.toHaveValue("#FB2C36");

@@ -33,8 +33,8 @@ function Filter({ onChange }: { onChange?: (value: string) => void }) {
 test("the arrow keys move between items and exactly one item stays pressed", async () => {
   const changed = vi.fn();
   render(<Filter onChange={changed} />);
-  const all = page.getByRole("button", { name: "All", exact: true });
-  const incomplete = page.getByRole("button", { name: "Incomplete", exact: true });
+  const all = page.getByRole("button", { name: "All" });
+  const incomplete = page.getByRole("button", { name: "Incomplete" });
   (all.element() as HTMLElement).focus();
   await userEvent.keyboard("{Enter}");
   await expect.element(all).toHaveAttribute("aria-pressed", "true");
