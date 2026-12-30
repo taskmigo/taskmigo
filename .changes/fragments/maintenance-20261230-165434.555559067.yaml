@@ -1,4 +1,4 @@
 ---
 kind: maintenance
-body: Coding agents working on the Web application now read the Next.js documentation that ships with the installed version and use its dev server checks. They report Next.js upgrade reminders instead of acting on them.
+body: Coding agents working on the Web application now read the Next.js documentation that ships with the installed version and use its dev server checks. They report Next.js upgrade reminders instead of acting on them. The next-devtools MCP server is 0.4.2, which fixes a security advisory in its Zod dependency.
 time: 2026-12-30T16:54:34.555559067Z

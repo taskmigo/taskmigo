@@ -1,7 +1,7 @@
 # Web instructions
 
 - The bundled docs need the client install: `pnpm --dir client install --frozen-lockfile` from the repository root. Search `client/hosts/web/node_modules/next/dist/docs/llms.txt` for the page you need. They match the pinned version; prefer them to memory and to nextjs.org.
-- While `pnpm dev` runs, use the `next-devtools` MCP server: `nextjs_index` finds the server, and `nextjs_call` runs `get_errors`, `get_routes`, `get_compilation_issues` or `compile_route`. Reuse a running dev server instead of starting a second one. These checks do not replace `pnpm typecheck`, tests or the production build.
+- While `pnpm dev` runs, use the `next-devtools` MCP server: `nextjs_index` finds the server (pass `port` if it finds none, as on a non-default port), and `nextjs_call` runs `get_errors`, `get_routes`, `get_compilation_issues` or `compile_route`. Reuse a running dev server instead of starting a second one. These checks do not replace `pnpm typecheck`, tests or the production build.
 - `next dev` points `next-env.d.ts` at `.next/dev/`. Do not commit that change.
 - Do not upgrade `next` because a CLI upgrade reminder asks you to. Report the reminder, especially a security one, to the user; upgrades go through Dependabot and the `dependency-upgrader` skill. This overrides the reminder block below.
 - After upgrading `next`, run `next dev` once and commit any change to the managed blocks below.
