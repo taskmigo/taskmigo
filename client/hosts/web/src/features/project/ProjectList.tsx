@@ -5,13 +5,14 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { useDialogs } from "@taskmigo/ui/Dialogs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/ui/Table";
+import { TableCell, TableRow } from "@taskmigo/ui/Table";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { use } from "react";
 import { useAccessPlace } from "#/features/identity/access-resource/access-place.ts";
 import { suggestedAdministrator, type Viewer } from "#/features/organization/suggested-administrator.ts";
+import { NamedScopeTable } from "#/features/shared/list/NamedScopeTable.tsx";
 import { changeActions } from "#/features/shared/ui-access/actions.ts";
 import { LifecycleBadge } from "#/features/ticketing/LifecycleBadge.tsx";
 import { SharedQueryClientContext } from "#/internal/runtime/organization/shared-query-client.ts";
@@ -87,52 +88,47 @@ export function ProjectList({ viewer, mayListPeople }: { viewer: Viewer; mayList
       )}
       {query.data?.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">{t("empty")}</p>}
       {query.data && query.data.length > 0 && (
-        <Table>
-          <TableHeader className="bg-card">
-            <TableRow>
-              <TableHead>{t("columns.name")}</TableHead>
-              <TableHead className="max-md:hidden">{t("columns.key")}</TableHead>
-              <TableHead>{t("columns.status")}</TableHead>
-              <TableHead>
-                <span className="sr-only">{t("columns.actions")}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {query.data.map((project) => {
-              const address = addressOf(project.id);
+        <NamedScopeTable
+          columns={{
+            name: t("columns.name"),
+            key: t("columns.key"),
+            status: t("columns.status"),
+            actions: t("columns.actions"),
+          }}
+        >
+          {query.data.map((project) => {
+            const address = addressOf(project.id);
 
-              return (
-                <TableRow key={project.id}>
-                  <TableCell className="w-full max-w-0 whitespace-normal">
-                    <div className="min-w-0">
-                      {address ? (
-                        <Link href={address} className="block rounded-sm font-medium wrap-anywhere hover:underline">
-                          {project.name}
-                        </Link>
-                      ) : (
-                        <span className="block font-medium wrap-anywhere">{project.name}</span>
-                      )}
-                      {!address && available && (
-                        <span className="block text-xs text-muted-foreground">{t("noAccess")}</span>
-                      )}
-                      <span className="block font-mono text-xs text-muted-foreground wrap-anywhere md:hidden">
-                        {project.key}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="font-mono text-sm max-md:hidden">{project.key}</TableCell>
-                  <TableCell>
-                    <LifecycleBadge status={project.status} label={t(`status.${project.status}`)} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <ProjectActions project={project} address={address} readOnly={readOnly} />
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+            return (
+              <TableRow key={project.id}>
+                <TableCell className="w-full max-w-0 whitespace-normal">
+                  <div className="min-w-0">
+                    {address ? (
+                      <Link href={address} className="block rounded-sm font-medium wrap-anywhere hover:underline">
+                        {project.name}
+                      </Link>
+                    ) : (
+                      <span className="block font-medium wrap-anywhere">{project.name}</span>
+                    )}
+                    {!address && available && (
+                      <span className="block text-xs text-muted-foreground">{t("noAccess")}</span>
+                    )}
+                    <span className="block font-mono text-xs text-muted-foreground wrap-anywhere md:hidden">
+                      {project.key}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell className="font-mono text-sm max-md:hidden">{project.key}</TableCell>
+                <TableCell>
+                  <LifecycleBadge status={project.status} label={t(`status.${project.status}`)} />
+                </TableCell>
+                <TableCell className="text-right">
+                  <ProjectActions project={project} address={address} readOnly={readOnly} />
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </NamedScopeTable>
       )}
     </section>
   );

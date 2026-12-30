@@ -1,11 +1,12 @@
 "use client";
 
+import { NamedScopeTable } from "#/features/shared/list/NamedScopeTable.tsx";
 import { changeActions } from "#/features/shared/ui-access/actions.ts";
 import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
 import { useDialogs } from "@taskmigo/ui/Dialogs";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@taskmigo/ui/Table";
+import { TableCell, TableRow } from "@taskmigo/ui/Table";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LifecycleBadge } from "#/features/ticketing/LifecycleBadge.tsx";
@@ -53,40 +54,35 @@ export function OrganizationList({ viewer }: { viewer: Viewer }) {
         </Alert>
       )}
       {query.data && (
-        <Table>
-          <TableHeader className="bg-card">
-            <TableRow>
-              <TableHead>{t("columns.name")}</TableHead>
-              <TableHead className="max-md:hidden">{t("columns.key")}</TableHead>
-              <TableHead>{t("columns.status")}</TableHead>
-              <TableHead>
-                <span className="sr-only">{t("columns.actions")}</span>
-              </TableHead>
+        <NamedScopeTable
+          columns={{
+            name: t("columns.name"),
+            key: t("columns.key"),
+            status: t("columns.status"),
+            actions: t("columns.actions"),
+          }}
+        >
+          {tree.map(({ organization, level, parent }) => (
+            <TableRow key={organization.id}>
+              <TableCell className="w-full max-w-0 whitespace-normal">
+                <div className="min-w-0" style={{ paddingInlineStart: `${level - 1}rem` }}>
+                  <span className="block font-medium wrap-anywhere">{organization.name}</span>
+                  {parent && <span className="sr-only">{t("below", { name: parent })}</span>}
+                  <span className="block font-mono text-xs text-muted-foreground wrap-anywhere md:hidden">
+                    {organization.key}
+                  </span>
+                </div>
+              </TableCell>
+              <TableCell className="font-mono text-sm max-md:hidden">{organization.key}</TableCell>
+              <TableCell>
+                <LifecycleBadge status={organization.status} label={t(`status.${organization.status}`)} />
+              </TableCell>
+              <TableCell className="text-right">
+                <OrganizationActions organization={organization} />
+              </TableCell>
             </TableRow>
-          </TableHeader>
-          <TableBody>
-            {tree.map(({ organization, level, parent }) => (
-              <TableRow key={organization.id}>
-                <TableCell className="w-full max-w-0 whitespace-normal">
-                  <div className="min-w-0" style={{ paddingInlineStart: `${level - 1}rem` }}>
-                    <span className="block font-medium wrap-anywhere">{organization.name}</span>
-                    {parent && <span className="sr-only">{t("below", { name: parent })}</span>}
-                    <span className="block font-mono text-xs text-muted-foreground wrap-anywhere md:hidden">
-                      {organization.key}
-                    </span>
-                  </div>
-                </TableCell>
-                <TableCell className="font-mono text-sm max-md:hidden">{organization.key}</TableCell>
-                <TableCell>
-                  <LifecycleBadge status={organization.status} label={t(`status.${organization.status}`)} />
-                </TableCell>
-                <TableCell className="text-right">
-                  <OrganizationActions organization={organization} />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+          ))}
+        </NamedScopeTable>
       )}
     </section>
   );
