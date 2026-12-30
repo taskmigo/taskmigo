@@ -465,6 +465,23 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] ACCESS-TC-0177: An Organization Administrator gives a new Role with a new rule to a person, who can then do exactly that in the Organization.\
       `@feature/access` `@feature/organizations` `@AUTHORIZATION-UI-0006` `@e2e` `@high`
 
+## Access of a Project
+
+- [ ] ACCESS-TC-0261: A Project Administrator gives a new Role with a new rule to a person, who can then do exactly that in the Project and nothing more in its Organization.\
+      `@feature/access` `@feature/organizations` `@AUTHORIZATION-FR-0018` `@e2e` `@high`
+- [ ] ACCESS-TC-0262: Every request of the access pages of a Project names that Project, and nothing of its Organization, the Instance or a sibling Project is shown there, also not while loading.\
+      `@feature/access` `@feature/organizations` `@AUTHORIZATION-FR-0018` `@browser` `@high`
+- [ ] ACCESS-TC-0263: In an archived Project the access pages can be read and offer no action that changes access.\
+      `@feature/access` `@feature/organizations` `@AUTHORIZATION-BR-0034` `@browser` `@medium`
+- [ ] ACCESS-TC-0264: The UI decisions of a Project contain only what its own Statements and those of the Instance that apply there give, and asking for an unknown Project and for one without any grant gets the same answer.\
+      `@feature/access` `@feature/organizations` `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-BR-0033` `@integration` `@high`
+- [x] ACCESS-TC-0265: A new Project shows its pages to its administrators at once, and none of them to an Organization Administrator who has nothing in it.\
+      `@feature/access` `@feature/organizations` `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-FR-0021` `@integration` `@high`
+- [ ] ACCESS-TC-0266: Running the migration again restores the managed Role of an active and of an archived Project, and keeps the grants, Groups, Roles and Statements that managers made or removed there.\
+      `@feature/access` `@feature/installation` `@feature/organizations` `@AUTHORIZATION-FR-0019` `@AUTHORIZATION-BR-0034` `@integration` `@high`
+- [ ] ACCESS-TC-0267: The ACL log entry of a request about work of a Project names the Project, and its explanation describes the Ticket or comment of that Project only.\
+      `@feature/access` `@feature/organizations` `@feature/tickets` `@AUTHORIZATION-FR-0012` `@integration` `@high`
+
 ## Setting up an access scope
 
 - [x] ACCESS-TC-0151: A setup that names nobody, or somebody who is not ACTIVE, stores no access scope, Role, Statement or grant.\

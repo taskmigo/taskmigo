@@ -37,10 +37,10 @@ The [generator](../../client/scripts/ui-resources.mjs) reads every declaration f
 
 - An ID has two or more lower-case kebab-case parts joined by dots and at most 255 characters. The last part of a custom Field name is the Field key, kept as written.
 - A target is one ID, or an ID in which a whole part is `*`: exactly one part in the middle, one or more at the end.
-- Each part has a label and a context, `instance` or `organization`. Projects have no screens yet.
+- Each part has a label and a context, `instance`, `organization` or `project`.
 - An ID is never used again. A removed one is listed in [ui-resources-retired.json](../../client/hosts/web/ui-resources-retired.json), which the generator check compares with the base revision.
 - A renamed part declares the old ID in `replaces` and lists it as removed; a later rename keeps replacing every earlier ID. The generator check refuses anything else. A Deny of the old ID also denies the new one, and lifting such a Deny needs delegation. An Allow does not carry over, so access can be lost, never gained.
-- A target is matched only against the screens where its Statement is decided: parts of the Instance where it applies in the Instance, parts of an Organization where it applies there. Projects have no screens yet, so a Statement of a Project is matched against every part.
+- A target is matched only against the screens where its Statement is decided: parts of the Instance where it applies in the Instance, parts of an Organization where it applies there. A Statement of a Project is still matched against every part, although only the parts of a Project are decided there, so that a target written for the work of a Project, which has no pages yet, is not refused.
 - A stored target that matches nothing any more is kept, has no effect and is marked in the rule list.
 
 ## Declarations and manifest
@@ -51,10 +51,10 @@ Client and server can run different versions during an upgrade. Anything the ans
 
 ## API and decisions in the client
 
-- `GET /api/v0/ui-access` answers any signed-in User about themselves with the manifest version and the allowed IDs of the Instance or of the selected Organization. An Organization that the caller cannot open is refused like an unknown one. Custom Field names are returned only to a caller who may list Tickets, Ticket Types or Ticket Fields there.
+- `GET /api/v0/ui-access` answers any signed-in User about themselves with the manifest version and the allowed IDs of the Instance or of the selected Organization or Project. An Organization or Project that the caller cannot open is refused like an unknown one. Custom Field names are returned only to a caller who may list Tickets, Ticket Types or Ticket Fields there.
 - `GET /api/v0/ui-resources` lists the parts for editors under ordinary Request authorization.
 - UI decisions are not written to the ACL log one by one.
-- The client reads the decisions for the Instance and the selected Organization and keeps them for no other User or scope. It reads them again on navigation, window focus, a change and a 403 answer. Nothing is pushed, so an open, idle page follows at the next of these.
+- The client reads the decisions for the Instance and the selected Organization or Project and keeps them for no other User or scope. It reads them again on navigation, window focus, a change and a 403 answer. Nothing is pushed, so an open, idle page follows at the next of these.
 - Before the first answer protected parts are not rendered. A later read that fails keeps the last answer of the same scope, so typed input is not lost; a 403 answer empties it.
 
 ## Delegation
@@ -115,6 +115,12 @@ Every operation of these screens that changes data has a row. Pages are listed b
 | Organizations                 | Archive                               | `organizations.actions.archive`                                                                                                                       |
 | Organizations                 | Restore                               | `organizations.actions.restore`                                                                                                                       |
 | Organizations                 | View history                          | `organizations.detail.history`                                                                                                                        |
+| Projects                      | New project                           | `projects.actions.create`                                                                                                                             |
+| Projects                      | Rename                                | `projects.actions.rename`                                                                                                                             |
+| Projects                      | Archive                               | `projects.actions.archive`                                                                                                                            |
+| Projects                      | Restore                               | `projects.actions.restore`                                                                                                                            |
+| Projects                      | View history                          | `projects.detail.history`                                                                                                                             |
+| Members of a Project          | Add person; add, edit, end and remove | `project-members.actions.manage-memberships`                                                                                                          |
 | Configuration                 | User retention card                   | `configuration.detail.user-retention`                                                                                                                 |
 | Configuration                 | Deleted comment retention card        | `configuration.detail.comment-retention`                                                                                                              |
 | Configuration                 | Saving the retention time             | `configuration.actions.change-comment-retention`                                                                                                      |

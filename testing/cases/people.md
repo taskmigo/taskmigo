@@ -461,6 +461,28 @@ Requirements: [people.md](../../docs/product/people.md).
 - [x] PEOPLE-TC-0154: The page of somebody who has nothing in the Organization opens for a manager who may list People or find them by username, and is answered to any other viewer like that of an unknown person.\
       `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@high`
 
+- [ ] PEOPLE-TC-0159: Somebody whose only Groups and Roles are in a Project is not among the people of its Organization, and is not counted there.\
+      `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@high`
+
+## Members of a Project
+
+- [ ] PEOPLE-TC-0160: A membership in a Project and one in its Organization are recorded, listed, changed and ended independently for the same person and days, and the identity of one answers like an unknown one under the other.\
+      `@feature/people` `@feature/organizations` `@USER-BR-0006` `@USER-FR-0010` `@USER-FR-0011` `@integration` `@high`
+- [ ] PEOPLE-TC-0161: Of two requests at once that add overlapping memberships of one person in one Project, one succeeds.\
+      `@feature/people` `@feature/organizations` `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+- [ ] PEOPLE-TC-0162: A change of a membership that is being saved while its Project is archived is stored completely or refused, and nothing is stored after the archiving was confirmed.\
+      `@feature/people` `@feature/organizations` `@USER-FR-0010` `@WORKSPACE-FR-0002` `@integration` `@high`
+- [ ] PEOPLE-TC-0163: Deleting a person ends their Current and removes their Upcoming memberships in active and archived Projects, and each is audited with its Project.\
+      `@feature/people` `@feature/organizations` `@feature/audit` `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+- [ ] PEOPLE-TC-0164: Somebody who has nothing in the Project opens for a manager who may list People, also without permission to find people by username, and reads as unknown to a viewer who may do neither.\
+      `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@medium`
+- [x] PEOPLE-TC-0165: Ending the membership of somebody who has, or may have, Groups or Roles in the Project says that they keep that access until it is removed.\
+      `@feature/people` `@feature/organizations` `@USER-FR-0010` `@browser` `@high`
+- [x] PEOPLE-TC-0166: The Members page of a Project finds and adds a person, and a membership is added, changed, ended and removed in dialogs that keep the entered values and say why when refused; an archived Project offers none of it.\
+      `@feature/people` `@feature/organizations` `@USER-FR-0010` `@USER-FR-0011` `@USER-FR-0012` `@browser` `@high`
+- [x] PEOPLE-TC-0167: The Members page of a Project does not claim to show people who have access in the Project but no membership.\
+      `@feature/people` `@feature/organizations` `@USER-FR-0011` `@browser` `@medium`
+
 ## Add a person to an Organization
 
 - [x] PEOPLE-TC-0137: The exact username of an ACTIVE person whom the access rules let the manager see finds that person alone; a part of a username, a name, an email address or a wildcard finds nobody.\

@@ -96,6 +96,7 @@ Tickets, Ticket Types and Ticket Fields are always decided in an Organization; w
 | Organization Groups | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
 | Organization Roles  | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
 | Access rules        | List, create, delete Statements                 | ❌  | ✅    | ✅ ³  |
+| Projects            | List, create, rename, archive, restore, history | ❌  | ✅    | ✅    |
 
 - ⁸ BU allows the history of a Ticket you created, but it also needs read access to that Ticket, which BU alone does not give.
 - ⁹ This is what the product does. [Editing a comment](../product/access.md#installed-access-defaults) says that no installed Role can, and the same section says SO's Object Allow covers every action here; the two statements disagree.
@@ -103,13 +104,16 @@ Tickets, Ticket Types and Ticket Fields are always decided in an Organization; w
 
 ## Inside a Project
 
-A Project has access management but no work and no screens yet ([#703](https://github.com/taskmigo/taskmigo/issues/703)). BU, AD and OA have nothing.
+A Project has members and access management but no work yet, and no pages for its Groups, Roles and access rules ([#703](https://github.com/taskmigo/taskmigo/issues/703)). BU, AD and OA have nothing.
 
 | Area                  | Operation                           | SO    | PA    |
 | --------------------- | ----------------------------------- | ----- | ----- |
 | People with access    | List, view, change Roles and Groups | ✅ ¹⁰ | ✅ ¹⁰ |
 | Project groups, roles | List, view, create, edit, delete    | ✅ ⁷  | ✅ ⁷  |
 | Access rules          | List, create, delete Statements     | ✅    | ✅ ³  |
+| Members               | List, view                          | ✅    | ✅    |
+|                       | Add, change, end memberships        | ✅    | ✅    |
+|                       | Find an account by exact username   | ✅    | ✅    |
 
 ## What they see
 
@@ -121,9 +125,9 @@ A screen or button needs a UI Allow; it never gives permission by itself.
 | AD   | Every page and action, except the ACL log, the Statement playground, a person's effective Statements and comment retention. | Nothing.                                  |
 | SO   | Everything.                                                                                                                 | Everything.                               |
 | OA   | Same as BU.                                                                                                                 | Every part of the Organization's screens. |
-| PA   | Same as BU.                                                                                                                 | No Project screens exist yet.             |
+| PA   | Same as BU.                                                                                                                 | Every part of the Project's screens.      |
 
-The sign-in page, overview, own account settings, language and Organization switcher are never protected.
+The sign-in page, overview, own account settings, language and the switcher of Organizations and Projects are never protected.
 
 ## Giving access
 
