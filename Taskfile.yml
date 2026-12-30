@@ -89,6 +89,15 @@ tasks:
         # `helm test` passes without running anything when the chart has no test hook.
         smoke="$({{.HELM}} template taskmigo helm/taskmigo --set tests.enabled=true --show-only templates/smoke-test.yaml)"
         grep -q 'helm.sh/hook: test' <<<"$smoke"
+        # Replicas that create a key on a shared volume at the same time can overwrite each other's.
+        for access in ReadWriteOnce ReadWriteMany; do
+          if refusal="$({{.HELM}} template taskmigo helm/taskmigo --set web.replicas=2 \
+            --set "web.persistence.accessModes[0]=$access" 2>&1)"; then
+            echo "Several web replicas must require a shared signing key, also with a $access volume." >&2
+            exit 1
+          fi
+          grep -q 'needs web.signingKey.existingSecret' <<<"$refusal"
+        done
 
   kubernetes:cluster:create:
     desc: Create the Kind cluster (KIND_TOPOLOGY=single-node or multi-node) unless it already exists

@@ -1,4 +1,7 @@
 {{- $volumeClaim := and .Values.web.persistence.enabled (not .Values.web.signingKey.existingSecret) }}
+{{- if and (gt (int .Values.web.replicas) 1) (not .Values.web.signingKey.existingSecret) }}
+{{- fail "web.replicas above 1 needs web.signingKey.existingSecret, because every web pod must sign with the same key" }}
+{{- end }}
 {{- if $volumeClaim }}
 apiVersion: v1
 kind: PersistentVolumeClaim
