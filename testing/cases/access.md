@@ -644,6 +644,10 @@ Requirements: [access.md](../../docs/product/access.md).
       `@feature/access` `@feature/organizations` `@AUTHORIZATION-FR-0021` `@AUTHORIZATION-AC-0013` `@integration` `@medium`
 - [x] ACCESS-TC-0184: A manager adds a UI rule in Organization access with a picked part or a typed pattern, and a refused one keeps every entered value.\
       `@feature/access` `@feature/organizations` `@AUTHORIZATION-FR-0021` `@AUTHORIZATION-UI-0006` `@browser` `@medium`
+- [ ] ACCESS-TC-0268: The parts that the server lists for an Organization, those of its work included, can all be picked as the target of a new UI rule.\
+      `@feature/access` `@feature/organizations` `@AUTHORIZATION-FR-0021` `@AUTHORIZATION-UI-0006` `@unit` `@high`
+- [ ] ACCESS-TC-0269: The playground decides a part of work in the Organization of the draft, or in the default one when the draft names none, and a part of the Instance in the Instance.\
+      `@feature/access` `@feature/organizations` `@AUTHORIZATION-FR-0010` `@AUTHORIZATION-FR-0021` `@browser` `@medium`
 - [x] ACCESS-TC-0185: A stored UI Statement whose target matches nothing anymore is marked in the list, shows or hides nothing and breaks no screen and no operation.\
       `@feature/access` `@AUTHORIZATION-FR-0021` `@integration` `@medium`
 - [x] ACCESS-TC-0186: A Deny of a part's old name still hides it after one and after two renames, also when a wider Allow covers the new name, and an Allow of the old name shows nothing.\

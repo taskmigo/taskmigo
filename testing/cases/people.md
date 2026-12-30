@@ -461,7 +461,7 @@ Requirements: [people.md](../../docs/product/people.md).
 - [x] PEOPLE-TC-0154: The page of somebody who has nothing in the Organization opens for a manager who may list People or find them by username, and is answered to any other viewer like that of an unknown person.\
       `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@high`
 
-- [ ] PEOPLE-TC-0159: Somebody whose only Groups and Roles are in a Project is not among the people of its Organization, and is not counted there.\
+- [x] PEOPLE-TC-0159: Somebody whose only Groups and Roles are in a Project is not among the people of its Organization, and is not counted there.\
       `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@high`
 
 ## Members of a Project
