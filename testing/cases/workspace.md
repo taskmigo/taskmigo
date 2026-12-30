@@ -764,7 +764,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
       `@feature/organizations` `@feature/access` `@WORKSPACE-BR-0002` `@WORKSPACE-FR-0002` `@integration` `@high`
 - [x] WORKSPACE-TC-0259: A Project without its Organization, one of another Organization, an unknown, malformed or repeated one, and one without access get the same refusal for every operation on work, and nothing of the default Organization is read or changed.\
       `@feature/organizations` `@feature/access` `@WORKSPACE-FR-0001` `@WORKSPACE-AC-0004` `@integration` `@high`
-- [ ] WORKSPACE-TC-0260: A Statement that applies to every Project decides work in every Project and in no Organization, and one that applies to every Organization decides no work of a Project, for Allow and Deny.\
+- [x] WORKSPACE-TC-0260: A Statement that applies to every Project decides work in every Project and in no Organization, and one that applies to every Organization decides no work of a Project, for Allow and Deny.\
       `@feature/organizations` `@feature/access` `@feature/tickets` `@AUTHORIZATION-BR-0032` `@AUTHORIZATION-BR-0033` `@integration` `@high`
 - [x] WORKSPACE-TC-0261: In a Project the creator of a Ticket who can view it reads its history, and the Project Administrator who did not create it is refused like for an unknown Ticket.\
       `@feature/organizations` `@feature/access` `@feature/tickets` `@feature/audit` `@AUDIT-FR-0012` `@integration` `@high`
@@ -779,7 +779,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 
 - [x] WORKSPACE-TC-0265: In an archived Project every change of work is refused and stores nothing, also for a System Operator and in the default Organization: Tickets, discussions, Fields, Types, Templates, and adding, editing, deleting or restoring a comment.\
       `@feature/organizations` `@feature/tickets` `@feature/ticket-fields` `@feature/ticket-types` `@WORKSPACE-FR-0002` `@WORKSPACE-AC-0005` `@integration` `@high`
-- [ ] WORKSPACE-TC-0291: While its Organization is archived, the work of an active Project stays readable and every change of it is refused and stores nothing; after the Organization is restored it can be changed again.\
+- [x] WORKSPACE-TC-0291: While its Organization is archived, the work of an active Project stays readable and every change of it is refused and stores nothing; after the Organization is restored it can be changed again.\
       `@feature/organizations` `@feature/tickets` `@feature/ticket-fields` `@feature/ticket-types` `@WORKSPACE-FR-0002` `@WORKSPACE-FR-0004` `@integration` `@high`
 - [x] WORKSPACE-TC-0266: Archiving a Project leaves the work and the access rules of its Organization and of sibling Projects changeable.\
       `@feature/organizations` `@WORKSPACE-FR-0002` `@integration` `@high`
@@ -817,21 +817,23 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 
 - [x] WORKSPACE-TC-0273: After switching between an Organization, its Project and a sibling Project, no Ticket, Field, Type, count, filter or selection of the previous scope appears, also while loading and when an old answer arrives late.\
       `@feature/organizations` `@feature/tickets` `@feature/ticket-fields` `@feature/ticket-types` `@WORKSPACE-FR-0001` `@browser` `@high`
-- [ ] WORKSPACE-TC-0274: A change that was sent before switching between an Organization and its Project is stored where it was entered, and its late answer does not move the user back.\
+- [x] WORKSPACE-TC-0274: A change that was sent before switching between an Organization and its Project is stored where it was entered, and its late answer does not move the user back.\
       `@feature/organizations` `@feature/tickets` `@WORKSPACE-FR-0001` `@browser` `@high`
-- [ ] WORKSPACE-TC-0275: Every request for the work of a Project and for the expression suggestions about it names both the Project and its Organization, whatever the page passes.\
+- [x] WORKSPACE-TC-0275: Every request for the work of a Project and for the expression suggestions about it names both the Project and its Organization, whatever the page passes.\
       `@feature/organizations` `@feature/tickets` `@feature/ticket-fields` `@feature/ticket-types` `@feature/search` `@WORKSPACE-FR-0001` `@unit` `@high`
 - [x] WORKSPACE-TC-0276: Links, breadcrumbs, Back, Forward and a reload on the Ticket, Type and Field pages of a Project stay in that Project.\
       `@feature/organizations` `@feature/tickets` `@feature/ticket-fields` `@feature/ticket-types` `@WORKSPACE-FR-0001` `@e2e` `@high`
 - [x] WORKSPACE-TC-0277: With one tab in an Organization and one in its Project, a Ticket saved in each is found after a reload only where it was entered.\
       `@feature/organizations` `@feature/tickets` `@WORKSPACE-FR-0001` `@WORKSPACE-BR-0002` `@e2e` `@high`
-- [ ] WORKSPACE-TC-0278: The address of an unknown Project, of one without access and of one under another Organization's address show the same message as a page that the user may not see, and no data of the Organization.\
+- [x] WORKSPACE-TC-0278: The address of an unknown Project, of one without access and of one under another Organization's address show the same message as a page that the user may not see, and no data of the Organization.\
       `@feature/organizations` `@WORKSPACE-FR-0001` `@browser` `@high`
-- [ ] WORKSPACE-TC-0279: Leaving a Project with unsaved changes for its Organization or another Project asks first, and Keep editing keeps the Project and the entered values.\
+- [x] WORKSPACE-TC-0292: Project settings names the Project and offers its Ticket types and Ticket fields only, and the settings address of an unknown Project shows the same message as a page that the user may not see.\
+      `@feature/organizations` `@feature/ticket-fields` `@feature/ticket-types` `@WORKSPACE-UI-0005` `@browser` `@medium`
+- [x] WORKSPACE-TC-0279: Leaving a Project with unsaved changes for its Organization or another Project asks first, and Keep editing keeps the Project and the entered values.\
       `@feature/organizations` `@feature/general` `@WORKSPACE-UI-0007` `@browser` `@high`
-- [ ] WORKSPACE-TC-0280: A form that was open when its Project was archived keeps every entered value when the save is refused and says why.\
+- [x] WORKSPACE-TC-0280: A form that was open when its Project was archived keeps every entered value when the save is refused and says why.\
       `@feature/organizations` `@WORKSPACE-FR-0002` `@browser` `@medium`
-- [ ] WORKSPACE-TC-0281: An Organization Administrator creates a Project for another person, who registers a Type in it and creates a Ticket; the administrator archives the Project, the person can only read the Ticket, and after restoring can change it.\
+- [x] WORKSPACE-TC-0281: An Organization Administrator creates a Project for another person, who registers a Type in it and creates a Ticket; the administrator archives the Project, the person can only read the Ticket, and after restoring can change it.\
       `@feature/organizations` `@feature/ticket-types` `@feature/tickets` `@WORKSPACE-FR-0002` `@WORKSPACE-AC-0005` `@e2e` `@high`
 
 ## Organization switcher
