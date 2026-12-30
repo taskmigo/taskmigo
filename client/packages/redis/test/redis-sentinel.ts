@@ -1,8 +1,9 @@
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { once } from "node:events";
 import { createConnection, createServer, type AddressInfo } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 
 import type { RedisOptions } from "../src/index.ts";
 import { IMAGE } from "./redis-server.ts";
@@ -10,12 +11,26 @@ import { IMAGE } from "./redis-server.ts";
 const START = fileURLToPath(new URL("../../../../deploy/redis/start.sh", import.meta.url));
 const PROCESSES = 5;
 
-const docker = (...command: string[]) => execFileSync("docker", command, { encoding: "utf8" }).trim();
+// Tests run concurrently, so a synchronous call would stall the timers and sockets of the others.
+const run = promisify(execFile);
+
+async function docker(...command: string[]) {
+  const { stdout } = await run("docker", command);
+
+  return stdout.trim();
+}
+
+// The ranges that instances of this process hold. A probe cannot see a range whose container has not published yet.
+const reserved = new Set<number>();
 
 /** Every process announces the port that it listens on, so the published ports must be the same ones. */
 async function freePorts(count: number): Promise<number> {
   for (;;) {
-    const base = 20_000 + Math.floor(Math.random() * 10_000);
+    const base = 20_000 + count * Math.floor(Math.random() * (10_000 / count));
+    if (reserved.has(base)) {
+      continue;
+    }
+    reserved.add(base);
 
     const servers = await Promise.allSettled(
       Array.from(
@@ -34,6 +49,7 @@ async function freePorts(count: number): Promise<number> {
     if (free.length === count) {
       return base;
     }
+    reserved.delete(base);
   }
 }
 
@@ -43,6 +59,8 @@ async function freePorts(count: number): Promise<number> {
  */
 export async function redisSentinel() {
   let base = 0;
+  // Held until close: the address leads to the last range even while the servers are stopped.
+  const ranges: number[] = [];
 
   const service = createServer((client) => {
     const sentinel = createConnection(base + 2, "127.0.0.1");
@@ -73,9 +91,10 @@ export async function redisSentinel() {
     options,
     async start() {
       base = await freePorts(PROCESSES);
+      ranges.push(base);
       const ports = `${base}-${base + PROCESSES - 1}`;
 
-      container = docker(
+      container = await docker(
         "run",
         "--detach",
         "--rm",
@@ -98,23 +117,28 @@ export async function redisSentinel() {
         "/start.sh",
       );
 
-      while (!docker("logs", container).includes("is ready")) {
+      let logs = await docker("logs", container);
+      while (!logs.includes("is ready")) {
         await delay(100);
+        logs = await docker("logs", container);
       }
     },
     /** Kills the primary without any shutdown. */
-    losePrimary() {
-      docker("exec", container, "pkill", "-9", "-f", `redis-server.*:${base}`);
+    async losePrimary() {
+      await docker("exec", container, "pkill", "-9", "-f", `redis-server.*:${base}`);
     },
-    stop() {
+    async stop() {
       if (container) {
-        docker("rm", "--force", container);
+        await docker("rm", "--force", container);
         container = "";
       }
     },
-    close() {
-      this.stop();
+    async close() {
+      await this.stop();
       service.close();
+      for (const range of ranges) {
+        reserved.delete(range);
+      }
     },
   };
 }

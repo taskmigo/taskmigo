@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Ran the Redis Sentinel integration tests concurrently, so that their waits for separate servers overlap and the client tests finish sooner.
+time: 2026-12-30T18:05:53.81176004Z
