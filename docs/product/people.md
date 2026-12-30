@@ -22,6 +22,18 @@ Authorized managers register Users and Groups, configure retention and manage ac
 
 Users retain stable identity through their lifecycle. Groups can contain child Groups and contribute Roles. Direct assignments are distinct from inherited access.
 
+### USER-BR-0006 — Keep membership, engagement and access apart
+
+An Organization keeps two kinds of record about a person. A **membership** says that the person belongs to the Organization. An **engagement** says how the person works with it, and is one of **Employee**, which is internal, or **Contractor**, **Partner** or **Guest**, which are external. A person can have either record without the other, and any number of Organizations can hold records about the same person.
+
+Neither record gives a permission, and neither is inferred: not from the other one, not from the hierarchy of Organizations, not from access and not from a Project. Recording, changing or ending one changes no Group, Role or Statement of anybody.
+
+### USER-BR-0007 — Date and preserve records
+
+Every record has a start date and an optional end date, which is its last day and is never before the start date; both lie from 1900-01-01 through 9999-12-31. By the date in UTC it is **Upcoming** before its start date, **Current** from its start date through its end date, and **Ended** after that.
+
+Two memberships of one person in one Organization never share a day, and neither do two engagements of the same type. Engagements of different types may. Somebody who comes back gets a new record. A record that has started is never removed; an Upcoming one can be. A started record stays started: its start date can be corrected but never moved after today. An Ended record stays ended: its dates can be corrected, but its end date stays before today. A record entered by mistake that has started cannot be removed; end it on its start date. Deleting a User ([Deletion and privacy](#deletion-and-privacy)) ends their Current records on that day and removes their Upcoming ones in every Organization, also an archived one, together with the rest of their access. Ended records stay with the stable identity.
+
 ## Lifecycle
 
 **USER-BR-0001, USER-BR-0002:** User states are ACTIVE, SUSPENDED, DISABLED, RETAINED and TOMBSTONE. Identity remains stable; record first retention and tombstone dates only when applicable. Only ACTIVE Users authenticate.
@@ -79,6 +91,22 @@ Users retain stable identity through their lifecycle. Groups can contain child G
 **Business rules (USER-FR-0009):** The manager enters only the new password and its confirmation, never the User's current password or their own. The new password follows the [shared policy](workspace.md#authentication-fr-0006--mandatory-password-change). A temporary password must be replaced before normal sign-in; a permanent password clears that requirement. Profile, Roles, Groups and state do not change. The password, the end of all previous interactive sessions and grants, and the audit entry succeed or fail together. Password values and hashes are never returned, audited, logged or available to rules.
 
 **Expected outcome:** Only the new password works, and history records that the password changed, never its value.
+
+### USER-FR-0010 — Record memberships and engagements
+
+**Actor:** A manager authorized in the Organization.
+
+**Preconditions:** The person is an ACTIVE User other than the protected System User; any other identity reads as a User that does not exist. The Organization is active.
+
+**Business rules (USER-FR-0010):** The manager adds a record with its start date and optionally its end date, later changes those dates, and removes a record that has not started. Ending a record means giving it an end date. The type of an engagement never changes. A change that would break [USER-BR-0007](#user-br-0007--date-and-preserve-records) is refused and nothing changes, also when two managers act at once. A change of a record that somebody else changed since it was read is refused. Permission to change memberships and permission to change engagements are separate from each other, from permission to view them and from permission to manage People or access. A manager may record their own membership and engagements, because these give no permission. Each added, changed or removed record and its audit succeed or fail together; the audit belongs to the person and names the Organization. Deleting a person audits each record it ends or removes. An archived Organization shows its records and refuses every change.
+
+### USER-FR-0011 — List the people of an Organization
+
+A manager authorized to view the people of an Organization lists every ACTIVE User who has a membership or an engagement there, of any date, or who has Groups or Roles there, searches them by username and name, and opens one of them with every membership and engagement, newest start first. One permission covers reading both kinds of record. Somebody who has nothing there opens only for a manager who may add them: one who may list People or find them by username. To anybody else they read as unknown. Groups and Roles, and the people who have nothing but those, are shown only to a viewer who may also list access there ([AUTHORIZATION-FR-0018](access.md#authorization-fr-0018--manage-access-in-an-access-scope)). Records of another Organization are never shown or counted.
+
+### USER-FR-0012 — Find a person by username
+
+A manager who may not list People can still add someone to an Organization by entering their exact username; spaces around it are ignored and letter case matters. It finds one ACTIVE User whom the access rules let the manager see, also the manager themselves. An unknown, inactive, hidden or protected account gets one and the same answer. This permission is separate from listing People, and it lets its holder learn whether an exact username exists. It creates no account and sends nothing. The Organization Administrator has it, as part of every operation in their Organization.
 
 ### GROUP-FR-0002 — Create and list Groups
 
@@ -144,6 +172,14 @@ Selecting a Group's name opens its page at a stable, bookmarkable address with t
 
 The page of a person, a Group or a Role offers **Delete** beside **Edit** to a manager who may delete it, so they need not return to the list. It is not offered for a retained person, the signed-in User, a **Built-in** Group or Role, or a Group or Role of an archived Organization. A deletion that the [access rules](access.md) or an invariant refuses, such as that of the protected System User, reports the reason like any other failed deletion. **Delete** asks with the same confirmation as the list of that kind ([USER-UI-0001](#user-ui-0001--people), [GROUP-UI-0001](#group-ui-0001--groups), [AUTHORIZATION-UI-0002](access.md#authorization-ui-0002--roles)), naming only the item of the page, and the deletion rules are those of the list. A successful deletion is reported, and closing the report opens the list of that kind, in the same Organization where the page belonged to one. A failed deletion reports the reason and leaves the manager on the page, where it can be tried again.
 
+### USER-UI-0008 — People of an Organization
+
+The **People** entry of an Organization lists its people ([USER-FR-0011](#user-fr-0011--list-the-people-of-an-organization)) with their name and username, **Membership** (**Member** when one is Current, otherwise **Upcoming** when one is, otherwise **Former member** when one has Ended, otherwise none), **Engagement** (the types that are Current), and their Groups and Roles for a viewer who may list access. It is searchable and paginated like [People](#user-ui-0001--people), with stacked rows on compact screens.
+
+**Add person** picks an active person from the list of People. A manager who may not list People gets a field for the exact username instead ([USER-FR-0012](#user-fr-0012--find-a-person-by-username)). Either way the person's page opens.
+
+The person's page shows a **Membership** card and an **Engagements** card to somebody who may view the people, and the **Access** list of [AUTHORIZATION-UI-0006](access.md#authorization-ui-0006--access-of-an-organization) to somebody who may view it. Each action appears only to somebody who may use it. A card lists the records with their type, dates and state. A manager adds a record, changes its dates, ends it and removes an Upcoming one, each in a dialog that keeps the entered values and says why when it is refused. Ending the membership of somebody who has Groups or Roles there says that they keep that access until it is removed. In an archived Organization nothing can be changed.
+
 ### USER-RETENTION-UI-0001 — Configuration
 
 Settings presents application configuration including effective retention. Existing view is read-only: a User retention card shows the effective day duration (for example P30D). An authorized retention-edit screen is pending design in [#450](https://github.com/taskmigo/taskmigo/issues/450); it is not a current workspace action. No separate canonical screenshot exists for these routes.
@@ -181,6 +217,30 @@ USER-AC-0002, USER-AC-0003, USER-AC-0004, USER-AC-0005, USER-AC-0006, USER-AC-00
 **When** the next cleanup evaluates that User at or after the new expiration threshold,
 
 **Then** the User becomes TOMBSTONE once, identifying information is erased and stable historical identity remains.
+
+### USER-AC-0014 — A contractor without membership
+
+**Given** a person with nothing in an Organization, **when** a manager records a Contractor engagement, **then** the person is listed with that engagement and no membership, and can still not open anything that was refused before.
+
+### USER-AC-0015 — Keep Organizations apart
+
+**Given** a person who is a member of two root Organizations, **when** a manager of one ends that membership, **then** the other one stays Current. A manager of only one Organization sees, counts and changes nothing of the other one.
+
+### USER-AC-0016 — Refuse overlapping records
+
+**Given** a person with a Current membership, **when** another membership that shares a day with it is added, also by two requests at once, **then** at most one record exists for those days. The same holds for two engagements of one type, while another type is accepted.
+
+### USER-AC-0017 — End and return
+
+**Given** a member who has a Role in the Organization, **when** a manager ends the membership, **then** the record stays in the history as Ended from the next day, the Role stays, and the person's page says so. **When** they return, **then** a new record is added and the old one is unchanged.
+
+### USER-AC-0018 — Add a person by username
+
+**Given** a manager who may not list People, **when** they enter the exact username of an ACTIVE person, **then** that person's page opens. Unknown, inactive and protected accounts get the same answer and nothing is stored.
+
+### USER-AC-0019 — Delete a person with records
+
+**Given** a person with a Current and an Upcoming membership, **when** they are deleted, **then** the Current one ends that day, the Upcoming one is gone, and the history of their Ended records stays.
 
 ### USER-AC-0008 — Open details from the list
 

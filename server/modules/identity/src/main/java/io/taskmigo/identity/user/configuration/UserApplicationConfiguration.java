@@ -4,6 +4,7 @@ import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantAssignmentService;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
+import io.taskmigo.identity.affiliation.application.internal.AffiliationCleanupService;
 import io.taskmigo.identity.configuration.application.api.ConfigurationService;
 import io.taskmigo.identity.group.application.api.GroupService;
 import io.taskmigo.identity.membership.application.api.MembershipService;
@@ -61,9 +62,10 @@ class UserApplicationConfiguration {
         SubjectGrantQueryService grantQueries,
         SubjectGrantAssignmentService grantAssignments,
         MembershipCleanupService memberships,
-        UserSessionStore sessions
+        UserSessionStore sessions,
+        AffiliationCleanupService affiliations
     ) {
-        return new UserAccessRevocationService(grantQueries, grantAssignments, memberships, sessions);
+        return new UserAccessRevocationService(grantQueries, grantAssignments, memberships, sessions, affiliations);
     }
 
     @Bean

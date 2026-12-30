@@ -254,7 +254,7 @@ public class JpaUserQueryRepository implements UserQueryRepository {
         return this.users.findOne(target.and(authorizationSpec));
     }
 
-    private static UserInfo info(UserEntity user) {
+    static UserInfo info(UserEntity user) {
         UserProfile profile = UserProfile.of(
             user.emails(),
             Objects.requireNonNull(user.firstName()),

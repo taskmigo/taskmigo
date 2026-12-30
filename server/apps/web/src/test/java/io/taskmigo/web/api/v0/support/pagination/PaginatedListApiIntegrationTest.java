@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -44,6 +45,7 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
         "/audit/{entityType}/logs",
         "/grants/users",
         "/groups",
+        "/organization-people",
         "/organizations/{organizationId}/history",
         "/roles",
         "/statements",
@@ -221,8 +223,12 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
 
     /// Reads a list. Who holds something in an Organization is listed for its administrator only.
     private Answer read(String list, String option) {
-        if (list.endsWith("/grants/users")) {
-            String path = this.organization.at("grants/users");
+        String organizationList = Stream.of("grants/users", "organization-people")
+            .filter(name -> list.endsWith("/" + name))
+            .findFirst()
+            .orElse(null);
+        if (organizationList != null) {
+            String path = this.organization.at(organizationList);
             return this.get(this.organization.administrator(), path + "&" + option);
         }
         String separator = list.contains("?") ? "&" : "?";

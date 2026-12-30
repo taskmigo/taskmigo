@@ -76,4 +76,4 @@ The comparison never gives the benefit of the doubt, because a caller could use 
 
 ## Not covered yet
 
-Projects have access scopes but no work and no screens ([#703](https://github.com/taskmigo/taskmigo/issues/703)). People are found by those who may list the Users of the Instance; an Organization cannot invite somebody itself ([#704](https://github.com/taskmigo/taskmigo/issues/704)).
+Projects have access scopes but no work and no screens ([#703](https://github.com/taskmigo/taskmigo/issues/703)). An Organization adds a person from the list of Users of the Instance, or by their exact username for a manager who may not list them ([USER-FR-0012](../product/people.md#user-fr-0012--find-a-person-by-username)). Nothing invites somebody without an account.

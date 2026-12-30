@@ -1,9 +1,8 @@
 "use client";
 
-import { defineUIResource } from "#/internal/shared/ui-access/define.ts";
 import { changeActions } from "#/features/shared/ui-access/actions.ts";
 import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
-import type { AccessInherited, AccessReference } from "@taskmigo/protocol";
+import type { AccessInherited, AccessReference, OrganizationPerson } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
@@ -28,12 +27,8 @@ import { AssignmentPicker, type Choice } from "../AssignmentPicker.tsx";
 import { ConfirmPersonChanges } from "../ConfirmPersonChanges.tsx";
 import { PersonAvatar } from "../PersonParts.tsx";
 import { PersonSection } from "../PersonSection.tsx";
-
-const accessCard = defineUIResource({
-  id: "organization-people.detail.access",
-  label: "Access of a person in an organization",
-  context: "organization",
-});
+import { AffiliationCard } from "./AffiliationCard.tsx";
+import { organizationPersonParts } from "./organization-person-parts.ts";
 
 const kinds = ["groups", "roles"] as const;
 type Kind = (typeof kinds)[number];
@@ -43,6 +38,97 @@ interface Access {
   displayName: string | undefined;
   assigned: Record<Kind, AccessReference[]>;
   inherited: Record<Kind, AccessInherited[]>;
+}
+
+/** Reads the memberships and engagements of a person, for a viewer who may see the people. */
+function usePersonRecords(id: string) {
+  const sdk = useSDK();
+  const { organizationId = "" } = useAccessPlace();
+
+  return useQuery({
+    queryKey: ["organization-people", id, organizationId],
+    gcTime: 0,
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const result = await sdk.organizationPeople.get({ userId: id, accessScope: { organizationId } }, { signal });
+
+      // A refusal means that the viewer may not see the people, so there is nothing to show for them.
+      const refused = !result.ok && [403, 404].includes(result.status);
+
+      return { person: refused ? undefined : unwrapSdkResult(result).data };
+    },
+  });
+}
+
+/** A card whose content could not be read, with the way to read it again. */
+function FailedCard({
+  id,
+  title,
+  message,
+  onRetry,
+}: {
+  id: string;
+  title: string;
+  message: string;
+  onRetry: () => void;
+}) {
+  const t = useTranslations("organizationAccess");
+
+  return (
+    <PersonSection id={id} title={title}>
+      <Alert variant="destructive">
+        <AlertTitle>{message}</AlertTitle>
+        <AlertDescription>
+          <Button type="button" variant="outline" onClick={onRetry}>
+            {t("retry")}
+          </Button>
+        </AlertDescription>
+      </Alert>
+    </PersonSection>
+  );
+}
+
+function FailedRecords({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations("affiliations");
+  const showsMemberships = useShown(organizationPersonParts.memberships);
+  const showsEngagements = useShown(organizationPersonParts.engagements);
+
+  return (
+    <>
+      {showsMemberships && (
+        <FailedCard id="person-membership" title={t("membership.title")} message={t("loadFailed")} onRetry={onRetry} />
+      )}
+      {showsEngagements && (
+        <FailedCard id="person-engagement" title={t("engagement.title")} message={t("loadFailed")} onRetry={onRetry} />
+      )}
+    </>
+  );
+}
+
+function Records({ person, hasAccess }: { person: OrganizationPerson; hasAccess: boolean | undefined }) {
+  const showsMemberships = useShown(organizationPersonParts.memberships);
+  const showsEngagements = useShown(organizationPersonParts.engagements);
+
+  return (
+    <>
+      {showsMemberships && (
+        <AffiliationCard
+          kind="membership"
+          personId={person.userId}
+          records={person.memberships}
+          hasAccess={hasAccess}
+        />
+      )}
+      {showsEngagements && (
+        <AffiliationCard
+          kind="engagement"
+          personId={person.userId}
+          records={person.engagements}
+          hasAccess={hasAccess}
+        />
+      )}
+    </>
+  );
 }
 
 /** Reads what a person has in the Organization, with their name where the viewer may know it. */
@@ -91,7 +177,21 @@ const failures = new Map([
   [404, "saveUnavailable"],
 ] as const);
 
-function Editor({ id, access, own }: { id: string; access: Access; own: boolean }) {
+function Editor({
+  id,
+  access,
+  own,
+  person,
+  retryRecords,
+}: {
+  id: string;
+  access: Access;
+  own: boolean;
+  /** Absent for a viewer who may not see the people, or while their records cannot be read. */
+  person: OrganizationPerson | undefined;
+  /** Set when reading the records failed. */
+  retryRecords: (() => void) | undefined;
+}) {
   const t = useTranslations("organizationAccess");
   const sdk = useSDK();
   const client = useQueryClient();
@@ -107,9 +207,9 @@ function Editor({ id, access, own }: { id: string; access: Access; own: boolean 
   const [assigned, setAssigned] = useState(original);
   const changed = kinds.some((kind) => !sameIds(original[kind], assigned[kind]));
   const mayChange = useShown(changeActions.changeAccess);
-  const shown = useShown(accessCard);
+  const shown = useShown(organizationPersonParts.access);
   const locked = own || readOnly || !mayChange || !shown;
-  const name = access.displayName ?? t("unnamed");
+  const name = person?.displayName ?? access.displayName ?? t("unnamed");
   useWarnBeforeLeaving(() => changed);
 
   const update = useMutation({
@@ -188,7 +288,9 @@ function Editor({ id, access, own }: { id: string; access: Access; own: boolean 
         <PersonAvatar person={{ displayName: name }} className="size-16 text-xl" />
         <div className="min-w-48 flex-1">
           <h1 className="text-3xl font-bold tracking-tight break-words">{t("editTitle", { name })}</h1>
-          <p className="mt-1 font-mono text-sm break-words text-muted-foreground">{access.username}</p>
+          <p className="mt-1 font-mono text-sm break-words text-muted-foreground">
+            {person?.username ?? access.username}
+          </p>
         </div>
         {!locked && (
           <div className="flex w-full gap-2 sm:w-auto">
@@ -211,8 +313,10 @@ function Editor({ id, access, own }: { id: string; access: Access; own: boolean 
           <AlertTitle>{t("own")}</AlertTitle>
         </Alert>
       )}
+      {person && <Records person={person} hasAccess={kinds.some((kind) => original[kind].length > 0)} />}
+      {retryRecords && <FailedRecords onRetry={retryRecords} />}
       {shown && (
-        <PersonSection id="person-access" title={t("title")}>
+        <PersonSection id="person-access" title={t("access")}>
           <p className="mb-4 text-sm text-muted-foreground">{t(changed && retained.size === 0 ? "none" : "note")}</p>
           <AccessList
             retained={locked ? undefined : retained}
@@ -251,8 +355,15 @@ export function PersonAccess({
   const t = useTranslations("organizationAccess");
   const errorText = useErrorText();
   const query = usePersonAccess(id);
+  const records = usePersonRecords(id);
+  // After a failed second reading the earlier records are not shown beside the failure.
+  const person = records.isError ? undefined : records.data?.person;
+  const showsAccess = useShown(organizationPersonParts.access);
 
-  if (query.isPending) {
+  // Reading again after a failure is pending too, and must not take down the page with what is not saved on it.
+  const recordsFailed = records.isError || (records.isPending && records.errorUpdateCount > 0);
+
+  if (query.isPending || (records.isPending && !recordsFailed)) {
     return (
       <>
         {renderTitle?.({ loading: true })}
@@ -268,18 +379,46 @@ export function PersonAccess({
     const { error } = query;
     const unavailable = error instanceof SdkRequestError && [403, 404].includes(error.status);
 
+    // Records that could be read stay usable, whatever happened to the access.
+    if (person) {
+      return (
+        <>
+          {renderTitle?.({ title: person.displayName, loading: false })}
+          <section aria-label={person.displayName} className="min-w-0 space-y-6">
+            <header>
+              <h1 className="text-3xl font-bold tracking-tight break-words">{person.displayName}</h1>
+              <p className="mt-1 font-mono text-sm break-words text-muted-foreground">{person.username}</p>
+            </header>
+            <Records person={person} hasAccess={undefined} />
+            {!unavailable && showsAccess && (
+              <FailedCard
+                id="person-access"
+                title={t("access")}
+                message={t("loadFailed")}
+                onRetry={() => void query.refetch()}
+              />
+            )}
+          </section>
+        </>
+      );
+    }
+
+    // Somebody who may not see the access can still have records, which failed to load for now.
+    const source = unavailable ? records : query;
+    const failed = unavailable && !recordsFailed ? undefined : source;
+
     return (
       <>
         {renderTitle?.({ loading: false })}
-        <Alert variant={unavailable ? "default" : "destructive"}>
-          <AlertTitle>{unavailable ? t("unavailableTitle") : errorText(error, t("loadFailed"))}</AlertTitle>
+        <Alert variant={failed ? "destructive" : "default"}>
+          <AlertTitle>{failed ? errorText(failed.error, t("loadFailed")) : t("unavailableTitle")}</AlertTitle>
           <AlertDescription>
-            {unavailable ? (
-              t("unavailableDescription")
-            ) : (
-              <Button variant="outline" onClick={() => void query.refetch()}>
+            {failed ? (
+              <Button variant="outline" onClick={() => void failed.refetch()}>
                 {t("retry")}
               </Button>
+            ) : (
+              t("unavailableDescription")
             )}
           </AlertDescription>
         </Alert>
@@ -289,8 +428,14 @@ export function PersonAccess({
 
   return (
     <>
-      {renderTitle?.({ title: query.data.displayName, loading: false })}
-      <Editor id={id} access={query.data} own={id === userId} />
+      {renderTitle?.({ title: person?.displayName ?? query.data.displayName, loading: false })}
+      <Editor
+        id={id}
+        access={query.data}
+        own={id === userId}
+        person={person}
+        retryRecords={recordsFailed ? () => void records.refetch() : undefined}
+      />
     </>
   );
 }

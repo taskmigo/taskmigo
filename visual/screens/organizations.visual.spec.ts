@@ -85,54 +85,59 @@ test(
   },
 );
 
-test("Access of an Organization", async ({ page }, testInfo) => {
-  await selectScenario(page, "organizations");
-  const work = "/org/nam-phong-logistics";
-  // The switcher loads apart from the page and moves the menu down. On a phone it is in the page, but hidden.
-  const switcher = page.locator("aside").getByLabel("Organization: Nam Phong Logistics");
+test(
+  "Access of an Organization",
+  { annotation: [{ type: "testcase", description: "PEOPLE-TC-0136:HEY5tsGF" }] },
+  async ({ page }, testInfo) => {
+    await selectScenario(page, "organizations");
+    const work = "/org/nam-phong-logistics";
+    // The switcher loads apart from the page and moves the menu down. On a phone it is in the page, but hidden.
+    const switcher = page.locator("aside").getByLabel("Organization: Nam Phong Logistics");
 
-  await signIn(page, work + "/members");
-  await expect(page.getByRole("heading", { name: "Members", level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Alan Turing" }).locator("visible=true")).toBeVisible();
-  await expect(switcher).toBeAttached();
-  await expectFitsViewport(page);
-  await captureThemes(page, testInfo, "organization-people");
-  await useLightTheme(page);
+    await signIn(page, work + "/members");
+    await expect(page.getByRole("heading", { name: "People", level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Alan Turing" }).locator("visible=true")).toBeVisible();
+    await expect(switcher).toBeAttached();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "organization-people");
+    await useLightTheme(page);
 
-  await page.getByRole("link", { name: "Alan Turing" }).locator("visible=true").click();
-  await expect(page.getByRole("heading", { name: "Access of Alan Turing" })).toBeVisible();
-  await expect(page.getByText("via group Support team", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Remove Route planners" }).click();
-  await expectFitsViewport(page);
-  await captureThemes(page, testInfo, "organization-person-access");
-  await useLightTheme(page);
+    await page.getByRole("link", { name: "Alan Turing" }).locator("visible=true").click();
+    await expect(page.getByRole("heading", { name: "Alan Turing" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Engagements" })).toContainText("Contractor");
+    await expect(page.getByText("via group Support team", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Remove Route planners" }).click();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "organization-person-access");
+    await useLightTheme(page);
 
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.goto(work + "/access-rules/new");
-  await page.getByRole("textbox", { name: "Code" }).fill("ticket_read_request");
-  await page.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets(/[^/]+)?");
-  await page.getByRole("textbox", { name: "Condition" }).fill("return true;");
-  await expect(page.getByRole("button", { name: "Add access rule" })).toBeEnabled();
-  await expect(switcher).toBeAttached();
-  await expectFitsViewport(page);
-  await captureThemes(page, testInfo, "organization-rule-create");
-  await useLightTheme(page);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.goto(work + "/access-rules/new");
+    await page.getByRole("textbox", { name: "Code" }).fill("ticket_read_request");
+    await page.getByRole("textbox", { name: "API path" }).fill("/api/v0/tickets(/[^/]+)?");
+    await page.getByRole("textbox", { name: "Condition" }).fill("return true;");
+    await expect(page.getByRole("button", { name: "Add access rule" })).toBeEnabled();
+    await expect(switcher).toBeAttached();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "organization-rule-create");
+    await useLightTheme(page);
 
-  page.once("dialog", (dialog) => dialog.accept());
-  await page.goto(work + "/roles");
-  await expect(page.getByRole("heading", { name: "Roles", level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ticket agent" }).locator("visible=true")).toBeVisible();
-  await expect(switcher).toBeAttached();
-  await expectFitsViewport(page);
-  await captureThemes(page, testInfo, "organization-roles");
-  await useLightTheme(page);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.goto(work + "/roles");
+    await expect(page.getByRole("heading", { name: "Roles", level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ticket agent" }).locator("visible=true")).toBeVisible();
+    await expect(switcher).toBeAttached();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "organization-roles");
+    await useLightTheme(page);
 
-  const navigation = page.getByRole("button", { name: "Open navigation" });
-  if (await navigation.isVisible()) {
-    await navigation.click();
-  }
-  await page.getByRole("link", { name: "Organization settings", exact: true }).locator("visible=true").click();
-  await expect(page.getByRole("heading", { name: "Access in Nam Phong Logistics" })).toBeVisible();
-  await expectFitsViewport(page);
-  await captureThemes(page, testInfo, "organization-settings");
-});
+    const navigation = page.getByRole("button", { name: "Open navigation" });
+    if (await navigation.isVisible()) {
+      await navigation.click();
+    }
+    await page.getByRole("link", { name: "Organization settings", exact: true }).locator("visible=true").click();
+    await expect(page.getByRole("heading", { name: "Access in Nam Phong Logistics" })).toBeVisible();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "organization-settings");
+  },
+);

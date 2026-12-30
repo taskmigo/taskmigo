@@ -29,7 +29,7 @@
       "auditHistory": "Lịch sử kiểm toán",
       "aclLog": "Nhật ký ACL",
       "organizations": "Organization",
-      "organizationPeople": "Thành viên",
+      "organizationPeople": "Mọi người",
       "organizationGroups": "Nhóm",
       "organizationRoles": "Vai trò",
       "organizationRules": "Quy tắc của Organization",
@@ -70,7 +70,7 @@
     "role": "Vai trò",
     "addRole": "Thêm vai trò",
     "organizations": "Organization",
-    "organizationPeople": "Thành viên",
+    "organizationPeople": "Mọi người",
     "organizationGroups": "Nhóm",
     "organizationRoles": "Vai trò",
     "organizationRules": "Quy tắc của Organization",
@@ -171,7 +171,7 @@
       "auditHistory": "Xem lịch sử thay đổi người dùng.",
       "aclLog": "Xem vì sao một request được hoặc không được cho phép.",
       "organizations": "Sắp xếp các công ty và nhóm sở hữu công việc.",
-      "organizationPeople": "Chọn ai làm việc trong Organization và họ được làm gì.",
+      "organizationPeople": "Ghi lại ai thuộc Organization và họ được làm gì.",
       "organizationGroups": "Cấp cùng vai trò trong Organization cho nhiều người.",
       "organizationRoles": "Gộp các quy tắc của Organization thành vai trò.",
       "organizationRules": "Định nghĩa điều mà vai trò của Organization cho phép hoặc từ chối."
@@ -1697,20 +1697,21 @@
     "retry": "Thử lại"
   },
   "organizationAccess": {
-    "title": "Thành viên",
-    "subtitle": "Những người được gán nhóm hoặc vai trò trong Organization này.",
+    "access": "Quyền truy cập",
+    "title": "Mọi người",
+    "subtitle": "Mọi người có tư cách thành viên, quan hệ làm việc hoặc quyền truy cập trong Organization này.",
     "subject": "người",
     "search": "Tìm người",
-    "empty": "Chưa có ai có quyền trong Organization này.",
+    "empty": "Organization này chưa ghi nhận ai.",
     "emptySearch": "Không có người nào khớp.",
     "emptyPage": "Trang này không có ai.",
-    "add": "Thêm thành viên",
-    "pick": "Chọn người được cấp quyền. Bước tiếp theo là gán nhóm và vai trò.",
+    "add": "Thêm người",
+    "pick": "Chọn một người. Sau đó bạn ghi tư cách thành viên, quan hệ làm việc hoặc quyền truy cập.",
     "person": "Người",
     "groups": "Nhóm",
     "roles": "Vai trò",
     "unnamed": "Người không xác định",
-    "editTitle": "Quyền truy cập của {name}",
+    "editTitle": "{name}",
     "note": "Các nhóm và vai trò này chỉ có hiệu lực trong Organization này. Mục kế thừa sẽ cập nhật sau khi lưu.",
     "own": "Bạn không thể thay đổi quyền của chính mình.",
     "none": "Khi không còn nhóm hay vai trò nào, người này mất mọi quyền đã có trong Organization này.",
@@ -1728,7 +1729,19 @@
     "saveInvalid": "Một nhóm hoặc vai trò đã chọn không còn tồn tại. Chưa có gì được lưu.",
     "saveRefused": "Bạn không được phép cấp hoặc thu hồi quyền này. Chưa có gì được lưu.",
     "saveUnavailable": "Không thể thay đổi quyền của người này. Chưa có gì được lưu.",
-    "saveFailed": "Không thể lưu thay đổi. Chưa có gì được lưu."
+    "saveFailed": "Không thể lưu thay đổi. Chưa có gì được lưu.",
+    "membership": "Thành viên",
+    "engagement": "Quan hệ làm việc",
+    "find": {
+      "title": "Thêm người",
+      "description": "Nhập đúng tên đăng nhập của một tài khoản đã có.",
+      "username": "Tên đăng nhập",
+      "unknown": "Không có tài khoản đang hoạt động nào dùng tên đăng nhập này.",
+      "failed": "Không tra cứu được người này",
+      "cancel": "Hủy",
+      "submit": "Tiếp tục",
+      "pending": "Đang tra cứu…"
+    }
   },
   "ruleForm": {
     "title": "Thêm quy tắc",
@@ -1746,5 +1759,85 @@
     "forbidden": "Bạn không được phép thêm quy tắc ở đây.",
     "codeTaken": "Mã này đã được một quy tắc khác sử dụng.",
     "unconfirmed": "Chưa rõ kết quả. Hãy xem danh sách trước khi thử lại."
+  },
+  "affiliations": {
+    "member": "Thành viên",
+    "type": "Loại",
+    "startDate": "Ngày bắt đầu",
+    "endDate": "Ngày kết thúc (không bắt buộc)",
+    "lastDay": "Ngày cuối",
+    "startRequired": "Hãy nhập ngày bắt đầu.",
+    "endBeforeStart": "Ngày kết thúc không được trước ngày bắt đầu.",
+    "daysNote": "Ngày kết thúc là ngày cuối cùng của bản ghi. Ngày được tính theo UTC.",
+    "period": "{start} đến {end}",
+    "since": "Từ {start}, chưa có ngày kết thúc",
+    "add": "Thêm",
+    "edit": "Sửa ngày",
+    "end": "Kết thúc",
+    "remove": "Xoá",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "saving": "Đang lưu…",
+    "removing": "Đang xoá…",
+    "saveFailed": "Chưa lưu gì",
+    "removeFailed": "Chưa xoá được bản ghi",
+    "removeDescription": "Bản ghi sẽ bắt đầu vào {date} sẽ bị xoá.",
+    "keepsAccess": "Người này có nhóm hoặc vai trò ở đây và vẫn giữ quyền đó cho đến khi bạn gỡ.",
+    "stillHasAccess": "Người này không còn là thành viên nhưng vẫn có quyền truy cập ở đây.",
+    "types": {
+      "EMPLOYEE": "Nhân viên",
+      "CONTRACTOR": "Nhà thầu",
+      "PARTNER": "Đối tác",
+      "GUEST": "Khách"
+    },
+    "states": {
+      "UPCOMING": "Sắp tới",
+      "CURRENT": "Hiện tại",
+      "ENDED": "Đã kết thúc"
+    },
+    "membershipStates": {
+      "member": "Thành viên",
+      "upcoming": "Sắp tới",
+      "former": "Cựu thành viên"
+    },
+    "failure": {
+      "invalid": "Hãy kiểm tra lại ngày.",
+      "refused": "Bạn không được phép thực hiện thay đổi này, hoặc Organization đã được lưu trữ.",
+      "unavailable": "Người hoặc bản ghi này không còn nữa.",
+      "conflict": "Các ngày này trùng với bản ghi khác, hoặc bản ghi vừa được người khác sửa. Hãy đóng và xem lại danh sách.",
+      "unconfirmed": "Hãy xem lại các bản ghi trước khi thử lại."
+    },
+    "membership": {
+      "title": "Tư cách thành viên",
+      "empty": "Chưa ghi nhận tư cách thành viên.",
+      "add": "Thêm tư cách thành viên",
+      "addTitle": "Thêm tư cách thành viên",
+      "editTitle": "Sửa ngày thành viên",
+      "endTitle": "Kết thúc tư cách thành viên",
+      "removeTitle": "Xoá tư cách thành viên này?"
+    },
+    "engagement": {
+      "title": "Quan hệ làm việc",
+      "empty": "Chưa ghi nhận quan hệ làm việc.",
+      "add": "Thêm quan hệ",
+      "addTitle": "Thêm quan hệ làm việc",
+      "editTitle": "Sửa ngày quan hệ",
+      "endTitle": "Kết thúc quan hệ",
+      "removeTitle": "Xoá quan hệ này?"
+    },
+    "unconfirmedTitle": "Chưa rõ kết quả",
+    "mayKeepAccess": "Người này có thể đang có nhóm hoặc vai trò ở đây. Kết thúc tư cách thành viên không gỡ chúng.",
+    "startedStaysStarted": "Bản ghi này đã bắt đầu nên ngày bắt đầu không được sau hôm nay.",
+    "endedStaysEnded": "Bản ghi này đã kết thúc. Ngày kết thúc phải trước hôm nay; hãy thêm bản ghi mới.",
+    "loadFailed": "Không tải được các bản ghi này",
+    "editNamed": "Sửa ngày: {record}",
+    "endNamed": "Kết thúc: {record}",
+    "removeNamed": "Xoá: {record}",
+    "removeFailure": {
+      "refused": "Bạn không được phép xoá, hoặc Organization đã được lưu trữ.",
+      "unavailable": "Người hoặc bản ghi này không còn nữa.",
+      "started": "Bản ghi này đã bắt đầu nên không xoá được. Hãy kết thúc nó.",
+      "unconfirmed": "Hãy xem lại các bản ghi trước khi thử lại."
+    }
   }
 }

@@ -15,7 +15,8 @@ public final class OrganizationPages {
         "/api/v0/ticket-fields",
         "/api/v0/groups",
         "/api/v0/roles",
-        "/api/v0/statements"
+        "/api/v0/statements",
+        "/api/v0/organization-people"
     );
 
     /// Reading any of these shows the keys of the custom Fields of the Organization.

@@ -16,7 +16,7 @@ import { AccessResourceDetail } from "../access-resource/AccessResourceDetail.ts
 import { CreateAccessResource } from "../access-resource/CreateAccessResource.tsx";
 import { EditAccessResource } from "../access-resource/EditAccessResource.tsx";
 import { AccessResourceList } from "../access-resource/AccessResourceList.tsx";
-import { PeopleWithAccess } from "./PeopleWithAccess.tsx";
+import { OrganizationPeople } from "./OrganizationPeople.tsx";
 import { PersonAccess } from "./PersonAccess.tsx";
 
 const push = vi.hoisted(() => {
@@ -55,7 +55,16 @@ const entry = (id: string, displayName: string) => ({ id, code: id, displayName 
 const team = entry("team", "Support team");
 const reader = entry("reader", "Reader");
 const writer = entry("writer", "Writer");
-const ada = { userId: "ada", username: "ada.l", displayName: "Ada Lovelace", groups: [team], roles: [writer] };
+
+const ada = {
+  userId: "ada",
+  username: "ada.l",
+  displayName: "Ada Lovelace",
+  engagements: [],
+  groups: [team],
+  roles: [writer],
+};
+
 const grace = { id: "grace", username: "grace", displayName: "Grace Hopper" };
 
 const archivedNote = /^The organization is archived/;
@@ -96,7 +105,8 @@ function open(children: ReactNode, sdk: Record<string, unknown>, readOnly = fals
     <IntlTestProvider>
       <AllowedUi>
         <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-          <SDKProvider sdk={sdk as never}>
+          {/* The records of a person are refused unless a test serves them. */}
+          <SDKProvider sdk={{ organizationPeople: { get: async () => refused(403) }, ...sdk } as never}>
             <Place archived={readOnly}>{children}</Place>
           </SDKProvider>
         </QueryClientProvider>
@@ -110,10 +120,14 @@ test(
   { meta: { ...meta, testcase: ["ACCESS-TC-0171:Rls2XOQa"] } },
   async () => {
     const list = vi.fn(async (_input: object) => ok([ada]));
-    open(<PeopleWithAccess mayFindPeople />, { grants: { list }, users: { list: async () => ok([grace]) } });
+
+    open(<OrganizationPeople mayFindPeople />, {
+      organizationPeople: { list },
+      users: { list: async () => ok([grace]) },
+    });
 
     const person = page.getByRole("row", { name: /Ada Lovelace/ });
-    await expect.element(person).toHaveTextContent("ada.lSupport teamWriter");
+    await expect.element(person).toHaveTextContent("ada.l——Support teamWriter");
 
     await expect
       .element(person.getByRole("link", { name: "Ada Lovelace" }))
@@ -122,7 +136,7 @@ test(
     await userEvent.fill(page.getByRole("searchbox", { name: "Search people" }), " ada ");
     await expect.poll(() => list.mock.lastCall?.[0]).toEqual({ page: 1, pageSize: 20, search: "ada", accessScope });
 
-    await userEvent.click(page.getByRole("button", { name: "Add member" }));
+    await userEvent.click(page.getByRole("button", { name: "Add person" }));
     await userEvent.click(page.getByRole("checkbox", { name: /Grace Hopper/ }));
     await userEvent.click(page.getByRole("button", { name: "Done" }));
     await expect.poll(() => push.mock.calls).toEqual([[inAcme("/org/members/grace")]]);
@@ -146,7 +160,7 @@ test(
   },
   async () => {
     const server = crowdServer();
-    open(<PeopleWithAccess mayFindPeople />, { grants: server });
+    open(<OrganizationPeople mayFindPeople />, { organizationPeople: server });
     const field = page.getByRole("searchbox", { name: "Search people" });
     const change = (value: string) => fireEvent.change(field.element(), { target: { value } });
     const next = page.getByRole("button", { name: "Go to next page" });
@@ -191,7 +205,7 @@ test.each([
   { meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0255:YipjxQ5o"] } },
   async (_, before, shown) => {
     const server = crowdServer();
-    open(<PeopleWithAccess mayFindPeople />, { grants: server });
+    open(<OrganizationPeople mayFindPeople />, { organizationPeople: server });
     const field = page.getByRole("searchbox", { name: "Search people" });
     await userEvent.fill(field, before);
     await expect.element(page.getByText(shown)).toBeVisible();
@@ -213,17 +227,14 @@ test.each([
   },
 );
 
-test.each([
-  ["who may not find people", false, false],
-  ["in an archived organization", true, true],
-])(
-  "nobody can be added by somebody %s",
+test(
+  "nobody can be added in an archived organization",
   { meta: { ...meta, testcase: ["ACCESS-TC-0171:Rls2XOQa"] } },
-  async (_, mayFindPeople, readOnly) => {
-    open(<PeopleWithAccess mayFindPeople={mayFindPeople} />, { grants: { list: async () => ok([ada]) } }, readOnly);
+  async () => {
+    open(<OrganizationPeople mayFindPeople />, { organizationPeople: { list: async () => ok([ada]) } }, true);
 
     await expect.element(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Add member" })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Add person" })).not.toBeInTheDocument();
   },
 );
 
@@ -237,7 +248,7 @@ test(
       grants: { get: async () => ok(held), list: async () => ok([ada]), update },
     });
 
-    await expect.element(page.getByRole("heading", { name: "Access of Ada Lovelace" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
     await userEvent.click(page.getByRole("button", { name: "Remove Support team" }));
     await userEvent.click(page.getByRole("button", { name: "Save changes" }));
 
@@ -283,7 +294,7 @@ test(
     const get = vi.fn().mockResolvedValue(ok({ ...held, groups: { assigned: [], inherited: [] } }));
     const sdk = { grants: { get, list: async () => ok([]) }, users: { get: async () => refused(403) } };
     open(<PersonAccess id="ada" userId="me" />, sdk);
-    await expect.element(page.getByRole("heading", { name: "Access of Unknown person" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Unknown person" })).toBeVisible();
     cleanup();
 
     // The list only supplies the name, so a viewer who may not list is not refused the whole page.
@@ -292,7 +303,7 @@ test(
       users: { get: async () => ok({ username: "ada.l", displayName: "Ada Lovelace" }) },
     });
 
-    await expect.element(page.getByRole("heading", { name: "Access of Ada Lovelace" })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Ada Lovelace" })).toBeVisible();
     cleanup();
 
     get.mockResolvedValue(refused(404));

@@ -3,6 +3,7 @@ import { runtimeContract } from "#/contracts/runtime.ts";
 import { languageContract } from "#/contracts/language.ts";
 import { ticketFieldsContract } from "#/contracts/ticket-fields.ts";
 import { grantsContract, groupsContract, usersContract } from "#/contracts/identity.ts";
+import { organizationPeopleContract } from "#/contracts/organization-people.ts";
 import {
   aclLogsContract,
   rolesContract,
@@ -29,6 +30,7 @@ export const contracts = Object.freeze({
   users: usersContract,
   groups: groupsContract,
   grants: grantsContract,
+  organizationPeople: organizationPeopleContract,
   roles: rolesContract,
   statements: statementsContract,
   statementPlayground: statementPlaygroundContract,

@@ -5,12 +5,13 @@ import io.taskmigo.authorization.statement.Effect;
 import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementDefinition;
 import java.util.List;
+import java.util.stream.Stream;
 
 /// Defines the managed Role of the administrators of an Organization or a Project.
 ///
 /// Its Statements belong to the access scope itself, so they give nothing anywhere else. Each access scope has its own
 /// copy, which every migration restores.
-record ScopeAdministratorTemplate(String code, String displayName, String description) {
+record ScopeAdministratorTemplate(AccessScope.Type type, String code, String displayName, String description) {
     private static final String EVERY_METHOD = "*";
     private static final String EVERY_API = "/api/v0/.*";
     private static final String ALWAYS = "return true;";
@@ -29,11 +30,13 @@ record ScopeAdministratorTemplate(String code, String displayName, String descri
     static ScopeAdministratorTemplate of(AccessScope.Type type) {
         return switch (type) {
             case ORGANIZATION -> new ScopeAdministratorTemplate(
+                type,
                 "organization-administrator",
                 "Organization Administrator",
                 "Administrative access to this Organization, but not to its Projects."
             );
             case PROJECT -> new ScopeAdministratorTemplate(
+                type,
                 "project-administrator",
                 "Project Administrator",
                 "Administrative access to this Project."
@@ -43,6 +46,55 @@ record ScopeAdministratorTemplate(String code, String displayName, String descri
     }
 
     List<StatementDefinition> statements() {
+        return Stream.concat(this.ofEveryScope().stream(), this.ofItsType().stream()).toList();
+    }
+
+    /// Only an Organization has people, so only its administrator is told what may be recorded about them.
+    private List<StatementDefinition> ofItsType() {
+        if (this.type != AccessScope.Type.ORGANIZATION) {
+            return List.of();
+        }
+        return List.of(
+            this.change(
+                "membership_add",
+                "POST",
+                "/api/v0/organization-people/[^/]+/memberships",
+                "Allows adding memberships here."
+            ),
+            this.change(
+                "membership_update",
+                "PATCH",
+                "/api/v0/organization-people/[^/]+/memberships/[^/]+",
+                "Allows changing memberships here."
+            ),
+            this.change(
+                "membership_delete",
+                "DELETE",
+                "/api/v0/organization-people/[^/]+/memberships/[^/]+",
+                "Allows removing memberships here."
+            ),
+            this.change(
+                "engagement_add",
+                "POST",
+                "/api/v0/organization-people/[^/]+/engagements",
+                "Allows adding engagements here."
+            ),
+            this.change(
+                "engagement_update",
+                "PATCH",
+                "/api/v0/organization-people/[^/]+/engagements/[^/]+",
+                "Allows changing engagements here."
+            ),
+            this.change(
+                "engagement_delete",
+                "DELETE",
+                "/api/v0/organization-people/[^/]+/engagements/[^/]+",
+                "Allows removing engagements here."
+            )
+        );
+    }
+
+    private List<StatementDefinition> ofEveryScope() {
         return List.of(
             this.request("request_all", Effect.ALLOW, EVERY_API, "Allows calling every versioned API here."),
             this.object(

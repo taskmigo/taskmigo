@@ -101,7 +101,7 @@ test.describe("Given access", () => {
 
         await test.step("And gives the Role to the person", async () => {
           await administrator.goto(inOrganization("/members"));
-          await administrator.getByRole("button", { name: "Add member" }).click();
+          await administrator.getByRole("button", { name: "Add person" }).click();
           const people = administrator.getByRole("dialog");
           await people.getByRole("searchbox").fill(users.member.username);
           await people.getByRole("checkbox", { name: new RegExp(users.member.username) }).check();

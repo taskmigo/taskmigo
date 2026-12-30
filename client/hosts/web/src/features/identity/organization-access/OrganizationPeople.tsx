@@ -2,7 +2,7 @@
 
 import { changeActions } from "#/features/shared/ui-access/actions.ts";
 import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
-import type { AccessReference, GrantHolder } from "@taskmigo/protocol";
+import type { AccessReference, OrganizationPersonSummary } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { createColumnHelper, type PaginationState } from "@tanstack/react-table";
 import { Badge } from "@taskmigo/ui/Badge";
@@ -25,8 +25,40 @@ import { useAccessPlace } from "../access-resource/access-place.ts";
 import { AssignmentPicker } from "../AssignmentPicker.tsx";
 import { EmptyPage } from "../PeopleEmpty.tsx";
 import { PersonAvatar } from "../PersonParts.tsx";
+import { FindPersonDialog } from "./FindPersonDialog.tsx";
+import { organizationPersonParts } from "./organization-person-parts.ts";
 
-const columnHelper = createColumnHelper<DataTableFeatures, GrantHolder>();
+const columnHelper = createColumnHelper<DataTableFeatures, OrganizationPersonSummary>();
+
+const membershipLabels = { CURRENT: "member", UPCOMING: "upcoming", ENDED: "former" } as const;
+
+function Membership({ person }: { person: OrganizationPersonSummary }) {
+  const t = useTranslations("affiliations");
+
+  return person.membership ? (
+    <Badge variant={person.membership === "CURRENT" ? "default" : "secondary"}>
+      {t(`membershipStates.${membershipLabels[person.membership]}`)}
+    </Badge>
+  ) : (
+    "—"
+  );
+}
+
+function Engagements({ person }: { person: OrganizationPersonSummary }) {
+  const t = useTranslations("affiliations.types");
+
+  return person.engagements.length === 0 ? (
+    "—"
+  ) : (
+    <span className="flex flex-wrap gap-1 whitespace-normal">
+      {person.engagements.map((type) => (
+        <Badge key={type} variant="outline">
+          {t(type)}
+        </Badge>
+      ))}
+    </span>
+  );
+}
 
 function Names({ items }: { items: readonly AccessReference[] }) {
   return items.length === 0 ? (
@@ -42,7 +74,7 @@ function Names({ items }: { items: readonly AccessReference[] }) {
   );
 }
 
-function PersonCell({ person }: { person: GrantHolder }) {
+function PersonCell({ person }: { person: OrganizationPersonSummary }) {
   const workPath = useWorkPath();
 
   return (
@@ -61,8 +93,8 @@ function PersonCell({ person }: { person: GrantHolder }) {
   );
 }
 
-/** Everybody who was given something in the Organization, with what was assigned to them directly. */
-export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) {
+/** Everybody with a membership, an engagement or access in the Organization. */
+export function OrganizationPeople({ mayFindPeople }: { mayFindPeople: boolean }) {
   const t = useTranslations("organizationAccess");
   const live = useTranslations("liveSearch");
   const sdk = useSDK();
@@ -71,7 +103,10 @@ export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) 
   const workPath = useWorkPath();
   const { open } = useDialogs();
   const { organizationId = "", readOnly } = useAccessPlace();
-  const canChange = useShown(changeActions.changeAccess);
+  const mayChangeAccess = useShown(changeActions.changeAccess);
+  const mayChangeMemberships = useShown(changeActions.changeMemberships);
+  const mayChangeEngagements = useShown(changeActions.changeEngagements);
+  const canChange = mayChangeAccess || mayChangeMemberships || mayChangeEngagements;
   const [search, setSearch] = useState("");
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 20 });
 
@@ -83,12 +118,12 @@ export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) 
     error,
     retry,
   } = useSearchQuery({
-    queryKey: ["grants", "list", pagination.pageSize],
+    queryKey: ["organization-people", "list", organizationId, pagination.pageSize],
     search,
     page: pagination.pageIndex + 1,
     read: async (term, signal) =>
       unwrapSdkResult(
-        await sdk.grants.list(
+        await sdk.organizationPeople.list(
           {
             page: pagination.pageIndex + 1,
             pageSize: pagination.pageSize,
@@ -100,6 +135,13 @@ export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) 
       ),
   });
 
+  // The server leaves Groups and Roles out for a viewer who may not list access.
+  const holdsAccess = data?.data.some((person) => person.groups) ?? false;
+  const accessShown = useShown(organizationPersonParts.access);
+  const showsMemberships = useShown(organizationPersonParts.memberships);
+  const showsEngagements = useShown(organizationPersonParts.engagements);
+  const showsAccess = holdsAccess && accessShown;
+
   const columns = useMemo(
     () =>
       columnHelper.columns([
@@ -107,28 +149,60 @@ export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) 
           header: t("person"),
           cell: ({ row }) => <PersonCell person={row.original} />,
         }),
-        columnHelper.accessor("groups", {
-          header: t("groups"),
-          enableSorting: false,
-          cell: ({ getValue }) => <Names items={getValue()} />,
-        }),
-        columnHelper.accessor("roles", {
-          header: t("roles"),
-          enableSorting: false,
-          cell: ({ getValue }) => <Names items={getValue()} />,
-        }),
+        ...(showsMemberships
+          ? [
+              columnHelper.accessor("membership", {
+                header: t("membership"),
+                enableSorting: false,
+                cell: ({ row }) => <Membership person={row.original} />,
+              }),
+            ]
+          : []),
+        ...(showsEngagements
+          ? [
+              columnHelper.accessor("engagements", {
+                header: t("engagement"),
+                enableSorting: false,
+                cell: ({ row }) => <Engagements person={row.original} />,
+              }),
+            ]
+          : []),
+        ...(showsAccess
+          ? [
+              columnHelper.accessor("groups", {
+                header: t("groups"),
+                enableSorting: false,
+                cell: ({ getValue }) => <Names items={getValue() ?? []} />,
+              }),
+              columnHelper.accessor("roles", {
+                header: t("roles"),
+                enableSorting: false,
+                cell: ({ getValue }) => <Names items={getValue() ?? []} />,
+              }),
+            ]
+          : []),
       ]),
-    [t],
+    [t, showsAccess, showsMemberships, showsEngagements],
   );
 
   const firstPage = () => setPagination((previous) => ({ ...previous, pageIndex: 0 }));
 
-  async function add() {
-    const [person] =
-      (await open(AssignmentPicker, { kind: "people", single: true, description: t("pick"), selected: [] })) ?? [];
+  async function pick() {
+    const picked = await open(AssignmentPicker, {
+      kind: "people",
+      single: true,
+      description: t("pick"),
+      selected: [],
+    });
 
-    if (person) {
-      router.push(workPath(organizationPersonPath(person.id)));
+    return picked?.[0]?.id;
+  }
+
+  async function add() {
+    const id = mayFindPeople ? await pick() : await open(FindPersonDialog, { organizationId });
+
+    if (id) {
+      router.push(workPath(organizationPersonPath(id)));
     }
   }
 
@@ -138,7 +212,6 @@ export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) 
         title={t("title")}
         description={t("subtitle")}
         action={
-          mayFindPeople &&
           canChange &&
           !readOnly && (
             <Button type="button" onClick={() => void add()}>
@@ -186,8 +259,12 @@ export function PeopleWithAccess({ mayFindPeople }: { mayFindPeople: boolean }) 
           renderCard={({ original }) => (
             <div className="space-y-2 px-4 py-3">
               <PersonCell person={original} />
-              {original.groups.length + original.roles.length > 0 && (
-                <Names items={[...original.groups, ...original.roles]} />
+              <div className="flex flex-wrap items-center gap-2">
+                {showsMemberships && original.membership && <Membership person={original} />}
+                {showsEngagements && original.engagements.length > 0 && <Engagements person={original} />}
+              </div>
+              {showsAccess && (original.groups?.length ?? 0) + (original.roles?.length ?? 0) > 0 && (
+                <Names items={[...(original.groups ?? []), ...(original.roles ?? [])]} />
               )}
             </div>
           )}

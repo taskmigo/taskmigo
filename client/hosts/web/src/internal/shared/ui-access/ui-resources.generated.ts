@@ -23,7 +23,11 @@ export type UIResourceId =
   | "organization-groups.detail.details"
   | "organization-groups.page"
   | "organization-people.actions.edit"
+  | "organization-people.actions.manage-engagements"
+  | "organization-people.actions.manage-memberships"
   | "organization-people.detail.access"
+  | "organization-people.detail.engagements"
+  | "organization-people.detail.memberships"
   | "organization-people.page"
   | "organization-roles.actions.create"
   | "organization-roles.actions.delete"
@@ -95,4 +99,4 @@ export type UIResourceFamilyId =
   | "tickets.history.custom-fields"
   | "tickets.sort.custom-fields";
 
-export const UI_MANIFEST_VERSION = "429ad184d5e6c606c4f74cea34c14916331f897370209f9be289bee6324f04ee";
+export const UI_MANIFEST_VERSION = "9985ff5636fe62ba96c9452396900ab8ab507245d5295f6206ee38d064bbcee1";

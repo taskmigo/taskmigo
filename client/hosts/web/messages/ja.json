@@ -29,7 +29,7 @@
       "auditHistory": "監査履歴",
       "aclLog": "ACL ログ",
       "organizations": "組織",
-      "organizationPeople": "メンバー",
+      "organizationPeople": "ピープル",
       "organizationGroups": "グループ",
       "organizationRoles": "ロール",
       "organizationRules": "組織のアクセスルール",
@@ -70,7 +70,7 @@
     "role": "ロール",
     "addRole": "ロールを追加",
     "organizations": "組織",
-    "organizationPeople": "メンバー",
+    "organizationPeople": "ピープル",
     "organizationGroups": "グループ",
     "organizationRoles": "ロール",
     "organizationRules": "組織のアクセスルール",
@@ -171,7 +171,7 @@
       "auditHistory": "ユーザーの変更履歴を確認します。",
       "aclLog": "リクエストが許可または拒否された理由を確認します。",
       "organizations": "作業を所有する会社やチームを整理します。",
-      "organizationPeople": "組織で作業する人と、できることを選びます。",
+      "organizationPeople": "組織にいる人と、その人ができることを登録します。",
       "organizationGroups": "組織内で複数の人に同じロールを付与します。",
       "organizationRoles": "組織のアクセスルールをロールにまとめます。",
       "organizationRules": "組織のロールが許可または拒否する内容を定義します。"
@@ -1697,20 +1697,21 @@
     "retry": "再試行"
   },
   "organizationAccess": {
-    "title": "メンバー",
-    "subtitle": "この組織でグループまたはロールが割り当てられている人です。",
+    "access": "アクセス",
+    "title": "ピープル",
+    "subtitle": "この組織に所属、就業関係、またはアクセス権がある全員です。",
     "subject": "人",
     "search": "人を検索",
-    "empty": "この組織にアクセスできる人はまだいません。",
+    "empty": "この組織にはまだ誰も登録されていません。",
     "emptySearch": "一致する人がいません。",
     "emptyPage": "このページには誰もいません。",
-    "add": "メンバーを追加",
-    "pick": "アクセスを付与する人を選びます。次にグループとロールを割り当てます。",
+    "add": "ユーザーを追加",
+    "pick": "ユーザーを選んでください。次に所属、就業関係、アクセス権を登録します。",
     "person": "人",
     "groups": "グループ",
     "roles": "ロール",
     "unnamed": "不明な人",
-    "editTitle": "{name} のアクセス",
+    "editTitle": "{name}",
     "note": "これらのグループとロールはこの組織内だけで有効です。継承された項目は保存後に更新されます。",
     "own": "自分のアクセスは変更できません。",
     "none": "グループもロールもない人は、この組織でのアクセスをすべて失います。",
@@ -1728,7 +1729,19 @@
     "saveInvalid": "選択したグループまたはロールが存在しません。何も保存されていません。",
     "saveRefused": "このアクセスを付与または取り消す権限がありません。何も保存されていません。",
     "saveUnavailable": "この人のアクセスは変更できません。何も保存されていません。",
-    "saveFailed": "変更を保存できませんでした。何も保存されていません。"
+    "saveFailed": "変更を保存できませんでした。何も保存されていません。",
+    "membership": "所属",
+    "engagement": "就業関係",
+    "find": {
+      "title": "ユーザーを追加",
+      "description": "既存アカウントの正確なユーザー名を入力してください。",
+      "username": "ユーザー名",
+      "unknown": "このユーザー名の有効なアカウントはありません。",
+      "failed": "ユーザーを検索できません",
+      "cancel": "キャンセル",
+      "submit": "次へ",
+      "pending": "検索中…"
+    }
   },
   "ruleForm": {
     "title": "アクセスルールを追加",
@@ -1746,5 +1759,85 @@
     "forbidden": "ここにアクセスルールを追加する権限がありません。",
     "codeTaken": "そのコードは別のアクセスルールで使用されています。",
     "unconfirmed": "結果を確認できませんでした。再試行する前に一覧を確認してください。"
+  },
+  "affiliations": {
+    "member": "メンバー",
+    "type": "種類",
+    "startDate": "開始日",
+    "endDate": "終了日（任意）",
+    "lastDay": "最終日",
+    "startRequired": "開始日を入力してください。",
+    "endBeforeStart": "終了日は開始日より前にできません。",
+    "daysNote": "終了日は記録の最終日です。日付は UTC で数えます。",
+    "period": "{start} から {end} まで",
+    "since": "{start} から、終了日なし",
+    "add": "追加",
+    "edit": "日付を変更",
+    "end": "終了",
+    "remove": "削除",
+    "save": "保存",
+    "cancel": "キャンセル",
+    "saving": "保存中…",
+    "removing": "削除中…",
+    "saveFailed": "何も保存されていません",
+    "removeFailed": "記録は削除されませんでした",
+    "removeDescription": "{date} に始まる予定の記録を削除します。",
+    "keepsAccess": "このユーザーはここでグループまたはロールを持っています。削除するまでそのアクセス権は残ります。",
+    "stillHasAccess": "このユーザーはメンバーではなくなりましたが、ここでのアクセス権は残っています。",
+    "types": {
+      "EMPLOYEE": "従業員",
+      "CONTRACTOR": "業務委託",
+      "PARTNER": "パートナー",
+      "GUEST": "ゲスト"
+    },
+    "states": {
+      "UPCOMING": "開始前",
+      "CURRENT": "現在",
+      "ENDED": "終了"
+    },
+    "membershipStates": {
+      "member": "メンバー",
+      "upcoming": "開始前",
+      "former": "元メンバー"
+    },
+    "failure": {
+      "invalid": "日付を確認してください。",
+      "refused": "この変更は許可されていないか、組織がアーカイブされています。",
+      "unavailable": "このユーザーまたは記録は利用できなくなりました。",
+      "conflict": "日付が別の記録と重なるか、記録がほかで変更されました。閉じて一覧を確認してください。",
+      "unconfirmed": "もう一度試す前に記録を確認してください。"
+    },
+    "membership": {
+      "title": "所属",
+      "empty": "所属は登録されていません。",
+      "add": "所属を追加",
+      "addTitle": "所属を追加",
+      "editTitle": "所属の日付を変更",
+      "endTitle": "所属を終了",
+      "removeTitle": "この所属を削除しますか？"
+    },
+    "engagement": {
+      "title": "就業関係",
+      "empty": "就業関係は登録されていません。",
+      "add": "就業関係を追加",
+      "addTitle": "就業関係を追加",
+      "editTitle": "就業関係の日付を変更",
+      "endTitle": "就業関係を終了",
+      "removeTitle": "この就業関係を削除しますか？"
+    },
+    "unconfirmedTitle": "結果を確認できません",
+    "mayKeepAccess": "このユーザーにはグループまたはロールがある可能性があります。所属を終了しても削除されません。",
+    "startedStaysStarted": "この記録は開始済みのため、開始日を今日より後にできません。",
+    "endedStaysEnded": "この記録は終了しています。終了日は今日より前のままです。新しい記録を追加してください。",
+    "loadFailed": "これらの記録を読み込めません",
+    "editNamed": "日付を変更: {record}",
+    "endNamed": "終了: {record}",
+    "removeNamed": "削除: {record}",
+    "removeFailure": {
+      "refused": "削除する権限がないか、組織がアーカイブされています。",
+      "unavailable": "このユーザーまたは記録は利用できません。",
+      "started": "この記録は開始済みのため削除できません。終了してください。",
+      "unconfirmed": "もう一度試す前に記録を確認してください。"
+    }
   }
 }

@@ -116,7 +116,10 @@ const roleOf = (organizationId: string | undefined) => {
 
 /** The one person of each place. */
 const instancePeople = [{ id: "ida", username: "ida", displayName: "Ida Instance", status: "ACTIVE" }];
-const members = [{ userId: "oren", username: "oren", displayName: "Oren Acme", groups: [], roles: [] }];
+
+const members = [
+  { userId: "oren", username: "oren", displayName: "Oren Acme", engagements: [], groups: [], roles: [] },
+];
 
 const listUsers = vi.fn<() => Promise<unknown>>();
 const listMembers = vi.fn<() => Promise<unknown>>();
@@ -131,7 +134,8 @@ const sdk = {
   roles: { list: listRoles },
   statements: {},
   users: { list: listUsers },
-  grants: { list: listMembers },
+  grants: {},
+  organizationPeople: { list: listMembers },
   language: { schema: async () => ok({ revision: "1", fields: [] }) },
   tickets: {},
   ticketTypes: {},
