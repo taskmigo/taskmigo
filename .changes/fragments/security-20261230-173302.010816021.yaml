@@ -1,0 +1,8 @@
+---
+kind: security
+body: |-
+  Upgraded Next.js in the web host from 16.5.1 to 16.5.3.
+
+  - Includes the Next.js 16.5.2 security fixes for Server Actions, proxy matching, link prefetching, Route Handlers, image optimization, build output and Turbopack font fetching.
+  - No configuration or migration step is needed.
+time: 2026-12-30T17:33:02.010816021Z

@@ -27,7 +27,7 @@
     "test:sdk-dx": "node scripts/check-sdk-completion.mjs"
   },
   "devDependencies": {
-    "@next/eslint-plugin-next": "16.5.1",
+    "@next/eslint-plugin-next": "16.5.3",
     "@storybook/addon-a11y": "11.1.0",
     "@storybook/addon-docs": "11.1.0",
     "@storybook/addon-vitest": "11.1.0",
