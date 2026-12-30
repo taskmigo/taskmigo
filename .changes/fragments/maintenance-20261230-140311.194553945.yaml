@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Extend the dependency upgrader skill from server libraries to pnpm packages, tools, container images, GitHub Actions and Kubernetes tooling, and require companion upgrades and migration off removed, deprecated and superseded features.
+time: 2026-12-30T14:03:11.194553945Z
