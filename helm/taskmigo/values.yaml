@@ -82,7 +82,6 @@ web:
     tag: ""
     pullPolicy: IfNotPresent
   publicUrl: ""
-  hostAliases: []
   service:
     type: ClusterIP
     port: 8080
@@ -114,6 +113,8 @@ worker:
 client:
   enabled: true
   replicas: 1
+  # Extra /etc/hosts entries, for a public address that does not resolve inside the cluster.
+  hostAliases: []
   image:
     repository: ghcr.io/taskmigo/taskmigo-client
     tag: ""

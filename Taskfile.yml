@@ -98,6 +98,9 @@ tasks:
           fi
           grep -q 'needs web.signingKey.existingSecret' <<<"$refusal"
         done
+        aliases="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+          --set-string 'client.hostAliases[0].ip=192.0.2.1' --set-string 'client.hostAliases[0].hostnames[0]=a.example')"
+        grep -q 'hostAliases:' <<<"$aliases"
 
   kubernetes:cluster:create:
     desc: Create the Kind cluster (KIND_TOPOLOGY=single-node or multi-node) unless it already exists
