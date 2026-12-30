@@ -101,14 +101,12 @@ class JpaTicketDiscussionRepositoryAdapter implements TicketDiscussionRepository
     }
 
     @Override
-    public Optional<CommentLocation> locateComment(UUID organizationId, UUID commentId) {
+    public Optional<CommentLocation> locateComment(UUID ownerId, UUID commentId) {
         return this.comments
             .findById(commentId)
             .flatMap(comment -> this.discussions.findById(comment.discussionId))
             .map(TicketDiscussionEntity::toDomain)
-            .filter(discussion ->
-                this.tickets.findByIdAndOrganizationId(discussion.ticketId(), organizationId).isPresent()
-            )
+            .filter(discussion -> this.tickets.findByIdAndOwnerId(discussion.ticketId(), ownerId).isPresent())
             .map(discussion -> new CommentLocation(discussion.ticketId(), discussion.id()));
     }
 

@@ -3,6 +3,7 @@ package io.taskmigo.ticket.field.application;
 import com.google.re2j.Pattern;
 import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.foundation.DomainFailureType;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.field.application.api.TicketFieldException;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
@@ -12,24 +13,31 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-/// Stores the field definitions of each Organization independently of template versions.
+/// Stores the field definitions of each Organization and Project independently of template versions.
 ///
-/// Every operation names the owning Organization, and a field of another one is reported as absent.
+/// Every operation on a field names its owner, and a field of another one is reported as absent. Only the key reads
+/// span owners.
 public interface TicketFieldRegistry {
     @SuppressWarnings("NullableProblems")
-    Optional<Entry> findByKey(UUID organizationId, String key);
+    Optional<Entry> findByKey(UUID ownerId, String key);
 
     @SuppressWarnings("NullableProblems")
-    Optional<Entry> findById(UUID organizationId, UUID id);
+    Optional<Entry> findById(UUID ownerId, UUID id);
 
     @SuppressWarnings("NullableProblems")
-    List<Entry> findAll(UUID organizationId);
+    List<Entry> findAll(UUID ownerId);
+
+    /// Returns the distinct keys of the fields that Organizations own.
+    Set<String> findOrganizationKeys();
+
+    /// Returns the distinct keys of the fields that Projects own.
+    Set<String> findProjectKeys();
 
     /// Locks an identity for template attachment or lifecycle mutation until transaction completion.
     @SuppressWarnings("NullableProblems")
-    Optional<Entry> lockById(UUID organizationId, UUID id);
+    Optional<Entry> lockById(UUID ownerId, UUID id);
 
-    /// Inserts a new identity; duplicate IDs and keys within the Organization must be rejected.
+    /// Inserts a new identity; duplicate IDs and keys of one owner must be rejected.
     @SuppressWarnings("NullableProblems")
     void insert(Entry entry);
 
@@ -39,7 +47,7 @@ public interface TicketFieldRegistry {
     /// The canonical key and data type shared by every template using this field.
     record Entry(
         UUID id,
-        UUID organizationId,
+        OwnershipContext owner,
         String key,
         LocalizedLabel labels,
         TicketFieldType dataType,
@@ -76,7 +84,7 @@ public interface TicketFieldRegistry {
 
         public Entry {
             Objects.requireNonNull(id);
-            Objects.requireNonNull(organizationId);
+            Objects.requireNonNull(owner);
             Objects.requireNonNull(key);
             Objects.requireNonNull(labels);
             Objects.requireNonNull(dataType);

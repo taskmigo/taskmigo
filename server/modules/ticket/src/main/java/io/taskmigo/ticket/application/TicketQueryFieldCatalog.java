@@ -13,7 +13,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/// Resolves immutable runtime custom-field snapshots, each from the Ticket registry of one Organization.
+/// Resolves immutable runtime custom-field snapshots, each from the Ticket registry of one Organization or Project.
 public final class TicketQueryFieldCatalog implements AccessScopeFields {
 
     private static final String SNAPSHOT_KEY = TicketQueryFieldCatalog.class.getName() + ".snapshot";
@@ -24,21 +24,21 @@ public final class TicketQueryFieldCatalog implements AccessScopeFields {
         this.registry = Objects.requireNonNull(registry);
     }
 
-    /// Only an Organization has Ticket Fields; the Instance and Projects own none.
+    /// Organizations and Projects have Ticket Fields of their own; the Instance has none.
     @Override
     public QueryFieldContext in(AccessScope accessScope) {
-        return accessScope.type() == AccessScope.Type.ORGANIZATION
-            ? this.take(accessScope.id())
-            : QueryFieldContext.empty();
+        return accessScope.type() == AccessScope.Type.INSTANCE
+            ? QueryFieldContext.empty()
+            : this.take(accessScope.id());
     }
 
-    private QueryFieldContext take(UUID organizationId) {
+    private QueryFieldContext take(UUID ownerId) {
         Map<String, EavQueryField> fields = this.registry
-            .findAll(organizationId)
+            .findAll(ownerId)
             .stream()
             .map(TicketFieldMappings::queryField)
             .collect(Collectors.toUnmodifiableMap(EavQueryField::key, Function.identity()));
-        return new QueryFieldContext(Map.of(SNAPSHOT_KEY, new Snapshot(organizationId, fields)));
+        return new QueryFieldContext(Map.of(SNAPSHOT_KEY, new Snapshot(ownerId, fields)));
     }
 
     /// Extracts the resolved runtime fields from a context, which are none for an empty context.
@@ -54,16 +54,16 @@ public final class TicketQueryFieldCatalog implements AccessScopeFields {
         return snapshot.fields();
     }
 
-    /// Returns the Organization whose fields a context holds, which also owns the Tickets of that context.
-    public Optional<UUID> organizationId(QueryFieldContext context) {
+    /// Returns the owner whose fields a context holds, which also owns the Tickets of that context.
+    public Optional<UUID> ownerId(QueryFieldContext context) {
         return context.values().get(SNAPSHOT_KEY) instanceof Snapshot snapshot
-            ? Optional.of(snapshot.organizationId())
+            ? Optional.of(snapshot.ownerId())
             : Optional.empty();
     }
 
-    private record Snapshot(UUID organizationId, Map<String, EavQueryField> fields) {
+    private record Snapshot(UUID ownerId, Map<String, EavQueryField> fields) {
         private Snapshot {
-            Objects.requireNonNull(organizationId);
+            Objects.requireNonNull(ownerId);
             fields = Map.copyOf(Objects.requireNonNull(fields));
         }
     }

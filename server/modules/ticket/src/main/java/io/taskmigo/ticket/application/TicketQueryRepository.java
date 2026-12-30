@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 public interface TicketQueryRepository {
     @SuppressWarnings("NullableProblems")
     Optional<Ticket> findAuthorized(
-        UUID organizationId,
+        UUID ownerId,
         UUID id,
         ObjectAuthorizationPredicate<TicketInfo> authorization,
         QueryFieldContext context
@@ -22,7 +22,7 @@ public interface TicketQueryRepository {
 
     @SuppressWarnings("NullableProblems")
     OffsetPage<Ticket> list(
-        UUID organizationId,
+        UUID ownerId,
         int page,
         int perPage,
         @Nullable UUID ticketTypeId,

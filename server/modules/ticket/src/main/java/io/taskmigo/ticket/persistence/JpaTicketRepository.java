@@ -6,5 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 interface JpaTicketRepository extends JpaRepository<TicketEntity, UUID>, JpaSpecificationExecutor<TicketEntity> {
-    Optional<TicketEntity> findByIdAndOrganizationId(UUID id, UUID organizationId);
+    Optional<TicketEntity> findByIdAndOwnerId(UUID id, UUID ownerId);
 }

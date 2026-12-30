@@ -32,8 +32,8 @@ public interface TicketDiscussionRepository {
     /// Orders by creation time, then by identity.
     OffsetPage<Comment> listComments(UUID discussionId, SortDirection direction, int page, int perPage);
 
-    /// Finds where a comment of the Organization belongs.
-    Optional<CommentLocation> locateComment(UUID organizationId, UUID commentId);
+    /// Finds where a comment of the owner belongs.
+    Optional<CommentLocation> locateComment(UUID ownerId, UUID commentId);
 
     Optional<Comment> findComment(UUID commentId);
 

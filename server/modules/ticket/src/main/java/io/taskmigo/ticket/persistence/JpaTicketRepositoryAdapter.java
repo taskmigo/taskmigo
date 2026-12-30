@@ -29,7 +29,7 @@ class JpaTicketRepositoryAdapter implements TicketRepository {
     }
 
     @Override
-    public Optional<Ticket> findById(UUID organizationId, UUID id) {
-        return this.repository.findByIdAndOrganizationId(id, organizationId).map(TicketEntity::toDomain);
+    public Optional<Ticket> findById(UUID ownerId, UUID id) {
+        return this.repository.findByIdAndOwnerId(id, ownerId).map(TicketEntity::toDomain);
     }
 }

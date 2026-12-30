@@ -2,7 +2,7 @@ package io.taskmigo.web.api.v0.auth.ui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.taskmigo.organization.application.api.OrganizationService;
+import io.taskmigo.organization.application.api.ProjectService;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.web.api.v0.testing.AccessScopeTestSupport;
 import java.net.URLEncoder;
@@ -663,27 +663,23 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
           "version": "parts-1",
           "resources": [
             {"id": "people.page", "label": "People page", "context": "instance", "replaces": []},
-            {"id": "tickets.detail.actions.edit", "label": "Edit", "context": "organization", "replaces": []},
-            {"id": "tickets.page", "label": "Tickets page", "context": "organization", "replaces": []}
+            {"id": "tickets.detail.actions.edit", "label": "Edit", "context": "work", "replaces": []},
+            {"id": "tickets.page", "label": "Tickets page", "context": "work", "replaces": []}
           ],
           "families": [
-            {"id": "tickets.detail.custom-fields", "label": "Fields", "context": "organization", "replaces": []}
+            {"id": "tickets.detail.custom-fields", "label": "Fields", "context": "work", "replaces": []}
           ]
         }
         """;
 
         @Bean
         @Primary
-        ManifestUiResourceCatalog parts(
-            JsonMapper mapper,
-            TicketFieldService fields,
-            OrganizationService organizations
-        ) {
+        ManifestUiResourceCatalog parts(JsonMapper mapper, TicketFieldService fields, ProjectService projects) {
             return new ManifestUiResourceCatalog(
                 mapper,
                 new ByteArrayResource(MANIFEST.getBytes(StandardCharsets.UTF_8)),
                 fields,
-                organizations
+                projects
             );
         }
     }

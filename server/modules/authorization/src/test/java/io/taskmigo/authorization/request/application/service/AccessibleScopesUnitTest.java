@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
+import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
 import io.taskmigo.authorization.request.application.resolution.EffectiveStatement;
 import io.taskmigo.authorization.statement.ApiInfo;
@@ -14,6 +15,7 @@ import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.authorization.statement.TargetInfo;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
@@ -25,6 +27,10 @@ import org.junit.jupiter.api.Test;
 class AccessibleScopesUnitTest {
 
     private static final AuthorizationPrincipal CALLER = new AuthorizationPrincipal(UUID.randomUUID(), "member");
+
+    private static final List<AuthorizationRequest> PAGES = List.of(
+        new AuthorizationRequest("GET", "/api/v0/tickets", Map.of())
+    );
 
     /// Given: request Allows in two Projects and an Organization, and a Deny and an Object Allow in other Projects.
     /// Expect: only the Projects with a request Allow are candidates.
@@ -44,7 +50,7 @@ class AccessibleScopesUnitTest {
             statement(Effect.ALLOW, Scope.OBJECT, inProject(UUID.randomUUID()))
         );
 
-        assertThat(scopes.candidates(AccessScope.Type.PROJECT, CALLER)).containsExactlyInAnyOrder(first, second);
+        assertThat(scopes.candidates(AccessScope.Type.PROJECT, CALLER, PAGES)).containsExactlyInAnyOrder(first, second);
     }
 
     /// Given: a request Allow that applies everywhere or in every Project.
@@ -59,8 +65,24 @@ class AccessibleScopesUnitTest {
         )) {
             AccessibleScopesService scopes = holding(statement(Effect.ALLOW, Scope.REQUEST, applicability));
 
-            assertThat(scopes.candidates(AccessScope.Type.PROJECT, CALLER)).isNull();
+            assertThat(scopes.candidates(AccessScope.Type.PROJECT, CALLER, PAGES)).isNull();
         }
+    }
+
+    /// Given: a request Allow in one Project, and an Allow in every Project for a request that opens none of them.
+    /// Expect: only the named Project is a candidate, so that no other Project is loaded.
+    @Test
+    @Tag("requirement:WORKSPACE-FR-0002")
+    @DisplayName("ignores an Allow of every Project that covers none of the requests")
+    void shouldIgnoreAllowOfOtherRequests() {
+        UUID named = UUID.randomUUID();
+
+        AccessibleScopesService scopes = holding(
+            statement(Effect.ALLOW, Scope.REQUEST, inProject(named)),
+            statement(Effect.ALLOW, Scope.REQUEST, Applicability.ALL, "/api/v0/tickets/.*/history")
+        );
+
+        assertThat(scopes.candidates(AccessScope.Type.PROJECT, CALLER, PAGES)).containsExactly(named);
     }
 
     private static AccessibleScopesService holding(StatementInfo... statements) {
@@ -77,13 +99,17 @@ class AccessibleScopesUnitTest {
     }
 
     private static StatementInfo statement(Effect effect, Scope scope, Applicability applicability) {
+        return statement(effect, scope, applicability, "/api/v0/.*");
+    }
+
+    private static StatementInfo statement(Effect effect, Scope scope, Applicability applicability, String path) {
         return new StatementInfo(
             UUID.randomUUID(),
             "statement",
             null,
             effect,
             scope,
-            new TargetInfo(new ApiInfo("GET", "/api/v0/.*")),
+            new TargetInfo(new ApiInfo("GET", path)),
             "true",
             AccessScope.INSTANCE,
             applicability

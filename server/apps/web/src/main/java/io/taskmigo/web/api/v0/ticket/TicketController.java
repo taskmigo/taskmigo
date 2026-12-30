@@ -9,7 +9,6 @@ import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
 import io.taskmigo.audit.model.AuditLog;
-import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
@@ -34,7 +33,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
 import io.taskmigo.web.request.RequestIds;
-import io.taskmigo.web.security.accessscope.SelectedOrganization;
+import io.taskmigo.web.security.accessscope.SelectedWorkOwner;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -100,7 +99,7 @@ class TicketController {
     @OpenApiUnsupportedMediaType
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> create(
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @Valid @RequestBody CreateRequest request,
         JwtAuthenticationToken authentication,
         HttpServletRequest httpRequest
@@ -134,7 +133,7 @@ class TicketController {
         @RequestParam(required = false) @Nullable UUID ticketTypeId,
         @ParameterObject @Valid ListQueryOptions query,
         @RequestParam(required = false) @Nullable String quickFilterBy,
-        @SelectedOrganization OwnershipContext owner
+        @SelectedWorkOwner OwnershipContext owner
     ) {
         ListQuerySpec<TicketInfo> filter = this.queryResolver.resolve(query, quickFilterBy);
         ResolvedObjectAuthorization<TicketInfo> authorization = this.objectAuthorization.resolve();
@@ -161,7 +160,7 @@ class TicketController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<DetailResponse, ApiResponse.BasicMeta>> read(
         @PathVariable UUID ticketId,
-        @SelectedOrganization OwnershipContext owner
+        @SelectedWorkOwner OwnershipContext owner
     ) {
         ResolvedObjectAuthorization<TicketInfo> authorization = this.objectAuthorization.resolve();
         TicketInfo ticket = this.tickets.read(owner, ticketId, authorization.predicate(), authorization.queryContext());
@@ -184,7 +183,7 @@ class TicketController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<List<HistoryEvent>, ApiResponse.OffsetMeta>> history(
         @PathVariable UUID ticketId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @ParameterObject @Valid OffsetPageRequest pagination,
         JwtAuthenticationToken authentication
     ) {
@@ -214,7 +213,7 @@ class TicketController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Response, ApiResponse.BasicMeta>> update(
         @PathVariable UUID ticketId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @Valid @RequestBody UpdateRequest request,
         JwtAuthenticationToken authentication,
         HttpServletRequest httpRequest
@@ -254,7 +253,7 @@ class TicketController {
         var ticketRead = this.authorization.authorize(
             new AuthorizationPrincipal(actorId(authentication), username == null ? authentication.getName() : username),
             new AuthorizationRequest("GET", "/api/v0/tickets/" + ticketId, Map.of("ticketId", ticketId.toString())).in(
-                AccessScope.organization(owner.organizationId())
+                WorkScopes.of(owner)
             )
         );
         if (!ticketRead.granted()) {

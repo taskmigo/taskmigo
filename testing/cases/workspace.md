@@ -642,7 +642,7 @@ Requirements: [workspace.md](../../docs/product/workspace.md).
 
 - [x] WORKSPACE-TC-0135: Reading and changing Tickets, discussions, comments, Types, Templates and Fields works only in an Organization in which the User has access, and every such request elsewhere answers 403 without data and stores nothing; history there is refused like that of an unknown Ticket.\
       `@feature/organizations` `@feature/access` `@feature/ticket-types` `@feature/ticket-fields` `@feature/tickets` `@feature/audit` `@WORKSPACE-BR-0004` `@WORKSPACE-FR-0005` `@AUTHORIZATION-BR-0034` `@integration` `@high`
-- [x] WORKSPACE-TC-0136: Neither a Role of the Instance that applies only there nor access to a Project opens work of any Organization, and work cannot be selected by Project.\
+- [ ] WORKSPACE-TC-0136: Neither a Role of the Instance that applies only there nor access to a Project opens work of any Organization.\
       `@feature/organizations` `@feature/access` `@AUTHORIZATION-BR-0034` `@integration` `@high`
 - [x] WORKSPACE-TC-0137: An unknown, malformed or repeated Organization answers like one without access.\
       `@feature/organizations` `@feature/access` `@WORKSPACE-FR-0001` `@WORKSPACE-FR-0005` `@integration` `@high`

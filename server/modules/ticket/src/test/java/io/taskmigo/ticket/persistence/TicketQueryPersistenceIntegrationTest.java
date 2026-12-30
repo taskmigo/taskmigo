@@ -118,6 +118,16 @@ class TicketQueryPersistenceIntegrationTest {
             .containsExactly(new BigDecimal("4"), new BigDecimal("5"));
     }
 
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0021")
+    @DisplayName("reads the field keys of all Organizations apart from those of all Projects")
+    void shouldReadKeysByKindOfOwner() {
+        this.fieldService.create(OWNER, "customerTier", Map.of("en", "Tier"), TicketFieldType.NUMBER);
+
+        assertThat(this.fieldService.organizationKeys()).containsExactly("customerTier");
+        assertThat(this.fieldService.projectKeys()).isEmpty();
+    }
+
     @Tag("testcase:SEARCH-TC-0008:5yvWkDfR")
     @Test
     @DisplayName("typed custom sorting keeps missing values last without adding a tie breaker")

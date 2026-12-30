@@ -1,5 +1,6 @@
 package io.taskmigo.ticket.persistence;
 
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.domain.Ticket;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,6 +22,13 @@ class TicketEntity {
 
     @Column(name = "organization_id", nullable = false, updatable = false)
     private UUID organizationId;
+
+    @Column(name = "project_id", updatable = false)
+    private @Nullable UUID projectId;
+
+    /// The Project, or else the Organization. The database derives it, so that one value names the owner in queries.
+    @Column(name = "owner_id", insertable = false, updatable = false)
+    private UUID ownerId;
 
     @Column(name = "ticket_type_id", nullable = false)
     private UUID ticketTypeId;
@@ -52,7 +60,9 @@ class TicketEntity {
 
     TicketEntity(Ticket ticket) {
         this.id = ticket.id();
-        this.organizationId = ticket.organizationId();
+        this.organizationId = ticket.owner().organizationId();
+        this.projectId = ticket.owner().projectId();
+        this.ownerId = ticket.owner().ownerId();
         this.ticketTypeId = ticket.ticketTypeId();
         this.schemaInstanceId = ticket.schemaInstanceId();
         this.title = ticket.title();
@@ -66,7 +76,8 @@ class TicketEntity {
     void update(Ticket ticket) {
         if (
             !this.id.equals(ticket.id()) ||
-            !this.organizationId.equals(ticket.organizationId()) ||
+            !this.organizationId.equals(ticket.owner().organizationId()) ||
+            !this.ownerId.equals(ticket.owner().ownerId()) ||
             !this.ticketTypeId.equals(ticket.ticketTypeId()) ||
             !this.schemaInstanceId.equals(ticket.schemaInstanceId()) ||
             !this.createdBy.equals(ticket.createdBy()) ||
@@ -87,7 +98,7 @@ class TicketEntity {
         long persistedVersion = this.version == null ? 0 : this.version;
         return new Ticket(
             this.id,
-            this.organizationId,
+            new OwnershipContext(this.organizationId, this.projectId),
             this.ticketTypeId,
             this.schemaInstanceId,
             this.title,

@@ -28,8 +28,9 @@ public record OwnershipContext(UUID organizationId, @Nullable UUID projectId) {
         return new OwnershipContext(organizationId, Objects.requireNonNull(projectId));
     }
 
-    /// Returns whether the owner is a Project.
-    public boolean projectOwned() {
-        return this.projectId != null;
+    /// Returns the identity of what owns the work itself: the Project, or else the Organization. No two owners share
+    /// one.
+    public UUID ownerId() {
+        return this.projectId == null ? this.organizationId : this.projectId;
     }
 }

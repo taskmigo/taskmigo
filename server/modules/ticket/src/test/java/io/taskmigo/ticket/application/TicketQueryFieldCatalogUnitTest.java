@@ -2,6 +2,8 @@ package io.taskmigo.ticket.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -9,6 +11,7 @@ import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.eav.schema.domain.EavDataType;
 import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.organization.model.DefaultOrganization;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
@@ -34,7 +37,7 @@ class TicketQueryFieldCatalogUnitTest {
             List.of(
                 new TicketFieldRegistry.Entry(
                     fieldId,
-                    DefaultOrganization.ID,
+                    OwnershipContext.defaultOrganization(),
                     "score",
                     LocalizedLabel.of("Score"),
                     TicketFieldType.NUMBER,
@@ -56,7 +59,7 @@ class TicketQueryFieldCatalogUnitTest {
         TicketFieldRegistry registry = mock(TicketFieldRegistry.class);
         var first = new TicketFieldRegistry.Entry(
             UUID.randomUUID(),
-            DefaultOrganization.ID,
+            OwnershipContext.defaultOrganization(),
             "score",
             LocalizedLabel.of("Score"),
             TicketFieldType.NUMBER,
@@ -64,7 +67,7 @@ class TicketQueryFieldCatalogUnitTest {
         );
         var second = new TicketFieldRegistry.Entry(
             UUID.randomUUID(),
-            DefaultOrganization.ID,
+            OwnershipContext.defaultOrganization(),
             "note",
             LocalizedLabel.of("Note"),
             TicketFieldType.STRING,
@@ -82,24 +85,26 @@ class TicketQueryFieldCatalogUnitTest {
     }
 
     /**
-     * Verifies that only an Organization has Ticket Fields.
+     * Verifies that Fields are those of the selected owner.
      *
      * Given: a Field in the default Organization.
-     * Expect: the Instance, a Project and a context without a snapshot offer no Field and never those of the default
-     * Organization.
+     * Expect: the Instance and a context without a snapshot read no registry, and a Project reads only its own.
      */
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0034")
-    @DisplayName("offers no fields outside an Organization")
-    void shouldOfferNoFieldsWhenAccessScopeIsNoOrganization() {
+    @DisplayName("offers the fields of the selected owner only")
+    void shouldOfferOnlyTheFieldsOfTheSelectedOwner() {
         // Arrange
         TicketFieldRegistry registry = mock(TicketFieldRegistry.class);
         TicketQueryFieldCatalog catalog = new TicketQueryFieldCatalog(registry);
+        UUID projectId = UUID.randomUUID();
 
         // Act + Assert
         assertThat(catalog.fields(catalog.in(AccessScope.INSTANCE))).isEmpty();
-        assertThat(catalog.fields(catalog.in(AccessScope.project(DefaultOrganization.ID)))).isEmpty();
         assertThat(catalog.fields(QueryFieldContext.empty())).isEmpty();
         verifyNoInteractions(registry);
+        assertThat(catalog.fields(catalog.in(AccessScope.project(projectId)))).isEmpty();
+        assertThat(catalog.ownerId(catalog.in(AccessScope.project(projectId)))).contains(projectId);
+        verify(registry, never()).findAll(DefaultOrganization.ID);
     }
 }

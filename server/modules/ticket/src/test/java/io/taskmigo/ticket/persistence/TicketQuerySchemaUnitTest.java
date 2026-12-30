@@ -11,6 +11,7 @@ import io.taskmigo.eav.query.jpa.EavJpaQueryFieldProvider;
 import io.taskmigo.eav.schema.domain.LocalizedLabel;
 import io.taskmigo.jpaquery.QueryField;
 import io.taskmigo.organization.model.DefaultOrganization;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.QueryFieldContext;
 import io.taskmigo.query.QueryFieldDescriptor;
 import io.taskmigo.query.QueryPath;
@@ -40,7 +41,7 @@ class TicketQuerySchemaUnitTest {
             List.of(
                 new TicketFieldRegistry.Entry(
                     UUID.randomUUID(),
-                    DefaultOrganization.ID,
+                    OwnershipContext.defaultOrganization(),
                     "severity",
                     LocalizedLabel.of("Severity"),
                     TicketFieldType.STRING,

@@ -17,6 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,13 +50,13 @@ public class TicketFieldServiceImpl implements TicketFieldService {
         this.ownership.requireWritable(owner);
         TicketFieldRegistry.Entry entry = new TicketFieldRegistry.Entry(
             UUID.randomUUID(),
-            owner.organizationId(),
+            owner,
             key,
             LocalizedLabel.entered(labels),
             dataType,
             TicketFieldStatus.ACTIVE
         );
-        if (this.registry.findByKey(owner.organizationId(), key).isPresent()) {
+        if (this.registry.findByKey(owner.ownerId(), key).isPresent()) {
             throw new TicketFieldException(DomainFailureType.CONFLICT, "Ticket field key already exists: " + key);
         }
         this.registry.insert(entry);
@@ -67,7 +68,7 @@ public class TicketFieldServiceImpl implements TicketFieldService {
     public RegisteredTicketField get(OwnershipContext owner, UUID id) {
         return this.toInfo(
             this.registry
-                .findById(owner.organizationId(), id)
+                .findById(owner.ownerId(), id)
                 .orElseThrow(() -> new TicketFieldException(DomainFailureType.NOT_FOUND, "Unknown Ticket field: " + id))
         );
     }
@@ -75,13 +76,25 @@ public class TicketFieldServiceImpl implements TicketFieldService {
     @Transactional(readOnly = true)
     @Override
     public List<RegisteredTicketField> list(OwnershipContext owner) {
-        List<TicketFieldRegistry.Entry> entries = this.registry.findAll(owner.organizationId());
+        List<TicketFieldRegistry.Entry> entries = this.registry.findAll(owner.ownerId());
         Map<UUID, List<EavEnumOption>> published = this.publishedOptions(entries);
         return entries
             .stream()
             .sorted(Comparator.comparing(TicketFieldRegistry.Entry::key))
             .map(entry -> toInfo(entry, published.getOrDefault(entry.id(), List.of())))
             .toList();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Set<String> organizationKeys() {
+        return this.registry.findOrganizationKeys();
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Set<String> projectKeys() {
+        return this.registry.findProjectKeys();
     }
 
     @Override
@@ -93,7 +106,7 @@ public class TicketFieldServiceImpl implements TicketFieldService {
     ) {
         this.ownership.requireWritable(owner);
         TicketFieldRegistry.Entry previous = this.registry
-            .lockById(owner.organizationId(), id)
+            .lockById(owner.ownerId(), id)
             .orElseThrow(() -> new TicketFieldException(DomainFailureType.NOT_FOUND, "Unknown Ticket field: " + id));
         TicketFieldStatus nextStatus = status == null ? previous.status() : status;
         if (previous.status() == TicketFieldStatus.ARCHIVED && nextStatus != TicketFieldStatus.ARCHIVED) {
@@ -104,7 +117,7 @@ public class TicketFieldServiceImpl implements TicketFieldService {
         }
         TicketFieldRegistry.Entry entry = new TicketFieldRegistry.Entry(
             previous.id(),
-            previous.organizationId(),
+            previous.owner(),
             previous.key(),
             labels == null ? previous.labels() : previous.labels().patch(labels),
             previous.dataType(),

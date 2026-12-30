@@ -1,6 +1,7 @@
 package io.taskmigo.ticket.persistence;
 
 import io.taskmigo.eav.schema.domain.LocalizedLabel;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "ticket_field_registry")
@@ -26,6 +28,13 @@ class TicketFieldIdentityEntity {
 
     @Column(name = "organization_id", nullable = false, updatable = false)
     private UUID organizationId;
+
+    @Column(name = "project_id", updatable = false)
+    private @Nullable UUID projectId;
+
+    /// The Project, or else the Organization. The database derives it, so that one value names the owner in queries.
+    @Column(name = "owner_id", insertable = false, updatable = false)
+    private UUID ownerId;
 
     @Column(name = "field_key", nullable = false, updatable = false, length = 200)
     private String key;
@@ -46,7 +55,9 @@ class TicketFieldIdentityEntity {
 
     TicketFieldIdentityEntity(TicketFieldRegistry.Entry entry) {
         this.id = entry.id();
-        this.organizationId = entry.organizationId();
+        this.organizationId = entry.owner().organizationId();
+        this.projectId = entry.owner().projectId();
+        this.ownerId = entry.owner().ownerId();
         this.key = entry.key();
         this.labels = new LinkedHashMap<>(entry.labels().values());
         this.dataType = entry.dataType();
@@ -56,7 +67,8 @@ class TicketFieldIdentityEntity {
     void update(TicketFieldRegistry.Entry entry) {
         if (
             !this.id.equals(entry.id()) ||
-            !this.organizationId.equals(entry.organizationId()) ||
+            !this.organizationId.equals(entry.owner().organizationId()) ||
+            !this.ownerId.equals(entry.owner().ownerId()) ||
             !this.key.equals(entry.key()) ||
             this.dataType != entry.dataType()
         ) {
@@ -69,7 +81,7 @@ class TicketFieldIdentityEntity {
     TicketFieldRegistry.Entry toEntry() {
         return new TicketFieldRegistry.Entry(
             this.id,
-            this.organizationId,
+            new OwnershipContext(this.organizationId, this.projectId),
             this.key,
             new LocalizedLabel(this.labels),
             this.dataType,

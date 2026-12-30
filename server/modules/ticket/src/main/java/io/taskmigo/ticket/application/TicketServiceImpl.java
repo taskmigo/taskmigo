@@ -91,7 +91,7 @@ public class TicketServiceImpl implements TicketService {
 
         this.ownership.requireWritable(owner);
         TicketType type = this.ticketTypes
-            .lockForCreation(owner.organizationId(), ticketTypeId)
+            .lockForCreation(owner.ownerId(), ticketTypeId)
             .orElseThrow(() -> new TicketTypeException(DomainFailureType.NOT_FOUND, "Unknown Ticket Type"));
         if (!type.isCreationEligible()) {
             throw new TicketTypeException(DomainFailureType.CONFLICT, "Retired Ticket Types cannot create new Tickets");
@@ -117,7 +117,7 @@ public class TicketServiceImpl implements TicketService {
 
         UUID id = UUID.randomUUID();
         this.tickets.save(
-            Ticket.create(id, type.organizationId(), type.id(), instance.id(), title, status, actorId, this.now())
+            Ticket.create(id, type.owner(), type.id(), instance.id(), title, status, actorId, this.now())
         );
         this.audits.record(AUDIT_ENTITY_TYPE, id, AuditOperation.CREATE, () ->
             creationChanges(type.id(), instance, title, status)
@@ -138,7 +138,7 @@ public class TicketServiceImpl implements TicketService {
         Objects.requireNonNull(query);
         Objects.requireNonNull(authorization);
         OffsetPage<Ticket> result = this.queries.list(
-            owner.organizationId(),
+            owner.ownerId(),
             page,
             perPage,
             ticketTypeId,
@@ -146,19 +146,19 @@ public class TicketServiceImpl implements TicketService {
             authorization
         );
         return new OffsetPage<>(
-            this.toInfos(owner.organizationId(), result.items()),
+            this.toInfos(owner.ownerId(), result.items()),
             result.totalItems(),
             result.totalPages()
         );
     }
 
     /// Loads Types and instances for the whole page at once so statements do not grow with the page size.
-    private List<TicketInfo> toInfos(UUID organizationId, List<Ticket> page) {
+    private List<TicketInfo> toInfos(UUID ownerId, List<Ticket> page) {
         if (page.isEmpty()) {
             return List.of();
         }
         Map<UUID, TicketType> types = this.ticketTypes
-            .findAllById(organizationId, page.stream().map(Ticket::ticketTypeId).distinct().toList())
+            .findAllById(ownerId, page.stream().map(Ticket::ticketTypeId).distinct().toList())
             .stream()
             .collect(Collectors.toMap(TicketType::id, Function.identity()));
         Map<UUID, EavInstanceView> views = this.instances.getAll(page.stream().map(Ticket::schemaInstanceId).toList());
@@ -299,13 +299,13 @@ public class TicketServiceImpl implements TicketService {
         Objects.requireNonNull(authorization);
         Objects.requireNonNull(context);
         return this.queries
-            .findAuthorized(owner.organizationId(), ticketId, authorization, context)
+            .findAuthorized(owner.ownerId(), ticketId, authorization, context)
             .orElseThrow(() -> new IllegalArgumentException("Unknown or unauthorized Ticket"));
     }
 
     private TicketType requireType(Ticket ticket) {
         return this.ticketTypes
-            .findById(ticket.organizationId(), ticket.ticketTypeId())
+            .findById(ticket.owner().ownerId(), ticket.ticketTypeId())
             .orElseThrow(() -> new IllegalArgumentException("Unknown Ticket Type"));
     }
 

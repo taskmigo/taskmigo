@@ -9,9 +9,9 @@ import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.ui.UiContext;
 import io.taskmigo.authorization.ui.UiResource;
 import io.taskmigo.authorization.ui.UiResourcePattern;
-import io.taskmigo.organization.application.api.OrganizationService;
-import io.taskmigo.organization.model.OrganizationInfo;
+import io.taskmigo.organization.application.api.ProjectService;
 import io.taskmigo.organization.model.OwnershipContext;
+import io.taskmigo.organization.model.ProjectInfo;
 import io.taskmigo.ticket.field.application.api.RegisteredTicketField;
 import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
@@ -21,6 +21,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -34,19 +35,22 @@ class ManifestUiResourceCatalogUnitTest {
 
     private static final UUID ACME = UUID.fromString("0198b1c2-0000-7000-8000-000000000001");
     private static final UUID GLOBEX = UUID.fromString("0198b1c2-0000-7000-8000-000000000002");
+    private static final UUID PAYMENTS = UUID.fromString("0198b1c2-0000-7000-8000-000000000003");
 
     private static final String MANIFEST = """
     {
       "version": "abc",
       "resources": [
         {"id": "people.page", "label": "People page", "context": "instance", "replaces": []},
-        {"id": "tickets.page", "label": "Tickets page", "context": "organization", "replaces": []}
+        {"id": "projects.page", "label": "Projects page", "context": "organization", "replaces": []},
+        {"id": "project-members.page", "label": "Project members page", "context": "project", "replaces": []},
+        {"id": "tickets.page", "label": "Tickets page", "context": "work", "replaces": []}
       ],
       "families": [
         {
           "id": "tickets.create.custom-fields",
           "label": "Fields of a new Ticket",
-          "context": "organization",
+          "context": "work",
           "replaces": ["tickets.new.custom-fields"]
         }
       ]
@@ -56,14 +60,15 @@ class ManifestUiResourceCatalogUnitTest {
     private final ManifestUiResourceCatalog catalog = catalog();
 
     /**
-     * Verifies that each Organization gets one part for each of its own custom Fields.
+     * Verifies that each Organization and Project gets one part for each of its own custom Fields.
      *
-     * Given: a family of Fields and two Organizations, one of which also has an archived Field.
-     * Expect: the Organization has its fixed parts and one member for each of its Fields, archived ones included.
+     * Given: a family of Fields, two Organizations, one of which also has an archived Field, and a Project.
+     * Expect: each owner has its fixed parts, those of work and one member for each of its Fields, archived ones
+     * included.
      */
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0022")
-    @DisplayName("lists a part for every custom Field of the Organization")
+    @DisplayName("lists a part for every custom Field of the Organization or Project")
     void shouldListFamilyMembersOfOneOrganization() {
         // Act
         List<UiResource> resources = this.catalog.resources(AccessScope.organization(ACME));
@@ -72,22 +77,25 @@ class ManifestUiResourceCatalogUnitTest {
         assertThat(resources)
             .extracting(UiResource::id)
             .containsExactly(
+                "projects.page",
                 "tickets.page",
                 "tickets.create.custom-fields.old_Note",
                 "tickets.create.custom-fields.salary"
             );
-        assertThat(resources.get(2)).isEqualTo(
+        assertThat(resources.get(3)).isEqualTo(
             new UiResource(
                 "tickets.create.custom-fields.salary",
                 "Fields of a new Ticket: salary",
-                UiContext.ORGANIZATION,
+                UiContext.WORK,
                 List.of("tickets.new.custom-fields.salary")
             )
         );
         assertThat(this.catalog.resources(AccessScope.INSTANCE))
             .extracting(UiResource::id)
             .containsExactly("people.page");
-        assertThat(this.catalog.resources(AccessScope.project(ACME))).isEmpty();
+        assertThat(this.catalog.resources(AccessScope.project(PAYMENTS)))
+            .extracting(UiResource::id)
+            .containsExactly("project-members.page", "tickets.page", "tickets.create.custom-fields.budget");
     }
 
     /**
@@ -117,6 +125,13 @@ class ManifestUiResourceCatalogUnitTest {
             this.matches("tickets.create.custom-fields.code", Applicability.everyOf(AccessScope.Type.PROJECT))
         ).isFalse();
         assertThat(
+            this.matches("tickets.create.custom-fields.budget", Applicability.everyOf(AccessScope.Type.PROJECT))
+        ).isTrue();
+        assertThat(
+            this.matches("tickets.create.custom-fields.budget", Applicability.exact(AccessScope.project(PAYMENTS)))
+        ).isTrue();
+        assertThat(this.matches("tickets.create.custom-fields.budget", acme)).isFalse();
+        assertThat(
             this.matches("tickets.create.custom-fields.code", Applicability.exact(AccessScope.INSTANCE))
         ).isFalse();
     }
@@ -124,8 +139,8 @@ class ManifestUiResourceCatalogUnitTest {
     /**
      * Verifies that a target is matched only against screens where its Statement is decided.
      *
-     * Given: a part of the Instance, a part of an Organization and a family of Fields.
-     * Expect: each scope matches only its own parts, and a Statement of Projects, which have no screens yet, any part.
+     * Given: parts of the Instance, of an Organization, of a Project and of work, and a family of Fields.
+     * Expect: each scope matches only its own parts, and those of work count in Organizations and in Projects.
      */
     @Test
     @Tag("requirement:AUTHORIZATION-FR-0021")
@@ -146,7 +161,12 @@ class ManifestUiResourceCatalogUnitTest {
         assertThat(this.matches("people.page", Applicability.ALL)).isTrue();
         assertThat(this.matches("tickets.page", Applicability.ALL)).isTrue();
         assertThat(this.matches("tickets.page", Applicability.everyOf(AccessScope.Type.PROJECT))).isTrue();
-        assertThat(this.matches("people.page", Applicability.exact(AccessScope.project(ACME)))).isTrue();
+        Applicability payments = Applicability.exact(AccessScope.project(PAYMENTS));
+        assertThat(this.matches("tickets.page", payments)).isTrue();
+        assertThat(this.matches("people.page", payments)).isFalse();
+        assertThat(this.matches("projects.page", payments)).isFalse();
+        assertThat(this.matches("project-members.page", payments)).isTrue();
+        assertThat(this.matches("project-members.page", organizations)).isFalse();
     }
 
     @Test
@@ -168,7 +188,7 @@ class ManifestUiResourceCatalogUnitTest {
             JsonMapper.builder().build(),
             new ClassPathResource("ui/ui-resources.json"),
             mock(TicketFieldService.class),
-            mock(OrganizationService.class)
+            mock(ProjectService.class)
         );
 
         // Act + Assert
@@ -184,13 +204,17 @@ class ManifestUiResourceCatalogUnitTest {
         TicketFieldService fields = mock(TicketFieldService.class);
         when(fields.list(OwnershipContext.organization(ACME))).thenReturn(registered("old_Note", "salary"));
         when(fields.list(OwnershipContext.organization(GLOBEX))).thenReturn(registered("code"));
-        OrganizationService organizations = mock(OrganizationService.class);
-        when(organizations.list()).thenReturn(List.of(organization(ACME, "acme"), organization(GLOBEX, "globex")));
+        when(fields.organizationKeys()).thenReturn(Set.of("old_Note", "salary", "code"));
+        when(fields.projectKeys()).thenReturn(Set.of("budget"));
+        when(fields.list(OwnershipContext.project(ACME, PAYMENTS))).thenReturn(registered("budget"));
+        ProjectInfo payments = new ProjectInfo(PAYMENTS, ACME, "payments", "Payments", Instant.EPOCH, null);
+        ProjectService projects = mock(ProjectService.class);
+        when(projects.listAmong(List.of(PAYMENTS))).thenReturn(List.of(payments));
         return new ManifestUiResourceCatalog(
             JsonMapper.builder().build(),
             new ByteArrayResource(MANIFEST.getBytes(StandardCharsets.UTF_8)),
             fields,
-            organizations
+            projects
         );
     }
 
@@ -210,9 +234,5 @@ class ManifestUiResourceCatalogUnitTest {
                 )
             )
             .toList();
-    }
-
-    private static OrganizationInfo organization(UUID id, String key) {
-        return new OrganizationInfo(id, key, key, null, Instant.EPOCH, null);
     }
 }

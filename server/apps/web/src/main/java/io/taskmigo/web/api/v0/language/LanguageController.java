@@ -45,8 +45,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /// Supplies editor assistance for explicitly supported list operations, never resource rows or policy state.
 ///
-/// The selection of the request counts for the list too, so the language of an expression is that of the Organization
-/// whose list it filters.
+/// The selection of the request counts for the list too, so the language of an expression is that of the Organization or
+/// Project whose list it filters.
 @RestController
 @RequestMapping(version = "0", produces = MediaType.APPLICATION_JSON_VALUE)
 @OpenApiCommonErrors

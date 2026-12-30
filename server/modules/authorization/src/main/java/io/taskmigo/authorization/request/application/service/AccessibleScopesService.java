@@ -39,12 +39,16 @@ public final class AccessibleScopesService implements AccessibleScopes {
     }
 
     @Override
-    public @Nullable Set<UUID> candidates(AccessScope.Type type, AuthorizationPrincipal principal) {
+    public @Nullable Set<UUID> candidates(
+        AccessScope.Type type,
+        AuthorizationPrincipal principal,
+        Collection<AuthorizationRequest> requests
+    ) {
         Set<UUID> named = new HashSet<>();
         for (EffectiveStatement each : this.statements.resolveEverywhere(principal.id())) {
             StatementInfo statement = each.statement();
-            // Only a request that is allowed opens a scope, so no other Statement adds a candidate.
-            if (statement.effect() != Effect.ALLOW || statement.scope() != Scope.REQUEST) {
+            // Only an Allow of one of these requests opens a scope, so no other Statement adds a candidate.
+            if (requests.stream().noneMatch(request -> allows(statement, request))) {
                 continue;
             }
             Applicability applicability = statement.applicability();
@@ -96,11 +100,12 @@ public final class AccessibleScopesService implements AccessibleScopes {
     }
 
     private static boolean mayAllow(StatementInfo statement, AuthorizationRequest request) {
-        if (
-            statement.effect() != Effect.ALLOW ||
-            statement.scope() != Scope.REQUEST ||
-            !applies(statement, request.accessScope())
-        ) {
+        return applies(statement, request.accessScope()) && allows(statement, request);
+    }
+
+    /// Returns whether the Statement can allow the request where it applies.
+    private static boolean allows(StatementInfo statement, AuthorizationRequest request) {
+        if (statement.effect() != Effect.ALLOW || statement.scope() != Scope.REQUEST) {
             return false;
         }
         try {

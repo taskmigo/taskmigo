@@ -13,8 +13,14 @@ import org.jspecify.annotations.Nullable;
 public interface AccessibleScopes {
     /// Returns the access scopes of one type that can be among the answers for this User, so that a caller with many of
     /// them loads only these. Null when every access scope of the type can be.
+    ///
+    /// @param requests the requests that the caller will pass to [#among]
     @Nullable
-    Set<UUID> candidates(AccessScope.Type type, AuthorizationPrincipal principal);
+    Set<UUID> candidates(
+        AccessScope.Type type,
+        AuthorizationPrincipal principal,
+        Collection<AuthorizationRequest> requests
+    );
 
     /// Returns the access scopes in which the User may make at least one of the requests, in the given order.
     ///

@@ -72,7 +72,7 @@ class AvailableProjectController {
             username == null ? authentication.getName() : username
         );
         // The workspace asks on every visit, so only Projects that the User's Statements can reach are loaded.
-        Set<UUID> candidates = this.accessible.candidates(AccessScope.Type.PROJECT, principal);
+        Set<UUID> candidates = this.accessible.candidates(AccessScope.Type.PROJECT, principal, ProjectPages.ANY);
         List<ProjectInfo> all = candidates == null ? this.projects.listAll() : this.projects.listAmong(candidates);
         Set<UUID> available = this.accessible
             .among(

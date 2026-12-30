@@ -1,5 +1,5 @@
 {
-  "version": "ada6ceacd09fe9e5af41426ea2ae95e103f2e58501db57122e931718ec4ef051",
+  "version": "0a2c818cbed53d7d8bc3052109b57b01b194c7194e6bc8bbc82c3ea5cab929a6",
   "resources": [
     {
       "id": "access-rules.page",
@@ -454,139 +454,139 @@
     {
       "id": "ticket-fields.actions.archive",
       "label": "Archive a ticket field",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-fields.actions.create",
       "label": "Add a ticket field",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-fields.actions.edit",
       "label": "Edit a ticket field",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-fields.detail.capabilities",
       "label": "Query capabilities of a ticket field",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-fields.detail.properties",
       "label": "Properties of a ticket field",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-fields.page",
       "label": "Ticket fields page",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-types.actions.create",
       "label": "Add a ticket type",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-types.actions.create-template-version",
       "label": "Add a template version",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-types.actions.edit",
       "label": "Edit a ticket type",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-types.detail.general",
       "label": "General settings of a ticket type",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-types.detail.templates",
       "label": "Templates of a ticket type",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "ticket-types.page",
       "label": "Ticket types page",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.actions.create",
       "label": "Create a ticket",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.detail.actions.comment",
       "label": "Write a comment",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.detail.actions.create-discussion",
       "label": "Start a discussion",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.detail.actions.delete-comment",
       "label": "Delete a comment",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.detail.actions.edit",
       "label": "Edit a ticket",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.detail.actions.edit-comment",
       "label": "Edit a comment",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.detail.actions.restore-comment",
       "label": "Restore a comment",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.detail.comment-revisions",
       "label": "Revision history of a comment",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.detail.discussions",
       "label": "Discussions of a ticket",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.detail.history",
       "label": "History of a ticket",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.page",
       "label": "Tickets page",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     }
   ],
@@ -594,37 +594,37 @@
     {
       "id": "tickets.create.custom-fields",
       "label": "Custom fields when creating a ticket",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.detail.custom-fields",
       "label": "Custom fields of a ticket",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.edit.custom-fields",
       "label": "Custom fields when editing a ticket",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.filter.custom-fields",
       "label": "Custom fields in the ticket filter",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.history.custom-fields",
       "label": "Custom fields in ticket history",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     },
     {
       "id": "tickets.sort.custom-fields",
       "label": "Custom fields to sort tickets by",
-      "context": "organization",
+      "context": "work",
       "replaces": []
     }
   ]

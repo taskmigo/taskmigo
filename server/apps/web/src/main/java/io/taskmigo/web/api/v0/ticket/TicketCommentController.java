@@ -7,7 +7,6 @@ import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.audit.context.AuditExecutor;
-import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
@@ -32,7 +31,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
 import io.taskmigo.web.request.RequestIds;
-import io.taskmigo.web.security.accessscope.SelectedOrganization;
+import io.taskmigo.web.security.accessscope.SelectedWorkOwner;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -95,7 +94,7 @@ class TicketCommentController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> edit(
         @PathVariable UUID commentId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @Valid @RequestBody UpdateCommentRequest input,
         JwtAuthenticationToken authentication,
         HttpServletRequest request
@@ -116,7 +115,7 @@ class TicketCommentController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> delete(
         @PathVariable UUID commentId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         JwtAuthenticationToken authentication,
         HttpServletRequest request
     ) {
@@ -137,7 +136,7 @@ class TicketCommentController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> restore(
         @PathVariable UUID commentId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         JwtAuthenticationToken authentication,
         HttpServletRequest request
     ) {
@@ -154,7 +153,7 @@ class TicketCommentController {
         var ticketRead = this.authorization.authorize(
             new AuthorizationPrincipal(actorId(authentication), username(authentication)),
             new AuthorizationRequest("GET", "/api/v0/tickets/" + ticketId, Map.of("ticketId", ticketId)).in(
-                AccessScope.organization(owner.organizationId())
+                WorkScopes.of(owner)
             )
         );
         if (!ticketRead.granted()) {

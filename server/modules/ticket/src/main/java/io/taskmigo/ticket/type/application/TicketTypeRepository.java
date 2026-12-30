@@ -14,23 +14,23 @@ public interface TicketTypeRepository {
     void save(TicketType ticketType);
 
     @SuppressWarnings("NullableProblems")
-    Optional<TicketType> findById(UUID organizationId, UUID id);
+    Optional<TicketType> findById(UUID ownerId, UUID id);
 
     /// Loads the known Types among the supplied IDs in bulk.
     @SuppressWarnings("NullableProblems")
-    List<TicketType> findAllById(UUID organizationId, Collection<UUID> ids);
+    List<TicketType> findAllById(UUID ownerId, Collection<UUID> ids);
 
     @SuppressWarnings("NullableProblems")
-    boolean existsByKey(UUID organizationId, String key);
+    boolean existsByKey(UUID ownerId, String key);
 
     /// Acquires an exclusive lock for Type or template mutations.
     @SuppressWarnings("NullableProblems")
-    Optional<TicketType> lockById(UUID organizationId, UUID id);
+    Optional<TicketType> lockById(UUID ownerId, UUID id);
 
     /// Pins the current template during creation without serializing independent Ticket creates.
     @SuppressWarnings("NullableProblems")
-    Optional<TicketType> lockForCreation(UUID organizationId, UUID id);
+    Optional<TicketType> lockForCreation(UUID ownerId, UUID id);
 
     @SuppressWarnings("NullableProblems")
-    List<TicketType> findAll(UUID organizationId);
+    List<TicketType> findAll(UUID ownerId);
 }

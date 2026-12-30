@@ -88,10 +88,6 @@ public class AccessScopeSelection {
             return Optional.empty();
         }
         boolean work = support == ScopeSupport.WORK;
-        // Projects own no work yet.
-        if (work && projectId != null) {
-            return Optional.empty();
-        }
         // The Ticket module itself refuses to change archived work, because it can tell the caller why.
         boolean archivedToo = work || support == ScopeSupport.OPTIONAL_READING || READING_METHODS.contains(method);
         return identity(organizationId)

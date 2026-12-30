@@ -10,5 +10,5 @@ public interface TicketRepository {
     void save(Ticket ticket);
 
     @SuppressWarnings("NullableProblems")
-    Optional<Ticket> findById(UUID organizationId, UUID id);
+    Optional<Ticket> findById(UUID ownerId, UUID id);
 }

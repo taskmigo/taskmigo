@@ -6,7 +6,9 @@ import io.taskmigo.ticket.field.application.api.TicketFieldException;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.stereotype.Repository;
 
@@ -22,29 +24,41 @@ class JpaTicketFieldRegistryAdapter implements TicketFieldRegistry {
     }
 
     @Override
-    public Optional<Entry> findByKey(UUID organizationId, String key) {
-        return this.repository.findByOrganizationIdAndKey(organizationId, key).map(TicketFieldIdentityEntity::toEntry);
+    public Optional<Entry> findByKey(UUID ownerId, String key) {
+        return this.repository.findByOwnerIdAndKey(ownerId, key).map(TicketFieldIdentityEntity::toEntry);
     }
 
     @Override
-    public Optional<Entry> findById(UUID organizationId, UUID id) {
-        return this.repository.findByIdAndOrganizationId(id, organizationId).map(TicketFieldIdentityEntity::toEntry);
+    public Optional<Entry> findById(UUID ownerId, UUID id) {
+        return this.repository.findByIdAndOwnerId(id, ownerId).map(TicketFieldIdentityEntity::toEntry);
     }
 
     @Override
-    public List<Entry> findAll(UUID organizationId) {
+    public List<Entry> findAll(UUID ownerId) {
+        return this.repository.findAllByOwnerId(ownerId).stream().map(TicketFieldIdentityEntity::toEntry).toList();
+    }
+
+    @Override
+    public Set<String> findOrganizationKeys() {
         return this.repository
-            .findAllByOrganizationId(organizationId)
+            .findDistinctByProjectIdIsNull()
             .stream()
-            .map(TicketFieldIdentityEntity::toEntry)
-            .toList();
+            .map(JpaTicketFieldIdentityRepository.FieldKey::getKey)
+            .collect(Collectors.toSet());
     }
 
     @Override
-    public Optional<Entry> lockById(UUID organizationId, UUID id) {
+    public Set<String> findProjectKeys() {
         return this.repository
-            .findFirstByIdAndOrganizationId(id, organizationId)
-            .map(TicketFieldIdentityEntity::toEntry);
+            .findDistinctByProjectIdIsNotNull()
+            .stream()
+            .map(JpaTicketFieldIdentityRepository.FieldKey::getKey)
+            .collect(Collectors.toSet());
+    }
+
+    @Override
+    public Optional<Entry> lockById(UUID ownerId, UUID id) {
+        return this.repository.findFirstByIdAndOwnerId(id, ownerId).map(TicketFieldIdentityEntity::toEntry);
     }
 
     @Override
