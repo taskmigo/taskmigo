@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: The independent SA agent can now run read-only git commands, so it inspects the base/head diff and revision-specific files itself.
+time: 2026-12-30T17:19:46.561140238Z
