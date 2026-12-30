@@ -1,0 +1,9 @@
+---
+kind: added
+body: |-
+  Organizations now record who their people are.
+
+  - A person can have a membership and, separately, employee, contractor, partner or guest engagements, each with a start date and an optional end date. Ended records stay as history, and neither kind gives any permission.
+  - The Members page is now People. A manager who may not list the Users of the Instance can add somebody by their exact username.
+  - Existing development databases must be reset, because the baseline schema changed.
+time: 2026-12-30T07:00:00Z

@@ -88,8 +88,11 @@ Tickets, Ticket Types and Ticket Fields are always decided in an Organization; w
 |                     | Edit, delete, restore somebody else's           | ❌  | ✅ ⁹  | ❌    |
 | Ticket Types        | List, view, create, edit, add Template versions | ❌  | ✅    | ✅    |
 | Ticket Fields       | List, view, create, edit, archive               | ❌  | ✅    | ✅    |
-| Members             | List, view                                      | ❌  | ✅    | ✅    |
+| People              | List, view                                      | ❌  | ✅    | ✅    |
 |                     | Change somebody's Roles and Groups              | ❌  | ✅ ¹⁰ | ✅ ¹⁰ |
+|                     | Add, change, end memberships                    | ❌  | ✅    | ✅    |
+|                     | Add, change, end engagements                    | ❌  | ✅    | ✅    |
+|                     | Find an account by exact username               | ❌  | ✅    | ✅    |
 | Organization Groups | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
 | Organization Roles  | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
 | Access rules        | List, create, delete Statements                 | ❌  | ✅    | ✅ ³  |
@@ -104,7 +107,7 @@ A Project has access management but no work and no screens yet ([#703](https://g
 
 | Area                  | Operation                           | SO    | PA    |
 | --------------------- | ----------------------------------- | ----- | ----- |
-| Members               | List, view, change Roles and Groups | ✅ ¹⁰ | ✅ ¹⁰ |
+| People with access    | List, view, change Roles and Groups | ✅ ¹⁰ | ✅ ¹⁰ |
 | Project groups, roles | List, view, create, edit, delete    | ✅ ⁷  | ✅ ⁷  |
 | Access rules          | List, create, delete Statements     | ✅    | ✅ ³  |
 

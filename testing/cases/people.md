@@ -255,3 +255,269 @@ Requirements: [people.md](../../docs/product/people.md).
       `@USER-UI-0004` `@browser` `@medium`
 - [ ] PEOPLE-TC-0072: A person registered without a selected Group shows Global as assigned and Basic User as inherited from Global.\
       `@USER-UI-0003` `@USER-AC-0010` `@e2e` `@medium`
+
+## Memberships and engagements
+
+- [x] PEOPLE-TC-0098: Recording, changing, ending or removing a membership or an engagement leaves every request of the person allowed or refused as before, and changes no Group, Role or Statement of anybody.\
+      `@USER-BR-0006` `@USER-AC-0014` `@AUTHORIZATION-BR-0033` `@integration` `@high`
+- [x] PEOPLE-TC-0099: A person with a Contractor engagement and no membership is listed with that engagement and with Membership none, in one Organization while being an Employee in another.\
+      `@USER-BR-0006` `@USER-AC-0014` `@integration` `@high`
+- [x] PEOPLE-TC-0100: Nothing records a membership or an engagement by itself: not the other record, not a Group or Role there, not being named as administrator, not a record in a parent, child or sibling Organization, and not a Project.\
+      `@USER-BR-0006` `@USER-AC-0015` `@integration` `@high`
+- [x] PEOPLE-TC-0101: Ending the membership in one of two root Organizations leaves the other Current, and moving an Organization under another one changes no record.\
+      `@USER-AC-0015` `@USER-BR-0006` `@integration` `@high`
+- [x] PEOPLE-TC-0102: A record is Upcoming, Current or Ended by the date in UTC, also on its first and last day and in a year with 29 February.\
+      `@USER-BR-0007` `@unit` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a record that starts on <start> and ends on <end>
+    When the time is <now>
+    Then the record is <state>
+
+    Examples:
+      | start      | end        | now                       | state    |
+      | 2028-02-29 | 2028-03-01 | 2028-02-28T23:59:59Z      | Upcoming |
+      | 2028-02-29 | 2028-03-01 | 2028-02-29T00:00:00Z      | Current  |
+      | 2028-02-29 | 2028-03-01 | 2028-03-01T23:59:59Z      | Current  |
+      | 2028-02-29 | 2028-03-01 | 2028-03-02T00:00:00Z      | Ended    |
+      | 2028-02-29 | 2028-02-29 | 2028-02-29T12:00:00Z      | Current  |
+      | 2028-02-29 | no date    | 2040-01-01T00:00:00Z      | Current  |
+      | 2028-02-29 | no date    | 2028-02-29T06:00:00+07:00 | Upcoming |
+  ```
+
+- [x] PEOPLE-TC-0103: A record without a start date, with a date that does not exist, or with an end date before its start date is refused and stores nothing, when it is added and when it is changed; an end date equal to the start date is accepted.\
+      `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+- [x] PEOPLE-TC-0104: A record that shares a day with another membership, or with another engagement of the same type, is refused, and one that only touches it is accepted.\
+      `@USER-BR-0007` `@USER-AC-0016` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a person whose only <existing> runs from <from> to <to>
+    When a manager adds a <new> from <start> to <end>
+    Then the request is <result>
+    And a refused request leaves the records and the history as they were
+
+    Examples:
+      | existing   | from       | to         | new        | start      | end        | result   |
+      | membership | 2026-03-01 | 2026-06-30 | membership | 2026-06-30 | no date    | refused  |
+      | membership | 2026-03-01 | 2026-06-30 | membership | 2026-07-01 | no date    | accepted |
+      | membership | 2026-03-01 | 2026-06-30 | membership | 2026-01-01 | 2026-03-01 | refused  |
+      | membership | 2026-03-01 | 2026-06-30 | membership | 2026-01-01 | 2026-02-28 | accepted |
+      | membership | 2026-03-01 | 2026-06-30 | membership | 2026-04-01 | 2026-04-30 | refused  |
+      | membership | 2026-03-01 | 2026-06-30 | membership | 2026-01-01 | no date    | refused  |
+      | membership | 2026-03-01 | no date    | membership | 2030-01-01 | no date    | refused  |
+      | Contractor | 2026-03-01 | no date    | Contractor | 2026-04-01 | no date    | refused  |
+      | Contractor | 2026-03-01 | no date    | Employee   | 2026-04-01 | no date    | accepted |
+      | Contractor | 2026-03-01 | no date    | membership | 2026-04-01 | no date    | accepted |
+  ```
+
+- [x] PEOPLE-TC-0105: Changing the dates of a record so that it shares a day with another membership or engagement of its type is refused and leaves both unchanged; its own earlier dates never count against it.\
+      `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+- [x] PEOPLE-TC-0106: Two changes at once never leave memberships, or engagements of one type, that share a day.\
+      `@USER-AC-0016` `@USER-FR-0010` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a person with <records> in an Organization
+    When one manager sends a request to <first>
+    And another manager sends a request to <second> at the same time
+    Then no two of these records share a day
+    And every request that was answered as successful is stored completely with one audit event
+    And a refused request stored nothing
+
+    Examples:
+      | records                                              | first                           | second                                 |
+      | no record                                            | add a membership from 1 March   | add a membership from 1 April          |
+      | no record                                            | add a Guest from 1 March        | add a Guest from 1 April               |
+      | a membership until 31 March                          | remove its end date             | add a membership from 1 April          |
+      | memberships until 31 March and from 1 May to 30 June | end the first one on 30 April   | start the second one on 15 April       |
+  ```
+
+- [x] PEOPLE-TC-0107: Two managers who add engagements of different types to one person at once both succeed.\
+      `@USER-AC-0016` `@USER-BR-0007` `@integration` `@medium`
+- [x] PEOPLE-TC-0108: A record is removed only while it is Upcoming: once its start date has come in UTC the removal is refused, also from a page that was opened before, and the record and its history stay.\
+      `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+- [x] PEOPLE-TC-0109: An engagement keeps its type: a change that names another one is refused or without effect on it, and no type other than Employee, Contractor, Partner and Guest is accepted.\
+      `@USER-FR-0010` `@USER-BR-0006` `@integration` `@medium`
+- [x] PEOPLE-TC-0110: Somebody who comes back gets a new record, and the Ended one keeps its identity and dates.\
+      `@USER-AC-0017` `@USER-BR-0007` `@integration` `@high`
+- [x] PEOPLE-TC-0111: Ending a membership leaves the person's Groups, Roles and engagements in the Organization, and they can still do what these allow.\
+      `@USER-AC-0017` `@USER-BR-0006` `@integration` `@high`
+- [x] PEOPLE-TC-0112: A manager records, changes and ends their own membership and engagements, and still cannot change their own Groups and Roles.\
+      `@USER-FR-0010` `@AUTHORIZATION-FR-0018` `@integration` `@medium`
+- [x] PEOPLE-TC-0113: Recording something about a suspended, disabled, retained or erased person or the System User is answered exactly as for a person that does not exist and stores nothing, also for a System Operator.\
+      `@USER-FR-0010` `@integration` `@high`
+- [x] PEOPLE-TC-0152: A request that moves the start of a started record after today, or that leaves an Ended record with no end date or with one from today on, is refused and changes nothing; other corrections of these dates are saved.\
+      `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+- [x] PEOPLE-TC-0153: A change of a record that another manager changed since it was read is refused, and the other manager's dates stay.\
+      `@USER-FR-0010` `@integration` `@high`
+
+## Permission for the people of an Organization
+
+- [x] PEOPLE-TC-0114: Each permission allows only its own operations, by direct requests too.\
+      `@USER-FR-0010` `@USER-FR-0012` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a User whose only Allows in an Organization are for <permission>
+    When they send every request that lists, adds, changes, ends and removes memberships and engagements, finds a person by username, lists and changes access there, and creates and changes a User
+    Then only the requests for <permission> succeed
+    And the refused ones store nothing
+
+    Examples:
+      | permission                 |
+      | memberships                |
+      | engagements                |
+      | the access of people there |
+      | finding by username        |
+      | People of the Instance     |
+  ```
+
+- [x] PEOPLE-TC-0115: An engagement cannot be read, changed or removed through the operations for memberships, nor a membership through those for engagements.\
+      `@USER-FR-0010` `@integration` `@high`
+- [x] PEOPLE-TC-0116: A record of another Organization or of another person, named by its identity, reads as one that does not exist and is not changed or removed, also for a manager of both Organizations.\
+      `@USER-AC-0015` `@USER-FR-0010` `@USER-FR-0011` `@integration` `@high`
+- [x] PEOPLE-TC-0117: Without a named Organization, or with an unknown one, a Project or one in which the manager has nothing, every request about memberships and engagements is refused like missing permission and never falls back to another Organization.\
+      `@AUTHORIZATION-BR-0034` `@USER-AC-0015` `@integration` `@high`
+- [x] PEOPLE-TC-0118: A manager of a parent Organization without a grant in its child can neither see nor change the records of the child, and the other way round.\
+      `@USER-AC-0015` `@AUTHORIZATION-BR-0033` `@integration` `@high`
+- [x] PEOPLE-TC-0119: In an archived Organization the records can be read, and adding, changing, ending and removing one is refused, also for a System Operator; after restoring they work again.\
+      `@USER-FR-0010` `@WORKSPACE-FR-0004` `@integration` `@high`
+- [x] PEOPLE-TC-0120: A change of a record that arrives while its Organization is being archived is refused and stores nothing, and one that is being saved is kept completely.\
+      `@USER-FR-0010` `@WORKSPACE-FR-0004` `@integration` `@high`
+- [x] PEOPLE-TC-0121: Adding, changing, ending and removing a record each leave one audit event that names the Organization, the person, what changed and who did it; a refused or unchanged request leaves none.\
+      `@USER-FR-0010` `@AUDIT-FR-0004` `@integration` `@high`
+- [x] PEOPLE-TC-0122: When the audit fails, no membership or engagement is added, changed or removed.\
+      `@USER-FR-0010` `@AUDIT-AC-0001` `@integration` `@high`
+
+## Deleting a person with records
+
+- [x] PEOPLE-TC-0123: Deleting a person ends every Current record that day, removes every Upcoming one and leaves Ended ones unchanged, in every Organization.\
+      `@USER-AC-0019` `@USER-BR-0007` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a retention period of <days> days
+    And a person with memberships and engagements in two active Organizations and an archived one
+    And in each of them one record is Ended, one Current without an end date, one Current that ends next month and one Upcoming
+    When the person is deleted
+    Then each Current record has today in UTC as its end date
+    And each Upcoming record is gone
+    And each Ended record has its earlier dates
+
+    Examples:
+      | days |
+      | 30   |
+      | 0    |
+  ```
+
+- [x] PEOPLE-TC-0124: When the deletion of a person fails, all their records stay as they were, together with their access.\
+      `@USER-BR-0007` `@USER-RETENTION-FR-0002` `@integration` `@high`
+- [x] PEOPLE-TC-0125: A record that is added or changed while the person is being deleted leaves them without a Current or Upcoming record that lasts beyond that day.\
+      `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+- [x] PEOPLE-TC-0126: Erasing a retained person later keeps their Ended records with the stable identity, does not move their end dates, and leaves no username or name in the records or their history.\
+      `@USER-BR-0007` `@USER-RETENTION-FR-0010` `@AUDIT-FR-0007` `@integration` `@high`
+
+## List of the people of an Organization
+
+- [x] PEOPLE-TC-0127: For a viewer with every permission there, the list has each ACTIVE person once who has a membership or an engagement of any date, or a Group or a Role there, and nobody else, in the pages and in the total.\
+      `@USER-FR-0011` `@integration` `@high`
+- [x] PEOPLE-TC-0128: Suspended, disabled and retained people are missing from the items and the total, also while records of theirs are stored.\
+      `@USER-FR-0011` `@integration` `@high`
+- [x] PEOPLE-TC-0129: A viewer who may not list access there gets no Groups or Roles of anybody, and neither the list, its total, its search nor a direct request tells that somebody has only those.\
+      `@USER-FR-0011` `@integration` `@high`
+- [x] PEOPLE-TC-0130: The records, Groups and Roles that a person has in another Organization, a child or the Instance appear neither in the list nor on the person's page, and change neither state nor total.\
+      `@USER-FR-0011` `@USER-AC-0015` `@integration` `@high`
+- [x] PEOPLE-TC-0131: The search finds people by a part of their username or name, finds wildcard characters such as % and _ as text, and counts only what it found.\
+      `@USER-FR-0011` `@integration` `@medium`
+- [x] PEOPLE-TC-0132: A person's page has every membership and engagement, newest first, also when there are more than one page of a list holds.\
+      `@USER-FR-0011` `@integration` `@medium`
+- [x] PEOPLE-TC-0133: The list shows Member, Upcoming, Former member or none, and only the types of engagement that are Current.\
+      `@USER-UI-0008` `@browser` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given a person whose only membership is <membership>
+    And whose engagements are <engagements>
+    When a manager opens People of the Organization
+    Then Membership shows <shown>
+    And Engagement shows <types>
+
+    Examples:
+      | membership | engagements                              | shown         | types                 |
+      | Current    | a Current Employee                       | Member        | Employee              |
+      | Upcoming   | an Upcoming Employee                     | Upcoming      | no type               |
+      | Ended      | an Ended Employee and a Current Partner  | Former member | Partner               |
+      | none       | a Current Contractor and a Current Guest | none          | Contractor and Guest  |
+  ```
+
+- [x] PEOPLE-TC-0134: Memberships, engagements, Groups and Roles are shown only to a viewer to whom UI Statements show them, in the list and on the person's page, and the actions only to one who may use them.\
+      `@USER-UI-0008` `@AUTHORIZATION-BR-0039` `@browser` `@high`
+- [x] PEOPLE-TC-0135: After switching the Organization, the list and an open person's page never show records of the earlier one, also when its answer arrives late.\
+      `@USER-UI-0008` `@USER-FR-0011` `@browser` `@high`
+- [x] PEOPLE-TC-0136: The People entry, the list and a person's page look as approved on desktop and mobile, in both themes.\
+      `@USER-UI-0008` `@AUTHORIZATION-UI-0006` `@WORKSPACE-UI-0002` `@visual` `@low`
+- [x] PEOPLE-TC-0154: The page of somebody who has nothing in the Organization opens for a manager who may list People or find them by username, and is answered to any other viewer like that of an unknown person.\
+      `@USER-FR-0011` `@integration` `@high`
+
+## Add a person to an Organization
+
+- [x] PEOPLE-TC-0137: The exact username of an ACTIVE person whom the access rules let the manager see finds that person alone; a part of a username, a name, an email address or a wildcard finds nobody.\
+      `@USER-FR-0012` `@USER-AC-0018` `@integration` `@high`
+- [x] PEOPLE-TC-0138: An unknown username and that of a suspended, disabled, retained, erased, hidden or protected account get the same status, code, text and headers apart from the Request ID.\
+      `@USER-FR-0012` `@USER-AC-0018` `@integration` `@high`
+- [x] PEOPLE-TC-0139: Finding a person by username stores no record, grant, account or audit event about them, and sends no message.\
+      `@USER-FR-0012` `@USER-AC-0018` `@integration` `@medium`
+- [x] PEOPLE-TC-0140: Add person offers the list of People to a manager who may list them and the username field to one who may not, and either way opens the page of the chosen person in the same Organization.\
+      `@USER-UI-0008` `@USER-AC-0018` `@browser` `@high`
+- [x] PEOPLE-TC-0141: A username that is not found keeps what was entered and says so without a reason, and a failed request is told apart from it and can be tried again.\
+      `@USER-UI-0008` `@USER-FR-0012` `@browser` `@medium`
+- [x] PEOPLE-TC-0142: An Organization manager who may not list People adds a person by username, records a Contractor engagement and later a membership, ends the membership and records a new one, and all of it is still there after a reload.\
+      `@USER-AC-0014` `@USER-AC-0017` `@USER-AC-0018` `@e2e` `@high`
+
+## Page of a person in an Organization
+
+- [x] PEOPLE-TC-0143: A refused record, such as one that overlaps, keeps the dialog open with every entered value and the reason; after a correction it is saved once.\
+      `@USER-UI-0008` `@browser` `@high`
+- [x] PEOPLE-TC-0144: When saving a record gets no answer, the dialog does not report success, and trying again never leaves the record twice.\
+      `@USER-UI-0008` `@USER-BR-0007` `@browser` `@high`
+- [x] PEOPLE-TC-0145: Pressing Save twice quickly in a dialog of a record sends one request.\
+      `@USER-UI-0008` `@browser` `@medium`
+- [x] PEOPLE-TC-0146: Ending the membership of somebody who has Groups or Roles there says before it is confirmed that they keep that access, and the person's page still says so afterwards.\
+      `@USER-UI-0008` `@USER-AC-0017` `@browser` `@high`
+- [x] PEOPLE-TC-0147: The cards show the dates that were chosen and the state by the date in UTC, whatever the time zone of the account and of the browser.\
+      `@USER-UI-0008` `@USER-BR-0007` `@browser` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given an account and a browser in the time zone <zone>
+    And the time is <now>
+    When a manager records a membership from <start>
+    Then the request contains <start>
+    And the card shows <start> as its start date and the state <state>
+
+    Examples:
+      | zone                | now                  | start      | state    |
+      | Asia/Ho_Chi_Minh    | 2026-12-30T23:30:00Z | 2026-12-30 | Current  |
+      | Asia/Ho_Chi_Minh    | 2026-12-30T23:30:00Z | 2026-12-31 | Upcoming |
+      | America/Los_Angeles | 2026-12-31T02:00:00Z | 2026-12-31 | Current  |
+      | America/Los_Angeles | 2026-12-31T02:00:00Z | 2027-01-01 | Upcoming |
+  ```
+
+- [x] PEOPLE-TC-0148: Remove is offered only for an Upcoming record, and when the record has started meanwhile the refusal is explained and the record stays shown.\
+      `@USER-UI-0008` `@USER-BR-0007` `@browser` `@medium`
+- [x] PEOPLE-TC-0149: In an archived Organization the list and the cards are shown without any action, and a dialog that was open when it was archived keeps its values and says why the save is refused.\
+      `@USER-UI-0008` `@WORKSPACE-FR-0004` `@browser` `@medium`
+- [x] PEOPLE-TC-0150: Loading, no record, refused and failed are told apart in each card, and one failing card leaves the others usable.\
+      `@USER-UI-0008` `@browser` `@medium`
+- [x] PEOPLE-TC-0151: The dialogs of a record can be used by keyboard alone and return the focus when they close.\
+      `@USER-UI-0008` `@browser` `@medium`
+- [x] PEOPLE-TC-0155: A change of dates that is refused because the record has started or has Ended says so, and does not blame an overlap or another manager.\
+      `@USER-UI-0008` `@USER-BR-0007` `@browser` `@medium`
+- [x] PEOPLE-TC-0156: When reading the records again fails after they were shown, the person's page has one Membership card and one Engagements card.\
+      `@USER-UI-0008` `@browser` `@medium`
+- [x] PEOPLE-TC-0157: Reading the records again after they failed to load keeps the Groups and Roles that were added or removed on the page but not saved yet.\
+      `@USER-UI-0008` `@WORKSPACE-UI-0007` `@browser` `@medium`
+- [x] PEOPLE-TC-0158: A viewer who may see the people but not their access is told that reading the records failed and can try again, and is not told that the person is unavailable.\
+      `@USER-UI-0008` `@browser` `@medium`
