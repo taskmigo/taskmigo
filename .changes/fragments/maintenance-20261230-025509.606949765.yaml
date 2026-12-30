@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Read the latest values through React's useEffectEvent in the unsaved-changes warning and the code editor, and raise the React types to 19.2.
+time: 2026-12-30T02:55:09.606949765Z

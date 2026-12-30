@@ -4,7 +4,7 @@ import type { CompletionSource } from "@codemirror/autocomplete";
 import type { Diagnostic } from "@codemirror/lint";
 import type { Compartment, Range, Text } from "@codemirror/state";
 import type { Decoration, EditorView, Tooltip, ViewUpdate } from "@codemirror/view";
-import { lazy, Suspense, useLayoutEffect, useRef } from "react";
+import { lazy, Suspense, useEffectEvent, useLayoutEffect, useRef } from "react";
 import { useUiLabels } from "../../labels/UiLabels";
 
 type HighlightToken = { value: string; className?: string };
@@ -400,12 +400,12 @@ function CodeEditorSurface({
 }: CodeEditorProperties & { runtime: CodeMirrorRuntime }) {
   const parent = useRef<HTMLDivElement>(null);
   const editor = useRef<{ view: EditorView; accessibility: Compartment } | undefined>(undefined);
-  const latest = useRef({ value, cursor, invalid, complete, onChange });
   const previousCompletionScope = useRef(completionScope);
 
-  useLayoutEffect(() => {
-    latest.current = { value, cursor, invalid, complete, onChange };
-  }, [value, cursor, invalid, complete, onChange]);
+  // The editor outlives renders, so it reaches the latest of these without being created again.
+  const current = useEffectEvent(() => ({ value, cursor, invalid }));
+  const completeLatest = useEffectEvent((...request: Parameters<typeof complete>) => complete(...request));
+  const reportChange = useEffectEvent((...change: Parameters<typeof onChange>) => onChange(...change));
 
   useLayoutEffect(() => {
     if (!parent.current) {
@@ -426,7 +426,7 @@ function CodeEditorSurface({
     } = runtime.autocomplete;
 
     const { defaultKeymap, history, historyKeymap } = runtime.commands;
-    const initial = latest.current;
+    const initial = current();
     const accessibility = new Compartment();
 
     const view = new EditorView({
@@ -457,11 +457,7 @@ function CodeEditorSurface({
           hintDecorations(runtime),
           autocompletion({
             override: [
-              completionSource(
-                runtime,
-                (source, cursor, signal) => latest.current.complete(source, cursor, signal),
-                maxLength,
-              ),
+              completionSource(runtime, (source, cursor, signal) => completeLatest(source, cursor, signal), maxLength),
             ],
             activateOnTyping: true,
             activateOnTypingDelay: 150,
@@ -488,7 +484,7 @@ function CodeEditorSurface({
             }
 
             const selection = update.state.selection.main;
-            latest.current.onChange(update.state.doc.toString(), selection.head);
+            reportChange(update.state.doc.toString(), selection.head);
             // A caret move also changes the server completion context, without editing text.
             if (!update.docChanged && update.selectionSet && !selection.eq(update.startState.selection.main)) {
               queueMicrotask(() => {

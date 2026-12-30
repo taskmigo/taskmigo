@@ -14,7 +14,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type SubmitEvent, type ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/shadcn/alert";
 import { Checkbox } from "@taskmigo/shadcn/checkbox";
 import { Label } from "@taskmigo/shadcn/label";
@@ -483,7 +483,7 @@ function FilterForm({
   const editor = expression?.useEditor({ value: source, onChange: setSource, active: mode === "expression" });
   const valid = mode === "basic" || !editor || editor.valid;
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!valid || applying) {
       return;
@@ -624,7 +624,7 @@ function SortForm({
     setFailure(false);
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!valid || applying) {
       return;
