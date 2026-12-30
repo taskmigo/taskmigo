@@ -37,10 +37,10 @@ The [generator](../../client/scripts/ui-resources.mjs) reads every declaration f
 
 - An ID has two or more lower-case kebab-case parts joined by dots and at most 255 characters. The last part of a custom Field name is the Field key, kept as written.
 - A target is one ID, or an ID in which a whole part is `*`: exactly one part in the middle, one or more at the end.
-- Each part has a label and a context, `instance`, `organization` or `project`.
+- Each part has a label and a context: `instance`, `organization`, `project`, or `work` for what Organizations and Projects show alike.
 - An ID is never used again. A removed one is listed in [ui-resources-retired.json](../../client/hosts/web/ui-resources-retired.json), which the generator check compares with the base revision.
 - A renamed part declares the old ID in `replaces` and lists it as removed; a later rename keeps replacing every earlier ID. The generator check refuses anything else. A Deny of the old ID also denies the new one, and lifting such a Deny needs delegation. An Allow does not carry over, so access can be lost, never gained.
-- A target is matched only against the screens where its Statement is decided: parts of the Instance where it applies in the Instance, parts of an Organization where it applies there. A Statement of a Project is still matched against every part, although only the parts of a Project are decided there, so that a target written for the work of a Project, which has no pages yet, is not refused.
+- A target is matched only against the screens where its Statement is decided: parts of the Instance where it applies in the Instance, parts of an Organization or of a Project where it applies there, and parts of work in both.
 - A stored target that matches nothing any more is kept, has no effect and is marked in the rule list.
 
 ## Declarations and manifest

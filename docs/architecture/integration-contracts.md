@@ -59,7 +59,7 @@ The v0 envelope distinguishes success, actual HTTP status, machine message code/
 | Recognized Ticket lifecycle conflict  | 409  | resource.state.conflict | STATE_CONFLICT    |
 | Unexpected error                      | 500  | internal.error          | INTERNAL_ERROR    |
 
-Work routes take the query parameter organizationId, which selects the owner of the work. An unknown selection gives 404, and a change in an archived Organization gives 409 with the message code domain.conflict. See [Addressing an Organization](organization-project-ownership.md#addressing-an-organization).
+Work routes take the query parameters organizationId and projectId, which select the owner of the work. An unknown selection gives 403, and a change in an archived Organization or Project gives 409 with the message code domain.conflict. See [Addressing an Organization](organization-project-ownership.md#addressing-an-organization).
 
 Every response, including a failure outside the envelope, carries the server-generated UUID of the request in `X-Request-Id`; the server ignores a value sent by the caller. The [ACL log](acl-log.md) uses the same identifier.
 
