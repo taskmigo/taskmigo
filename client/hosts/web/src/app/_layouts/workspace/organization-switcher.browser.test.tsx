@@ -1,5 +1,9 @@
 // @module-tag feature/access
+// @module-tag feature/general
 // @module-tag feature/organizations
+// @module-tag feature/ticket-fields
+// @module-tag feature/ticket-types
+// @module-tag feature/tickets
 
 import type { AvailableProject, Organization } from "@taskmigo/protocol";
 import { SDKProvider, useSDK } from "@taskmigo/sdk-react";
@@ -9,8 +13,11 @@ import { act, cleanup, render } from "@testing-library/react";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+import { UnsavedChangesProvider } from "#/app/(authenticated)/UnsavedChangesProvider.tsx";
+import { WorkspaceSettings } from "#/app/(authenticated)/(workspace)/settings/WorkspaceSettings.tsx";
 import { OrganizationList } from "#/features/organization/OrganizationList.tsx";
 import { refreshOrganizations } from "#/features/organization/organization-queries.ts";
+import { TicketFieldCreateForm } from "#/features/ticketing/ticket-fields/TicketFieldCreateForm.tsx";
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { HostShutdownContext } from "#/internal/runtime/connection/connection-context.ts";
 import { WorkLink } from "#/internal/runtime/organization/WorkLink.tsx";
@@ -55,6 +62,7 @@ const useAddress = () =>
 vi.mock("next/navigation", () => ({
   usePathname: () => useAddress().split("?")[0],
   useSearchParams: () => new URLSearchParams(useAddress().split("?")[1]),
+  useRouter: () => ({ push: (to: string) => address.go(to), replace: (to: string) => address.go(to) }),
 }));
 
 // Links lead to the stand-in address bar, because following one would leave the test page.
@@ -81,9 +89,22 @@ const acme = organization("Acme", "11111111-1111-4111-8111-111111111111");
 const vietnam = organization("Vietnam", "22222222-2222-4222-8222-222222222222", { parentId: acme.id });
 const old = organization("Old", "33333333-3333-4333-8333-333333333333", { status: "ARCHIVED" });
 
-const names = new Map([undefined, standard, acme, vietnam, old].map((item) => [item?.id, item?.name ?? "Default"]));
+const projectOfAcme = (key: string, id: string): AvailableProject => ({
+  id,
+  key: key.toLowerCase(),
+  name: key,
+  status: "ACTIVE",
+  organization: { id: acme.id, key: "acme", name: "Acme" },
+});
 
-/** The Fields of an Organization are named after it. */
+const website = projectOfAcme("Website", "44444444-4444-4444-8444-444444444444");
+const mobile = projectOfAcme("Mobile", "88888888-8888-4888-8888-888888888888");
+
+const names = new Map(
+  [undefined, standard, acme, vietnam, old, website, mobile].map((item) => [item?.id, item?.name ?? "Default"]),
+);
+
+/** The Fields of an Organization or a Project are named after it. */
 const fieldsOf = (id?: string) => {
   const name = names.get(id);
 
@@ -102,7 +123,9 @@ const sdk = {
   ticketDiscussions: {},
   ticketFields: {
     create: vi.fn<(input: { organizationId?: string }) => Promise<unknown>>(),
-    list: vi.fn(async ({ organizationId }: { organizationId?: string }) => fieldsOf(organizationId)),
+    list: vi.fn(async ({ organizationId, projectId }: { organizationId?: string; projectId?: string }) =>
+      fieldsOf(projectId ?? organizationId),
+    ),
   },
   organizations: { available: vi.fn(async () => ok([vietnam, old, standard, acme])) },
   projects: { available: vi.fn(async () => ok([])) },
@@ -130,8 +153,10 @@ const [manifest] = Object.values(
 /** Every declared part of the access scope that is asked about: a Project, an Organization, or the Instance. */
 const partsOf = (organizationId: string | undefined, projectId?: string) => {
   const within = organizationId ? "organization" : "instance";
+  // Organizations and Projects show the parts of work alike.
+  const contexts = new Set([projectId ? "project" : within, ...(organizationId ? ["work"] : [])]);
 
-  return manifest!.resources.filter(({ context }) => context === (projectId ? "project" : within)).map(({ id }) => id);
+  return manifest!.resources.filter(({ context }) => contexts.has(context)).map(({ id }) => id);
 };
 
 beforeEach(() => {
@@ -142,7 +167,12 @@ beforeEach(() => {
     .mockImplementation(async ({ organizationId, projectId }) => decisions(partsOf(organizationId, projectId)));
 
   sdk.projects.available.mockReset().mockImplementation(async () => ok([]));
-  sdk.ticketFields.list.mockImplementation(async ({ organizationId }) => fieldsOf(organizationId));
+  sdk.ticketFields.create.mockReset().mockImplementation(async () => ok([]));
+
+  sdk.ticketFields.list.mockImplementation(async ({ organizationId, projectId }) =>
+    fieldsOf(projectId ?? organizationId),
+  );
+
   sdk.organizations.available.mockReset().mockImplementation(async () => ok([vietnam, old, standard, acme]));
 });
 
@@ -756,14 +786,6 @@ test("an address of the Instance offers no way in to somebody without a page of 
   await expect.element(instanceEntry({ exact: false })).not.toBeInTheDocument();
 });
 
-const website: AvailableProject = {
-  id: "44444444-4444-4444-8444-444444444444",
-  key: "website",
-  name: "Website",
-  status: "ACTIVE",
-  organization: { id: acme.id, key: "acme", name: "Acme" },
-};
-
 /** Reads the members of the Project of the page. */
 function Members() {
   const sdk = useSDK();
@@ -782,7 +804,7 @@ const projectPages = (
 );
 
 test(
-  "a project is listed below its organization and opens its members, which every request names",
+  "a project is listed below its organization and opens its tickets, which every request names",
   { meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0001"] } },
   async () => {
     sdk.projects.available.mockImplementation(async () => ok([website]));
@@ -794,7 +816,7 @@ test(
     await expect.poll(listed).toEqual(["Acme", "Websitein Acme", "Vietnamin Acme", "Default"]);
     await userEvent.click(choices.getByRole("link", { name: /^Website/ }));
 
-    expect(address.current).toBe("/org/acme/project/website/members");
+    expect(address.current).toBe("/org/acme/project/website/tickets");
   },
 );
 
@@ -869,5 +891,242 @@ test(
     }
 
     await expect.element(page.getByRole("link", { name: "tickets" })).toHaveAttribute("href", "/org/project/tickets");
+  },
+);
+
+/** A page of work of the Project or Organization of the address, in the scopes that its layouts give it. */
+function Scoped({ children }: { children: ReactNode }) {
+  const inProject = useAddress().includes("/project/");
+
+  return <OrganizationScope>{inProject ? <ProjectScope>{children}</ProjectScope> : children}</OrganizationScope>;
+}
+
+const scopedWork = (
+  <Scoped>
+    <Work />
+  </Scoped>
+);
+
+/** The form that registers a Field, which asks before its values are lost. */
+const newFieldForm = (
+  <UnsavedChangesProvider>
+    <Scoped>
+      <TicketFieldCreateForm onCancel={() => {}} />
+    </Scoped>
+  </UnsavedChangesProvider>
+);
+
+const fieldKey = () => page.getByRole("textbox", { name: "Key" });
+const fieldLabel = () => page.getByRole("textbox", { name: /^Field label/ });
+
+/** The answer to registering a Field. */
+const registered = { ok: true, value: { id: "f1" } };
+
+async function enterField() {
+  await userEvent.fill(fieldKey(), "severity");
+  await userEvent.click(page.getByRole("combobox", { name: "Data type" }));
+  await userEvent.click(page.getByRole("option", { name: "STRING" }));
+  await userEvent.fill(fieldLabel(), "Severity");
+}
+
+const saveField = () => userEvent.click(page.getByRole("button", { name: "Create ticket field" }));
+
+const workMeta = { requirement: ["WORKSPACE-FR-0001"] };
+const inProject = (project: AvailableProject) => ({ organizationId: acme.id, projectId: project.id });
+
+test(
+  "switching between an organization and its projects never shows the work of the previous one",
+  { meta: { ...workMeta, testcase: ["WORKSPACE-TC-0273:aO820acF"] } },
+  async () => {
+    const late = Promise.withResolvers<ReturnType<typeof fieldsOf>>();
+    sdk.projects.available.mockImplementation(async () => ok([website, mobile]));
+
+    sdk.ticketFields.list.mockImplementation(async ({ organizationId, projectId }) =>
+      projectId === website.id ? late.promise : fieldsOf(projectId ?? organizationId),
+    );
+
+    address.go("/org/acme/project/website/ticket-fields");
+    open(scopedWork);
+    await expect.element(page.getByText("Loading work")).toBeVisible();
+
+    act(() => address.go("/org/acme/project/mobile/ticket-fields"));
+    await expect.element(work("Mobile")).toBeVisible();
+    late.resolve(fieldsOf(website.id));
+    await expect.element(work("Website", { exact: false })).not.toBeInTheDocument();
+
+    expect(sdk.ticketFields.list.mock.lastCall?.[0]).toEqual(inProject(mobile));
+
+    act(() => address.go("/org/acme/ticket-fields"));
+    await expect.element(work("Acme")).toBeVisible();
+    await expect.element(work("Mobile", { exact: false })).not.toBeInTheDocument();
+    act(() => address.go("/org/acme/project/mobile/ticket-fields"));
+    await expect.element(work("Mobile")).toBeVisible();
+    await expect.element(work("Acme", { exact: false })).not.toBeInTheDocument();
+  },
+);
+
+test("every request of the work of a project names it and its organization", { meta: workMeta }, async () => {
+  sdk.projects.available.mockImplementation(async () => ok([website]));
+  address.go("/org/acme/project/website/ticket-fields");
+  open(scopedWork);
+  await expect.element(work("Website")).toBeVisible();
+
+  await userEvent.click(page.getByRole("button", { name: "Create" }));
+
+  expect(sdk.ticketFields.list.mock.calls).toEqual([[inProject(website), expect.anything()]]);
+  expect(sdk.ticketFields.create.mock.lastCall?.[0]).toMatchObject(inProject(website));
+  expect(sdk.uiAccess.get.mock.lastCall?.[0]).toEqual(inProject(website));
+
+  // The navigation of a project stays in it.
+  await expect
+    .element(page.getByRole("link", { name: "tickets" }))
+    .toHaveAttribute("href", "/org/acme/project/website/tickets");
+
+  await expect
+    .element(page.getByRole("link", { name: "ticketTypes" }))
+    .toHaveAttribute("href", "/org/acme/project/website/ticket-types");
+});
+
+test("a new Field of a project opens in that project", { meta: workMeta }, async () => {
+  sdk.ticketFields.create.mockImplementation(async () => registered);
+  sdk.projects.available.mockImplementation(async () => ok([website]));
+  address.go("/org/acme/project/website/ticket-fields");
+  open(newFieldForm);
+  await enterField();
+  await saveField();
+
+  await expect.poll(() => address.current).toBe("/org/acme/project/website/ticket-fields/f1");
+});
+
+const leaving = { meta: { ...workMeta, testcase: ["WORKSPACE-TC-0274:_-B5dJlb"] } };
+
+test("a change that was sent in a project stays there after leaving it", leaving, async () => {
+  const answer = Promise.withResolvers<unknown>();
+  sdk.ticketFields.create.mockReturnValue(answer.promise);
+  sdk.projects.available.mockImplementation(async () => ok([website]));
+  address.go("/org/acme/project/website/ticket-fields");
+  open(newFieldForm);
+  await enterField();
+  await saveField();
+  await expect.poll(() => sdk.ticketFields.create.mock.calls.length).toBe(1);
+
+  act(() => address.go("/org/acme/ticket-fields"));
+  await expect.element(switcher("Acme")).toBeVisible();
+
+  await act(async () => {
+    answer.resolve(registered);
+    await answer.promise;
+  });
+
+  await expect.element(fieldKey()).toHaveValue("");
+  expect(sdk.ticketFields.create.mock.calls).toEqual([[expect.objectContaining(inProject(website)), undefined]]);
+  expect(address.current).toBe("/org/acme/ticket-fields");
+});
+
+const unsavedMeta = { ...workMeta, requirement: ["WORKSPACE-UI-0007"], testcase: ["WORKSPACE-TC-0279:7CUi9_vx"] };
+
+test.each(["Acme", "Mobile"])(
+  "leaving a project with unsaved changes for %s asks first, and Keep editing keeps them",
+  { meta: unsavedMeta },
+  async (choice) => {
+    sdk.projects.available.mockImplementation(async () => ok([website, mobile]));
+    address.go("/org/acme/project/website/ticket-fields");
+    open(newFieldForm);
+    await enterField();
+
+    await userEvent.click(page.getByRole("button", { name: "Project: Website" }));
+    await userEvent.click(choices.getByRole("link", { name: new RegExp("^" + choice) }));
+    const asked = page.getByRole("alertdialog", { name: "Leave without saving?" });
+    await userEvent.click(asked.getByRole("button", { name: "Keep editing" }));
+
+    await expect.element(asked).not.toBeInTheDocument();
+    expect(address.current).toBe("/org/acme/project/website/ticket-fields");
+    await expect.element(fieldKey()).toHaveValue("severity");
+    await expect.element(fieldLabel()).toHaveValue("Severity");
+  },
+);
+
+test.each([
+  ["an unknown project", "/org/acme/project/nobody/ticket-fields"],
+  ["a project without access", "/org/acme/project/mobile/ticket-fields"],
+  ["a project of another organization", "/org/vietnam/project/website/ticket-fields"],
+])(
+  "the address of %s shows no work",
+  { meta: { ...workMeta, testcase: ["WORKSPACE-TC-0278:4WrunBQq"] } },
+  async (_case, at) => {
+    sdk.projects.available.mockImplementation(async () => ok([website]));
+    address.go(at);
+    open(scopedWork);
+
+    await expect.element(page.getByRole("alert")).toHaveTextContent("You do not have access to this resource.");
+    await expect.element(page.getByText(/^Field of /)).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "a form that was open when its project was archived keeps its values and says why the save is refused",
+  { meta: { requirement: ["WORKSPACE-FR-0002"], testcase: ["WORKSPACE-TC-0280:bMRD3BlO"] } },
+  async () => {
+    let status: AvailableProject["status"] = "ACTIVE";
+    sdk.projects.available.mockImplementation(async () => ok([{ ...website, status }]));
+
+    sdk.ticketFields.create.mockImplementation(async () => {
+      status = "ARCHIVED";
+
+      return { ok: false, status: 409 };
+    });
+
+    address.go("/org/acme/project/website/ticket-fields");
+    open(newFieldForm);
+    await enterField();
+    await saveField();
+
+    await expect.element(page.getByText("This project is archived. It is read-only.")).toBeVisible();
+    await expect.element(page.getByText("Unable to create ticket field")).toBeVisible();
+    await expect.element(fieldKey()).toHaveValue("severity");
+    await expect.element(fieldLabel()).toHaveValue("Severity");
+    await expect.element(page.getByRole("button", { name: "Create ticket field" })).toBeDisabled();
+  },
+);
+
+test("the work of an archived project is read-only", { meta: { requirement: ["WORKSPACE-FR-0002"] } }, async () => {
+  sdk.projects.available.mockImplementation(async () => ok([{ ...website, status: "ARCHIVED" }]));
+  address.go("/org/acme/project/website/ticket-fields");
+  open(scopedWork);
+
+  await expect.element(work("Website")).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Create", exact: false })).not.toBeInTheDocument();
+});
+
+test(
+  "project settings names the project and offers its types and fields, and an unknown project shows none",
+  { meta: { requirement: ["WORKSPACE-UI-0005"], testcase: ["WORKSPACE-TC-0292:0rLH7zs8"] } },
+  async () => {
+    sdk.projects.available.mockImplementation(async () => ok([website]));
+    address.go("/org/acme/project/website/settings");
+
+    open(
+      <main>
+        <WorkspaceSettings />
+      </main>,
+    );
+
+    const settings = page.getByRole("main");
+
+    const offered = () =>
+      settings
+        .getByRole("link")
+        .elements()
+        .map((link) => link.getAttribute("href"));
+
+    await expect.element(settings.getByText("Configure Website.")).toBeVisible();
+
+    await expect
+      .poll(offered)
+      .toEqual(["/org/acme/project/website/ticket-types", "/org/acme/project/website/ticket-fields"]);
+
+    act(() => address.go("/org/acme/project/nobody/settings"));
+    await expect.element(settings.getByRole("alert")).toHaveTextContent("You do not have access to this page.");
+    expect(offered()).toEqual([]);
   },
 );

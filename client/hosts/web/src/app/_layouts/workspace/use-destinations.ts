@@ -5,17 +5,16 @@ import type { WorkspaceScope } from "#/internal/runtime/organization/work-organi
 import { destinations, type Destination } from "./navigation";
 import { useOrganizationSelection } from "./OrganizationProvider.tsx";
 
-const every: readonly Destination[] = [...destinations.organization, ...destinations.project, ...destinations.instance];
-const ofInstance = new Set<string>(destinations.instance.map(({ href }) => href));
-const ofProject = new Set<string>(destinations.project.map(({ href }) => href));
+// Organizations and Projects have the pages of work in common, and each is listed once.
+const every: readonly Destination[] = [
+  ...new Set<Destination>([...destinations.organization, ...destinations.project, ...destinations.instance]),
+];
 
-function ofScope(scope: WorkspaceScope, href: string) {
-  if (scope === "instance") {
-    return ofInstance.has(href);
-  }
-
-  return scope === "project" ? ofProject.has(href) : !ofInstance.has(href) && !ofProject.has(href);
-}
+const ofScope = {
+  instance: new Set<string>(destinations.instance.map(({ href }) => href)),
+  organization: new Set<string>(destinations.organization.map(({ href }) => href)),
+  project: new Set<string>(destinations.project.map(({ href }) => href)),
+} satisfies Record<WorkspaceScope, ReadonlySet<string>>;
 
 /** The pages that are shown to the User: those of the Instance and those of the selected Organization or Project. */
 export function useDestinations(): { items: Destination[] | undefined; incomplete: boolean } {
@@ -33,7 +32,7 @@ export function useDestinations(): { items: Destination[] | undefined; incomplet
 export function useWorkspaceScope() {
   const { items, incomplete } = useDestinations();
   const { scope: current, available } = useOrganizationSelection();
-  const instanceItems = items?.filter(({ href }) => ofInstance.has(href));
+  const instanceItems = items?.filter(({ href }) => ofScope.instance.has(href));
   const wanted: WorkspaceScope = current ?? (available?.length === 0 ? "instance" : "organization");
   // Somebody without any page of the Instance is not in Instance administration, whatever the address says.
 
@@ -43,7 +42,7 @@ export function useWorkspaceScope() {
 
   return {
     scope,
-    items: items?.filter(({ href }) => ofScope(scope, href)),
+    items: items?.filter(({ href }) => ofScope[scope].has(href)),
     hasInstance: !!instanceItems?.length,
     incomplete,
   };

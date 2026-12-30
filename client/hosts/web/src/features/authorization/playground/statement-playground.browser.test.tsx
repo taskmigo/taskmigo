@@ -168,6 +168,16 @@ async function writeDraft(policy = 'object.severity == "critical"', source = inp
 
 const runAll = () => userEvent.click(page.getByRole("button", { name: "Run all" }));
 
+/** A server that lists one part of work for an Organization and one part for the Instance. */
+const partsOfBothScopes = async ({ organizationId }: { organizationId?: string }) =>
+  ok({
+    manifestVersion: "v1",
+    families: [],
+    resources: organizationId
+      ? [part("tickets.page", "Tickets page", "work")]
+      : [part("people.page", "People page", "instance")],
+  });
+
 describe(
   "[#651] Statement playground",
   {
@@ -262,6 +272,47 @@ describe(
         await expect.poll(() => api.run.mock.calls.length).toBe(2);
         expect(api.run.mock.lastCall?.[0].draft?.appliesTo).toEqual({ kind: "everywhere" });
         expect(JSON.stringify(api.run.mock.lastCall?.[0].inputs)).not.toContain("organizationId");
+      },
+    );
+
+    test(
+      "decides a part of work in the Organization of the draft and a part of the Instance in the Instance",
+      { meta: { testcase: ["ACCESS-TC-0269:ujQOF-OO"], requirement: ["AUTHORIZATION-FR-0021"] } },
+      async () => {
+        const listRoles = vi.fn(async (_input: { accessScope?: object; search?: string }, _options: object) => ok([]));
+
+        open({
+          uiAccess: { resources: partsOfBothScopes },
+          roles: { list: listRoles },
+          groups: { list: async () => ok([]) },
+        });
+
+        /** Types the start of a Role code of a made-up User who asks about the part, and returns where it was looked up. */
+        const lookedUpIn = async (resource: string, typed: string) => {
+          await writeInput(
+            "Input 1",
+            `{"resource": "${resource}", "user": {"username": "new", "groups": [], "roles": [""]}}`,
+          );
+
+          await userEvent.keyboard("{End}{ArrowLeft>4/}" + typed);
+          await expect.poll(() => listRoles.mock.lastCall?.[0].search).toBe(typed);
+
+          return listRoles.mock.lastCall?.[0].accessScope;
+        };
+
+        const place = page.getByRole("combobox", { name: "Applies to" });
+
+        expect(await lookedUpIn("tickets.page", "a")).toEqual({ organizationId: standard.id });
+        expect(await lookedUpIn("people.page", "b")).toBeUndefined();
+
+        await userEvent.click(place);
+        await userEvent.click(page.getByRole("option", { name: "Only Acme" }));
+        expect(await lookedUpIn("tickets.page", "c")).toEqual({ organizationId: acme.id });
+        expect(await lookedUpIn("people.page", "d")).toBeUndefined();
+
+        await userEvent.click(place);
+        await userEvent.click(page.getByRole("option", { name: "Everywhere" }));
+        expect(await lookedUpIn("tickets.page", "e")).toEqual({ organizationId: standard.id });
       },
     );
 
@@ -451,7 +502,7 @@ describe(
             manifestVersion: "v1",
             families: [],
             resources: organizationId
-              ? [part("tickets.page", "Tickets page", "organization")]
+              ? [part("tickets.page", "Tickets page", "work")]
               : [part("people.page", "People page", "instance")],
           }),
         );

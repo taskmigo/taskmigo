@@ -23,8 +23,8 @@ const compactHidden = "md:max-lg:hidden lg:group-data-[compact=true]/shell:hidde
 
 const ticketsOf = ({ key }: Organization) => workPath(routes.tickets, key.toLowerCase());
 
-const membersOf = ({ key, organization }: AvailableProject) =>
-  workPath(routes.projectMembers, organization.key.toLowerCase(), key.toLowerCase());
+const ticketsOfProject = ({ key, organization }: AvailableProject) =>
+  workPath(routes.tickets, organization.key.toLowerCase(), key.toLowerCase());
 
 /**
  * Shows the scope that the workspace is in, the Instance, an Organization or a Project, and opens another one. It is
@@ -190,7 +190,7 @@ function Choices({
     projectsOf(organization.id).map((project) => (
       <li key={project.id}>
         <Link
-          href={membersOf(project)}
+          href={ticketsOfProject(project)}
           onClick={onLeave}
           aria-current={project.id === selectedProject?.id ? "true" : undefined}
           className={linkButtonVariants("ghost", rowClass)}

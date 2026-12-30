@@ -118,8 +118,7 @@ function Navigation({ close }: { close?: () => void }) {
   const pathname = usePathname();
   const { scope, items } = useWorkspaceScope();
   const access = items ?? [];
-  // A Project has no settings pages of its own.
-  const settingsItem = settings[scope === "instance" ? "instance" : "organization"];
+  const settingsItem = settings[scope];
   const sidebar = access.filter((item) => !("group" in item));
   const team = sidebar.filter((item) => teamRoutes.has(item.href));
 

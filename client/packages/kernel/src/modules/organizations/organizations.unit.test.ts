@@ -1,10 +1,15 @@
 // @module-tag feature/access
 // @module-tag feature/audit
 // @module-tag feature/organizations
+// @module-tag feature/search
+// @module-tag feature/ticket-fields
+// @module-tag feature/ticket-types
+// @module-tag feature/tickets
 
-import { createClient, withOrganization } from "@taskmigo/sdk";
+import { createClient, withOrganization, withProject } from "@taskmigo/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { connectKernel } from "#/index.ts";
+import manifest from "../../../../../../server/apps/web/src/main/resources/ui/ui-resources.json";
 
 const cleanups: (() => void)[] = [];
 
@@ -185,6 +190,82 @@ test(
       expect(new URL(path, location.href).searchParams.getAll("organizationId"), `${method} ${path}`).toEqual([id]);
       expect(JSON.stringify(body) ?? "").not.toContain(id);
     }
+  },
+);
+
+test(
+  "every request for the work of a project names it and its organization, and only in its address",
+  { meta: { testcase: ["WORKSPACE-TC-0275:L27EB1Ho"], requirement: ["WORKSPACE-FR-0001"] } },
+  async () => {
+    const { sdk, requests } = open(() => 403);
+    // On a page of a Project, its selection wraps that of the Organization.
+
+    const scoped = withProject(
+      withOrganization(sdk, id, () => {}),
+      id,
+      parentId,
+      () => {},
+    );
+
+    const labels = { en: "Hours" };
+    const discussion = { ticketId: "one", discussionId: "topic" };
+    const page = { page: 1, pageSize: 20 };
+    const creation = { ticketTypeId: "type", expectedTemplateVersionId: "v1", title: "T", status: "OPEN" };
+
+    await Promise.all([
+      scoped.tickets.list(page),
+      scoped.tickets.get({ id: "one" }),
+      scoped.tickets.create({ ...creation, customFields: {} }),
+      scoped.tickets.update({ id: "one", patch: { title: "New" } }),
+      scoped.tickets.history({ id: "one", ...page }),
+      scoped.ticketTypes.list({}),
+      scoped.ticketTypes.get({ id: "type" }),
+      scoped.ticketTypes.create({ key: "bug", name: "Bug", fields: [] }),
+      scoped.ticketTypes.update({ id: "type", patch: { name: "New" } }),
+      scoped.ticketTypes.listTemplates({ id: "type" }),
+      scoped.ticketTypes.getTemplate({ id: "type", templateVersionId: "v1" }),
+      scoped.ticketTypes.createTemplate({ id: "type", expectedTemplateVersionId: "v1", fields: [] }),
+      scoped.ticketFields.list({}),
+      scoped.ticketFields.get({ id: "field" }),
+      scoped.ticketFields.create({ key: "hours", labels, dataType: "NUMBER" }),
+      scoped.ticketFields.updateLabels({ id: "field", labels }),
+      scoped.ticketFields.archive({ id: "field" }),
+      scoped.ticketDiscussions.list({ ticketId: "one", ...page, order: "desc" }),
+      scoped.ticketDiscussions.get(discussion),
+      scoped.ticketDiscussions.listComments({ ...discussion, ...page, order: "asc" }),
+      scoped.ticketDiscussions.create({ ticketId: "one", title: "Topic", description: "Text" }),
+      scoped.ticketDiscussions.addComment({ ...discussion, body: "Me too" }),
+      scoped.ticketDiscussions.editComment({ commentId: "comment", body: "Me three", version: 0 }),
+      scoped.ticketDiscussions.deleteComment({ commentId: "comment" }),
+      scoped.ticketDiscussions.restoreComment({ commentId: "comment" }),
+      scoped.ticketDiscussions.listRevisions({ ...discussion, commentId: "comment" }),
+      scoped.language.schema({ context: "tickets.list" }),
+      scoped.language.analyze({ context: "tickets.list", source: "true" }),
+    ]);
+
+    expect(requests).toHaveLength(28);
+    for (const [method, path, body] of requests as [string, string, unknown][]) {
+      const query = new URL(path, location.href).searchParams;
+      expect(query.getAll("organizationId"), `${method} ${path}`).toEqual([id]);
+      expect(query.getAll("projectId"), `${method} ${path}`).toEqual([parentId]);
+      expect(JSON.stringify(body) ?? "").not.toContain(parentId);
+    }
+  },
+);
+
+test(
+  "every part that the server lists for an organization, those of its work included, reaches the screens",
+  { meta: { testcase: ["ACCESS-TC-0268:-kxkTOeB"], requirement: ["AUTHORIZATION-FR-0021", "AUTHORIZATION-UI-0006"] } },
+  async () => {
+    // The server lists these contexts for an Organization. The manifest is the one that it serves.
+    const listed = manifest.resources.filter(({ context }) => context === "organization" || context === "work");
+    const { sdk } = open(() => ({ manifestVersion: manifest.version, resources: listed, families: manifest.families }));
+
+    const result = await sdk.uiAccess.resources({ organizationId: id });
+
+    expect(listed.map(({ context }) => context)).toContain("work");
+    expect(result).toMatchObject({ ok: true });
+    expect(result.ok && result.value.data.resources.map((part) => part.id)).toEqual(listed.map((part) => part.id));
   },
 );
 

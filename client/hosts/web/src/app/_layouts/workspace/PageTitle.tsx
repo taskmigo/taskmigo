@@ -49,7 +49,8 @@ export type PageName =
   | "organizationRules"
   | "addRule"
   | "instanceSettings"
-  | "organizationSettings";
+  | "organizationSettings"
+  | "projectSettings";
 
 export interface BreadcrumbParent {
   page: PageName;

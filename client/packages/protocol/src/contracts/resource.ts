@@ -14,6 +14,12 @@ export type OffsetPage = z.infer<typeof offsetPage>;
  */
 export const organizationScope = z.strictObject({ organizationId: z.uuid().optional() });
 
+/**
+ * Selects the Organization or one of its Projects that the work belongs to; the default Organization when both are
+ * missing.
+ */
+export const workScope = organizationScope.extend({ projectId: z.uuid().optional() });
+
 const meta = z.object({
   pagination: z
     .object({

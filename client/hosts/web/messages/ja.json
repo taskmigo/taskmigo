@@ -35,6 +35,7 @@
       "organizationRules": "組織のアクセスルール",
       "instanceSettings": "システム設定",
       "organizationSettings": "組織の設定",
+      "projectSettings": "プロジェクトの設定",
       "organizationProjects": "プロジェクト",
       "projectMembers": "メンバー"
     },
@@ -79,6 +80,7 @@
     "addRule": "アクセスルールを追加",
     "instanceSettings": "システム設定",
     "organizationSettings": "組織の設定",
+    "projectSettings": "プロジェクトの設定",
     "organizationProjects": "プロジェクト",
     "projectMembers": "メンバー",
     "projectMember": "メンバー"
@@ -152,7 +154,8 @@
     "settings": {
       "instanceDescription": "この Taskmigo インスタンスを構成します。",
       "organizationDescription": "この組織のチケットタイプ、フィールド、アクセスを構成します。",
-      "action": "設定を開く"
+      "action": "設定を開く",
+      "projectDescription": "このプロジェクトでの作業の追跡方法を設定します。"
     }
   },
   "settings": {
@@ -190,6 +193,10 @@
     },
     "organization": {
       "heading": "組織の設定",
+      "subheading": "{name} を設定します。"
+    },
+    "project": {
+      "heading": "プロジェクトの設定",
       "subheading": "{name} を設定します。"
     }
   },

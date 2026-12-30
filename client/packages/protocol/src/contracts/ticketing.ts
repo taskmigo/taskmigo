@@ -2,7 +2,7 @@ import { z } from "zod";
 import { defineService } from "#/define-service.ts";
 import { historyEnvelope } from "#/contracts/history.ts";
 import { enumOption, fieldDataType, labelInput, localizedLabels } from "#/contracts/ticket-fields.ts";
-import { httpResult, offsetPage, organizationScope, resourceEnvelope } from "#/contracts/resource.ts";
+import { httpResult, offsetPage, workScope, resourceEnvelope } from "#/contracts/resource.ts";
 
 export const ticket = z.object({
   id: z.string(),
@@ -84,7 +84,7 @@ export type TicketSortRule = z.infer<typeof ticketSortRule>;
 
 const ticketListInput = offsetPage
   .extend({
-    ...organizationScope.shape,
+    ...workScope.shape,
     search: z.string().optional(),
     status: z.string().optional(),
     ticketTypeId: resourceId.optional(),
@@ -97,7 +97,7 @@ const ticketListInput = offsetPage
     { error: "Provide one sort mode without duplicate fields." },
   );
 
-const ticketCreation = organizationScope.extend({
+const ticketCreation = workScope.extend({
   ticketTypeId: resourceId,
   expectedTemplateVersionId: resourceId,
   title: z.string().min(1),
@@ -136,7 +136,7 @@ const templateFieldInput = z.strictObject({
 
 export type TemplateFieldInput = z.infer<typeof templateFieldInput>;
 
-const ticketTypeCreation = organizationScope.extend({
+const ticketTypeCreation = workScope.extend({
   key: z.string().min(1),
   name: z.string().min(1),
   fields: z.array(templateFieldInput),
@@ -193,7 +193,7 @@ const templateVersion = z.object({
 export type TemplateVersion = z.infer<typeof templateVersion>;
 export const templateVersionEnvelope = resourceEnvelope(templateVersion);
 
-const resourceInput = organizationScope.extend({ id: resourceId });
+const resourceInput = workScope.extend({ id: resourceId });
 
 export const ticketsContract = defineService({
   list: { input: ticketListInput, output: httpResult(ticketListEnvelope) },
@@ -207,7 +207,7 @@ export const ticketsContract = defineService({
 });
 
 export const ticketTypesContract = defineService({
-  list: { input: organizationScope, output: httpResult(ticketTypeListEnvelope) },
+  list: { input: workScope, output: httpResult(ticketTypeListEnvelope) },
   listTemplates: { input: resourceInput, output: httpResult(templateHistoryEnvelope) },
   getTemplate: {
     input: resourceInput.extend({ templateVersionId: resourceId }),

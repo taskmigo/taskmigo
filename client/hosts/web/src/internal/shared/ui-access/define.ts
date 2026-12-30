@@ -1,5 +1,8 @@
-/** Where a protected part belongs: a page about the Instance, or one about the selected Organization. */
-export type UIContext = "instance" | "organization" | "project";
+/**
+ * Where a protected part belongs: the pages about the Instance, about the selected Organization or about the selected
+ * Project. `work` is what Organizations and Projects show alike.
+ */
+export type UIContext = "instance" | "organization" | "project" | "work";
 
 export type UIResourceDeclaration<Id extends string> = {
   /** Stable name of the part, in lower-case parts joined by dots. Never used again for something else. */
@@ -20,9 +23,9 @@ export function defineUIResource<const Id extends string>(declaration: UIResourc
   return declaration;
 }
 
-/** Declares parts whose names are only known at run time: one for each custom Field of the Organization. */
+/** Declares parts whose names are only known at run time: one for each custom Field of the Organization or Project. */
 export function defineUIResourceFamily<const Id extends string>(
-  declaration: UIResourceDeclaration<Id> & { context: "organization" },
+  declaration: UIResourceDeclaration<Id> & { context: "work" },
 ) {
   return declaration;
 }

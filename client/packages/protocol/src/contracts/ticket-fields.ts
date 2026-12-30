@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineService } from "#/define-service.ts";
-import { httpResult, organizationScope, resourceEnvelope } from "#/contracts/resource.ts";
+import { httpResult, workScope, resourceEnvelope } from "#/contracts/resource.ts";
 
 export const fieldDataType = z.enum(["STRING", "NUMBER", "BOOLEAN", "DATE", "DATETIME", "UUID", "ENUM"]);
 
@@ -49,11 +49,11 @@ const fieldId = z
 /** Only the mandatory English text is checked here; the server owns the remaining label rules. */
 export const labelInput = localizedLabels.refine(({ en }) => en.trim().length > 0);
 
-const fieldInput = organizationScope.extend({ id: fieldId });
+const fieldInput = workScope.extend({ id: fieldId });
 
 export const ticketFieldsContract = defineService({
   list: {
-    input: organizationScope,
+    input: workScope,
     output: httpResult(fieldListEnvelope),
   },
   get: {
@@ -61,7 +61,7 @@ export const ticketFieldsContract = defineService({
     output: detailResult,
   },
   create: {
-    input: organizationScope.extend({
+    input: workScope.extend({
       key: z
         .string()
         .max(200)

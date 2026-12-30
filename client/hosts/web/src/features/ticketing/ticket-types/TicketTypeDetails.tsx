@@ -20,13 +20,13 @@ import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 const generalTab = defineUIResource({
   id: "ticket-types.detail.general",
   label: "General settings of a ticket type",
-  context: "organization",
+  context: "work",
 });
 
 const templatesTab = defineUIResource({
   id: "ticket-types.detail.templates",
   label: "Templates of a ticket type",
-  context: "organization",
+  context: "work",
 });
 
 export function TicketTypeDetails({

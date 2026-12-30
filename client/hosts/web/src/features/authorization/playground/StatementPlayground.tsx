@@ -112,12 +112,12 @@ export function StatementPlayground() {
   const operations = useMemo(() => operationsQuery.data ?? [], [operationsQuery.data]);
   const parts = useUIResourceOptions([undefined, workIn]);
 
-  /** Where a part is decided: one of an Organization in the Organization of the draft, or the default one. */
+  /** Where a part is decided: one of an Organization or of its work in the Organization of the draft, or the default one. */
   const decidesPart = (resource: string) => {
     const part = parts.find(({ id }) => id === resource);
 
     if (part) {
-      return part.context === "organization" ? workIn : undefined;
+      return part.context === "organization" || part.context === "work" ? workIn : undefined;
     }
 
     return organizationId;

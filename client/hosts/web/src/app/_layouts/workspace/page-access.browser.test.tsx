@@ -103,6 +103,13 @@ const pages: Record<string, string[]> = {
   "org/members": ["organization-people.page"],
   "org/project/[projectKey]/members/[personId]": ["project-members.page"],
   "org/project/[projectKey]/members": ["project-members.page"],
+  "org/project/[projectKey]/ticket-fields/[fieldId]": ["ticket-fields.page"],
+  "org/project/[projectKey]/ticket-fields": ["ticket-fields.page"],
+  "org/project/[projectKey]/ticket-types/[ticketTypeId]": ["ticket-types.page"],
+  "org/project/[projectKey]/ticket-types": ["ticket-types.page"],
+  "org/project/[projectKey]/tickets/[ticketId]": ["tickets.page"],
+  "org/project/[projectKey]/tickets/new": ["tickets.page", "tickets.actions.create"],
+  "org/project/[projectKey]/tickets": ["tickets.page"],
   "org/projects": ["projects.page"],
   "org/roles/[roleId]/edit": ["organization-roles.page", "organization-roles.actions.edit"],
   "org/roles/[roleId]": ["organization-roles.page"],
@@ -185,7 +192,12 @@ test(
   async () => {
     expect([...workspacePages.keys()].toSorted()).toEqual(Object.keys(pages).toSorted());
 
-    const guards = await Promise.all(Object.keys(pages).map(async (route) => [route, guardsOf(await open(route))]));
+    // One at a time: the pages of a Project export those of an Organization, and WebKit 17.4 can run a module before
+    // its own imports when two imports of it race.
+    const guards: [string, string[]][] = [];
+    for (const route of Object.keys(pages)) {
+      guards.push([route, guardsOf(await open(route))]);
+    }
 
     expect(Object.fromEntries(guards)).toEqual(pages);
   },

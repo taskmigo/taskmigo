@@ -30,7 +30,7 @@ import { useReadOnlyWork } from "#/internal/runtime/organization/work-organizati
 const propertiesCard = defineUIResource({
   id: "ticket-fields.detail.properties",
   label: "Properties of a ticket field",
-  context: "organization",
+  context: "work",
 });
 
 export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
@@ -145,11 +145,7 @@ export function TicketFieldProperties({ saved }: { saved: FieldDetails }) {
             )}
           </Form>
         )}
-        <UIResource
-          id="ticket-fields.detail.capabilities"
-          label="Query capabilities of a ticket field"
-          context="organization"
-        >
+        <UIResource id="ticket-fields.detail.capabilities" label="Query capabilities of a ticket field" context="work">
           <QueryCapabilities field={saved} />
         </UIResource>
       </div>

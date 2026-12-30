@@ -5,71 +5,71 @@ export const ticketFieldFamilies = {
   create: defineUIResourceFamily({
     id: "tickets.create.custom-fields",
     label: "Custom fields when creating a ticket",
-    context: "organization",
+    context: "work",
   }),
   detail: defineUIResourceFamily({
     id: "tickets.detail.custom-fields",
     label: "Custom fields of a ticket",
-    context: "organization",
+    context: "work",
   }),
   edit: defineUIResourceFamily({
     id: "tickets.edit.custom-fields",
     label: "Custom fields when editing a ticket",
-    context: "organization",
+    context: "work",
   }),
   history: defineUIResourceFamily({
     id: "tickets.history.custom-fields",
     label: "Custom fields in ticket history",
-    context: "organization",
+    context: "work",
   }),
   filter: defineUIResourceFamily({
     id: "tickets.filter.custom-fields",
     label: "Custom fields in the ticket filter",
-    context: "organization",
+    context: "work",
   }),
   sort: defineUIResourceFamily({
     id: "tickets.sort.custom-fields",
     label: "Custom fields to sort tickets by",
-    context: "organization",
+    context: "work",
   }),
 } as const;
 
 export const ticketParts = {
-  edit: defineUIResource({ id: "tickets.detail.actions.edit", label: "Edit a ticket", context: "organization" }),
+  edit: defineUIResource({ id: "tickets.detail.actions.edit", label: "Edit a ticket", context: "work" }),
   discussions: defineUIResource({
     id: "tickets.detail.discussions",
     label: "Discussions of a ticket",
-    context: "organization",
+    context: "work",
   }),
-  history: defineUIResource({ id: "tickets.detail.history", label: "History of a ticket", context: "organization" }),
+  history: defineUIResource({ id: "tickets.detail.history", label: "History of a ticket", context: "work" }),
   createDiscussion: defineUIResource({
     id: "tickets.detail.actions.create-discussion",
     label: "Start a discussion",
-    context: "organization",
+    context: "work",
   }),
   addComment: defineUIResource({
     id: "tickets.detail.actions.comment",
     label: "Write a comment",
-    context: "organization",
+    context: "work",
   }),
   editComment: defineUIResource({
     id: "tickets.detail.actions.edit-comment",
     label: "Edit a comment",
-    context: "organization",
+    context: "work",
   }),
   deleteComment: defineUIResource({
     id: "tickets.detail.actions.delete-comment",
     label: "Delete a comment",
-    context: "organization",
+    context: "work",
   }),
   restoreComment: defineUIResource({
     id: "tickets.detail.actions.restore-comment",
     label: "Restore a comment",
-    context: "organization",
+    context: "work",
   }),
   commentRevisions: defineUIResource({
     id: "tickets.detail.comment-revisions",
     label: "Revision history of a comment",
-    context: "organization",
+    context: "work",
   }),
 } as const;
