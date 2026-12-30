@@ -16,7 +16,10 @@ import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import io.taskmigo.web.api.v0.testing.InstalledAccess;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateGroupRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateRoleRequest;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateStatementRequest;
 import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.CreateUserRequest;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementApiTarget;
+import io.taskmigo.web.api.v0.testing.TaskmigoApiClient.StatementTarget;
 import io.taskmigo.web.security.CredentialRevisionClaim;
 import jakarta.persistence.EntityManagerFactory;
 import java.net.URI;
@@ -26,6 +29,7 @@ import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -34,10 +38,15 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
@@ -429,6 +438,226 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
         assertThat(assigned(this.read(path), "roles")).isEmpty();
     }
 
+    /// Verifies that a rule never takes an unknown id for one that brings no Role.
+    ///
+    /// Given: a rule for every way to ask for Roles, as an Allow and as a Deny, first with the id of something that
+    /// exists, then after it was deleted for good, then with an id that nothing ever had.
+    /// Expect: the request is allowed only while the id exists.
+    @Tag("testcase:ACCESS-TC-0276:sN8RNkx8")
+    @ParameterizedTest(name = "{0} {1}")
+    @CsvSource({
+        "allow, rolesOfUsers",
+        "allow, rolesOfGroups",
+        "allow, rolesOfRoles",
+        "deny, rolesOfUsers",
+        "deny, rolesOfGroups",
+        "deny, rolesOfRoles",
+    })
+    @Tag("requirement:AUTHORIZATION-BR-0009")
+    @Tag("requirement:AUTHORIZATION-BR-0014")
+    @DisplayName("[#739] refuses a request when a rule asks for the roles of something unknown")
+    void shouldRefuseRequestWhenRuleAsksForUnknownId(String effect, String function) throws Exception {
+        // Arrange
+        this.api().patchJson("/api/v0/configuration", "{\"retention\":{\"user\":\"P0D\"}}");
+        String kind = function.substring("rolesOf".length()).toLowerCase(Locale.ROOT);
+        UUID asked = switch (kind) {
+            case "users" -> this.user(List.of(), List.of());
+            case "groups" -> this.group(List.of(), List.of());
+            default -> this.role(List.of());
+        };
+        String known = this.token(this.personWithRule(effect, function, asked));
+        String unknown = this.token(this.personWithRule(effect, function, UUID.randomUUID()));
+
+        // Act
+        String existing = this.send(known, "GET", "/api/v0/roles", "");
+        this.api().send(HttpMethod.DELETE, "/api/v0/" + kind + "/" + asked, Map.of(), null);
+        String erased = this.send(known, "GET", "/api/v0/roles", "");
+        String neverExisted = this.send(unknown, "GET", "/api/v0/roles", "");
+
+        // Assert
+        assertThat(existing).isEqualTo("200");
+        assertThat(erased).isEqualTo(REFUSED);
+        assertThat(neverExisted).isEqualTo(REFUSED);
+    }
+
+    /// Verifies what happens to a request that names a Role or Group which does not exist.
+    ///
+    /// Given: every request that assigns access, with an id that was deleted, that never existed or that belongs to
+    /// something of another kind, alone and among known ones.
+    /// Expect: an Administrator is refused, a System Operator, who passes the rule, reads that it does not exist, and
+    /// nothing is stored for either.
+    @Tag("testcase:ACCESS-TC-0277:A-sLupqT")
+    @Tag("testcase:ACCESS-TC-0280:c8kNuUTb")
+    @Tag("testcase:ACCESS-TC-0281:w9UOo0pA")
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0017")
+    @Tag("requirement:AUTHORIZATION-BR-0009")
+    @DisplayName("[#739] refuses a request that names an unknown role or group")
+    void shouldRefuseRequestWhenRoleOrGroupIsUnknown() throws Exception {
+        // Arrange
+        UUID role = this.role(List.of());
+        UUID group = this.group(List.of(), List.of());
+        UUID deletedRole = this.role(List.of());
+        UUID deletedGroup = this.group(List.of(), List.of());
+        this.api().roles().delete(deletedRole);
+        this.api().groups().delete(deletedGroup);
+        Targets targets = this.targets();
+        UUID operator = this.user(List.of(this.systemOperator), List.of());
+        Map<String, Change> changes = new LinkedHashMap<>();
+        Map.of("deleted", deletedRole, "made up", UUID.randomUUID(), "a Group", group).forEach((way, id) -> {
+            changes.putAll(this.roleChanges(targets, way + " as Role", list("roleIds", id)));
+            changes.putAll(this.roleChanges(targets, way + " among Roles", list("roleIds", role, id)));
+        });
+        Map.of("deleted", deletedGroup, "made up", UUID.randomUUID(), "a Role", role).forEach((way, id) -> {
+            changes.putAll(this.changes(targets, way + " as Group", list("groupIds", id)));
+            changes.putAll(this.changes(targets, way + " among Groups", list("groupIds", group, id)));
+        });
+        List<Integer> stored = this.stored();
+
+        // Act
+        Map<String, String> refused = this.answers(changes, this.administrator);
+        Map<String, String> missing = this.answers(changes, operator);
+        String reason = this.api()
+            .send(HttpMethod.PATCH, "/api/v0/users/" + targets.person(), Map.of(), roles(deletedRole))
+            .getBody();
+
+        // Assert
+        assertThat(refused)
+            .hasSize(60)
+            .allSatisfy((change, answer) -> assertThat(answer).as(change).isEqualTo(REFUSED));
+        assertThat(missing)
+            .hasSize(60)
+            .allSatisfy((change, answer) -> assertThat(answer).as(change).isIn("400", "404"));
+        assertThat(reason).contains("do not exist");
+        assertThat(this.stored()).isEqualTo(stored);
+        assertThat(targets.paths()).allSatisfy(path -> {
+            JsonNode target = this.read(path);
+            assertThat(target.toString()).doesNotContain("Changed");
+            assertThat(assigned(target, "roles")).isEmpty();
+            assertThat(assigned(target, "groups")).isSubsetOf(this.global);
+        });
+    }
+
+    /// Verifies that a request without an unknown id is never refused as if it had one.
+    ///
+    /// Given: ids that are sent twice, that bring the same Role or Group, or that bring nothing, and lists that are
+    /// left out, null or empty.
+    /// Expect: an Administrator creates and renames people, Groups and Roles with all of them.
+    @Tag("testcase:ACCESS-TC-0278:XhbOJN8Y")
+    @Tag("testcase:ACCESS-TC-0279:veM0EfzW")
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0017")
+    @Tag("requirement:AUTHORIZATION-BR-0009")
+    @DisplayName("accepts a request when every role and group is known")
+    void shouldAcceptRequestWhenEverythingIsKnown() throws Exception {
+        // Arrange
+        UUID role = this.role(List.of());
+        UUID group = this.group(List.of(), List.of(role));
+        UUID[] sharingRoles = { this.role(List.of(role)), this.role(List.of(role)), role };
+        UUID[] sharingGroups = {
+            this.group(List.of(group), List.of()),
+            this.group(List.of(group), List.of()),
+            this.group(List.of(), List.of()),
+        };
+        Targets targets = this.targets();
+        Map<String, Change> changes = new LinkedHashMap<>();
+        Map.of(
+            "a Role twice",
+            list("roleIds", role, role),
+            "Roles with one child",
+            list("roleIds", sharingRoles),
+            "no Roles",
+            "\"roleIds\":[]",
+            "null as Roles",
+            "\"roleIds\":null"
+        ).forEach((way, access) -> changes.putAll(this.roleChanges(targets, way, access)));
+        Map.of(
+            "a Group twice",
+            list("groupIds", group, group),
+            "Groups with one child",
+            list("groupIds", sharingGroups),
+            "no Groups",
+            "\"groupIds\":[]",
+            "null as Groups",
+            "\"groupIds\":null"
+        ).forEach((way, access) -> changes.putAll(this.changes(targets, way, access)));
+        changes.put(
+            "POST role with nothing",
+            create("roles", "{\"code\":\"" + unique("bare") + "\",\"displayName\":\"New\"}")
+        );
+        changes.put(
+            "PATCH role with nothing",
+            new Change("PATCH", "/api/v0/roles/" + targets.role(), "{\"displayName\":\"Changed\"}")
+        );
+
+        // Act
+        Map<String, String> answers = this.answers(changes, this.administrator);
+
+        // Assert
+        assertThat(answers)
+            .hasSize(42)
+            .allSatisfy((change, answer) -> assertThat(answer).as(change).startsWith("20"));
+    }
+
+    /// Verifies that Taskmigo keeps the rules that it sets for others.
+    ///
+    /// Given: every installed Statement of the Instance.
+    /// Expect: a System Operator creates the same Statement under another code.
+    @Tag("testcase:ACCESS-TC-0292:lyEUeKNI")
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0009")
+    @Tag("requirement:AUTHORIZATION-BR-0030")
+    @DisplayName("accepts the installed statements as new ones")
+    void shouldAcceptInstalledStatementsWhenCheckedAsNew() {
+        // Arrange
+        List<@Nullable String> installed = this.jdbc.queryForList(
+            """
+            select json_build_object(
+                'code', 'copy-' || id, 'effect', lower(effect), 'scope', lower(scope), 'policy', policy,
+                'target', case when scope = 'UI'
+                    then json_build_object('ui', json_build_object('resource', ui_resource))
+                    else json_build_object('api', json_build_object('method', method, 'path', path))
+                end
+            )::text
+            from statements
+            """,
+            String.class
+        );
+        assertThat(installed).hasSizeGreaterThan(20);
+
+        // Act + Assert
+        for (String statement : installed) {
+            ResponseEntity<String> answer = this.api().send(HttpMethod.POST, "/api/v0/statements", Map.of(), statement);
+            assertThat(answer.getStatusCode().value()).as("%s: %s", statement, answer.getBody()).isEqualTo(201);
+        }
+    }
+
+    /// Creates somebody who may list the Roles unless a rule about the Roles of an id says otherwise.
+    private UUID personWithRule(String effect, String function, UUID id) {
+        String asks = "\"no-role\" in " + function + "([\"" + id + "\"])";
+        List<UUID> statements = effect.equals("allow")
+            ? List.of(this.statement("allow", "return !(" + asks + ");"))
+            : List.of(this.statement("allow", "return true;"), this.statement("deny", "return " + asks + ";"));
+        UUID role = this.role(List.of());
+        this.api().roles().replaceStatements(role, statements);
+        return this.user(List.of(role), List.of());
+    }
+
+    private UUID statement(String effect, String policy) {
+        return this.api()
+            .statements()
+            .create(
+                new CreateStatementRequest(
+                    unique(effect),
+                    null,
+                    effect,
+                    "request",
+                    new StatementTarget(new StatementApiTarget("GET", "/api/v0/roles")),
+                    policy
+                )
+            );
+    }
+
     /// Verifies that the playground gives the same answer as the real request.
     ///
     /// Given: an Administrator who gives the Role to a person, once with and once without the list in the body.
@@ -514,12 +743,7 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
         Map<String, Change> changes = new LinkedHashMap<>();
         roles.forEach((way, id) -> {
             String access = "\"roleIds\":[\"" + id + "\"]";
-            changes.putAll(this.changes(targets, way, access));
-            changes.put("POST role with " + way, create("roles", named(access)));
-            changes.put(
-                "PATCH role with " + way,
-                new Change("PATCH", "/api/v0/roles/" + targets.role(), renamed(access))
-            );
+            changes.putAll(this.roleChanges(targets, way, access));
         });
         groups.forEach((way, id) -> changes.putAll(this.changes(targets, way, "\"groupIds\":[\"" + id + "\"]")));
         return changes;
@@ -544,9 +768,17 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
         );
     }
 
+    /// Lists the requests that accept Roles.
+    private Map<String, Change> roleChanges(Targets targets, String way, String access) {
+        Map<String, Change> changes = new LinkedHashMap<>(this.changes(targets, way, access));
+        changes.put("POST role with " + way, create("roles", named(access)));
+        changes.put("PATCH role with " + way, new Change("PATCH", "/api/v0/roles/" + targets.role(), renamed(access)));
+        return changes;
+    }
+
     /// A replacement of a person's Groups always names the Global Group, which nobody can leave.
     private String keepingGlobal(String body) {
-        return body.replace("\"groupIds\":[", "\"groupIds\":[\"" + this.global + "\",");
+        return body.replace("\"groupIds\":[", "\"groupIds\":[\"" + this.global + "\",").replace(",]", "]");
     }
 
     private static Change create(String resource, String body) {
@@ -559,6 +791,10 @@ class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport 
 
     private static String renamed(String access) {
         return "{\"displayName\":\"Changed\"," + access + "}";
+    }
+
+    private static String list(String name, UUID... ids) {
+        return "\"" + name + "\":" + JSON.writeValueAsString(ids);
     }
 
     private static String roles(UUID... ids) {

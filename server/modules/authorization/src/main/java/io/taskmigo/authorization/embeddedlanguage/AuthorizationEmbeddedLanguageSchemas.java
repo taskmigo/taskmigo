@@ -12,6 +12,8 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 /// Builds the consumer-owned Language schemas used by authorization.
@@ -24,17 +26,6 @@ public final class AuthorizationEmbeddedLanguageSchemas {
 
     /// Asks whether the change gives permission to call an operation, which a method and a path template name.
     public static final String CONFERS_ACCESS_TO = "confersAccessTo";
-
-    private static final EnvironmentSchema REQUEST = new EnvironmentSchema(
-        "taskmigo.authorization.request.0.4.0",
-        Map.of(
-            "principal",
-            root(Map.of("id", string(), "username", string())),
-            "request",
-            root(Map.of("method", string(), "path", string(), "pathVariables", dynamicString(), "body", body()))
-        ),
-        Map.of(ROLES_OF_USERS, effectiveRoles(), ROLES_OF_GROUPS, effectiveRoles(), ROLES_OF_ROLES, effectiveRoles())
-    );
 
     private static final EnvironmentSchema UI = new EnvironmentSchema(
         "taskmigo.authorization.ui.0.1.0",
@@ -77,8 +68,37 @@ public final class AuthorizationEmbeddedLanguageSchemas {
 
     private AuthorizationEmbeddedLanguageSchemas() {}
 
+    /// Returns what a Request condition can read when its target is not known. It can name any list of the request body, so
+    /// it serves to look into a stored condition and never to accept one.
     public static EnvironmentSchema request() {
-        return REQUEST;
+        return request("*", anyBody());
+    }
+
+    /// Returns what a Request condition can read.
+    ///
+    /// @param bodyLists the lists of the request body that it can name
+    public static EnvironmentSchema request(Set<String> bodyLists) {
+        return request(new TreeSet<>(bodyLists).toString(), body(bodyLists));
+    }
+
+    private static EnvironmentSchema request(String variant, EnvironmentSchema.Field body) {
+        return new EnvironmentSchema(
+            "taskmigo.authorization.request.0.5.0:" + variant,
+            Map.of(
+                "principal",
+                root(Map.of("id", string(), "username", string())),
+                "request",
+                root(Map.of("method", string(), "path", string(), "pathVariables", dynamicString(), "body", body))
+            ),
+            Map.of(
+                ROLES_OF_USERS,
+                effectiveRoles(),
+                ROLES_OF_GROUPS,
+                effectiveRoles(),
+                ROLES_OF_ROLES,
+                effectiveRoles()
+            )
+        );
     }
 
     /// Returns what a condition about what a screen shows can read. No request or record exists then.
@@ -224,14 +244,20 @@ public final class AuthorizationEmbeddedLanguageSchemas {
         return new EnvironmentSchema.Field(new LanguageType.ListType(LanguageType.Scalar.STRING), nullable, false);
     }
 
-    /// A condition reads any list of a body by its name; a list that the request leaves out is null.
-    private static EnvironmentSchema.Field body() {
+    private static EnvironmentSchema.Field anyBody() {
         return new EnvironmentSchema.Field(
             new LanguageType.StructuredType("request.body", Map.of()),
             true,
             false,
             new LanguageType.ListType(LanguageType.Scalar.STRING)
         );
+    }
+
+    /// A list that the request leaves out is null. The body itself never is, but a condition may compare it with null.
+    private static EnvironmentSchema.Field body(Set<String> lists) {
+        Map<String, EnvironmentSchema.Field> fields = new HashMap<>();
+        lists.forEach(name -> fields.put(name, strings(true)));
+        return new EnvironmentSchema.Field(new LanguageType.StructuredType("request.body", fields), true, false);
     }
 
     private static EnvironmentSchema.Function effectiveRoles() {

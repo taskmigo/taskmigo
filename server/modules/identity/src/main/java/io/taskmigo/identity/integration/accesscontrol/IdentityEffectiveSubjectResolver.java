@@ -1,5 +1,6 @@
 package io.taskmigo.identity.integration.accesscontrol;
 
+import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.subject.SubjectRef;
 import io.taskmigo.authorization.subject.application.resolution.EffectiveSubjectResolver;
 import io.taskmigo.identity.authorization.IdentitySubjects;
@@ -87,6 +88,16 @@ public class IdentityEffectiveSubjectResolver implements EffectiveSubjectResolve
             .stream()
             .map(IdentitySubjects::group)
             .collect(Collectors.toUnmodifiableSet());
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public boolean containsGroups(Set<AccessScope> accessScopes, Collection<UUID> groupIds) {
+        return accessScopes
+            .stream()
+            .flatMap(accessScope -> this.groups.owned(accessScope, groupIds).stream())
+            .collect(Collectors.toSet())
+            .containsAll(groupIds);
     }
 
     @Transactional(readOnly = true)

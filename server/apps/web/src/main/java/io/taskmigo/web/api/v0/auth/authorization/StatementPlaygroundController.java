@@ -366,7 +366,7 @@ class StatementPlaygroundController {
                     input.requiredMethod(),
                     input.requiredPath(),
                     this.routes.variables(input.requiredMethod(), input.requiredPath()),
-                    body(input.body())
+                    body(input.body(), route.bodyLists())
                 ),
                 resource
             ),
@@ -428,8 +428,11 @@ class StatementPlaygroundController {
     }
 
     /// Reads the lists of a hypothetical body with the rules for a real one.
-    private static RequestBodyReader body(@Nullable Map<String, @Nullable Object> content) {
+    private static RequestBodyReader body(@Nullable Map<String, @Nullable Object> content, Set<String> accepted) {
         return field -> {
+            if (!accepted.contains(field)) {
+                throw new UnreadableBodyException();
+            }
             Object value = content == null ? null : content.get(field);
             if (value == null) {
                 return null;

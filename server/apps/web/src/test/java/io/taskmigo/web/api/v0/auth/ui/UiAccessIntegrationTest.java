@@ -7,6 +7,7 @@ import io.taskmigo.ticket.field.application.api.TicketFieldService;
 import io.taskmigo.web.api.v0.testing.AccessScopeTestSupport;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,8 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -455,6 +458,107 @@ class UiAccessIntegrationTest extends AccessScopeTestSupport {
         );
         assertThat(created.status()).as(created.json().toString()).isEqualTo(201);
         assertThat(this.allowed(ann, this.organization)).containsExactly(EDIT, PAGE);
+    }
+
+    /// Given: a UI Allow or Deny of the Instance that counts everywhere and asks for the Roles of a Role or Group.
+    /// Expect: those of the Organization are known there, and an unknown one hides the part, also in the playground.
+    @ParameterizedTest(name = "{0}: {1}")
+    @CsvSource({
+        "allow, KNOWN_ROLE, ALLOWS",
+        "deny, KNOWN_ROLE, DOES_NOT_MATCH",
+        "allow, DELETED_ROLE, FAILS",
+        "deny, DELETED_ROLE, FAILS",
+        "allow, NO_GROUP, FAILS",
+        "deny, NO_GROUP, FAILS",
+        "allow, FOREIGN_ROLE, FAILS",
+        "deny, FOREIGN_ROLE, FAILS",
+    })
+    @Tag("requirement:AUTHORIZATION-BR-0039")
+    @Tag("requirement:AUTHORIZATION-BR-0009")
+    @Tag("requirement:AUTHORIZATION-FR-0021")
+    @Tag("testcase:ACCESS-TC-0300:kca4UMQx")
+    @DisplayName("[#739] hides a part when its rule asks for the roles of an unknown role or group")
+    void shouldHideAPartWhenItsRuleNamesAnUnknownHolder(String effect, Named named, String outcome) {
+        // Arrange
+        String roles = switch (named) {
+            case KNOWN_ROLE -> "rolesOfRoles([\"" + this.role(this.organization, "named-role") + "\"])";
+            case DELETED_ROLE -> "rolesOfRoles([\"" + this.deletedRole() + "\"])";
+            case NO_GROUP -> "rolesOfGroups([\"" + UUID.randomUUID() + "\"])";
+            case FOREIGN_ROLE -> "rolesOfRoles([\"" + this.role(this.otherOrganization, "named-role") + "\"])";
+        };
+        String brings = "\"system-operator\" in " + roles;
+        Map<String, Object> rule = new LinkedHashMap<>(applying(ui("asks", effect, EDIT), "everywhere"));
+        rule.put("policy", "return " + (effect.equals("allow") ? "!(" + brings + ")" : brings) + ";");
+        UUID asking = this.statement(this.instance(), rule);
+        List<UUID> rules = new ArrayList<>(
+            List.of(asking, this.statement(this.instance(), applying(ui("see-page", "allow", PAGE), "everywhere")))
+        );
+        if (effect.equals("deny")) {
+            // Without the Deny the part is shown, so only the Deny can hide it.
+            rules.add(this.statement(this.instance(), applying(ui("see-edit", "allow", EDIT), "everywhere")));
+        }
+        UUID ann = this.person(this.instanceRole("viewer", rules.toArray(UUID[]::new)));
+        UUID groups = this.statement(this.organization, request("groups", "allow", "GET", "/api/v0/groups"));
+        this.grant(
+            this.organization.administrator(),
+            this.organization,
+            ann,
+            this.role(this.organization, "groups-only", groups)
+        );
+        boolean shown = named == Named.KNOWN_ROLE;
+
+        // Act
+        List<String> allowed = this.allowed(ann, this.organization);
+        Answer run = this.call(
+            this.operator,
+            "POST",
+            "/api/v0/statement-playground/runs",
+            Map.of(
+                "inputs",
+                List.of(
+                    Map.of(
+                        "user",
+                        this.username(ann),
+                        "resource",
+                        EDIT,
+                        "organizationId",
+                        this.organization.id().toString()
+                    )
+                )
+            )
+        );
+
+        // Assert
+        assertThat(allowed).isEqualTo(shown ? List.of(EDIT, PAGE) : List.of(PAGE));
+        assertThat(run.status()).as(run.json().toString()).isEqualTo(200);
+        JsonNode result = run.data().path("results").get(0);
+        assertThat(result.path("current").path("allowed").asBoolean()).isEqualTo(shown);
+        assertThat(
+            result
+                .path("statements")
+                .valueStream()
+                .filter(item -> item.path("statementId").asString().equals(asking.toString()))
+                .map(item -> item.path("outcome").asString())
+        ).containsExactly(outcome);
+    }
+
+    private enum Named {
+        KNOWN_ROLE,
+        DELETED_ROLE,
+        NO_GROUP,
+        FOREIGN_ROLE,
+    }
+
+    private UUID deletedRole() {
+        UUID id = this.role(this.organization, "deleted-role");
+        Answer deleted = this.call(
+            this.organization.administrator(),
+            "DELETE",
+            this.organization.at("roles/" + id),
+            null
+        );
+        assertThat(deleted.status()).isBetween(200, 204);
+        return id;
     }
 
     /// Given: a UI Statement beside one for an operation, granted to a person.

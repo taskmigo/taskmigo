@@ -644,11 +644,13 @@ class MigrationIntegrationTest {
                 String.class
             )
         ).containsExactlyInAnyOrder(
-            "basic-user POST /api/v0/(users|groups|roles)",
+            "basic-user POST /api/v0/(users|groups)",
+            "basic-user POST /api/v0/roles",
             "basic-user PATCH /api/v0/users/[^/]+",
             "basic-user PATCH /api/v0/groups/[^/]+",
             "basic-user PATCH /api/v0/roles/[^/]+",
-            "administrator POST /api/v0/(users|groups|roles)",
+            "administrator POST /api/v0/(users|groups)",
+            "administrator POST /api/v0/roles",
             "administrator PATCH /api/v0/users/[^/]+",
             "administrator PATCH /api/v0/groups/[^/]+",
             "administrator PATCH /api/v0/roles/[^/]+"

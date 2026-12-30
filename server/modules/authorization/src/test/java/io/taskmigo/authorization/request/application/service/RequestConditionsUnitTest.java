@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.object.AccessScopeFields;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.request.AuthorizationEvidence;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
@@ -49,7 +51,12 @@ class RequestConditionsUnitTest {
     private final EffectiveRoleResolver roles = mock(EffectiveRoleResolver.class);
     private final RequestAuthorizationService service = new RequestAuthorizationService(
         this.statements,
-        new StatementArtifactFactory(new LanguageCompiler(), ObjectAuthorizationTargetResolver.all(List.of())),
+        new StatementArtifactFactory(
+            new LanguageCompiler(),
+            ObjectAuthorizationTargetResolver.all(List.of()),
+            (method, pathMatcher) -> Set.of("roleIds", "groupIds"),
+            AccessScopeFields.NONE
+        ),
         this.roles
     );
 
@@ -59,8 +66,12 @@ class RequestConditionsUnitTest {
     @Test
     @DisplayName("judges a request by the roles that its body brings")
     void shouldRefuseRequestWhenBodyBringsRole() {
-        when(this.roles.ofRoles(AccessScope.INSTANCE, List.of(ROLE))).thenReturn(List.of("other", "secret"));
-        when(this.roles.ofGroups(AccessScope.INSTANCE, List.of(GROUP))).thenReturn(List.of("other"));
+        when(this.roles.ofRoles(AccessScope.INSTANCE, AccessScope.INSTANCE, List.of(ROLE))).thenReturn(
+            List.of("other", "secret")
+        );
+        when(this.roles.ofGroups(AccessScope.INSTANCE, AccessScope.INSTANCE, List.of(GROUP))).thenReturn(
+            List.of("other")
+        );
 
         assertThat(this.authorize(Map.of("roleIds", List.of(ROLE.toString()))::get).granted()).isFalse();
         assertThat(this.authorize(Map.of("groupIds", List.of(GROUP.toString()))::get).granted()).isTrue();
@@ -75,7 +86,7 @@ class RequestConditionsUnitTest {
     @Test
     @DisplayName("refuses a request when the body or the roles cannot be read")
     void shouldRefuseRequestWhenConditionCannotBeAnswered() {
-        when(this.roles.ofRoles(any(), any())).thenThrow(new IllegalStateException("no connection"));
+        when(this.roles.ofRoles(any(), any(), any())).thenThrow(new IllegalStateException("no connection"));
 
         RequestBodyReader unreadable = _ -> {
             throw new UnreadableBodyException();
@@ -93,7 +104,7 @@ class RequestConditionsUnitTest {
     @Tag("requirement:AUTHORIZATION-FR-0012")
     @DisplayName("keeps what the decision was based on")
     void shouldKeepValuesWhenRequestHasEnded() {
-        when(this.roles.ofRoles(AccessScope.INSTANCE, List.of(ROLE)))
+        when(this.roles.ofRoles(AccessScope.INSTANCE, AccessScope.INSTANCE, List.of(ROLE)))
             .thenReturn(List.of("secret"))
             .thenReturn(List.of());
         RequestBodyReader once = mock(RequestBodyReader.class);
@@ -111,12 +122,36 @@ class RequestConditionsUnitTest {
         assertThat(evidence.functions().of(AccessScope.INSTANCE).call("rolesOfRoles", arguments)).isEqualTo(
             List.of("secret")
         );
-        verify(this.roles, times(1)).ofRoles(any(), any());
+        verify(this.roles, times(1)).ofRoles(any(), any(), any());
+    }
+
+    /// Verifies that a condition reads the same list when it gives the body a name first.
+    /// Given: a Deny that reads the Roles through a constant for the body.
+    /// Expect: a body that brings the Role is refused, and one that brings another Role is allowed.
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0009")
+    @DisplayName("reads the body through a constant")
+    void shouldReadListWhenConditionNamesBodyFirst() {
+        UUID other = UUID.randomUUID();
+        when(this.roles.ofRoles(AccessScope.INSTANCE, AccessScope.INSTANCE, List.of(ROLE))).thenReturn(
+            List.of("secret")
+        );
+        when(this.roles.ofRoles(AccessScope.INSTANCE, AccessScope.INSTANCE, List.of(other))).thenReturn(
+            List.of("other")
+        );
+        String policy = "const body = request.body; return \"secret\" in rolesOfRoles(body.roleIds);";
+
+        assertThat(this.authorize(Map.of("roleIds", List.of(ROLE.toString()))::get, policy).granted()).isFalse();
+        assertThat(this.authorize(Map.of("roleIds", List.of(other.toString()))::get, policy).granted()).isTrue();
     }
 
     private RequestAuthorizationResult authorize(RequestBodyReader body) {
+        return this.authorize(body, GIVES);
+    }
+
+    private RequestAuthorizationResult authorize(RequestBodyReader body, String deny) {
         when(this.statements.resolve(USER, AccessScope.INSTANCE)).thenReturn(
-            List.of(statement(Effect.ALLOW, "return true;"), statement(Effect.DENY, GIVES))
+            List.of(statement(Effect.ALLOW, "return true;"), statement(Effect.DENY, deny))
         );
         return this.service.authorize(
             new AuthorizationPrincipal(USER, "alice"),

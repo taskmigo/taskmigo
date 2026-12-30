@@ -45,6 +45,18 @@ public class JpaRoleEffectiveStatementRepository implements RoleEffectiveStateme
     }
 
     @Override
+    public boolean containsAll(Set<AccessScope> accessScopes, Collection<UUID> roleIds) {
+        Set<UUID> requested = Set.copyOf(roleIds);
+        return this.roles
+            .findDistinctByIdIn(requested)
+            .stream()
+            .filter(role -> accessScopes.contains(role.accessScope()))
+            .map(RoleEntity::id)
+            .collect(Collectors.toSet())
+            .containsAll(requested);
+    }
+
+    @Override
     public Map<UUID, String> codesByRole(Collection<UUID> roleIds) {
         return this.rolesReachableFrom(roleIds)
             .stream()

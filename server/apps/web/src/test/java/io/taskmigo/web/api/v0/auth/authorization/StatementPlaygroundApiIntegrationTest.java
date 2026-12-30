@@ -536,6 +536,114 @@ class StatementPlaygroundApiIntegrationTest extends ApiIntegrationTestSupport {
     }
 
     /**
+     * Verifies the playground answers a request with an unknown Role or Group like the real API.
+     *
+     * Given: a stored and a made-up user with an Allow for creating Groups and a Deny that asks for the Roles of the
+     * ids in the body, which do not exist.
+     * Expect: both are refused as the real request is, and the Deny is shown as failed.
+     */
+    @Tag("testcase:ACCESS-TC-0293:Vy4ckTTy")
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0010")
+    @Tag("requirement:AUTHORIZATION-BR-0009")
+    @DisplayName("[#739] shows the rule that fails for an unknown role or group")
+    void shouldReportFailureWhenBodyHasUnknownIds() {
+        // Arrange
+        String groups = "/api/v0/groups";
+        UUID allow = this.statement("allow-creation", "allow", "POST", groups, "return true;");
+        UUID roleRule = this.statement(
+            "deny-role",
+            "deny",
+            "POST",
+            groups,
+            "return \"secret\" in rolesOfRoles(request.body.roleIds);"
+        );
+        UUID groupRule = this.statement(
+            "deny-group",
+            "deny",
+            "POST",
+            groups,
+            "return \"secret\" in rolesOfGroups(request.body.groupIds);"
+        );
+        UUID role = this.role("Guarded", Set.of());
+        this.api()
+            .roles()
+            .replaceStatements(role, List.of(allow, roleRule, groupRule));
+        this.user("minh.pham", Set.of(role), Set.of());
+
+        for (Map.Entry<String, UUID> list : Map.of("roleIds", roleRule, "groupIds", groupRule).entrySet()) {
+            Map<String, Object> stored = input("minh.pham", "POST", groups, null);
+            stored.put("body", Map.of(list.getKey(), List.of(UUID.randomUUID())));
+            Map<String, Object> madeUp = new LinkedHashMap<>(stored);
+            madeUp.put(
+                "assumed",
+                Map.of("id", UUID.randomUUID(), "roles", List.of("role-Guarded"), "groups", List.of())
+            );
+
+            // Act
+            JsonNode results = this.run(null, List.of(stored, madeUp)).path("results");
+
+            // Assert
+            assertThat(results).hasSize(2);
+            for (JsonNode result : results) {
+                assertThat(result.path("problems")).isEmpty();
+                assertThat(result.path("current").path("allowed").asBoolean(true)).isFalse();
+                assertThat(evaluationOf(result, list.getValue()).path("outcome").asString()).isEqualTo("FAILS");
+                assertThat(evaluationOf(result, list.getValue()).path("decidesCurrent").asBoolean()).isTrue();
+            }
+        }
+    }
+
+    /**
+     * Verifies a draft that names a list which the action does not accept is reported and never stored.
+     *
+     * Given: a draft Deny for creating Groups that misspells the list of Roles.
+     * Expect: a run gives the misspelled name and the current decision; creating is refused, stores nothing and leaves
+     * the chosen Role as it was.
+     */
+    @Tag("testcase:ACCESS-TC-0294:e6nXB0w3")
+    @Tag("testcase:ACCESS-TC-0295:uNDBHDDQ")
+    @Test
+    @Tag("requirement:AUTHORIZATION-FR-0010")
+    @Tag("requirement:AUTHORIZATION-FR-0011")
+    @Tag("requirement:AUTHORIZATION-BR-0030")
+    @DisplayName("[#739] rejects a draft that misspells a list of the body")
+    void shouldRejectDraftWhenListIsMisspelled() {
+        // Arrange
+        UUID role = this.role("Lead", Set.of());
+        Map<String, Object> draft = draft(
+            "deny",
+            "request",
+            "POST",
+            "/api/v0/groups",
+            "return \"secret\" in rolesOfRoles(request.body.roleId);",
+            List.of(role)
+        );
+
+        // Act
+        JsonNode run = this.run(draft, List.of(input("system", "POST", "/api/v0/groups", null)));
+
+        // Assert
+        assertThat(run.path("draftError").asString()).contains("request.body.roleId", "line 1");
+        assertThat(run.path("results").path(0).path("current").path("allowed").asBoolean()).isTrue();
+        assertThat(run.path("results").path(0).path("withDraft").isNull()).isTrue();
+        assertThatThrownBy(() ->
+            this.api().postJson(
+                "/api/v0/statement-playground/statements",
+                JSON.writeValueAsString(Map.of("code", "misspelled", "statement", draft))
+            )
+        )
+            .isInstanceOf(HttpClientErrorException.BadRequest.class)
+            .hasMessageContaining("request.body.roleId");
+        assertThat(
+            this.jdbc.queryForObject("select count(*) from statements where code = 'misspelled'", Integer.class)
+        ).isZero();
+        assertThat(
+            this.jdbc.queryForObject("select count(*) from role_statements where role_id = ?", Integer.class, role)
+        ).isZero();
+    }
+
+    /**
      * Verifies creating from the playground adds the Statement to Roles without replacing what they have.
      *
      * Given: a Role that already has a Statement.

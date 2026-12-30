@@ -8,6 +8,7 @@
     - ticket_history_request_creator
     - ticket_history_object_creator
     - system_operator_role_deny_create
+    - system_operator_role_deny_role_create
     - system_operator_role_deny_user_update
     - system_operator_role_deny_group_update
     - system_operator_role_deny_role_update
@@ -73,6 +74,7 @@
     - administrator_deny_acl_log
     - administrator_deny_comment_retention
     - system_operator_role_deny_create
+    - system_operator_role_deny_role_create
     - system_operator_role_deny_user_update
     - system_operator_role_deny_group_update
     - system_operator_role_deny_role_update

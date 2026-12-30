@@ -5,6 +5,7 @@ import io.taskmigo.authorization.object.AccessScopeFields;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorization;
 import io.taskmigo.authorization.object.application.api.ObjectAuthorizationSimulation;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
+import io.taskmigo.authorization.request.RequestBodyListResolver;
 import io.taskmigo.authorization.request.application.api.AccessibleScopes;
 import io.taskmigo.authorization.request.application.api.EffectiveStatementDisplay;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
@@ -36,11 +37,14 @@ class RequestAuthorizationConfiguration {
     StatementArtifactFactory statementArtifactFactory(
         LanguageCompiler compiler,
         ObjectAuthorizationTargetResolver targetResolver,
+        ObjectProvider<RequestBodyListResolver> bodyLists,
         ObjectProvider<AccessScopeFields> fields
     ) {
+        // An application without an API, such as the migration, evaluates no requests.
         return new StatementArtifactFactory(
             compiler,
             targetResolver,
+            bodyLists.getIfAvailable(() -> RequestBodyListResolver.NONE),
             fields.getIfAvailable(() -> AccessScopeFields.NONE)
         );
     }

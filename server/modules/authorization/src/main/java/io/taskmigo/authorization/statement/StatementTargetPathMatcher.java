@@ -35,6 +35,11 @@ public final class StatementTargetPathMatcher {
         }
     }
 
+    /// Returns the regular expression as it was written.
+    public String expression() {
+        return this.pattern.pattern();
+    }
+
     /// Tests the complete path after removing any query string.
     public boolean matches(String path) {
         int queryIndex = path.indexOf('?');

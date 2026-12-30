@@ -72,7 +72,7 @@ public final class RequestAuthorizationService implements RequestAuthorization {
     /// Authorizes typed request inputs and returns the same operation context used by the decision.
     @Override
     public RequestAuthorizationResult authorize(AuthorizationPrincipal principal, AuthorizationRequest request) {
-        ConditionFunctions functions = new RoleFunctions(this.roles);
+        ConditionFunctions functions = new RoleFunctions(this.roles, request.accessScope());
         AuthorizationRequest known = request.withBody(BodyLists.none());
         QueryFieldContext fields = this.artifacts.fieldsIn(request.accessScope());
         List<EffectiveStatement> effective = List.of();

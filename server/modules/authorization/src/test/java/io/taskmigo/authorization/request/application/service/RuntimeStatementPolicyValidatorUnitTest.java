@@ -7,10 +7,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import io.taskmigo.authorization.core.AuthorizationException;
+import io.taskmigo.authorization.object.AccessScopeFields;
 import io.taskmigo.authorization.object.application.resolution.ObjectAuthorizationTargetResolver;
 import io.taskmigo.authorization.object.application.service.ObjectAuthorizationService;
 import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.Scope;
+import io.taskmigo.authorization.statement.StatementTargetPathMatcher;
 import io.taskmigo.authorization.ui.UiResourcePattern;
 import io.taskmigo.authorization.ui.application.api.UiResourceCatalog;
 import io.taskmigo.language.LanguageCompiler;
@@ -48,6 +50,9 @@ class RuntimeStatementPolicyValidatorUnitTest {
         delimiter = '|',
         value = {
             "REQUEST | /api/v0/.*       | return request.method == \"GET\";",
+            "REQUEST | /api/v0/items    | 'return request.body.tags == null || \"a\" in request.body.tags;'",
+            "REQUEST | '/api/v0/(items|notes)' | const tags = request.body.tags; return tags == null;",
+            "REQUEST | /api/v0/items    | return request.body != null && request.body.tags != null;",
             "OBJECT  | /api/v0/users    | object.username == principal.username",
             "OBJECT  | /api/v0/.*       | true",
             "OBJECT  | /api/v0/users/42 | true",
@@ -68,8 +73,9 @@ class RuntimeStatementPolicyValidatorUnitTest {
      * Verifies Statements that would deny every request they cover are rejected with the reason.
      *
      * Given: a malformed path, malformed syntax, a non-Boolean result, an unknown field, an unsupported operator, a
-     * Request program used as an Object policy, a field that only one of two covered operations has, and conditions
-     * that only the database would refuse: an attribute alone, contains outside an attribute, a malformed fixed value.
+     * Request program used as an Object policy, a field that only one of two covered operations has, a list that
+     * the covered operations do not all accept, however the condition gets to it, and conditions that only the
+     * database would refuse: an attribute alone, contains outside an attribute, a malformed fixed value.
      * Expect: validation fails with an AuthorizationException that names the problem.
      */
     @ParameterizedTest(name = "{0} {1} {2}")
@@ -80,6 +86,13 @@ class RuntimeStatementPolicyValidatorUnitTest {
             "REQUEST | /api/v0/users | return request.method == ;   | line 1, column 26",
             "REQUEST | /api/v0/users | return request.method;       | must be true or false",
             "REQUEST | /api/v0/users | return request.host == \"a\"; | Invalid Statement policy",
+            "REQUEST | /api/v0/items | return request.body.tag == null;     | request.body.tag (line 1, column 8)",
+            "REQUEST | /api/v0/items | if (request.method == \"PUT\") { return request.body.tag == null; } return true; | body.tag",
+            "REQUEST | /api/v0/items | const tag = request.body.tag; return true; | request.body.tag",
+            "REQUEST | /api/v0/items | return request.body.tags.first == null;    | request.body.tags.first",
+            "REQUEST | /api/v0/items | const body = request.body; return body.tag == null; | unknown local path: tag",
+            "REQUEST | /api/v0/nothing | return request.body.tags == null; | request.body.tags",
+            "REQUEST | /api/v0/.*    | return request.body.users == null;   | request.body.users",
             "OBJECT  | /api/v0/users | object.username              | must be true or false",
             "OBJECT  | /api/v0/users | object.missing == \"a\"      | Invalid Statement policy",
             "OBJECT  | /api/v0/users | object.username > \"a\"      | operator is not supported",
@@ -91,8 +104,9 @@ class RuntimeStatementPolicyValidatorUnitTest {
             "OBJECT  | /api/v0/items | object.owner == \"abc\"      | not a valid UUID value",
         }
     )
+    @Tag("testcase:ACCESS-TC-0287:0gHcxo0o")
     @Tag("requirement:AUTHORIZATION-BR-0030")
-    @DisplayName("[#630] [#635] rejects statements that authorization cannot evaluate")
+    @DisplayName("[#630] [#635] [#739] rejects statements that authorization cannot evaluate")
     void shouldRejectStatementWhenAuthorizationCannotEvaluateIt(
         Scope scope,
         String path,
@@ -160,7 +174,12 @@ class RuntimeStatementPolicyValidatorUnitTest {
                 .filter(schema -> pathMatcher.matches("/api/v0/" + schema.operation()))
                 .toList();
         return new RuntimeStatementPolicyValidator(
-            new StatementArtifactFactory(compiler, targets),
+            new StatementArtifactFactory(
+                compiler,
+                targets,
+                RuntimeStatementPolicyValidatorUnitTest::bodyLists,
+                AccessScopeFields.NONE
+            ),
             new ObjectAuthorizationService(compiler, targets),
             targets,
             onlyTheTicketsPage()
@@ -173,6 +192,14 @@ class RuntimeStatementPolicyValidatorUnitTest {
             call.<UiResourcePattern>getArgument(0).matches("tickets.page")
         );
         return catalog;
+    }
+
+    /// Items accept tags and users, notes only tags.
+    private static Set<String> bodyLists(String method, StatementTargetPathMatcher target) {
+        if (target.matches("/api/v0/notes")) {
+            return Set.of("tags");
+        }
+        return target.matches("/api/v0/items") ? Set.of("tags", "users") : Set.of();
     }
 
     private static QueryFieldDescriptor descriptor(String field, Class<?> type) {

@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.MediaType;
 import org.springframework.web.util.WebUtils;
@@ -25,14 +26,21 @@ public final class JsonRequestBody implements RequestBodyReader {
         .build();
 
     private final HttpServletRequest request;
+    private final Set<String> accepted;
     private @Nullable JsonNode content;
 
-    public JsonRequestBody(HttpServletRequest request) {
+    /// @param accepted the lists that the operation accepts; no other can be read
+    public JsonRequestBody(HttpServletRequest request, Set<String> accepted) {
         this.request = request;
+        this.accepted = accepted;
     }
 
     @Override
     public @Nullable List<String> list(String field) {
+        // #697: A misspelled list must not look like one that was left out, or a Deny would let the request pass.
+        if (!this.accepted.contains(field)) {
+            throw unreadable();
+        }
         if (this.content == null) {
             this.content = this.read();
         }

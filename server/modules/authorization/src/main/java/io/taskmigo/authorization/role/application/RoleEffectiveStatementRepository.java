@@ -15,6 +15,9 @@ public interface RoleEffectiveStatementRepository {
     /// access scope is left out.
     Set<String> codesForRoles(AccessScope accessScope, Collection<UUID> roleIds);
 
+    /// Returns whether every given Role exists in one of the access scopes.
+    boolean containsAll(Set<AccessScope> accessScopes, Collection<UUID> roleIds);
+
     /// Returns the codes of the given Roles and of every Role they inherit, by Role id. An unknown Role is left out.
     Map<UUID, String> codesByRole(Collection<UUID> roleIds);
 

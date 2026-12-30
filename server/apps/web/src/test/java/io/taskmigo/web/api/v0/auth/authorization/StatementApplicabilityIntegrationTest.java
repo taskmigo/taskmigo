@@ -14,6 +14,8 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.ApplicationContext;
 import tools.jackson.databind.JsonNode;
 
@@ -161,6 +163,83 @@ class StatementApplicabilityIntegrationTest extends AccessScopeTestSupport {
         assertThat(this.get(onlyInstance, this.organization.at("roles")).status()).isEqualTo(403);
         assertThat(this.get(both, this.organization.at("roles")).status()).isEqualTo(200);
         assertThat(this.get(bothThere, this.organization.at("roles")).status()).isEqualTo(200);
+    }
+
+    /// Given: Denies of the Instance that count everywhere and ask for the Roles that a request in an Organization brings
+    /// by a Role or a Group.
+    /// Expect: a Role or Group of that Organization is known and passes. One of another Organization is refused exactly
+    /// like one that does not exist, so the answer does not tell that it exists.
+    @Tag("testcase:ACCESS-TC-0298:BTb4Tt0t")
+    @Test
+    @Tag("requirement:AUTHORIZATION-BR-0009")
+    @Tag("requirement:AUTHORIZATION-BR-0031")
+    @DisplayName("[#739] knows the roles and groups of the request but not those of a third scope")
+    void shouldRefuseWhenRoleOrGroupIsOfThirdScope() {
+        // Arrange
+        String path = "/api/v0/groups/[^/]+";
+        UUID byRole = this.everywhere(path, "return \"asked-role\" in rolesOfRoles(request.body.roleIds);");
+        UUID byGroup = this.everywhere(path, "return \"asked-role\" in rolesOfGroups(request.body.groupIds);");
+        UUID carrier = this.create(this.operator, this.instance, "roles", named("carrier"));
+        assertThat(this.setStatements(this.operator, this.instance, carrier, byRole, byGroup).status()).isEqualTo(200);
+        UUID manager = this.person(carrier, this.installed.role("system-operator"));
+        String target = this.organization.at("groups/" + this.group(this.organization, unique("parent")));
+        Map<String, List<UUID>> ids = Map.of(
+            "roleIds",
+            List.of(this.role(this.organization, unique("own")), this.role(this.otherOrganization, unique("foreign"))),
+            "groupIds",
+            List.of(this.group(this.organization, unique("own")), this.group(this.otherOrganization, unique("foreign")))
+        );
+
+        ids.forEach((list, ownAndForeign) -> {
+            // Act
+            Answer known = this.call(manager, "PATCH", target, Map.of(list, List.of(ownAndForeign.getFirst())));
+            Answer third = this.call(manager, "PATCH", target, Map.of(list, List.of(ownAndForeign.getLast())));
+            Answer unknown = this.call(manager, "PATCH", target, Map.of(list, List.of(UUID.randomUUID())));
+
+            // Assert
+            assertThat(known.status()).as(list).isEqualTo(200);
+            assertThat(third.status()).as(list).isEqualTo(403);
+            assertThat(unknown.status()).as(list).isEqualTo(403);
+            assertThat(third.json().path("error")).isEqualTo(unknown.json().path("error"));
+        });
+    }
+
+    /// Given: a Deny that counts everywhere for each list of the request that gives grants in an Organization.
+    /// Expect: the request with the denied entry is refused, and the one with an empty list is not.
+    @Tag("testcase:ACCESS-TC-0290:7Vv8SFqC")
+    @ParameterizedTest
+    @ValueSource(strings = { "roleIds", "groupIds" })
+    @Tag("requirement:AUTHORIZATION-BR-0009")
+    @Tag("requirement:AUTHORIZATION-BR-0030")
+    @DisplayName("lets a statement judge the lists of a grant")
+    void shouldDecideGrantWhenStatementNamesList(String list) {
+        // Arrange
+        UUID entry = list.equals("roleIds")
+            ? this.role(this.organization, unique("given"))
+            : this.group(this.organization, unique("given"));
+        String policy = "return request.body.%s != null && \"%s\" in request.body.%s;".formatted(list, entry, list);
+        UUID deny = this.everywhere("/api/v0/grants/users/[^/]+", policy);
+        UUID carrier = this.create(this.operator, this.instance, "roles", named("carrier"));
+        assertThat(this.setStatements(this.operator, this.instance, carrier, deny).status()).isEqualTo(200);
+        UUID manager = this.person(carrier, this.installed.role("system-operator"));
+        String target = this.organization.at("grants/users/" + this.person());
+
+        // Act
+        Answer refused = this.call(manager, "PATCH", target, Map.of(list, List.of(entry)));
+        Answer accepted = this.call(manager, "PATCH", target, Map.of(list, List.of()));
+
+        // Assert
+        assertThat(refused.status()).isEqualTo(403);
+        assertThat(accepted.status()).isEqualTo(200);
+    }
+
+    private UUID everywhere(String path, String policy) {
+        return this.create(
+            this.operator,
+            this.instance,
+            "statements",
+            applying(statement(unique("asks"), "deny", "request", "PATCH", path, policy), "everywhere")
+        );
     }
 
     /// Given: every choice, and none.

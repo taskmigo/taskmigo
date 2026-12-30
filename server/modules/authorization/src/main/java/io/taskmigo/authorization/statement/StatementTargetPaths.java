@@ -5,9 +5,9 @@ import java.util.Map;
 
 /// Compares the target paths of Statements with each other and with the routes of the API.
 ///
-/// One instance answers the questions about one change of access. It reads each path once and does a bounded amount of
-/// work. When that is used up, it answers what gives the most access, so an expensive change is refused rather than
-/// slow. A request does not need any of this.
+/// One instance answers the questions about one change of access or one target. It reads each path once and does a
+/// bounded amount of work. When that is used up, it answers what gives the most access, so an expensive change is refused
+/// rather than slow. A request must not need this each time.
 public final class StatementTargetPaths {
 
     private static final long MAX_WORK = 5_000_000;
@@ -21,7 +21,8 @@ public final class StatementTargetPaths {
         this(MAX_WORK);
     }
 
-    StatementTargetPaths(long maxWork) {
+    /// Starts with an own limit of work, for questions that a request may ask.
+    public StatementTargetPaths(long maxWork) {
         this.work = new PathLanguage.Work(maxWork);
     }
 

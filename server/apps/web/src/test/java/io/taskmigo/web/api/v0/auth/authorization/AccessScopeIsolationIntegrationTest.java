@@ -269,7 +269,11 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
                     Answer missing = this.send(place, pair.getLast());
 
                     // Assert
-                    assertThat(refused.status()).as("%s in %s", pair.getFirst(), place.scope()).isEqualTo(400);
+                    // #697: In the Instance, the rule about the System Operator Role judges the lists first.
+                    boolean judged = place == this.instance && !pair.getFirst().path().endsWith("/statements");
+                    assertThat(refused.status())
+                        .as("%s in %s", pair.getFirst(), place.scope())
+                        .isEqualTo(judged ? 403 : 400);
                     assertThat(refused.json().path("error")).isEqualTo(missing.json().path("error"));
                 }
             }
@@ -771,7 +775,8 @@ class AccessScopeIsolationIntegrationTest extends AccessScopeTestSupport {
                     place,
                     new Request("PATCH", "roles/" + parent, Map.of("roleIds", List.of(UUID.randomUUID())))
                 ).status()
-            ).isEqualTo(400);
+                // #697: In the Instance, the rule about the System Operator Role judges the list first.
+            ).isEqualTo(place == this.instance ? 403 : 400);
             assertThat(
                 this.send(
                     place,

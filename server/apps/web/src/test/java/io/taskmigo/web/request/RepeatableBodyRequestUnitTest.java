@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.taskmigo.authorization.request.UnreadableBodyException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,8 @@ class RepeatableBodyRequestUnitTest {
 
     /// Verifies that Access Control and the controller see the same body.
     /// Given: a JSON body with a list.
-    /// Expect: the list can be read for a condition, a field that is not there is null, and the controller still reads
+    /// Expect: the list can be read for a condition, a field that is not there is null, one that the operation does
+    /// not accept fails, and the controller still reads
     /// every byte.
     @Tag("testcase:ACCESS-TC-0036:x_mKAQnb")
     @Test
@@ -26,10 +28,11 @@ class RepeatableBodyRequestUnitTest {
     void shouldRepeatBodyWhenConditionHasReadIt() throws IOException {
         byte[] content = "{\"roleIds\":[\"a\",\"b\"],\"name\":\"é\"}".getBytes(StandardCharsets.UTF_8);
         RepeatableBodyRequest request = request(content);
-        JsonRequestBody body = new JsonRequestBody(request);
+        JsonRequestBody body = new JsonRequestBody(request, Set.of("roleIds", "groupIds", "name"));
 
         assertThat(body.list("roleIds")).containsExactly("a", "b");
         assertThat(body.list("groupIds")).isNull();
+        assertThatThrownBy(() -> body.list("roles")).isInstanceOf(UnreadableBodyException.class);
         assertThatThrownBy(() -> body.list("name")).isInstanceOf(UnreadableBodyException.class);
         assertThat(request.getInputStream().readAllBytes()).isEqualTo(content);
     }
@@ -44,7 +47,7 @@ class RepeatableBodyRequestUnitTest {
         byte[] content = " ".repeat(RepeatableBodyRequest.LIMIT + 10).getBytes(StandardCharsets.UTF_8);
         RepeatableBodyRequest request = request(content);
 
-        assertThatThrownBy(() -> new JsonRequestBody(request).list("roleIds")).isInstanceOf(
+        assertThatThrownBy(() -> new JsonRequestBody(request, Set.of("roleIds")).list("roleIds")).isInstanceOf(
             UnreadableBodyException.class
         );
         assertThat(request.getInputStream().readAllBytes()).isEqualTo(content);

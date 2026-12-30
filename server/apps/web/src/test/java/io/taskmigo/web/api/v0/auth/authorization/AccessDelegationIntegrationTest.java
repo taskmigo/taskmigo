@@ -366,7 +366,8 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
 
     /// Given: people whose Allow asks for a Role of one Role or Group by its identity, or whose Deny does, while nobody
     /// has that Role or Group.
-    /// Expect: an Administrator cannot open the ACL log for them by changing or deleting it.
+    /// Expect: an Administrator cannot open the ACL log for them by changing or deleting it. A System Operator opens it by
+    /// a change, while the Deny keeps refusing after its Role was deleted.
     @Test
     @Tag("requirement:AUTHORIZATION-AC-0023")
     @Tag("requirement:AUTHORIZATION-BR-0037")
@@ -413,9 +414,11 @@ class AccessDelegationIntegrationTest extends AccessScopeTestSupport {
             assertThat(this.get(person, log).status()).isEqualTo(REFUSED)
         );
         assertThat(this.statuses(this.operator, changes).values()).containsOnly(200);
-        assertThat(List.of(byRole, byGroup, denied)).allSatisfy(person ->
+        assertThat(List.of(byRole, byGroup)).allSatisfy(person ->
             assertThat(this.get(person, log).status()).isEqualTo(200)
         );
+        // #697: The Deny asks for a Role that is gone, so nobody can tell whether it applies.
+        assertThat(this.get(denied, log).status()).isEqualTo(REFUSED);
     }
 
     /// Given: a manager without a Delegation Allow, and a Role whose code is a part of the name of an installed Role that

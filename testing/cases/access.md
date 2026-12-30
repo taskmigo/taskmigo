@@ -85,6 +85,24 @@ Requirements: [access.md](../../docs/product/access.md).
       `@feature/access` `@AUTHORIZATION-FR-0017` `@AUTHORIZATION-BR-0009` `@integration` `@high`
 - [x] ACCESS-TC-0035: A failed search for the Roles refuses the request.\
       `@feature/access` `@AUTHORIZATION-BR-0009` `@unit` `@high`
+- [x] ACCESS-TC-0276: [#739] A rule that asks for the Roles of a User, Group or Role that does not exist or was erased refuses the request, whether the rule is an Allow or a Deny.\
+      `@feature/access` `@AUTHORIZATION-BR-0009` `@AUTHORIZATION-BR-0014` `@integration` `@high`
+- [x] ACCESS-TC-0277: [#739] One unknown Group or Role among known ones refuses the request too, also when it is the ID of something of another kind.\
+      `@feature/access` `@AUTHORIZATION-BR-0009` `@integration` `@high`
+- [x] ACCESS-TC-0278: Known Groups and Roles are never taken for unknown: listed twice, with shared descendants, or without any Role of their own.\
+      `@feature/access` `@AUTHORIZATION-BR-0009` `@integration` `@high`
+- [x] ACCESS-TC-0279: A list that is left out, null or empty asks for nobody's Roles, so an Administrator still creates and renames people, Groups and Roles without it.\
+      `@feature/access` `@AUTHORIZATION-BR-0009` `@AUTHORIZATION-FR-0017` `@integration` `@high`
+- [x] ACCESS-TC-0280: [#739] An Administrator who sends a Role or Group that was deleted meanwhile is refused, and nothing of the change is stored.\
+      `@feature/access` `@AUTHORIZATION-FR-0017` `@AUTHORIZATION-BR-0009` `@integration` `@high`
+- [x] ACCESS-TC-0281: A System Operator who sends an unknown Role or Group still reads that it does not exist, and nothing is stored.\
+      `@feature/access` `@AUTHORIZATION-FR-0017` `@integration` `@medium`
+- [x] ACCESS-TC-0282: The ACL log says that a permitted deletion of a Group or Role was allowed, also when another rule asks for the Roles of what is gone by then.\
+      `@feature/access` `@AUTHORIZATION-FR-0012` `@integration` `@medium`
+- [x] ACCESS-TC-0283: [#739] The ACL log names the rule that failed because a Role or Group is unknown.\
+      `@feature/access` `@AUTHORIZATION-FR-0012` `@integration` `@medium`
+- [x] ACCESS-TC-0298: [#739] A rule of the Instance that counts everywhere knows the Groups and Roles of the Organization in which the request is made, and refuses one of another Organization exactly like one that does not exist.\
+      `@feature/access` `@feature/organizations` `@AUTHORIZATION-BR-0009` `@AUTHORIZATION-BR-0031` `@integration` `@high`
 - [x] ACCESS-TC-0036: After a rule has read the request, the operation still gets all of it, also when it is very large.\
       `@feature/access` `@AUTHORIZATION-FR-0017` `@unit` `@high`
 - [x] ACCESS-TC-0037: A signed-in person without this access who sends thousands of made-up Groups is refused after a few queries.\
@@ -516,6 +534,47 @@ Requirements: [access.md](../../docs/product/access.md).
       `@feature/access` `@AUTHORIZATION-FR-0009` `@integration` `@medium`
 - [x] ACCESS-TC-0042: [#630] [#635] A Statement that cannot be evaluated is refused with the reason, and nothing is stored.\
       `@feature/access` `@AUTHORIZATION-AC-0012` `@integration` `@high`
+- [x] ACCESS-TC-0284: [#739] A Request condition that names a list which the action does not accept is refused with the name and its place in the condition, and nothing is stored.\
+      `@feature/access` `@AUTHORIZATION-BR-0030` `@AUTHORIZATION-BR-0009` `@integration` `@high`
+- [x] ACCESS-TC-0285: [#739] The same holds when only one of several covered actions does not accept the list.\
+      `@feature/access` `@AUTHORIZATION-BR-0030` `@integration` `@high`
+- [x] ACCESS-TC-0286: [#739] The same holds when the target names one single person, Group or Role, or matches their IDs by a pattern.\
+      `@feature/access` `@AUTHORIZATION-BR-0030` `@integration` `@high`
+- [x] ACCESS-TC-0287: [#739] The same holds however the condition gets to the list: in a part that is rarely reached, or through a constant.\
+      `@feature/access` `@AUTHORIZATION-BR-0030` `@unit` `@high`
+- [x] ACCESS-TC-0288: [#739] A condition that names a list on an action that takes no input, such as a deletion, is refused.\
+      `@feature/access` `@AUTHORIZATION-BR-0030` `@integration` `@medium`
+- [x] ACCESS-TC-0289: [#739] A condition that names an input which is no list of texts, such as a name, a password or custom fields, is refused.\
+      `@feature/access` `@AUTHORIZATION-BR-0009` `@AUTHORIZATION-BR-0030` `@integration` `@high`
+- [x] ACCESS-TC-0290: Every list of texts or IDs that an action accepts can be named in a condition for that action, and the rule then decides the real request.\
+      `@feature/access` `@AUTHORIZATION-BR-0009` `@AUTHORIZATION-BR-0030` `@integration` `@high`
+- [x] ACCESS-TC-0296: A condition can name a list of the action also when the target puts one person, Group or Role between `^` and `$`, or names several of them together, and the rule then refuses only the requests that it describes.\
+      `@feature/access` `@AUTHORIZATION-BR-0030` `@AUTHORIZATION-BR-0009` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given MINH is the ID of the person Minh and OTHER is the ID of a Group
+    And a Deny for PATCH requests to <target> that asks whether "roleIds" contains the Role "Guarded"
+    When somebody with this Deny and an Allow for the same requests renames the person Minh
+    Then the request is accepted
+    When they give Minh the Role "Guarded"
+    Then the request is refused
+
+    Examples:
+      | target                             |
+      | ^/api/v0/users/MINH$               |
+      | /api/v0/(users\|groups)/MINH       |
+      | /api/v0/(users/MINH\|groups/OTHER) |
+  ```
+
+- [x] ACCESS-TC-0297: [#739] A condition that names a list is refused when the target covers all people and also one single Role, or a Ticket, that does not accept the list.\
+      `@feature/access` `@AUTHORIZATION-BR-0030` `@integration` `@medium`
+- [x] ACCESS-TC-0299: A Deny that names a person among the administrators of a new Organization refuses only the requests that name this person.\
+      `@feature/access` `@feature/organizations` `@AUTHORIZATION-BR-0009` `@AUTHORIZATION-BR-0030` `@integration` `@medium`
+- [x] ACCESS-TC-0291: [#739] A stored Statement with a misspelled list refuses the requests it covers, and the log names it.\
+      `@feature/access` `@AUTHORIZATION-BR-0030` `@integration` `@high`
+- [x] ACCESS-TC-0292: Every Statement that Taskmigo installs would also be accepted as a new Statement.\
+      `@feature/access` `@AUTHORIZATION-BR-0030` `@AUTHORIZATION-FR-0009` `@integration` `@high`
 - [x] ACCESS-TC-0043: A code that exists is refused, also when two requests use it at once.\
       `@feature/access` `@AUTHORIZATION-FR-0009` `@integration` `@medium`
 - [x] ACCESS-TC-0044: Deleting removes the Statement and its assignments, not the Roles.\
@@ -566,6 +625,12 @@ Requirements: [access.md](../../docs/product/access.md).
       `@feature/access` `@AUTHORIZATION-FR-0010` `@integration` `@medium`
 - [x] ACCESS-TC-0059: A wrong input is reported on that input, and the others still run.\
       `@feature/access` `@AUTHORIZATION-FR-0010` `@integration` `@medium`
+- [x] ACCESS-TC-0293: [#739] An unknown Role or Group in the tested request gives the decision of the real request, and the rule is shown as failed, also for a made-up User.\
+      `@feature/access` `@AUTHORIZATION-FR-0010` `@AUTHORIZATION-BR-0009` `@integration` `@medium`
+- [x] ACCESS-TC-0294: [#739] A draft with a misspelled list is reported with its reason, and the current decision is still given.\
+      `@feature/access` `@AUTHORIZATION-FR-0010` `@AUTHORIZATION-BR-0030` `@integration` `@medium`
+- [x] ACCESS-TC-0295: [#739] Creating from a draft with a misspelled list stores nothing and changes no Role.\
+      `@feature/access` `@AUTHORIZATION-FR-0011` `@AUTHORIZATION-BR-0030` `@integration` `@high`
 - [x] ACCESS-TC-0060: The tested decision about giving the System Operator Role equals that of the real request, also for a made-up User.\
       `@feature/access` `@AUTHORIZATION-FR-0010` `@integration` `@medium`
 - [x] ACCESS-TC-0061: [#688] An address that the server refuses is no operation in the playground either.\
@@ -623,6 +688,31 @@ Requirements: [access.md](../../docs/product/access.md).
 
 - [x] ACCESS-TC-0178: Without a UI Allow a part is not allowed, a matching UI Deny wins over every UI Allow, and a UI condition that fails hides only the parts that its Statement targets.\
       `@feature/access` `@AUTHORIZATION-BR-0039` `@unit` `@high`
+- [x] ACCESS-TC-0300: [#739] A UI Statement whose condition asks for the Roles of an unknown Group or Role hides the parts it targets, whether it is an Allow or a Deny, and one of the Instance that applies everywhere knows those of the Organization in which the decision is made.\
+      `@feature/access` `@feature/organizations` `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-BR-0009` `@AUTHORIZATION-FR-0021` `@integration` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a User who may open Organization A
+    And a UI Allow of the Instance that applies everywhere shows them "tickets.page"
+    And a UI <effect> of the Instance for "tickets.detail.actions.edit" applies everywhere, with a condition that is true when <named> <brings> the System Operator Role
+    When their UI decisions for Organization A are read
+    Then "tickets.page" is allowed
+    And "tickets.detail.actions.edit" is <decision>
+    And the playground gives the same decision for that User and shows the Statement as <outcome>
+
+    Examples:
+      | effect | brings         | named                                       | decision    | outcome      |
+      | Allow  | does not bring | a Role of Organization A with no other Role | allowed     | allowing     |
+      | Deny   | brings         | a Role of Organization A with no other Role | allowed     | not matching |
+      | Allow  | does not bring | a Role that was deleted                     | not allowed | failed       |
+      | Deny   | brings         | a Role that was deleted                     | not allowed | failed       |
+      | Allow  | does not bring | a Group that never existed                  | not allowed | failed       |
+      | Deny   | brings         | a Group that never existed                  | not allowed | failed       |
+      | Allow  | does not bring | a Role of Organization B                    | not allowed | failed       |
+      | Deny   | brings         | a Role of Organization B                    | not allowed | failed       |
+  ```
+
 - [x] ACCESS-TC-0179: A `*` in the middle of a UI target stands for exactly one part and a `*` at the end for everything that follows, and Field keys that differ only in case stay apart.\
       `@feature/access` `@feature/ticket-fields` `@AUTHORIZATION-FR-0021` `@AUTHORIZATION-FR-0022` `@unit` `@high`
 - [x] ACCESS-TC-0180: A UI Statement never changes the answer of an operation: with any UI Allow or UI Deny, also for `*` or with a failing condition, every call is allowed, refused and filtered as without it.\
