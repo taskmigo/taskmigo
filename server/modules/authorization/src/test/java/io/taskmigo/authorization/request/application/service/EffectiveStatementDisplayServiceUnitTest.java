@@ -21,6 +21,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("requirement:USER-UI-0004")
+@Tag("feature/access")
+@Tag("feature/people")
 class EffectiveStatementDisplayServiceUnitTest {
 
     private final UUID user = UUID.randomUUID();

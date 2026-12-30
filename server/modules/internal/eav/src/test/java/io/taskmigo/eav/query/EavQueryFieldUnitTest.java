@@ -6,8 +6,11 @@ import io.taskmigo.eav.schema.domain.EavDataType;
 import io.taskmigo.query.QueryOperator;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/search")
+@Tag("feature/ticket-fields")
 class EavQueryFieldUnitTest {
 
     @Test

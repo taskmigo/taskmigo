@@ -3,7 +3,7 @@ import { captureScreenshot, captureThemes, scrollToTop, useLightTheme } from "#/
 import { signIn } from "#/capture/sign-in.ts";
 import { expect, selectScenario, test } from "#/capture/test.ts";
 
-test("Statement playground", async ({ page }, testInfo) => {
+test("Statement playground", { tag: "@feature/access" }, async ({ page }, testInfo) => {
   // This scope has custom Fields and two versions of the Bug Template.
   await selectScenario(page, "ticket-type-management");
   await signIn(page, "/instance/access-rules");
@@ -86,7 +86,7 @@ test("Statement playground", async ({ page }, testInfo) => {
   );
 });
 
-test("ACL log", async ({ page }, testInfo) => {
+test("ACL log", { tag: "@feature/access" }, async ({ page }, testInfo) => {
   await signIn(page, "/instance/access-logs");
   await expect(page.getByRole("heading", { name: "ACL log", level: 1 })).toBeVisible();
   await expect(page.getByText("Showing 1–8 of 8 requests")).toBeVisible();
@@ -175,86 +175,110 @@ const accessScreens = [
 ] as const;
 
 for (const access of accessScreens) {
-  test(`Manage ${access.plural}: list and deletion confirmation`, async ({ page }, testInfo) => {
-    await selectScenario(page, "access-management");
-    await signIn(page, access.path);
-    await expect(page.getByText(`Showing 1–${access.total} of ${access.total} ${access.plural}`)).toBeVisible();
-    await expectFitsViewport(page);
-    await captureThemes(page, testInfo, access.plural);
-    await useLightTheme(page);
+  test(
+    `Manage ${access.plural}: list and deletion confirmation`,
+    { tag: "@feature/access" },
+    async ({ page }, testInfo) => {
+      await selectScenario(page, "access-management");
+      await signIn(page, access.path);
+      await expect(page.getByText(`Showing 1–${access.total} of ${access.total} ${access.plural}`)).toBeVisible();
+      await expectFitsViewport(page);
+      await captureThemes(page, testInfo, access.plural);
+      await useLightTheme(page);
 
-    for (const name of access.deleted) {
-      await page.getByRole("checkbox", { name: "Select " + name }).check();
-    }
-    await page.getByRole("button", { name: "Delete", exact: true }).click();
-    const dialog = page.getByRole("alertdialog");
-    await expect(dialog.getByRole("heading", { name: `Delete 2 ${access.plural}?` })).toBeVisible();
-    await captureThemes(page, testInfo, access.plural + "-delete-confirmation");
-  });
+      for (const name of access.deleted) {
+        await page.getByRole("checkbox", { name: "Select " + name }).check();
+      }
+      await page.getByRole("button", { name: "Delete", exact: true }).click();
+      const dialog = page.getByRole("alertdialog");
+      await expect(dialog.getByRole("heading", { name: `Delete 2 ${access.plural}?` })).toBeVisible();
+      await captureThemes(page, testInfo, access.plural + "-delete-confirmation");
+    },
+  );
 
-  test(`Manage ${access.plural}: details, edit and confirmation`, async ({ page }, testInfo) => {
-    await selectScenario(page, "access-management");
-    await signIn(page, access.path);
-    await page.getByRole("link", { name: access.installed, exact: true }).click();
-    await expect(page.getByRole("heading", { name: access.installed, level: 1 })).toBeVisible();
-    await captureScreenshot(page, ["screens", access.screen + "-installed", testInfo.project.name + ".webp"], true);
+  test(
+    `Manage ${access.plural}: details, edit and confirmation`,
+    { tag: "@feature/access" },
+    async ({ page }, testInfo) => {
+      await selectScenario(page, "access-management");
+      await signIn(page, access.path);
+      await page.getByRole("link", { name: access.installed, exact: true }).click();
+      await expect(page.getByRole("heading", { name: access.installed, level: 1 })).toBeVisible();
+      await captureScreenshot(page, ["screens", access.screen + "-installed", testInfo.project.name + ".webp"], true);
 
-    await page.goto(access.path + "/" + access.id);
-    await expect(page.getByRole("heading", { name: access.name, level: 1 })).toBeVisible();
-    await expectFitsViewport(page);
-    await captureThemes(page, testInfo, access.screen + "-details");
-    await useLightTheme(page);
-    const card = page.getByRole("region", { name: "Access", exact: true });
-    // The card is taller than a phone, so hide the sticky header while capturing it.
-    const hideHeaders = await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
-    const compact = !(await page.evaluate(() => matchMedia("(min-width: 64rem)").matches));
-    if (compact) await card.getByRole("tab", { name: access.secondTab }).click();
-    await expect(card.getByText(access.inherited, { exact: true }).locator("visible=true").first()).toBeVisible();
-    await captureScreenshot(
-      card,
-      ["screens", access.screen + "-details-access", testInfo.project.name + ".webp"],
-      true,
-    );
-    await hideHeaders.evaluate((element) => (element as Element).remove());
+      await page.goto(access.path + "/" + access.id);
+      await expect(page.getByRole("heading", { name: access.name, level: 1 })).toBeVisible();
+      await expectFitsViewport(page);
+      await captureThemes(page, testInfo, access.screen + "-details");
+      await useLightTheme(page);
+      const card = page.getByRole("region", { name: "Access", exact: true });
+      // The card is taller than a phone, so hide the sticky header while capturing it.
+      const hideHeaders = await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
+      const compact = !(await page.evaluate(() => matchMedia("(min-width: 64rem)").matches));
+      if (compact) await card.getByRole("tab", { name: access.secondTab }).click();
+      await expect(card.getByText(access.inherited, { exact: true }).locator("visible=true").first()).toBeVisible();
+      await captureScreenshot(
+        card,
+        ["screens", access.screen + "-details-access", testInfo.project.name + ".webp"],
+        true,
+      );
+      await hideHeaders.evaluate((element) => (element as Element).remove());
 
-    await page.getByRole("link", { name: "Edit" }).click();
-    await expect(page.getByRole("heading", { name: "Edit " + access.name, level: 1 })).toBeVisible();
-    await expect(page.getByLabel("Name *")).toHaveValue(access.name);
-    await expectFitsViewport(page);
-    await captureThemes(page, testInfo, access.screen + "-edit");
-    await useLightTheme(page);
+      await page.getByRole("link", { name: "Edit" }).click();
+      await expect(page.getByRole("heading", { name: "Edit " + access.name, level: 1 })).toBeVisible();
+      await expect(page.getByLabel("Name *")).toHaveValue(access.name);
+      await expectFitsViewport(page);
+      await captureThemes(page, testInfo, access.screen + "-edit");
+      await useLightTheme(page);
 
-    await page.getByRole("button", { name: access.remove }).click();
-    await expect(page.locator('li[data-state="lost"]').locator("visible=true").first()).toBeVisible();
-    if (compact && access.screen === "role") await page.getByRole("tab", { name: access.secondTab }).click();
-    await page.getByRole("button", { name: access.add }).click();
-    const picker = page.getByRole("dialog");
-    await picker.getByText(access.pick, { exact: true }).click();
-    await captureScreenshot(page, ["screens", access.screen + "-edit-picker", testInfo.project.name + ".webp"], true);
-    await picker.getByRole("button", { name: "Done", exact: true }).click();
-    const hideAgain = await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
-    await captureScreenshot(card, ["screens", access.screen + "-edit-changes", testInfo.project.name + ".webp"], true);
-    await hideAgain.evaluate((element) => (element as Element).remove());
+      await page.getByRole("button", { name: access.remove }).click();
+      await expect(page.locator('li[data-state="lost"]').locator("visible=true").first()).toBeVisible();
+      if (compact && access.screen === "role") await page.getByRole("tab", { name: access.secondTab }).click();
+      await page.getByRole("button", { name: access.add }).click();
+      const picker = page.getByRole("dialog");
+      await picker.getByText(access.pick, { exact: true }).click();
+      await captureScreenshot(page, ["screens", access.screen + "-edit-picker", testInfo.project.name + ".webp"], true);
+      await picker.getByRole("button", { name: "Done", exact: true }).click();
+      const hideAgain = await page.addStyleTag({ content: "header { visibility: hidden !important; }" });
+      await captureScreenshot(
+        card,
+        ["screens", access.screen + "-edit-changes", testInfo.project.name + ".webp"],
+        true,
+      );
+      await hideAgain.evaluate((element) => (element as Element).remove());
 
-    await scrollToTop(page);
-    await page.getByLabel("Name *").fill(access.newName);
-    await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByRole("dialog").getByText("Confirm changes")).toBeVisible();
-    await captureScreenshot(page, ["screens", access.screen + "-edit-confirm", testInfo.project.name + ".webp"], true);
-  });
+      await scrollToTop(page);
+      await page.getByLabel("Name *").fill(access.newName);
+      await page.getByRole("button", { name: "Save changes" }).click();
+      await expect(page.getByRole("dialog").getByText("Confirm changes")).toBeVisible();
+      await captureScreenshot(
+        page,
+        ["screens", access.screen + "-edit-confirm", testInfo.project.name + ".webp"],
+        true,
+      );
+    },
+  );
 
-  test(`Manage ${access.plural}: add form and duplicate code`, async ({ page }, testInfo) => {
-    await selectScenario(page, "access-management");
-    await signIn(page, access.path + "/new");
-    await expect(page.getByRole("heading", { name: access.addTitle, level: 1 })).toBeVisible();
-    await expectFitsViewport(page);
-    await captureThemes(page, testInfo, access.screen + "-create");
-    await useLightTheme(page);
-    await page.getByLabel("Name *").fill("Duplicate");
-    await page.getByLabel("Code *").fill(access.takenCode);
-    await page.getByRole("button", { name: access.addTitle, exact: true }).click();
-    await expect(page.getByText(`That code is already in use by another ${access.screen}.`)).toBeVisible();
-    await scrollToTop(page);
-    await captureScreenshot(page, ["screens", access.screen + "-create", testInfo.project.name + "-error.webp"], true);
-  });
+  test(
+    `Manage ${access.plural}: add form and duplicate code`,
+    { tag: "@feature/access" },
+    async ({ page }, testInfo) => {
+      await selectScenario(page, "access-management");
+      await signIn(page, access.path + "/new");
+      await expect(page.getByRole("heading", { name: access.addTitle, level: 1 })).toBeVisible();
+      await expectFitsViewport(page);
+      await captureThemes(page, testInfo, access.screen + "-create");
+      await useLightTheme(page);
+      await page.getByLabel("Name *").fill("Duplicate");
+      await page.getByLabel("Code *").fill(access.takenCode);
+      await page.getByRole("button", { name: access.addTitle, exact: true }).click();
+      await expect(page.getByText(`That code is already in use by another ${access.screen}.`)).toBeVisible();
+      await scrollToTop(page);
+      await captureScreenshot(
+        page,
+        ["screens", access.screen + "-create", testInfo.project.name + "-error.webp"],
+        true,
+      );
+    },
+  );
 }

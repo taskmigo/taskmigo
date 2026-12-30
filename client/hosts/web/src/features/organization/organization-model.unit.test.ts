@@ -1,3 +1,5 @@
+// @module-tag feature/organizations
+
 import type { Organization } from "@taskmigo/protocol";
 import { expect, test } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";

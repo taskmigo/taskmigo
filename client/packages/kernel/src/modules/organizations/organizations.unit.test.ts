@@ -1,3 +1,7 @@
+// @module-tag feature/access
+// @module-tag feature/audit
+// @module-tag feature/organizations
+
 import { createClient, withOrganization } from "@taskmigo/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { connectKernel } from "#/index.ts";

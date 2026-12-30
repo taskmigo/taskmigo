@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.scheduling.annotation.Scheduled;
 
 @Tag("requirement:AUTHORIZATION-FR-0014")
+@Tag("feature/access")
 class AclLogPurgeJobUnitTest {
 
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-31T00:00:00Z"), ZoneOffset.UTC);

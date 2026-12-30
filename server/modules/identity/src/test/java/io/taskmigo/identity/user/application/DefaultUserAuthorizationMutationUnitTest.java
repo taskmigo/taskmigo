@@ -27,8 +27,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/access")
+@Tag("feature/people")
 class DefaultUserAuthorizationMutationUnitTest {
 
     private static final Instant NOW = Instant.parse("2026-10-10T00:00:00Z");

@@ -1,3 +1,5 @@
+// @module-tag feature/access
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { AclLogDetail as Detail, AclLogStatement } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";

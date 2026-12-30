@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("requirement:TICKET-FIELD-FR-0007")
+@Tag("feature/general")
+@Tag("feature/ticket-fields")
 class LocalizedLabelUnitTest {
 
     @Tag("testcase:TICKETS-TC-0007:IVtxv440")

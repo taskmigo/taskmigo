@@ -17,6 +17,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.jpa.domain.Specification;
 
 @ExtendWith(MockitoExtension.class)
+@Tag("feature/access")
+@Tag("feature/search")
 class JpaQuerySpecificationsUnitTest {
 
     @Mock

@@ -19,8 +19,10 @@ import io.taskmigo.architecture.onionfixtures.support.FrameworkLeak;
 import io.taskmigo.web.ArchitectureFixture;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/architecture")
 class OnionArchitectureRulesUnitTest {
 
     private static final String ROOT = "io.taskmigo.architecture.onionfixtures";

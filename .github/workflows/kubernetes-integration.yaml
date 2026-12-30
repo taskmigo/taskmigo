@@ -22,7 +22,7 @@ on:
         required: true
         type: string
       parts:
-        description: The name, the scenario part and the shard of each job, as JSON
+        description: The name, the scenario part and the shard of each job, and which one runs the smoke set, as JSON
         required: true
         type: string
 
@@ -198,7 +198,9 @@ jobs:
         shell: bash
         env:
           E2E_PART: ${{ matrix.part }}
-          PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ matrix.name }}.zip
+          # One part of each environment runs the smoke scenarios.
+          E2E_SMOKE: ${{ matrix.smoke == true }}
+          PART_NAME: ${{ matrix.name }}
         run: |
           set -euo pipefail
 
@@ -216,7 +218,18 @@ jobs:
           export NO_PROXY="${NO_PROXY:+${NO_PROXY},}${public_host}"
           export no_proxy="${no_proxy:+${no_proxy},}${public_host}"
 
-          pnpm --dir e2e test --shard="$E2E_SHARD" 2>&1 | tee "${RUNNER_TEMP}/taskmigo-playwright.log"
+          # The smoke scenarios show first that the system works. The others run only after they pass, and without them.
+          # Each call names its report file, so that the second one does not remove the report of the first.
+          log="${RUNNER_TEMP}/taskmigo-playwright.log"
+          reports="${GITHUB_WORKSPACE}/e2e/blob-report"
+          if [ "$E2E_SMOKE" = true ]; then
+            echo "::group::Smoke scenarios"
+            PLAYWRIGHT_BLOB_OUTPUT_FILE="$reports/$PART_NAME-smoke.zip" pnpm --dir e2e test --grep @smoke 2>&1 |
+              tee "$log"
+            echo "::endgroup::"
+          fi
+          PLAYWRIGHT_BLOB_OUTPUT_FILE="$reports/$PART_NAME.zip" \
+            pnpm --dir e2e test --grep-invert @smoke --shard="$E2E_SHARD" 2>&1 | tee -a "$log"
 
       - name: Retain gateway access log
         if: ${{ failure() && steps.browser-e2e.outcome == 'failure' }}
@@ -343,12 +356,19 @@ jobs:
         working-directory: e2e
         env:
           PARTS: ${{ inputs.parts }}
+          RESULT: ${{ needs.integration.result }}
           PLAYWRIGHT_HTML_OPEN: never
           PLAYWRIGHT_JSON_OUTPUT_FILE: playwright-results.json
         run: |
           pnpm exec playwright merge-reports --reporter=html,json blob-reports
           # The counts are complete only when every part delivered its results.
-          for part in $(jq -r '.[].name' <<< "$PARTS"); do test -f "blob-reports/$part.zip"; done
+          # A failed smoke run ends its job, and the report then names the scenario that failed.
+          for part in $(jq -r '.[].name' <<< "$PARTS"); do
+            test -f "blob-reports/$part.zip" || { test "$RESULT" != success && test -f "blob-reports/$part-smoke.zip"; }
+          done
+          for part in $(jq -r '.[] | select(.smoke) | .name' <<< "$PARTS"); do
+            test -f "blob-reports/$part-smoke.zip"
+          done
 
       - name: Upload Playwright report
         if: ${{ steps.merge.outcome != 'skipped' }}

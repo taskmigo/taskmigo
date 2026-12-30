@@ -35,6 +35,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("requirement:AUTHORIZATION-FR-0017")
+@Tag("feature/access")
 class RequestConditionsUnitTest {
 
     private static final UUID USER = UUID.randomUUID();

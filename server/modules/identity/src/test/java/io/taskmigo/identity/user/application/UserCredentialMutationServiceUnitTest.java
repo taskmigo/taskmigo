@@ -22,8 +22,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/authentication")
+@Tag("feature/people")
 class UserCredentialMutationServiceUnitTest {
 
     private final UserCommandService users = mock(UserCommandService.class);

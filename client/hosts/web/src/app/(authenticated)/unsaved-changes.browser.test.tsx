@@ -1,3 +1,5 @@
+// @module-tag feature/general
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";

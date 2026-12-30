@@ -54,6 +54,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Import(WebDatabaseTestConfiguration.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @NullMarked
+@Tag("feature/audit")
+@Tag("feature/organizations")
+@Tag("feature/people")
 class AuditTransactionIntegrationTest {
 
     private final JdbcTemplate jdbc;

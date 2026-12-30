@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { SdkClient } from "@taskmigo/sdk";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";

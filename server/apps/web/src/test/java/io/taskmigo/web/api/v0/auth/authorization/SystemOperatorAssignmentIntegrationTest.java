@@ -48,6 +48,8 @@ import tools.jackson.databind.json.JsonMapper;
 /// Gives the System Operator Role through the real API, with the Statements that the product installs.
 ///
 /// The shared client is signed in as a System Operator and prepares the data.
+@Tag("feature/access")
+@Tag("feature/tickets")
 class SystemOperatorAssignmentIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final String REFUSED = "403";

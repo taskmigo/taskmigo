@@ -79,7 +79,7 @@ function summarize(sample: Measurement) {
   };
 }
 
-test.describe("Appearance transition timing", () => {
+test.describe("Appearance transition timing", { tag: "@feature/general" }, () => {
   test(
     "records production frame timing when switching both appearance controls",
     { lock: "-exclusive-" },

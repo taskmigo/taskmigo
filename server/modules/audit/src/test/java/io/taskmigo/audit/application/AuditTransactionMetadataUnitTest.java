@@ -6,11 +6,13 @@ import io.taskmigo.audit.event.AuditEvent;
 import java.lang.reflect.Method;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
 import org.springframework.transaction.interceptor.TransactionAttribute;
 
+@Tag("feature/audit")
 class AuditTransactionMetadataUnitTest {
 
     private final AnnotationTransactionAttributeSource attributes = new AnnotationTransactionAttributeSource();

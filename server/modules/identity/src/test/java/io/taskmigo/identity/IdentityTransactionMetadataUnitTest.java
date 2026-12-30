@@ -8,11 +8,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
 import org.springframework.transaction.interceptor.TransactionAttribute;
 
+@Tag("feature/people")
 class IdentityTransactionMetadataUnitTest {
 
     private final AnnotationTransactionAttributeSource attributes = new AnnotationTransactionAttributeSource();

@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/search
+
 import { expect, test, vi } from "vitest";
 import { LocalLanguageWorker } from "./local-language-worker";
 

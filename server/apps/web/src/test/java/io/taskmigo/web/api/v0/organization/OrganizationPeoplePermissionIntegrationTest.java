@@ -21,6 +21,10 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.context.ApplicationContext;
 
 /// Permits and refuses the operations about the people of an Organization, and keeps their history.
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/organizations")
+@Tag("feature/people")
 class OrganizationPeoplePermissionIntegrationTest extends OrganizationPeopleTestSupport {
 
     OrganizationPeoplePermissionIntegrationTest(ApplicationContext context) {

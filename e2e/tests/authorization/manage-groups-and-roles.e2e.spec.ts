@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 import { groups } from "#/fixtures/people.ts";
 
-test.describe("Manage Groups and Roles", () => {
+test.describe("Manage Groups and Roles", { tag: ["@feature/access", "@feature/people"] }, () => {
   test(
     "adds a Role, renames a Group that holds it, and deleting the Role removes it from the Group",
     {

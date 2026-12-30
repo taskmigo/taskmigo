@@ -1,7 +1,7 @@
 import { expect, refusal, test, unknownId, type Created, type TicketType } from "#/sdk";
 import { organizationPeople } from "#/fixtures/people.ts";
 
-test.describe("Given access", () => {
+test.describe("Given access", { tag: ["@feature/access", "@feature/organizations"] }, () => {
   test(
     "A person can do exactly what a new Role with new rules allows in the Organization",
     {

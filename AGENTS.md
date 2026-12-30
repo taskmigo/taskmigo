@@ -6,6 +6,7 @@
 - Start at [Taskmigo Knowledge](docs/index.md); read the affected specification, architecture and engineering guidance, not the entire bundle.
 - Product Specification owns business intent; engineering documents own technical decisions; source, tests and configuration establish implementation facts; generated OpenAPI owns the implemented wire contract. Report conflicts rather than inventing rules. Historical plans and agent memory are not policy.
 - Keep approved behavior changes, requirements and tests in the same PR.
+- While working, run the [tests of the changed feature](docs/engineering/standards/test-layers.md#run-the-tests-of-a-feature-first) rather than the whole suite, and keep the [smoke set](e2e/README.md#smoke-set) current with every behavior change.
 - Before designing or editing authorization-sensitive behavior (including UI, pickers and eligibility), complete the [authorization analysis](docs/engineering/standards/authorization-analysis.md); use the actual Statements and enforcement path rather than assuming permissions from identities or Roles.
 
 ## Engineering and delivery

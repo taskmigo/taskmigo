@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.context.TestConstructor;
 
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/access")
+@Tag("feature/people")
 class ObjectAuthorizationRouteIntegrationTest extends ApiIntegrationTestSupport {
 
     private final ObjectAuthorizationTargetResolver resolver;

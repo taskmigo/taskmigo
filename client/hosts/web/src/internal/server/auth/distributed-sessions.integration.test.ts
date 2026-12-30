@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import {
   AuthNavigation,
   DefaultAuthManager,

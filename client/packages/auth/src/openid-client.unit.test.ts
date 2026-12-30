@@ -1,3 +1,7 @@
+// @module-tag feature/access
+// @module-tag feature/authentication
+// @module-tag feature/organizations
+
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { InvalidSessionError, type Session } from "./core";

@@ -44,6 +44,9 @@ import tools.jackson.databind.json.JsonMapper;
 /// Proves through the real API, with the installed Global Group and Basic User Role, that nobody leaves Global.
 ///
 /// The shared client is signed in as a System Operator.
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/people")
 class GlobalMembershipIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

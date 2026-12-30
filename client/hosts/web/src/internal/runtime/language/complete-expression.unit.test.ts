@@ -1,3 +1,5 @@
+// @module-tag feature/search
+
 import { expect, test } from "vitest";
 import { checkSyntax } from "@taskmigo/language";
 import type { LanguageField } from "@taskmigo/protocol";

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestConstructor;
@@ -21,6 +22,7 @@ import org.springframework.test.context.TestConstructor;
 @ResettablePostgresTest
 @SpringBootTest(classes = EavTestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/ticket-fields")
 class JpaEavSchemaRepositoryIntegrationTest {
 
     private final EavSchemaService schemas;

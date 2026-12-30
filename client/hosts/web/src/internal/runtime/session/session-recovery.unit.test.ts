@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import { QueryClient } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";

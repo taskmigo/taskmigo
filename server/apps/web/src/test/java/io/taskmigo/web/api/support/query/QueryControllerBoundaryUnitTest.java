@@ -8,8 +8,10 @@ import io.taskmigo.query.QueryOperation;
 import java.lang.reflect.Method;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/search")
 class QueryControllerBoundaryUnitTest {
 
     private static final List<String> QUERY_CONTROLLERS = List.of(

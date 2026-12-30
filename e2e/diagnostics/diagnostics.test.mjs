@@ -151,6 +151,25 @@ test("a run cancelled before the reporter ends keeps its finished tests and is n
   }
 });
 
+test("a second Playwright call keeps the attempts of the first one in the index", () => {
+  const dir = workspace();
+  try {
+    for (const id of ["smoke", "rest"]) {
+      const reporter = new DiagnosticsReporter({ outputDir: dir, env });
+      reporter.onBegin({});
+      reporter.onTestEnd(fakeTest(id, id), fakeResult(0, "passed"));
+      reporter.onEnd();
+    }
+    const { executions } = JSON.parse(readFileSync(join(dir, "test-index.json"), "utf8"));
+    assert.deepEqual(
+      executions.map(({ testId }) => testId),
+      ["smoke", "rest"],
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("offline CLI joins the test execution with backend spans and logs of the same trace", () => {
   const dir = workspace();
   try {

@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/general
+
 import { cleanup, render } from "@testing-library/react";
 import { isValidElement, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";

@@ -1,3 +1,7 @@
+// @module-tag feature/access
+// @module-tag feature/people
+// @module-tag feature/tickets
+
 import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";

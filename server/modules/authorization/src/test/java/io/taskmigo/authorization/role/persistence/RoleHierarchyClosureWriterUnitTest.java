@@ -14,9 +14,11 @@ import java.util.Objects;
 import java.util.UUID;
 import org.assertj.core.groups.Tuple;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+@Tag("feature/access")
 class RoleHierarchyClosureWriterUnitTest {
 
     private static final UUID ROOT_ID = UUID.fromString("00000000-0000-0000-0000-000000000001");

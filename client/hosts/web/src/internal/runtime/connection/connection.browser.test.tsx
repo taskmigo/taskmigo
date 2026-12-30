@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import type { SdkClient } from "@taskmigo/sdk";
 import { useSDK } from "@taskmigo/sdk-react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";

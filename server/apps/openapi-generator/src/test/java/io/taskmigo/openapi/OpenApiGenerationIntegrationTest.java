@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -48,6 +49,7 @@ import tools.jackson.databind.node.ObjectNode;
 )
 @Import({ OpenApiGenerationConfiguration.class, OpenApiGenerationIntegrationTest.ScalarTestConfiguration.class })
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Tag("feature/platform")
 class OpenApiGenerationIntegrationTest {
 
     private static final Path OPENAPI_FILE = Path.of(

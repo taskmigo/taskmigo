@@ -75,6 +75,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @MockitoSpyBean(types = { ReconciliationExecutor.class, TicketSeedLoader.class })
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/installation")
+@Tag("feature/organizations")
+@Tag("feature/tickets")
 class FirstTicketAtomicInstallationIntegrationTest {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

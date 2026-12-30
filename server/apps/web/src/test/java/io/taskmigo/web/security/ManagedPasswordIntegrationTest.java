@@ -41,6 +41,10 @@ import org.springframework.test.context.TestPropertySource;
 
 /// Sets passwords through the real API and replaces temporary ones through the real sign-in pages.
 @TestPropertySource(properties = "taskmigo.acl-log.recording=true")
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/authentication")
+@Tag("feature/people")
 class ManagedPasswordIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final String TEMPORARY = "temporary-passphrase-1";

@@ -29,6 +29,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /// Lists, reads and finds the people of an Organization.
+@Tag("feature/audit")
+@Tag("feature/organizations")
+@Tag("feature/people")
 class OrganizationPeopleListIntegrationTest extends OrganizationPeopleTestSupport {
 
     OrganizationPeopleListIntegrationTest(ApplicationContext context) {

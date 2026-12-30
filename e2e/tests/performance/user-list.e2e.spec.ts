@@ -19,7 +19,7 @@ const median = (values: number[]): number => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 
-test.describe("User list performance", () => {
+test.describe("User list performance", { tag: ["@feature/people", "@feature/search"] }, () => {
   // Other scenarios would distort the measurement.
   test("keeps maximum-page server execution time bounded", { lock: "-exclusive-" }, async ({ taskmigo }, testInfo) => {
     const { api, data } = taskmigo;

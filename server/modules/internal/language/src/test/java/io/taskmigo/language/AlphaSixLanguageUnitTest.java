@@ -7,8 +7,11 @@ import java.math.BigDecimal;
 import java.util.EnumSet;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/access")
+@Tag("feature/search")
 class AlphaSixLanguageUnitTest {
 
     private final EnvironmentSchema schema = new EnvironmentSchema(

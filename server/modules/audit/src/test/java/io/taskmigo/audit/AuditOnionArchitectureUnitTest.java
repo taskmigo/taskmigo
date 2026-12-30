@@ -8,8 +8,10 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import io.taskmigo.architecture.OnionArchitectureRules;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/architecture")
 class AuditOnionArchitectureUnitTest {
 
     private static final OnionArchitectureRules.Context AUDIT = new OnionArchitectureRules.Context(

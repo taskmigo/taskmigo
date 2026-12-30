@@ -6,12 +6,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.taskmigo.authorization.request.AuthorizationContext;
 import java.lang.reflect.Method;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.MethodParameter;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
+@Tag("feature/access")
 class AuthorizationContextArgumentResolverUnitTest {
 
     private final AuthorizationContextArgumentResolver resolver = new AuthorizationContextArgumentResolver();

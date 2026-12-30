@@ -16,7 +16,10 @@ async function expectFilterLayout(page: Page) {
 
 test(
   "Ticket list, empty and error states",
-  { annotation: [{ type: "testcase", description: "TICKET-SCREENS-TC-0001:JP8FLyLV" }] },
+  {
+    tag: ["@feature/search", "@feature/tickets"],
+    annotation: [{ type: "testcase", description: "TICKET-SCREENS-TC-0001:JP8FLyLV" }],
+  },
   async ({ page }, testInfo) => {
     await signIn(page, "/org/default/tickets");
     await expect(page.getByRole("heading", { name: "Tickets", exact: true })).toBeVisible();
@@ -92,42 +95,46 @@ test(
   },
 );
 
-test("Ticket advanced expression diagnostics and logical tree", async ({ page }, testInfo) => {
-  await signIn(page, "/org/default/tickets");
-  await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
-  await page.getByRole("button", { name: "Filter", exact: true }).click();
-  await page.getByRole("tab", { name: "Expression", exact: true }).click();
-  const editor = page.getByLabel("Filter expression", { exact: true });
-  await editor.fill('object.status == "Open" &&\nobject.est');
-  await expect(page.getByRole("option", { name: /object\.estimate\s*NUMBER/ })).toBeVisible();
-  await editor.press("ArrowDown");
-  await editor.press("Enter");
-  await expect(page.getByRole("option", { name: />=\s*NUMBER/ })).toBeVisible();
-  await expect(page.getByRole("status", { name: "Invalid expression" })).toBeVisible();
-  await captureThemes(page, testInfo, "ticket-query-completion");
-  const popup = page.getByRole("listbox");
-  await editor.press("Escape");
-  await expect(popup).toBeHidden();
+test(
+  "Ticket advanced expression diagnostics and logical tree",
+  { tag: ["@feature/search", "@feature/tickets"] },
+  async ({ page }, testInfo) => {
+    await signIn(page, "/org/default/tickets");
+    await expect(page.getByText("Showing 1–8 of 8 tickets")).toBeVisible();
+    await page.getByRole("button", { name: "Filter", exact: true }).click();
+    await page.getByRole("tab", { name: "Expression", exact: true }).click();
+    const editor = page.getByLabel("Filter expression", { exact: true });
+    await editor.fill('object.status == "Open" &&\nobject.est');
+    await expect(page.getByRole("option", { name: /object\.estimate\s*NUMBER/ })).toBeVisible();
+    await editor.press("ArrowDown");
+    await editor.press("Enter");
+    await expect(page.getByRole("option", { name: />=\s*NUMBER/ })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Invalid expression" })).toBeVisible();
+    await captureThemes(page, testInfo, "ticket-query-completion");
+    const popup = page.getByRole("listbox");
+    await editor.press("Escape");
+    await expect(popup).toBeHidden();
 
-  await editor.fill('object.status == "Open" && (object.estimate >= 5 || object.estimate == null)');
-  await expect(page.getByRole("status", { name: "Valid expression" })).toBeVisible();
-  await editor.blur();
-  await expect(popup).toBeHidden();
-  await page.mouse.move(0, 0);
-  const tree = page.getByRole("region", { name: "Logical tree" });
-  await expect(tree.getByText("AND", { exact: true })).toBeVisible();
-  await expect(tree.getByText("OR", { exact: true })).toBeVisible();
-  await expectFitsViewport(page);
-  await useLightTheme(page);
-  await captureThemes(page, testInfo, "ticket-query-analysis");
+    await editor.fill('object.status == "Open" && (object.estimate >= 5 || object.estimate == null)');
+    await expect(page.getByRole("status", { name: "Valid expression" })).toBeVisible();
+    await editor.blur();
+    await expect(popup).toBeHidden();
+    await page.mouse.move(0, 0);
+    const tree = page.getByRole("region", { name: "Logical tree" });
+    await expect(tree.getByText("AND", { exact: true })).toBeVisible();
+    await expect(tree.getByText("OR", { exact: true })).toBeVisible();
+    await expectFitsViewport(page);
+    await useLightTheme(page);
+    await captureThemes(page, testInfo, "ticket-query-analysis");
 
-  await editor.fill('object.estimate >= "five"');
-  await expect(page.getByRole("status", { name: "Invalid expression" })).toBeVisible();
-  await expect(editor.locator(".cm-lintRange-error")).toHaveText('"five"');
-  await editor.blur();
-  await expect(popup).toBeHidden();
-  await page.mouse.move(0, 0);
-  await useLightTheme(page);
-  await expect(popup).toBeHidden();
-  await captureThemes(page, testInfo, "ticket-query-invalid");
-});
+    await editor.fill('object.estimate >= "five"');
+    await expect(page.getByRole("status", { name: "Invalid expression" })).toBeVisible();
+    await expect(editor.locator(".cm-lintRange-error")).toHaveText('"five"');
+    await editor.blur();
+    await expect(popup).toBeHidden();
+    await page.mouse.move(0, 0);
+    await useLightTheme(page);
+    await expect(popup).toBeHidden();
+    await captureThemes(page, testInfo, "ticket-query-invalid");
+  },
+);

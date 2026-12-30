@@ -1,3 +1,6 @@
+// @module-tag feature/ticket-fields
+// @module-tag feature/ticket-types
+
 import { expect, it } from "vitest";
 import { administrationRows } from "./administration-list";
 

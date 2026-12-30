@@ -3,7 +3,7 @@ import type { Request } from "@playwright/test";
 import { expect, test } from "#/sdk";
 import { estimates } from "#/fixtures/tickets.ts";
 
-test.describe("Advanced search", () => {
+test.describe("Advanced search", { tag: ["@feature/search", "@feature/tickets"] }, () => {
   test(
     "[#588] completes and validates registered fields without changing results until Apply",
     {

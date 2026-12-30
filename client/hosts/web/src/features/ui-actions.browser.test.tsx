@@ -1,3 +1,7 @@
+// @module-tag feature/access
+// @module-tag feature/organizations
+// @module-tag feature/tickets
+
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";

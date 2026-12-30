@@ -1,3 +1,4 @@
+// @module-tag feature/general
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";

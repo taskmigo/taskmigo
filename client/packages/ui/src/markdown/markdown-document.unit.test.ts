@@ -1,3 +1,6 @@
+// @module-tag feature/tickets
+// @module-tag feature/ui-kit
+
 import { describe, expect, it } from "vitest";
 import { canRoundTripMarkdown } from "./markdown-document";
 

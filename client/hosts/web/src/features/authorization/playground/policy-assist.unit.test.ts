@@ -1,3 +1,5 @@
+// @module-tag feature/access
+
 import type { PlaygroundDraft } from "@taskmigo/protocol";
 import { describe, expect, it } from "vitest";
 import { coveredOperations, findOperation, sharedAttributes } from "./operations.ts";

@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 import { outage } from "#/fixtures/tickets.ts";
 
-test.describe("Discussions", () => {
+test.describe("Discussions", { tag: "@feature/tickets" }, () => {
   test(
     "keeps a discussion and its comment for the next visit",
     {

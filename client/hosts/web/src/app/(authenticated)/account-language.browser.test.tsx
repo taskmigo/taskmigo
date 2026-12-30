@@ -1,3 +1,5 @@
+// @module-tag feature/general
+
 import type { LocalePreference } from "@taskmigo/foundation/locale";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

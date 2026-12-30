@@ -1,3 +1,5 @@
+// @module-tag feature/platform
+
 import { defineService, runtimeContract } from "@taskmigo/protocol";
 import { createClient, createContractClient, type OperationOptions, type SdkClient } from "@taskmigo/sdk";
 import { expectTypeOf, test } from "vitest";

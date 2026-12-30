@@ -5,9 +5,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.HttpClientErrorException;
 
+@Tag("feature/people")
+@Tag("feature/search")
 class SortByApiIntegrationTest extends ApiIntegrationTestSupport {
 
     /**

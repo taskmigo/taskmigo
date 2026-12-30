@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@Tag("feature/general")
+@Tag("feature/people")
 class DefaultUserLanguageServiceUnitTest {
 
     private final UserLanguageRepository languages = mock(UserLanguageRepository.class);

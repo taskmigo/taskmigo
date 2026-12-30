@@ -5,14 +5,14 @@ Requirements: [general.md](../../docs/product/general.md).
 ## Text
 
 - [x] GENERAL-TC-0001: [#560] Client and server count characters by the same Unicode test file.\
-      `@GENERAL-FR-0001` `@unit` `@high`
+      `@feature/general` `@GENERAL-FR-0001` `@unit` `@high`
 - [x] GENERAL-TC-0002: [#560] Ten emoji fit a limit of ten, and eleven do not.\
-      `@GENERAL-AC-0001` `@unit` `@high`
+      `@feature/general` `@GENERAL-AC-0001` `@unit` `@high`
 
 ## Names that people read
 
 - [x] GENERAL-TC-0085: A name made only of invisible, blank or combining characters is refused, also when they are mixed.\
-      `@GENERAL-FR-0006` `@unit` `@high`
+      `@feature/general` `@GENERAL-FR-0006` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -37,7 +37,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0086: An invisible or filler character inside a visible name is refused.\
-      `@GENERAL-FR-0006` `@unit` `@high`
+      `@feature/general` `@GENERAL-FR-0006` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -69,7 +69,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0087: Invisible characters that change what is written are accepted and stay in the name.\
-      `@GENERAL-FR-0006` `@unit` `@high`
+      `@feature/general` `@GENERAL-FR-0006` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -94,10 +94,10 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0084: A name with U+180F after a Mongolian letter is accepted and keeps the selector.\
-      `@GENERAL-FR-0006` `@unit` `@medium`
+      `@feature/general` `@GENERAL-FR-0006` `@unit` `@medium`
 
 - [x] GENERAL-TC-0088: A name is normalized in one fixed way, also for tabs, edge characters and unusual spaces.\
-      `@GENERAL-FR-0006` `@unit` `@medium`
+      `@feature/general` `@GENERAL-FR-0006` `@unit` `@medium`
 
   ```gherkin
   Scenario Outline:
@@ -116,7 +116,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0089: Real words of many languages are accepted unchanged.\
-      `@GENERAL-FR-0006` `@unit` `@high`
+      `@feature/general` `@GENERAL-FR-0006` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -138,137 +138,137 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0090: A number sign drawn around digits, such as U+06DD, is refused as a name on its own and accepted before digits.\
-      `@GENERAL-FR-0006` `@unit` `@low`
+      `@feature/general` `@GENERAL-FR-0006` `@unit` `@low`
 
 ## Language
 
 - [x] GENERAL-TC-0003: [#665] A chosen language stays, also after a second choice and with a slow first read.\
-      `@GENERAL-AC-0003` `@browser` `@high`
+      `@feature/general` `@GENERAL-AC-0003` `@browser` `@high`
 - [x] GENERAL-TC-0004: The language of the account applies on another device.\
-      `@GENERAL-FR-0002` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0002` `@browser` `@medium`
 - [ ] GENERAL-TC-0005: When the account stored a language but the answer was lost, the interface shows the language of the account.\
-      `@GENERAL-FR-0002` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0002` `@browser` `@medium`
 - [x] GENERAL-TC-0006: Provider, then browser, then English decide when no language is chosen.\
-      `@GENERAL-AC-0002` `@unit` `@medium`
+      `@feature/general` `@GENERAL-AC-0002` `@unit` `@medium`
 - [x] GENERAL-TC-0007: Every language has every text with its placeholders.\
-      `@GENERAL-FR-0002` `@unit` `@medium`
+      `@feature/general` `@GENERAL-FR-0002` `@unit` `@medium`
 - [ ] GENERAL-TC-0008: Titles, names and option values stay as entered in every interface language.\
-      `@GENERAL-AC-0004` `@browser` `@medium`
+      `@feature/general` `@GENERAL-AC-0004` `@browser` `@medium`
 - [ ] GENERAL-TC-0009: Through the real cookie and server, a chosen language is still there on the next page and after a reload.\
-      `@GENERAL-AC-0003` `@e2e` `@high`
+      `@feature/general` `@GENERAL-AC-0003` `@e2e` `@high`
 - [ ] GENERAL-TC-0010: A long text in Vietnamese or Japanese does not break the layout of the main screens.\
-      `@GENERAL-FR-0002` `@visual` `@low`
+      `@feature/general` `@GENERAL-FR-0002` `@visual` `@low`
 
 ## Theme color
 
 - [x] GENERAL-TC-0011: The account stores each offered color, and refuses others.\
-      `@GENERAL-FR-0003` `@unit` `@medium`
+      `@feature/general` `@GENERAL-FR-0003` `@unit` `@medium`
 - [ ] GENERAL-TC-0012: A chosen color stays with a slow first read and after the connection restarts.\
-      `@GENERAL-AC-0005` `@browser` `@medium`
+      `@feature/general` `@GENERAL-AC-0005` `@browser` `@medium`
 - [ ] GENERAL-TC-0013: The color of the account applies on a device that shows another one.\
-      `@GENERAL-AC-0005` `@browser` `@medium`
+      `@feature/general` `@GENERAL-AC-0005` `@browser` `@medium`
 - [ ] GENERAL-TC-0014: The chosen color changes the whole page, not only the choice in the menu, and a refused one changes it back.\
-      `@GENERAL-FR-0003` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] GENERAL-TC-0015: A color chosen in one tab stays when another tab that is still open restarts its connection.\
-      `@GENERAL-AC-0005` `@browser` `@low`
+      `@feature/general` `@GENERAL-AC-0005` `@browser` `@low`
 - [ ] GENERAL-TC-0016: A color that could not be saved is explained in the open menu and not shown as chosen.\
-      `@GENERAL-FR-0003` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] GENERAL-TC-0017: A color that is refused after the menu closed is not shown as chosen.\
-      `@GENERAL-FR-0003` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] GENERAL-TC-0018: A color that is refused after the menu closed is explained when the menu opens again.\
-      `@GENERAL-FR-0003` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] GENERAL-TC-0019: A color that is chosen without a connection is refused at once.\
-      `@GENERAL-FR-0003` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] GENERAL-TC-0020: When the account stored a color but the answer was lost, the color of the account shows.\
-      `@GENERAL-FR-0003` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] GENERAL-TC-0021: When the answer to a stored color is lost while the first read of the account is still running, the color of the account shows.\
-      `@GENERAL-FR-0003` `@browser` `@low`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@low`
 - [ ] GENERAL-TC-0022: After a refusal the color of the account shows, also when the browser showed another color before.\
-      `@GENERAL-FR-0003` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@medium`
 - [ ] GENERAL-TC-0023: When a second color is chosen before the first is refused, and both are refused, the color of the account shows.\
-      `@GENERAL-FR-0003` `@browser` `@low`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@low`
 - [ ] GENERAL-TC-0024: When two choices overlap, the last one stays, whichever answer comes first.\
-      `@GENERAL-FR-0003` `@browser` `@low`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@low`
 - [ ] GENERAL-TC-0025: A choice does not flash back while it is being saved.\
-      `@GENERAL-FR-0003` `@browser` `@low`
+      `@feature/general` `@GENERAL-FR-0003` `@browser` `@low`
 - [ ] GENERAL-TC-0026: Choosing a color with the keyboard keeps the focus on it, also while a slow answer is awaited.\
-      `@GENERAL-FR-0003` `@WORKSPACE-UI-0002` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0003` `@WORKSPACE-UI-0002` `@browser` `@medium`
 
 ## Time zone
 
 - [x] GENERAL-TC-0027: Each time shows in the time zone of the account with its offset, and a lone date is the local day, whatever the device says.\
-      `@GENERAL-FR-0004` `@GENERAL-AC-0006` `@browser` `@high`
+      `@feature/general` `@GENERAL-FR-0004` `@GENERAL-AC-0006` `@browser` `@high`
 - [x] GENERAL-TC-0028: The offset is the one of that moment, also at a daylight saving change and for offsets that are not whole hours.\
-      `@GENERAL-FR-0004` `@GENERAL-AC-0006` `@unit` `@high`
+      `@feature/general` `@GENERAL-FR-0004` `@GENERAL-AC-0006` `@unit` `@high`
 - [x] GENERAL-TC-0029: The rules include the changes of 2026.\
-      `@GENERAL-AC-0009` `@unit` `@high`
+      `@feature/general` `@GENERAL-AC-0009` `@unit` `@high`
 - [x] GENERAL-TC-0030: UTC applies until a time zone is chosen.\
-      `@GENERAL-FR-0004` `@unit` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@unit` `@medium`
 - [x] GENERAL-TC-0031: Each place is offered once under its current name, and technical names are neither offered nor accepted.\
-      `@GENERAL-FR-0004` `@GENERAL-AC-0008` `@unit` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@GENERAL-AC-0008` `@unit` `@medium`
 - [x] GENERAL-TC-0032: An old name is stored as the current one.\
-      `@GENERAL-AC-0008` `@unit` `@medium`
+      `@feature/general` `@GENERAL-AC-0008` `@unit` `@medium`
 - [x] GENERAL-TC-0033: A chosen time zone is stored for that User alone, without a permission or an audit event.\
-      `@GENERAL-FR-0004` `@integration` `@high`
+      `@feature/general` `@feature/audit` `@GENERAL-FR-0004` `@integration` `@high`
 - [x] GENERAL-TC-0034: An unsupported name is refused as a bad request, not as a server error, and the time zone stays.\
-      `@GENERAL-AC-0008` `@integration` `@medium`
+      `@feature/general` `@GENERAL-AC-0008` `@integration` `@medium`
 - [x] GENERAL-TC-0035: Any signed-in User gets the list to choose from, and nobody else does.\
-      `@GENERAL-FR-0004` `@integration` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@integration` `@medium`
 - [x] GENERAL-TC-0036: No time shows in another time zone while the one of the account loads.\
-      `@GENERAL-FR-0004` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] GENERAL-TC-0037: When the time zone cannot be read, times show in UTC with a notice, a retry works, and nothing is saved.\
-      `@GENERAL-FR-0004` `@WORKSPACE-UI-0009` `@browser` `@high`
+      `@feature/general` `@GENERAL-FR-0004` `@WORKSPACE-UI-0009` `@browser` `@high`
 - [x] GENERAL-TC-0038: A stored time zone that is no longer supported stays stored, and times show in UTC.\
-      `@GENERAL-FR-0004` `@unit` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@unit` `@medium`
 - [x] GENERAL-TC-0039: The page says that the stored time zone is no longer supported.\
-      `@GENERAL-FR-0004` `@WORKSPACE-UI-0009` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@WORKSPACE-UI-0009` `@browser` `@medium`
 - [x] GENERAL-TC-0040: A stored time zone that was renamed later still applies and is reported under its current name.\
-      `@GENERAL-FR-0004` `@unit` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@unit` `@medium`
 - [x] GENERAL-TC-0041: Changing the language and then the time zone keeps both on the page, however late the first answer comes.\
-      `@GENERAL-FR-0002` `@GENERAL-FR-0004` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0002` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] GENERAL-TC-0042: Of two quick choices of a time zone, the last one stays, however late the first answer comes.\
-      `@GENERAL-FR-0004` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@browser` `@medium`
 - [x] GENERAL-TC-0043: Choosing the earlier time zone again while another one is being saved brings the earlier one back.\
-      `@GENERAL-FR-0004` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@browser` `@medium`
 - [ ] GENERAL-TC-0044: The earlier time zone can also be chosen again after Account was closed and opened while the other one is being saved.\
-      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@browser` `@low`
+      `@feature/general` `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@browser` `@low`
 - [x] GENERAL-TC-0045: When the account stored a time zone but the answer was lost, it shows as saved.\
-      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [ ] GENERAL-TC-0046: A time zone that is chosen without a connection is refused at once.\
-      `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@browser` `@medium`
+      `@feature/general` `@GENERAL-FR-0004` `@WORKSPACE-UI-0004` `@browser` `@medium`
 - [x] GENERAL-TC-0047: A language, a color and a time zone that are saved at the same moment are all stored.\
-      `@GENERAL-FR-0002` `@GENERAL-FR-0003` `@GENERAL-FR-0004` `@integration` `@medium`
+      `@feature/general` `@GENERAL-FR-0002` `@GENERAL-FR-0003` `@GENERAL-FR-0004` `@integration` `@medium`
 - [x] GENERAL-TC-0048: In Vietnamese and Japanese, only the format of a time changes, not its day, hour or offset.\
-      `@GENERAL-FR-0004` `@browser` `@low`
+      `@feature/general` `@GENERAL-FR-0004` `@browser` `@low`
 
 ## Entering a date and time
 
 - [x] GENERAL-TC-0049: A date and time that is entered becomes the moment that the time zone means on that date, in summer and winter, for offsets that are not whole hours, and when UTC is on another day.\
-      `@GENERAL-FR-0005` `@unit` `@high`
+      `@feature/general` `@GENERAL-FR-0005` `@unit` `@high`
 - [x] GENERAL-TC-0050: A time that a clock change skips does not exist, from its first to its last minute, and the minutes before and after it do, also when half an hour or a whole day is skipped.\
-      `@GENERAL-FR-0005` `@GENERAL-AC-0010` `@unit` `@high`
+      `@feature/general` `@GENERAL-FR-0005` `@GENERAL-AC-0010` `@unit` `@high`
 - [x] GENERAL-TC-0051: A time that a clock change repeats has two offsets, the earlier moment first, from its first to its last minute, and the minutes before and after it have one, also when half an hour or several hours are repeated.\
-      `@GENERAL-FR-0005` `@GENERAL-AC-0011` `@unit` `@high`
+      `@feature/general` `@GENERAL-FR-0005` `@GENERAL-AC-0011` `@unit` `@high`
 - [x] GENERAL-TC-0052: In every offered time zone, a moment that is shown and entered again unchanged is the same moment, also in both halves of a repeated hour.\
-      `@GENERAL-FR-0005` `@unit` `@high`
+      `@feature/general` `@GENERAL-FR-0005` `@unit` `@high`
 - [x] GENERAL-TC-0053: A browser with other rules for the time zone, or none, sends the moment of the server's rules.\
-      `@GENERAL-FR-0005` `@TICKET-UI-0002` `@browser` `@high`
+      `@feature/general` `@feature/tickets` `@GENERAL-FR-0005` `@TICKET-UI-0002` `@browser` `@high`
 - [x] GENERAL-TC-0054: A date after 2100, and one from before standard time with seconds in its offset, is saved as the moment that is shown.\
-      `@GENERAL-FR-0005` `@unit` `@low`
+      `@feature/general` `@GENERAL-FR-0005` `@unit` `@low`
 
 ## Every screen
 
 - [ ] GENERAL-TC-0055: Opening and leaving any screen in development logs no console error or warning.\
-      `@none` `@browser` `@medium`
+      `@feature/general` `@none` `@browser` `@medium`
 - [ ] GENERAL-TC-0056: The main journey works in the oldest supported browsers with the production build.\
-      `@none` `@e2e` `@medium`
+      `@feature/general` `@none` `@e2e` `@medium`
 - [ ] GENERAL-TC-0057: The main screens pass the automated accessibility check as whole pages, in both themes.\
-      `@none` `@browser` `@medium`
+      `@feature/general` `@none` `@browser` `@medium`
 
 ## Component test runs
 
 - [x] GENERAL-TC-0091: [#781] A component test run that is killed while it hangs has already logged which test files started and did not finish.\
-      `@none` `@unit` `@medium`
+      `@feature/tooling` `@none` `@unit` `@medium`
 
   ```gherkin
   Scenario:
@@ -281,18 +281,18 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0092: [#781] A test file that hangs while it loads, before any of its tests begins, is named as started and not finished.\
-      `@none` `@unit` `@medium`
+      `@feature/tooling` `@none` `@unit` `@medium`
 - [x] GENERAL-TC-0093: A test file that fails, fails to load or has only skipped tests is logged as finished, not as still running.\
-      `@none` `@unit` `@medium`
+      `@feature/tooling` `@none` `@unit` `@medium`
 - [ ] GENERAL-TC-0094: [#781] A client test run in CI logs which test files have not finished.\
-      `@none` `@unit` `@medium`
+      `@feature/tooling` `@none` `@unit` `@medium`
 
 ## Test Case Traceability
 
 ### Fingerprint
 
 - [x] GENERAL-TC-0058: A change to what a case specifies changes its fingerprint.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -314,7 +314,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0059: A change that leaves the specification of a case as it was keeps its fingerprint.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -335,7 +335,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0060: Whitespace, letter case and symbols inside a literal value count towards the fingerprint.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -354,7 +354,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [ ] GENERAL-TC-0079: Adding or removing a backslash in a table cell changes the fingerprint, also before a character that is not a Gherkin escape.\
-      `@none` `@unit` `@low`
+      `@feature/tooling` `@none` `@unit` `@low`
 
   ```gherkin
   Scenario:
@@ -364,7 +364,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0061: Two cases whose text is the same but divided differently have different fingerprints.\
-      `@none` `@unit` `@medium`
+      `@feature/tooling` `@none` `@unit` `@medium`
 
   ```gherkin
   Scenario Outline:
@@ -380,7 +380,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0062: The command line prints the fingerprint that a current reference to the case must contain.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario:
@@ -391,7 +391,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0063: The command line gives an error and no fingerprint for an ID that has no active case.\
-      `@none` `@unit` `@medium`
+      `@feature/tooling` `@none` `@unit` `@medium`
 
   ```gherkin
   Scenario Outline:
@@ -409,7 +409,7 @@ Requirements: [general.md](../../docs/product/general.md).
 ### Result of each case and reference
 
 - [x] GENERAL-TC-0064: The checkbox and the references of a case decide its result.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -427,7 +427,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0065: A current implementation does not hide an outdated one of the same case, in either order of discovery.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario:
@@ -438,7 +438,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0066: Every reference that one test declares is judged on its own.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario:
@@ -450,7 +450,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0067: A case with several problems gets a diagnostic for each of them.\
-      `@none` `@unit` `@medium`
+      `@feature/tooling` `@none` `@unit` `@medium`
 
   ```gherkin
   Scenario:
@@ -460,11 +460,11 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0068: A reference from a test at another layer than its case is a layer mismatch, also when the fingerprint matches.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 - [x] GENERAL-TC-0069: A reference to an unknown ID and a reference to a retired ID each get their own diagnostic, which names the test and the ID.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 - [x] GENERAL-TC-0070: A reference with a missing or malformed part is invalid metadata and not an implementation.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -488,7 +488,7 @@ Requirements: [general.md](../../docs/product/general.md).
 ### Evidence
 
 - [x] GENERAL-TC-0071: Stale or incomplete discovery is insufficient evidence and never makes a checked case missing.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -508,7 +508,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [x] GENERAL-TC-0072: Problems of the references that incomplete discovery did find are still reported.\
-      `@none` `@unit` `@medium`
+      `@feature/tooling` `@none` `@unit` `@medium`
 
   ```gherkin
   Scenario:
@@ -520,7 +520,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [ ] GENERAL-TC-0077: A server test tag that JUnit rejects makes discovery fail, and is not lost silently.\
-      `@none` `@integration` `@high`
+      `@feature/tooling` `@none` `@integration` `@high`
 
   ```gherkin
   Scenario:
@@ -530,9 +530,9 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [ ] GENERAL-TC-0078: A server test class that cannot be loaded makes discovery incomplete, and its cases are not reported as missing.\
-      `@none` `@integration` `@high`
+      `@feature/tooling` `@none` `@integration` `@high`
 - [x] GENERAL-TC-0073: The outcome of a test does not change the traceability result of its case.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -550,7 +550,7 @@ Requirements: [general.md](../../docs/product/general.md).
   ```
 
 - [ ] GENERAL-TC-0074: Each runner's own discovery supplies exactly the references that its tests declare.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -569,17 +569,17 @@ Requirements: [general.md](../../docs/product/general.md).
 ### Who changes what
 
 - [x] GENERAL-TC-0075: Checking traceability and printing a fingerprint change no file, also when a reference or the catalogue is outdated.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 - [x] GENERAL-TC-0076: A retired Test Case ID cannot be changed, removed or used again in a later revision.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 
 ### Test Case IDs
 
 - [x] GENERAL-TC-0080: [#759] A case with the prefix of its own catalogue file is accepted and can be referenced, also when the file name has a hyphen or the number has passed 9999.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 - [x] GENERAL-TC-0081: [#759] A new case with the prefix of another catalogue file or an ID of the old form is rejected, and a case that moves to another file keeps its ID.\
-      `@none` `@unit` `@medium`
+      `@feature/tooling` `@none` `@unit` `@medium`
 - [x] GENERAL-TC-0082: [#759] The retirement registry leads from each ID of the old form to its one new ID, and an old ID cannot be referenced or used again.\
-      `@none` `@unit` `@high`
+      `@feature/tooling` `@none` `@unit` `@high`
 - [x] GENERAL-TC-0083: [#759] A retirement recorded before the new ID form, with a replacement of the old form, is still accepted unchanged.\
-      `@none` `@unit` `@medium`
+      `@feature/tooling` `@none` `@unit` `@medium`

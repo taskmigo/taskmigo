@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -17,6 +18,7 @@ import org.springframework.test.context.TestConstructor;
 @ResettablePostgresTest
 @SpringBootTest(classes = TicketPersistenceIntegrationTest.TestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/tickets")
 class TicketPersistenceIntegrationTest {
 
     private final JdbcTemplate jdbc;

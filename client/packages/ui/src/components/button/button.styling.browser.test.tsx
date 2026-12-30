@@ -1,3 +1,5 @@
+// @module-tag feature/ui-kit
+
 import { cleanup, render } from "@testing-library/react";
 import { wcagContrast } from "culori";
 import { afterEach, expect, test, vi } from "vitest";

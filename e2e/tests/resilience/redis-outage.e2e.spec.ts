@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 
 // Every login lives in Redis, so an outage reaches all other scenarios.
-test.describe("Redis outage", { lock: "-exclusive-" }, () => {
+test.describe("Redis outage", { tag: "@feature/authentication", lock: "-exclusive-" }, () => {
   test(
     "an outage is reported as temporary and ends by itself",
     { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0009:pfwEv3rl" }] },

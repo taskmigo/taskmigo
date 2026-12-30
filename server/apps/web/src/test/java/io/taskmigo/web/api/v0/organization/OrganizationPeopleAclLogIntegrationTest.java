@@ -17,6 +17,9 @@ import org.springframework.test.context.TestPropertySource;
 
 /// Records in the ACL log whose record was changed, although the path also names the record.
 @TestPropertySource(properties = "taskmigo.acl-log.recording=true")
+@Tag("feature/access")
+@Tag("feature/organizations")
+@Tag("feature/people")
 class OrganizationPeopleAclLogIntegrationTest extends OrganizationPeopleTestSupport {
 
     OrganizationPeopleAclLogIntegrationTest(ApplicationContext context) {

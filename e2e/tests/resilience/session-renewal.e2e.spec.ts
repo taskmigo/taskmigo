@@ -7,7 +7,7 @@ const REQUESTS = 45;
 // The Kind deployment makes a login due for renewal five seconds after it was last renewed.
 const DUE_AFTER_MILLISECONDS = 6_000;
 
-test.describe("Session renewal", () => {
+test.describe("Session renewal", { tag: "@feature/authentication" }, () => {
   test(
     "[#594] renews a login once however many requests arrive together on any pod",
     // The pods' logs do not name the login, so no other login may renew meanwhile.

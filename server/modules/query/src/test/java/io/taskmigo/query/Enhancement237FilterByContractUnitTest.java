@@ -11,8 +11,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/search")
 class Enhancement237FilterByContractUnitTest {
 
     private final QuerySchemaView schema = new QuerySchemaView() {

@@ -1,3 +1,5 @@
+// @module-tag feature/platform
+
 import { describe, expect, test } from "vitest";
 import { ZodError } from "zod";
 

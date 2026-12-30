@@ -18,6 +18,7 @@ import org.springframework.test.context.TestConstructor;
 @ResettablePostgresTest
 @SpringBootTest(classes = OrganizationProjectPersistenceIntegrationTest.TestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/organizations")
 class OrganizationProjectPersistenceIntegrationTest {
 
     private final JdbcTemplate jdbc;

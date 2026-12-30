@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/search
+
 import { createClient } from "@taskmigo/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { connectKernel } from "#/index.ts";

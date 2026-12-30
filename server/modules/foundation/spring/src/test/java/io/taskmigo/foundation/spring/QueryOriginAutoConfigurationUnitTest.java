@@ -6,10 +6,12 @@ import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationFilter;
 import java.util.Objects;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
+@Tag("feature/platform")
 class QueryOriginAutoConfigurationUnitTest {
 
     private final ApplicationContextRunner contexts = new ApplicationContextRunner().withConfiguration(

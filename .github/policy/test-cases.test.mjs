@@ -211,7 +211,10 @@ test("takes the errors that a runner reports in its output as missing evidence",
   assert.equal(problem({ ...listed, errors: [{ message: "cannot import" }] }), "cannot import");
   assert.equal(problem({ ...listed, suites: [] }), "no tests listed");
 
-  const vitest = discoverVitest("/repository", written({ problems: ["collected 1 of 2 test modules"], tests: [] }));
+  const vitest = discoverVitest(
+    "/repository",
+    written({ problems: ["collected 1 of 2 test modules"], tests: [], tagged: [] }),
+  );
   assert.deepEqual([vitest.complete, vitest.problem], [false, "collected 1 of 2 test modules"]);
 });
 

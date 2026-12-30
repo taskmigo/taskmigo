@@ -28,13 +28,20 @@ function withTemporaryFile(read) {
   }
 }
 
-const evidence = (source, problem, tests) => ({ source, complete: !problem, ...(problem ? { problem } : {}), tests });
+/** `tests` declare a Test Case reference, and `tagged` is every listed test with the features that it declares. */
+const evidence = (source, problem, tests, tagged = []) => ({
+  source,
+  complete: !problem,
+  ...(problem ? { problem } : {}),
+  tests,
+  tagged,
+});
 
 /** An unreadable or cut off runner output is missing evidence, never an empty list of tests. */
 function readOutput(source, failed, read) {
   try {
-    const { problem, tests } = read();
-    return evidence(source, problem ?? failed, tests);
+    const { problem, tests, tagged } = read();
+    return evidence(source, problem ?? failed, tests, tagged);
   } catch (error) {
     return evidence(source, failed ?? `unreadable discovery output: ${error.message}`, []);
   }
@@ -45,14 +52,49 @@ export function discoverVitest(root, run = execute) {
     const failed = run("node", ["test/discover-test-cases.mjs", output], { cwd: join(root, "client") });
     return readOutput("vitest", failed, () => {
       const listing = JSON.parse(readFileSync(output, "utf8"));
-      if (!Array.isArray(listing?.problems) || !Array.isArray(listing.tests)) throw new Error("not a Vitest listing");
-      const { problems, tests } = listing;
+      if (![listing?.problems, listing?.tests, listing?.tagged].every(Array.isArray)) {
+        throw new Error("not a Vitest listing");
+      }
+      const { problems, tests, tagged } = listing;
       return {
+        tagged,
         problem: problems.slice(0, 5).join("; ") || undefined,
         tests: tests.map((test) => ({ ...test, layer: layerOf(test.file) })),
       };
     });
   });
+}
+
+/** The features among the tags of a test, which each runner writes in its own way. */
+const featuresOf = (tags, prefix) =>
+  tags.filter((tag) => tag.startsWith(prefix)).map((tag) => tag.slice(prefix.length));
+
+/** Every test of Playwright's JSON reporter output of `--list`, with the features that its tags declare. */
+export function playwrightFeatures(report, root) {
+  const tests = [];
+  const walk = (suite) => {
+    for (const spec of suite.specs ?? []) {
+      const file = relative(root, join(report.config.rootDir, spec.file)).split(sep).join("/");
+      const features = featuresOf(
+        (spec.tags ?? []).map((tag) => tag.replace(/^@/, "")),
+        "feature/",
+      );
+      for (const test of spec.tests) {
+        const references = test.annotations.filter(({ type }) => type === "testcase");
+        tests.push({
+          name: `${file} › ${spec.title}`,
+          file,
+          line: spec.line,
+          features,
+          smoke: (spec.tags ?? []).some((tag) => tag.replace(/^@/, "") === "smoke"),
+          references: references.map(({ description }) => description ?? ""),
+        });
+      }
+    }
+    for (const child of suite.suites ?? []) walk(child);
+  };
+  for (const suite of report.suites) walk(suite);
+  return [...new Map(tests.map((test) => [JSON.stringify(test), test])).values()];
 }
 
 /** Reads Playwright's JSON reporter output of `--list`. */
@@ -99,7 +141,11 @@ export function discoverPlaywright(root, source, directory, { config = "playwrig
     return readOutput(source, failed, () => {
       const report = JSON.parse(readFileSync(output, "utf8"));
       const empty = report.suites.length ? undefined : "no tests listed";
-      return { problem: report.errors?.[0]?.message ?? empty, tests: playwrightTests(report, root) };
+      return {
+        problem: report.errors?.[0]?.message ?? empty,
+        tests: playwrightTests(report, root),
+        tagged: playwrightFeatures(report, root),
+      };
     });
   });
 }
@@ -116,23 +162,39 @@ const attribute = (element, name) => {
   return found ? decode(found[1]) : undefined;
 };
 
+/** The methods that a JUnit Platform Open Test Reporting events file starts, with their tags. */
+function junitMethods(xml) {
+  if (!/<\/(?:[\w-]+:)?events>\s*$/.test(xml)) throw new Error("the JUnit events file is cut off");
+  return [...xml.matchAll(/<(?:[\w-]+:)?started\b([\s\S]*?)<\/(?:[\w-]+:)?started>/g)].flatMap(([, body]) => {
+    const method = /<(?:[\w-]+:)?methodSource\b[^>]*>/.exec(body)?.[0];
+    if (!method) return [];
+    const tags = [...body.matchAll(/<(?:[\w-]+:)?tag>([\s\S]*?)<\/(?:[\w-]+:)?tag>/g)].map((tag) => decode(tag[1]));
+    return [{ className: attribute(method, "className"), methodName: attribute(method, "methodName"), tags }];
+  });
+}
+
+/** Every test of a JUnit events file, with the features that its tags declare. */
+export function junitFeatures(xml) {
+  const tests = junitMethods(xml).map(({ className, methodName, tags }) => ({
+    name: `${className}#${methodName}`,
+    features: featuresOf(tags, "feature/"),
+    references: featuresOf(tags, "testcase:"),
+  }));
+  return [...new Map(tests.map((test) => [JSON.stringify(test), test])).values()];
+}
+
 /** Reads the test identifiers, tags and method sources of a JUnit Platform Open Test Reporting events file. */
 export function junitTests(xml) {
-  if (!/<\/(?:[\w-]+:)?events>\s*$/.test(xml)) throw new Error("the JUnit events file is cut off");
   const tests = [];
-  for (const [, body] of xml.matchAll(/<(?:[\w-]+:)?started\b([\s\S]*?)<\/(?:[\w-]+:)?started>/g)) {
-    const method = /<(?:[\w-]+:)?methodSource\b[^>]*>/.exec(body)?.[0];
-    if (!method) continue;
-    const tags = [...body.matchAll(/<(?:[\w-]+:)?tag>([\s\S]*?)<\/(?:[\w-]+:)?tag>/g)].map((tag) => decode(tag[1]));
+  for (const { className, methodName, tags } of junitMethods(xml)) {
     const references = tags.filter((tag) => tag.startsWith("testcase:")).map((tag) => tag.slice("testcase:".length));
     const prefixes = tags.filter((tag) => tag.includes(":")).map((tag) => tag.split(":")[0]);
     const aliases = [...new Set(prefixes.filter(isAlias)), ...tags.filter(isBareReference)];
     if (tags.includes("testcase")) references.push("");
     if (!references.length && !aliases.length) continue;
-    const className = attribute(method, "className");
     const topLevel = className.split("$")[0];
     tests.push({
-      name: `${className}#${attribute(method, "methodName")}`,
+      name: `${className}#${methodName}`,
       layer: topLevel.endsWith("IntegrationTest") ? "integration" : "unit",
       references,
       ...(aliases.length ? { aliases } : {}),
@@ -179,16 +241,19 @@ export function discoverJunit(root, run = execute) {
       .flatMap(reportFiles);
     // Tests are kept from every readable report, so their problems are reported even when another one is broken.
     const tests = [];
+    const tagged = [];
     let problem = files.length ? undefined : "no discovery report";
     for (const file of files) {
       try {
         const module = file.slice(0, file.indexOf(`${sep}build${sep}test-case-discovery${sep}`));
-        tests.push(...junitTests(readFileSync(file, "utf8")).map((test) => located(root, module, test)));
+        const xml = readFileSync(file, "utf8");
+        tests.push(...junitTests(xml).map((test) => located(root, module, test)));
+        tagged.push(...junitFeatures(xml).map((test) => located(root, module, test)));
       } catch (error) {
         problem = `${relative(root, file)}: ${error.message}`;
       }
     }
-    return { problem: failed ?? problem, tests };
+    return { problem: failed ?? problem, tests, tagged };
   });
 }
 

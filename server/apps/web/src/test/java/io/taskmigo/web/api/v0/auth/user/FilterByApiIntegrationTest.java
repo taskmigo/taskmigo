@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
+@Tag("feature/people")
+@Tag("feature/search")
 class FilterByApiIntegrationTest extends ApiIntegrationTestSupport {
 
     /**

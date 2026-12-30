@@ -1,7 +1,7 @@
 import { accepted, expect, test, type TicketDetail } from "#/sdk";
 import { accessRequest } from "#/fixtures/tickets.ts";
 
-test.describe("Custom field values", () => {
+test.describe("Custom field values", { tag: ["@feature/ticket-fields", "@feature/tickets"] }, () => {
   test(
     "clears optional selections and preserves explicit false values",
     {

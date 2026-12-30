@@ -43,6 +43,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
+@Tag("feature/audit")
+@Tag("feature/tickets")
 class TicketDiscussionServiceUnitTest {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

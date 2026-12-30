@@ -31,9 +31,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+@Tag("feature/people")
 class DefaultUserServiceUnitTest {
 
     private static final Instant NOW = Instant.parse("2026-09-28T00:00:00Z");

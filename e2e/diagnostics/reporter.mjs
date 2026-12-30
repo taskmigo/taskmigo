@@ -1,4 +1,4 @@
-import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { spanLine } from "./otlp.mjs";
@@ -32,6 +32,11 @@ export default class DiagnosticsReporter {
   onBegin(config) {
     this.shard = config.shard ? `${config.shard.current}/${config.shard.total}` : undefined;
     this.safely(() => mkdirSync(join(this.outputDir, "telemetry"), { recursive: true }));
+    // CI calls Playwright twice, smoke scenarios first, and one index holds the attempts of both calls.
+    this.safely(() => {
+      const index = join(this.outputDir, "test-index.json");
+      if (existsSync(index)) this.executions = JSON.parse(readFileSync(index, "utf8")).executions;
+    });
   }
 
   onTestEnd(test, result) {

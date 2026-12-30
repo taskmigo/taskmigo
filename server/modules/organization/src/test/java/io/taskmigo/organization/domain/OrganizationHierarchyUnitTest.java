@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/organizations")
 class OrganizationHierarchyUnitTest {
 
     private static final Instant CREATED = Instant.parse("2026-01-01T00:00:00Z");

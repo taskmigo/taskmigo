@@ -1,3 +1,6 @@
+// @module-tag feature/authentication
+// @module-tag feature/platform
+
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";

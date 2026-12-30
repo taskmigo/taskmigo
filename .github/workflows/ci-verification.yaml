@@ -101,7 +101,7 @@ jobs:
       redis: sentinel
       parts: |
         [
-          { "name": "scenarios", "part": "scenarios", "shard": "1/1" },
+          { "name": "scenarios", "part": "scenarios", "shard": "1/1", "smoke": true },
           { "name": "isolated", "part": "isolated", "shard": "1/1" }
         ]
 
@@ -120,7 +120,7 @@ jobs:
       topology: single-node
       replicas: 1
       redis: standalone
-      parts: '[{ "name": "all", "part": "", "shard": "1/1" }]'
+      parts: '[{ "name": "all", "part": "", "shard": "1/1", "smoke": true }]'
 
   markdown:
     name: Markdown

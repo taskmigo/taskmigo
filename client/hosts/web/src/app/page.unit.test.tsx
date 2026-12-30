@@ -1,3 +1,4 @@
+// @module-tag feature/general
 // @vitest-environment jsdom
 
 import { render, screen } from "@testing-library/react";

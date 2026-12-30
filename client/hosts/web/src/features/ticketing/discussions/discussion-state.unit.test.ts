@@ -1,3 +1,5 @@
+// @module-tag feature/tickets
+
 import { expect, test } from "vitest";
 import { initialDiscussions, hasDrafts, textProblem, withComment } from "./discussion-state.ts";
 

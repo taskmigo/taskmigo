@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import { expect, test, vi } from "vitest";
 
 const auth = vi.hoisted(() => {

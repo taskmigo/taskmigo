@@ -1,7 +1,7 @@
 import { accepted, expect, refusal, test, type TicketField } from "#/sdk";
 import { effort } from "#/fixtures/tickets.ts";
 
-test.describe("Registration and default label", () => {
+test.describe("Registration and default label", { tag: ["@feature/ticket-fields", "@feature/ticket-types"] }, () => {
   test(
     "Registers a field and renames it without changing identity or type",
     {

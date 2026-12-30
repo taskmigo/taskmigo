@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import { expect, test, vi } from "vitest";
 import { createKernelWorker } from "#/internal/runtime/connection/worker-connection.ts";
 

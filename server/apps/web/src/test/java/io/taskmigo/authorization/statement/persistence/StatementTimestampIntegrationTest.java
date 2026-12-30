@@ -23,8 +23,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/access")
 class StatementTimestampIntegrationTest extends ApiIntegrationTestSupport {
 
     private final StatementService statements;

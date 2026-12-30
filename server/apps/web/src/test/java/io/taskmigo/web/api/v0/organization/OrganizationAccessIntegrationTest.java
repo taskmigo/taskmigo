@@ -40,6 +40,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /// Decides about work and Organizations with the installed access rules, for people who have access to only some of the
 /// Organizations.
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/organizations")
+@Tag("feature/people")
+@Tag("feature/ticket-fields")
+@Tag("feature/ticket-types")
+@Tag("feature/tickets")
 class OrganizationAccessIntegrationTest extends AccessScopeTestSupport {
 
     private static final String AVAILABLE = "/api/v0/me/organizations";

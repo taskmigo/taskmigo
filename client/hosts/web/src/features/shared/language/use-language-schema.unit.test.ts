@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/search
+
 import { QueryClient } from "@tanstack/react-query";
 import { expect, test } from "vitest";
 import { cachedLanguageSchema, denyLanguageSchema } from "./use-language-schema";

@@ -1,3 +1,5 @@
+// @module-tag feature/search
+
 import { expect, test } from "vitest";
 import { filterInput, sortRules } from "./list-search.ts";
 

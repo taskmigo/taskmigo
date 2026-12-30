@@ -7,6 +7,7 @@ import io.taskmigo.eav.EavTestApplication;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -16,6 +17,7 @@ import org.springframework.test.context.TestConstructor;
 @ResettablePostgresTest
 @SpringBootTest(classes = EavTestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/ticket-fields")
 class EavValuePersistenceIntegrationTest {
 
     private final JdbcTemplate jdbc;

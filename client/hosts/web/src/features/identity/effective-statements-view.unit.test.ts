@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/people
+
 import { expect, test } from "vitest";
 import { visibleStatements, type Statement } from "./effective-statements-view.ts";
 

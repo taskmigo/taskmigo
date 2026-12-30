@@ -20,6 +20,9 @@ import tools.jackson.databind.JsonNode;
 /// Explains decisions of an Organization, and decisions about given access, in the ACL log.
 @Tag("requirement:AUTHORIZATION-FR-0012")
 @TestPropertySource(properties = "taskmigo.acl-log.recording=true")
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/organizations")
 class AccessScopeAclLogIntegrationTest extends AccessScopeTestSupport {
 
     private static final Duration PATIENCE = Duration.ofSeconds(15);

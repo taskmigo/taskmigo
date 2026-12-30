@@ -32,6 +32,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("requirement:AUTHORIZATION-FR-0016")
+@Tag("feature/access")
+@Tag("feature/audit")
 class RoleManagementApplicationServiceUnitTest {
 
     private final RoleService roles = mock(RoleService.class);

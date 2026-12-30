@@ -6,6 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/search")
 class JpaQueryExpressionBinderUnitTest {
 
     @Tag("testcase:SEARCH-TC-0004:LqTJxYJb")

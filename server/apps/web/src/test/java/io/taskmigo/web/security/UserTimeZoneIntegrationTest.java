@@ -34,6 +34,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /// Chooses a time zone through the real API as Users who hold no Role, Group or Statement.
+@Tag("feature/audit")
+@Tag("feature/general")
+@Tag("feature/tickets")
 class UserTimeZoneIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final String SETTINGS = "/api/v0/me/settings";

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Tag every test with the feature that it proves, so that a change can run its feature first, and add a smoke set that CI runs before the other end-to-end scenarios.
+time: 2026-12-30T13:45:00Z

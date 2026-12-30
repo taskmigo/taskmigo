@@ -22,6 +22,10 @@ The pull request reports the result in its **QC** section, including what stays 
 
 For a bug fix, provide the bug issue number to QC, or the fixing PR number when no issue exists. QC prefixes regression case titles accordingly; the author mirrors the prefix in automated test names. If a PR number is not yet available, finalize provenance and reviewed references before readiness.
 
+## Smoke set
+
+QC also guards the [smoke set](../../../e2e/README.md#smoke-set). In a design it says whether the change calls for another smoke scenario. In a review it checks that the set still proves what the guide lists, stays fast, and covers a new main journey. Its report states the result, and the **QC** section of the pull request repeats it. QC changes the `@smoke` tags of the test cases, and the author changes the tags of the tests.
+
 ## Time limit
 
 One QC run, design or review, takes at most 15 minutes.

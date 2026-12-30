@@ -1,3 +1,7 @@
+// @module-tag feature/general
+// @module-tag feature/ticket-fields
+// @module-tag feature/tickets
+
 import type { Locale } from "@taskmigo/foundation/locale";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

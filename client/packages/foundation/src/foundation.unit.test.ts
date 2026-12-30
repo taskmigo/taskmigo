@@ -1,3 +1,5 @@
+// @module-tag feature/platform
+
 import { createCipheriv, createHash } from "node:crypto";
 
 import { afterEach, describe, expect, test, vi } from "vitest";

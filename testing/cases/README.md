@@ -10,8 +10,16 @@ Every case has a unique, immutable `<FILE>-TC-NNNN` ID and a human-readable name
 ## Fields
 
 - [ ] TICKETS-TC-0001: A Field key keeps its case.\
-      `@TICKET-FIELD-FR-0004` `@unit` `@medium`
+      `@feature/ticket-fields` `@TICKET-FIELD-FR-0004` `@unit` `@medium`
 ```
+
+The tag line starts with what selects the case to run, then holds the rest:
+
+1. **Features:** one or more `@feature/<name>` of [features.json](../features.json), one for each feature whose change should run the case. A case that crosses features names each of them.
+2. **`@smoke`:** on an end-to-end case of the [smoke set](../../e2e/README.md#smoke-set), after the features.
+3. **The other tags:** requirements, layer and risk.
+
+Neither features nor `@smoke` are part of a fingerprint. The tests that prove a case [declare all of its features](../../docs/engineering/standards/test-layers.md#declare-the-feature), and at least one of them carries `@smoke` when the case does.
 
 Each case has one or more active requirement IDs, or the explicit tag `@none`, exactly one layer and exactly one risk. `@none` cannot appear with a requirement. Allowed layers are `unit`, `integration`, `browser`, `visual` and `e2e`; risks are `high`, `medium` and `low`.
 
@@ -25,14 +33,14 @@ Use Level 1 when the name states the complete observable behavior:
 
 ```markdown
 - [ ] TICKETS-TC-0002: A Field key keeps its case.\
-      `@TICKET-FIELD-FR-0004` `@unit` `@medium`
+      `@feature/ticket-fields` `@TICKET-FIELD-FR-0004` `@unit` `@medium`
 ```
 
 Use Level 2 when setup, actions or assertions need more detail. Add exactly one fenced `gherkin` block. The block starts with an unnamed `Scenario:` or `Scenario Outline:` and does not repeat the case name.
 
 ````markdown
 - [ ] TICKETS-TC-0003: Two registrations of one key at once create one Field.\
-      `@TICKET-FIELD-FR-0006` `@integration` `@high`
+      `@feature/ticket-fields` `@TICKET-FIELD-FR-0006` `@integration` `@high`
 
   ```gherkin
   Scenario:

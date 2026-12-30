@@ -5,176 +5,176 @@ Requirements: [people.md](../../docs/product/people.md).
 ## Register a User
 
 - [x] PEOPLE-TC-0001: Names are trimmed, emails lowercased and deduplicated, and the display name derived.\
-      `@USER-FR-0004` `@integration` `@medium`
+      `@feature/people` `@USER-FR-0004` `@integration` `@medium`
 - [x] PEOPLE-TC-0002: The reserved username is refused.\
-      `@USER-FR-0004` `@integration` `@medium`
+      `@feature/people` `@USER-FR-0004` `@integration` `@medium`
 - [x] PEOPLE-TC-0003: An unknown Role or Group creates no User.\
-      `@USER-AC-0001` `@integration` `@high`
+      `@feature/people` `@USER-AC-0001` `@integration` `@high`
 - [ ] PEOPLE-TC-0004: Two registrations of one username or email at once create one User, and the other conflicts.\
-      `@USER-FR-0004` `@integration` `@medium`
+      `@feature/people` `@USER-FR-0004` `@integration` `@medium`
 - [x] PEOPLE-TC-0005: A username that exists keeps everything entered.\
-      `@USER-UI-0001` `@e2e` `@medium`
+      `@feature/people` `@USER-UI-0001` `@e2e` `@medium`
 - [ ] PEOPLE-TC-0006: The form keeps its Groups and Roles when saving fails.\
-      `@USER-UI-0001` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0001` `@browser` `@medium`
 - [x] PEOPLE-TC-0007: A form that is submitted again while it is saving sends once.\
-      `@USER-UI-0001` `@GROUP-UI-0002` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0001` `@GROUP-UI-0002` `@browser` `@medium`
 - [x] PEOPLE-TC-0008: After a person is added, another click before the list opens sends nothing.\
-      `@USER-UI-0001` `@browser` `@low`
+      `@feature/people` `@USER-UI-0001` `@browser` `@low`
 - [x] PEOPLE-TC-0009: Groups and Roles cannot be changed on the screen while a new person is sent, so that it never shows other access than the person gets.\
-      `@USER-UI-0001` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0001` `@browser` `@medium`
 - [x] PEOPLE-TC-0063: A new User belongs to Global once and inherits Basic User and nothing more, whether no Group, other Groups or Global itself was selected.\
-      `@USER-BR-0005` `@USER-FR-0004` `@integration` `@high`
+      `@feature/people` `@USER-BR-0005` `@USER-FR-0004` `@integration` `@high`
 - [ ] PEOPLE-TC-0064: A registration that cannot add Global membership is refused and leaves no User, assignment or audit entry.\
-      `@USER-FR-0004` `@USER-AC-0001` `@integration` `@high`
+      `@feature/people` `@feature/audit` `@USER-FR-0004` `@USER-AC-0001` `@integration` `@high`
 - [x] PEOPLE-TC-0065: The audit entry of a registration lists the Global Group, also when it was not selected.\
-      `@USER-FR-0004` `@integration` `@medium`
+      `@feature/people` `@feature/audit` `@USER-FR-0004` `@integration` `@medium`
 - [x] PEOPLE-TC-0073: Add person shows Global as assigned, offers no button to remove it and sends no Group for it.\
-      `@USER-UI-0001` `@USER-FR-0004` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0001` `@USER-FR-0004` `@browser` `@medium`
 - [x] PEOPLE-TC-0074: The Group picker of Add person shows Global as chosen and does not allow unchecking it.\
-      `@USER-UI-0001` `@USER-BR-0005` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0001` `@USER-BR-0005` `@browser` `@medium`
 - [x] PEOPLE-TC-0077: The server answers the request by which Add person looks up the Groups everyone belongs to, and returns Global marked as such.\
-      `@USER-UI-0001` `@USER-BR-0005` `@integration` `@high`
+      `@feature/people` `@USER-UI-0001` `@USER-BR-0005` `@integration` `@high`
 - [x] PEOPLE-TC-0075: A manager who may register people and has no Delegation Allow can register a User without selecting access.\
-      `@USER-BR-0005` `@AUTHORIZATION-BR-0036` `@integration` `@high`
+      `@feature/people` `@feature/access` `@USER-BR-0005` `@AUTHORIZATION-BR-0036` `@integration` `@high`
 
 ## See the Global Group
 
 - [x] PEOPLE-TC-0078: A User with only the installed access lists only the Global Group, with a total of one, also when filtering, sorting or paging while other Groups exist.\
-      `@USER-BR-0005` `@AUTHORIZATION-BR-0004` `@integration` `@high`
+      `@feature/people` `@feature/access` `@feature/search` `@USER-BR-0005` `@AUTHORIZATION-BR-0004` `@integration` `@high`
 - [x] PEOPLE-TC-0079: A User with only the installed access cannot open, change or delete any Group, Global included, by a direct request.\
-      `@USER-BR-0005` `@AUTHORIZATION-FR-0009` `@integration` `@high`
+      `@feature/people` `@feature/access` `@USER-BR-0005` `@AUTHORIZATION-FR-0009` `@integration` `@high`
 - [x] PEOPLE-TC-0080: A manager who may register people and has no Group grant of their own gets Global from the Group lookup of Add person and from its Group picker.\
-      `@USER-BR-0005` `@USER-UI-0001` `@integration` `@high`
+      `@feature/people` `@USER-BR-0005` `@USER-UI-0001` `@integration` `@high`
 - [x] PEOPLE-TC-0081: A User whose Role lets them see certain other Groups lists those and Global, and no others.\
-      `@USER-BR-0005` `@AUTHORIZATION-BR-0004` `@integration` `@medium`
+      `@feature/people` `@feature/access` `@USER-BR-0005` `@AUTHORIZATION-BR-0004` `@integration` `@medium`
 - [x] PEOPLE-TC-0082: A User with only the installed access and no grant in an Organization or a Project is refused its Group list as before.\
-      `@USER-BR-0005` `@AUTHORIZATION-BR-0033` `@integration` `@high`
+      `@feature/people` `@feature/access` `@feature/organizations` `@USER-BR-0005` `@AUTHORIZATION-BR-0033` `@integration` `@high`
 - [x] PEOPLE-TC-0083: A User with only the installed access whom a Deny keeps from listing Groups, or from seeing Global, no longer gets Global from the Group list.\
-      `@USER-BR-0005` `@AUTHORIZATION-FR-0009` `@integration` `@medium`
+      `@feature/people` `@feature/access` `@USER-BR-0005` `@AUTHORIZATION-FR-0009` `@integration` `@medium`
 - [ ] PEOPLE-TC-0084: A User with only the installed access opens Groups from the navigation, sees Global alone, and on following it is told that the page is unavailable.\
-      `@USER-BR-0005` `@GROUP-UI-0002` `@e2e` `@medium`
+      `@feature/people` `@USER-BR-0005` `@GROUP-UI-0002` `@e2e` `@medium`
 
 ## Update a User
 
 - [x] PEOPLE-TC-0010: Profile, Roles and Groups change together.\
-      `@USER-AC-0011` `@integration` `@high`
+      `@feature/people` `@feature/access` `@USER-AC-0011` `@integration` `@high`
 - [x] PEOPLE-TC-0011: An email of another User changes nothing.\
-      `@USER-AC-0011` `@integration` `@high`
+      `@feature/people` `@USER-AC-0011` `@integration` `@high`
 - [x] PEOPLE-TC-0012: A retained or unknown User cannot be changed.\
-      `@USER-FR-0008` `@integration` `@high`
+      `@feature/people` `@USER-FR-0008` `@integration` `@high`
 - [ ] PEOPLE-TC-0013: Nobody can change their own profile or access, or delete themselves, by a direct request.\
-      `@USER-BR-0003` `@USER-BR-0004` `@integration` `@high`
+      `@feature/people` `@USER-BR-0003` `@USER-BR-0004` `@integration` `@high`
 - [x] PEOPLE-TC-0014: Saving without a change records nothing.\
-      `@USER-FR-0008` `@unit` `@low`
+      `@feature/people` `@USER-FR-0008` `@unit` `@low`
 - [ ] PEOPLE-TC-0015: The confirmation lists each changed value, assignment and lost inherited entry.\
-      `@USER-UI-0005` `@browser` `@high`
+      `@feature/people` `@USER-UI-0005` `@browser` `@high`
 - [ ] PEOPLE-TC-0016: A refused save keeps every entered value and says why.\
-      `@USER-AC-0011` `@browser` `@high`
+      `@feature/people` `@USER-AC-0011` `@browser` `@high`
 - [x] PEOPLE-TC-0017: With nothing changed, or every change undone, Save changes returns to the details without a question.\
-      `@USER-UI-0005` `@browser` `@low`
+      `@feature/people` `@USER-UI-0005` `@browser` `@low`
 - [x] PEOPLE-TC-0018: After a person, Group or Role is saved, another click on Save changes before the details open does nothing.\
-      `@USER-UI-0005` `@GROUP-UI-0002` `@browser` `@low`
+      `@feature/people` `@USER-UI-0005` `@GROUP-UI-0002` `@browser` `@low`
 - [x] PEOPLE-TC-0019: After saving, the details show the new values.\
-      `@USER-UI-0005` `@e2e` `@medium`
+      `@feature/people` `@USER-UI-0005` `@e2e` `@medium`
 - [x] PEOPLE-TC-0066: A direct change that leaves Global out of a User's Groups, with an empty or a replacing list, is refused also for a System Operator and changes nothing.\
-      `@USER-BR-0005` `@USER-FR-0008` `@GROUP-FR-0003` `@integration` `@high`
+      `@feature/people` `@USER-BR-0005` `@USER-FR-0008` `@GROUP-FR-0003` `@integration` `@high`
 - [x] PEOPLE-TC-0067: Replacing other Groups and Roles, including removing a direct Basic User Role, keeps Global and the inherited Basic User.\
-      `@USER-BR-0005` `@USER-FR-0008` `@integration` `@high`
+      `@feature/people` `@USER-BR-0005` `@USER-FR-0008` `@integration` `@high`
 - [ ] PEOPLE-TC-0068: Replacing a User's Groups in an Organization or a Project keeps their Global membership.\
-      `@USER-FR-0008` `@AUTHORIZATION-FR-0018` `@integration` `@medium`
+      `@feature/people` `@feature/access` `@feature/organizations` `@USER-FR-0008` `@AUTHORIZATION-FR-0018` `@integration` `@medium`
 - [x] PEOPLE-TC-0069: Editing a person offers no way to remove Global or its Basic User, and saving other changes to their Groups and Roles succeeds.\
-      `@USER-UI-0005` `@GROUP-FR-0003` `@browser` `@high`
+      `@feature/people` `@USER-UI-0005` `@GROUP-FR-0003` `@browser` `@high`
 - [ ] PEOPLE-TC-0076: A Group that has Global as a child Group offers to remove it on its edit page, without saying that everyone belongs to that Group.\
-      `@GROUP-UI-0002` `@browser` `@medium`
+      `@feature/people` `@GROUP-UI-0002` `@browser` `@medium`
 
 ## Password
 
 - [x] PEOPLE-TC-0020: A temporary password opens only the change form.\
-      `@USER-FR-0009` `@integration` `@high`
+      `@feature/people` `@USER-FR-0009` `@integration` `@high`
 - [x] PEOPLE-TC-0021: Setting a password ends earlier sessions and grants.\
-      `@USER-AC-0012` `@integration` `@high`
+      `@feature/people` `@USER-AC-0012` `@integration` `@high`
 - [x] PEOPLE-TC-0022: A refused change keeps the credential, for a weak password and for oneself.\
-      `@USER-AC-0012` `@integration` `@high`
+      `@feature/people` `@USER-AC-0012` `@integration` `@high`
 - [x] PEOPLE-TC-0023: No audit entry or log holds a password.\
-      `@USER-AC-0012` `@integration` `@high`
+      `@feature/people` `@feature/audit` `@USER-AC-0012` `@integration` `@high`
 - [x] PEOPLE-TC-0024: The dialog explains a failure, stays open and clears the passwords.\
-      `@USER-UI-0006` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0006` `@browser` `@medium`
 - [x] PEOPLE-TC-0025: A mismatch and a weak password are explained, and nothing is sent.\
-      `@USER-UI-0006` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0006` `@browser` `@medium`
 - [x] PEOPLE-TC-0026: After Cancel, the dialog opens again empty, with Temporary password checked.\
-      `@USER-UI-0006` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0006` `@browser` `@medium`
 - [ ] PEOPLE-TC-0027: After a success, the dialog opens again empty, with Temporary password checked.\
-      `@USER-UI-0006` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0006` `@browser` `@medium`
 - [x] PEOPLE-TC-0028: After a refusal, the choice for Temporary password stays as the manager left it.\
-      `@USER-UI-0006` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0006` `@browser` `@medium`
 
 ## Delete and retain
 
 - [x] PEOPLE-TC-0029: A positive period keeps the profile and ends all access at once.\
-      `@USER-RETENTION-FR-0002` `@integration` `@high`
+      `@feature/people` `@USER-RETENTION-FR-0002` `@integration` `@high`
 - [x] PEOPLE-TC-0030: A period of zero erases the User at once.\
-      `@USER-RETENTION-AC-0001` `@integration` `@high`
+      `@feature/people` `@USER-RETENTION-AC-0001` `@integration` `@high`
 - [x] PEOPLE-TC-0031: A second deletion fails and does not restart the period.\
-      `@USER-RETENTION-FR-0002` `@integration` `@high`
+      `@feature/people` `@USER-RETENTION-FR-0002` `@integration` `@high`
 - [x] PEOPLE-TC-0032: The System User cannot be deleted.\
-      `@USER-RETENTION-FR-0002` `@integration` `@high`
+      `@feature/people` `@USER-RETENTION-FR-0002` `@integration` `@high`
 - [x] PEOPLE-TC-0033: If the audit fails, the User keeps profile and session.\
-      `@USER-RETENTION-FR-0002` `@integration` `@high`
+      `@feature/people` `@feature/audit` `@USER-RETENTION-FR-0002` `@integration` `@high`
 - [x] PEOPLE-TC-0034: A sign-in that races the deletion leaves no usable session.\
-      `@USER-RETENTION-FR-0010` `@integration` `@high`
+      `@feature/people` `@USER-RETENTION-FR-0010` `@integration` `@high`
 - [x] PEOPLE-TC-0035: Only expired Users are erased, by the period in force now.\
-      `@USER-RETENTION-AC-0002` `@integration` `@high`
+      `@feature/people` `@USER-RETENTION-AC-0002` `@integration` `@high`
 - [x] PEOPLE-TC-0036: Erasing a User also erases their account settings, and a late change does not bring them back.\
-      `@USER-RETENTION-FR-0010` `@integration` `@high`
+      `@feature/people` `@USER-RETENTION-FR-0010` `@integration` `@high`
 - [x] PEOPLE-TC-0037: A retained User is read-only, and an erased one keeps the date of its retention.\
-      `@USER-BR-0001` `@unit` `@medium`
+      `@feature/people` `@USER-BR-0001` `@unit` `@medium`
 - [x] PEOPLE-TC-0038: Two workers erase a User once, and one failure does not stop the others.\
-      `@USER-RETENTION-FR-0008` `@integration` `@high`
+      `@feature/people` `@USER-RETENTION-FR-0008` `@integration` `@high`
 - [ ] PEOPLE-TC-0039: A Ticket and its history stay readable after their creator is erased.\
-      `@USER-RETENTION-FR-0010` `@integration` `@medium`
+      `@feature/people` `@feature/tickets` `@feature/audit` `@USER-RETENTION-FR-0010` `@integration` `@medium`
 - [x] PEOPLE-TC-0070: A User who belongs to Global can still be deleted, and the deletion ends the membership.\
-      `@USER-BR-0005` `@USER-RETENTION-FR-0002` `@USER-RETENTION-AC-0001` `@integration` `@high`
+      `@feature/people` `@USER-BR-0005` `@USER-RETENTION-FR-0002` `@USER-RETENTION-AC-0001` `@integration` `@high`
 
 ## Retention setting
 
 - [x] PEOPLE-TC-0040: The default is 30 days, and an omitted value stays.\
-      `@USER-RETENTION-FR-0011` `@integration` `@medium`
+      `@feature/people` `@USER-RETENTION-FR-0011` `@integration` `@medium`
 - [x] PEOPLE-TC-0041: A negative, fractional or unknown setting is refused.\
-      `@USER-RETENTION-BR-0008` `@integration` `@high`
+      `@feature/people` `@USER-RETENTION-BR-0008` `@integration` `@high`
 - [ ] PEOPLE-TC-0042: The Configuration page shows the period in force, and offers a retry when loading fails.\
-      `@USER-RETENTION-UI-0001` `@browser` `@low`
+      `@feature/people` `@USER-RETENTION-UI-0001` `@browser` `@low`
 
 ## Groups
 
 - [x] PEOPLE-TC-0043: Creating accepts children and Roles, and refuses a code that exists or an unknown link.\
-      `@GROUP-FR-0002` `@integration` `@medium`
+      `@feature/people` `@GROUP-FR-0002` `@integration` `@medium`
 - [x] PEOPLE-TC-0044: Saving replaces the profile and links, and a cycle changes nothing.\
-      `@GROUP-FR-0003` `@GROUP-AC-0001` `@integration` `@high`
+      `@feature/people` `@GROUP-FR-0003` `@GROUP-AC-0001` `@integration` `@high`
 - [ ] PEOPLE-TC-0045: Two edits that are each valid but form a cycle together leave no cycle.\
-      `@GROUP-BR-0001` `@integration` `@medium`
+      `@feature/people` `@GROUP-BR-0001` `@integration` `@medium`
 - [x] PEOPLE-TC-0046: Deleting removes the Group, its links and the access its members had through it. An installed Group is refused.\
-      `@GROUP-AC-0002` `@integration` `@high`
+      `@feature/people` `@GROUP-AC-0002` `@integration` `@high`
 - [x] PEOPLE-TC-0047: Select all skips built-in Groups, and a failed deletion stays selected.\
-      `@GROUP-UI-0001` `@browser` `@medium`
+      `@feature/people` `@GROUP-UI-0001` `@browser` `@medium`
 - [x] PEOPLE-TC-0048: A refused save keeps the form, and a hidden Group reads the same as a missing one.\
-      `@GROUP-UI-0002` `@browser` `@medium`
+      `@feature/people` `@GROUP-UI-0002` `@browser` `@medium`
 - [x] PEOPLE-TC-0049: After a Group is added, another click before the list opens sends nothing.\
-      `@GROUP-UI-0002` `@browser` `@medium`
+      `@feature/people` `@GROUP-UI-0002` `@browser` `@medium`
 - [x] PEOPLE-TC-0050: The access of a new Group or Role cannot be changed while it is sent and before the list opens, and the list opens.\
-      `@GROUP-UI-0002` `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+      `@feature/people` `@feature/access` `@GROUP-UI-0002` `@AUTHORIZATION-UI-0002` `@browser` `@medium`
 - [x] PEOPLE-TC-0071: Nobody, including a System Operator, can rename, edit or delete Global or change its Roles or child Groups by a direct request.\
-      `@GROUP-FR-0003` `@GROUP-AC-0002` `@integration` `@high`
+      `@feature/people` `@GROUP-FR-0003` `@GROUP-AC-0002` `@integration` `@high`
 
 ## Delete from a details page
 
 - [x] PEOPLE-TC-0085: A person's page offers Delete for an active, suspended or disabled person, and a Group's page offers it for a Group that is not Built-in.\
-      `@USER-UI-0003` `@GROUP-UI-0002` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0003` `@GROUP-UI-0002` `@browser` `@medium`
 - [x] PEOPLE-TC-0086: A person's page offers no Delete for a retained person or the signed-in User, also to a System Operator and when UI Statements hide the username and status.\
-      `@USER-BR-0003` `@USER-RETENTION-FR-0002` `@USER-UI-0003` `@browser` `@high`
+      `@feature/people` `@USER-BR-0003` `@USER-RETENTION-FR-0002` `@USER-UI-0003` `@browser` `@high`
 - [x] PEOPLE-TC-0087: A Built-in Group's page offers no Delete, also to a System Operator.\
-      `@GROUP-FR-0003` `@GROUP-UI-0002` `@browser` `@medium`
+      `@feature/people` `@GROUP-FR-0003` `@GROUP-UI-0002` `@browser` `@medium`
 - [x] PEOPLE-TC-0088: Delete on a person's or Group's page first shows the confirmation of the list, naming only that item, and Cancel or Escape sends nothing and leaves the User on the page.\
-      `@USER-UI-0001` `@GROUP-UI-0001` `@browser` `@high`
+      `@feature/people` `@USER-UI-0001` `@GROUP-UI-0001` `@browser` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -191,21 +191,21 @@ Requirements: [people.md](../../docs/product/people.md).
   ```
 
 - [x] PEOPLE-TC-0089: Confirming a deletion again while it is sent requests it once, only for the item of the page, and it cannot be cancelled meanwhile.\
-      `@USER-UI-0001` `@GROUP-UI-0001` `@browser` `@high`
+      `@feature/people` `@USER-UI-0001` `@GROUP-UI-0001` `@browser` `@high`
 - [ ] PEOPLE-TC-0090: After a person is deleted from their page, the User is on the People list, is told that the deletion succeeded and sees no error or unavailable message about the deleted person, both when they are retained and when they are erased at once.\
-      `@USER-UI-0003` `@USER-RETENTION-FR-0002` `@e2e` `@medium`
+      `@feature/people` `@USER-UI-0003` `@USER-RETENTION-FR-0002` `@e2e` `@medium`
 - [ ] PEOPLE-TC-0091: After a Group is deleted from its page, the User is on the Groups list, is told that the deletion succeeded, and the list no longer has the Group.\
-      `@GROUP-UI-0001` `@GROUP-AC-0002` `@e2e` `@medium`
+      `@feature/people` `@GROUP-UI-0001` `@GROUP-AC-0002` `@e2e` `@medium`
 - [x] PEOPLE-TC-0092: A deletion from a person's or Group's page that is refused, fails on the server or gets no answer keeps the User on the page, names the item with the reason, and can be tried again without reloading.\
-      `@USER-UI-0001` `@GROUP-UI-0001` `@browser` `@high`
+      `@feature/people` `@USER-UI-0001` `@GROUP-UI-0001` `@browser` `@high`
 - [x] PEOPLE-TC-0093: Deleting from a page that is out of date, because the person or Group was deleted in another tab meanwhile, reports that it was not deleted, with the reason, and never reports success.\
-      `@USER-RETENTION-FR-0002` `@GROUP-FR-0003` `@browser` `@medium`
+      `@feature/people` `@USER-RETENTION-FR-0002` `@GROUP-FR-0003` `@browser` `@medium`
 - [x] PEOPLE-TC-0094: The delete confirmation and result on a person's page show no name, username or other value of the person that UI Statements hide there.\
-      `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@medium`
+      `@feature/people` `@feature/access` `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@medium`
 - [x] PEOPLE-TC-0095: A User whom UI Statements do not let delete people or Groups is offered no Delete on their pages, also when they may edit them.\
-      `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@high`
+      `@feature/people` `@feature/access` `@AUTHORIZATION-BR-0039` `@AUTHORIZATION-UI-0007` `@browser` `@high`
 - [x] PEOPLE-TC-0096: The result of a deletion from a person's, Group's or Role's page stays until the User closes it, also when the permission to delete was taken away or lost through the deletion itself.\
-      `@USER-UI-0007` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0007` `@browser` `@medium`
 
   ```gherkin
   Scenario Outline:
@@ -222,52 +222,52 @@ Requirements: [people.md](../../docs/product/people.md).
   ```
 
 - [ ] PEOPLE-TC-0097: A System Operator who deletes the protected System User from their page is told why it was refused, stays on the page, and the System User stays.\
-      `@USER-UI-0007` `@USER-BR-0003` `@e2e` `@high`
+      `@feature/people` `@USER-UI-0007` `@USER-BR-0003` `@e2e` `@high`
 
 ## People list
 
 - [x] PEOPLE-TC-0051: Filter, sorting and columns work, and columns are remembered.\
-      `@USER-UI-0001` `@e2e` `@medium`
+      `@feature/people` `@feature/search` `@USER-UI-0001` `@e2e` `@medium`
 - [x] PEOPLE-TC-0052: Retained people and the signed-in person cannot be selected.\
-      `@USER-UI-0001` `@unit` `@high`
+      `@feature/people` `@USER-UI-0001` `@unit` `@high`
 - [ ] PEOPLE-TC-0053: When some deletions fail, each failure is named, and only those people stay selected.\
-      `@USER-UI-0001` `@browser` `@high`
+      `@feature/people` `@USER-UI-0001` `@browser` `@high`
 - [ ] PEOPLE-TC-0054: Changing the page clears the selection, so nobody out of sight is deleted.\
-      `@USER-UI-0001` `@browser` `@high`
+      `@feature/people` `@USER-UI-0001` `@browser` `@high`
 - [ ] PEOPLE-TC-0055: After the last people of the last page are deleted, the list offers a page that has people.\
-      `@USER-UI-0001` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0001` `@browser` `@medium`
 - [x] PEOPLE-TC-0056: Selecting moves neither the table nor the pagination.\
-      `@USER-UI-0002` `@visual` `@low`
+      `@feature/people` `@USER-UI-0002` `@visual` `@low`
 
 ## Person details
 
 - [x] PEOPLE-TC-0057: The retention time shows in the account's time zone with its offset, in the list and on the page.\
-      `@USER-UI-0001` `@USER-UI-0003` `@GENERAL-FR-0004` `@browser` `@low`
+      `@feature/people` `@feature/general` `@USER-UI-0001` `@USER-UI-0003` `@GENERAL-FR-0004` `@browser` `@low`
 - [x] PEOPLE-TC-0058: The name opens the person, the checkbox does not, and an unknown person reads as unavailable.\
-      `@USER-UI-0003` `@USER-AC-0008` `@e2e` `@medium`
+      `@feature/people` `@USER-UI-0003` `@USER-AC-0008` `@e2e` `@medium`
 - [x] PEOPLE-TC-0059: Assigned and inherited access are apart, and each inherited entry names every source.\
-      `@USER-AC-0010` `@integration` `@medium`
+      `@feature/people` `@USER-AC-0010` `@integration` `@medium`
 - [x] PEOPLE-TC-0060: Effective Statements are listed once with code and description.\
-      `@USER-UI-0004` `@integration` `@medium`
+      `@feature/people` `@feature/access` `@USER-UI-0004` `@integration` `@medium`
 - [ ] PEOPLE-TC-0061: An Administrator sees no Effective Statements section and gets no Statement data by a direct request.\
-      `@USER-AC-0009` `@integration` `@high`
+      `@feature/people` `@USER-AC-0009` `@integration` `@high`
 - [ ] PEOPLE-TC-0062: After an edit, the same person opened again shows the new access, not the earlier one.\
-      `@USER-UI-0004` `@browser` `@medium`
+      `@feature/people` `@USER-UI-0004` `@browser` `@medium`
 - [ ] PEOPLE-TC-0072: A person registered without a selected Group shows Global as assigned and Basic User as inherited from Global.\
-      `@USER-UI-0003` `@USER-AC-0010` `@e2e` `@medium`
+      `@feature/people` `@USER-UI-0003` `@USER-AC-0010` `@e2e` `@medium`
 
 ## Memberships and engagements
 
 - [x] PEOPLE-TC-0098: Recording, changing, ending or removing a membership or an engagement leaves every request of the person allowed or refused as before, and changes no Group, Role or Statement of anybody.\
-      `@USER-BR-0006` `@USER-AC-0014` `@AUTHORIZATION-BR-0033` `@integration` `@high`
+      `@feature/people` `@feature/access` `@feature/organizations` `@USER-BR-0006` `@USER-AC-0014` `@AUTHORIZATION-BR-0033` `@integration` `@high`
 - [x] PEOPLE-TC-0099: A person with a Contractor engagement and no membership is listed with that engagement and with Membership none, in one Organization while being an Employee in another.\
-      `@USER-BR-0006` `@USER-AC-0014` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-BR-0006` `@USER-AC-0014` `@integration` `@high`
 - [x] PEOPLE-TC-0100: Nothing records a membership or an engagement by itself: not the other record, not a Group or Role there, not being named as administrator, not a record in a parent, child or sibling Organization, and not a Project.\
-      `@USER-BR-0006` `@USER-AC-0015` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-BR-0006` `@USER-AC-0015` `@integration` `@high`
 - [x] PEOPLE-TC-0101: Ending the membership in one of two root Organizations leaves the other Current, and moving an Organization under another one changes no record.\
-      `@USER-AC-0015` `@USER-BR-0006` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-AC-0015` `@USER-BR-0006` `@integration` `@high`
 - [x] PEOPLE-TC-0102: A record is Upcoming, Current or Ended by the date in UTC, also on its first and last day and in a year with 29 February.\
-      `@USER-BR-0007` `@unit` `@high`
+      `@feature/people` `@feature/organizations` `@USER-BR-0007` `@unit` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -287,9 +287,9 @@ Requirements: [people.md](../../docs/product/people.md).
   ```
 
 - [x] PEOPLE-TC-0103: A record without a start date, with a date that does not exist, or with an end date before its start date is refused and stores nothing, when it is added and when it is changed; an end date equal to the start date is accepted.\
-      `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
 - [x] PEOPLE-TC-0104: A record that shares a day with another membership, or with another engagement of the same type, is refused, and one that only touches it is accepted.\
-      `@USER-BR-0007` `@USER-AC-0016` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-BR-0007` `@USER-AC-0016` `@integration` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -313,9 +313,9 @@ Requirements: [people.md](../../docs/product/people.md).
   ```
 
 - [x] PEOPLE-TC-0105: Changing the dates of a record so that it shares a day with another membership or engagement of its type is refused and leaves both unchanged; its own earlier dates never count against it.\
-      `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
 - [x] PEOPLE-TC-0106: Two changes at once never leave memberships, or engagements of one type, that share a day.\
-      `@USER-AC-0016` `@USER-FR-0010` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-AC-0016` `@USER-FR-0010` `@integration` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -335,28 +335,28 @@ Requirements: [people.md](../../docs/product/people.md).
   ```
 
 - [x] PEOPLE-TC-0107: Two managers who add engagements of different types to one person at once both succeed.\
-      `@USER-AC-0016` `@USER-BR-0007` `@integration` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-AC-0016` `@USER-BR-0007` `@integration` `@medium`
 - [x] PEOPLE-TC-0108: A record is removed only while it is Upcoming: once its start date has come in UTC the removal is refused, also from a page that was opened before, and the record and its history stay.\
-      `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@feature/audit` `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
 - [x] PEOPLE-TC-0109: An engagement keeps its type: a change that names another one is refused or without effect on it, and no type other than Employee, Contractor, Partner and Guest is accepted.\
-      `@USER-FR-0010` `@USER-BR-0006` `@integration` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-FR-0010` `@USER-BR-0006` `@integration` `@medium`
 - [x] PEOPLE-TC-0110: Somebody who comes back gets a new record, and the Ended one keeps its identity and dates.\
-      `@USER-AC-0017` `@USER-BR-0007` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-AC-0017` `@USER-BR-0007` `@integration` `@high`
 - [x] PEOPLE-TC-0111: Ending a membership leaves the person's Groups, Roles and engagements in the Organization, and they can still do what these allow.\
-      `@USER-AC-0017` `@USER-BR-0006` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-AC-0017` `@USER-BR-0006` `@integration` `@high`
 - [x] PEOPLE-TC-0112: A manager records, changes and ends their own membership and engagements, and still cannot change their own Groups and Roles.\
-      `@USER-FR-0010` `@AUTHORIZATION-FR-0018` `@integration` `@medium`
+      `@feature/people` `@feature/access` `@feature/organizations` `@USER-FR-0010` `@AUTHORIZATION-FR-0018` `@integration` `@medium`
 - [x] PEOPLE-TC-0113: Recording something about a suspended, disabled, retained or erased person or the System User is answered exactly as for a person that does not exist and stores nothing, also for a System Operator.\
-      `@USER-FR-0010` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-FR-0010` `@integration` `@high`
 - [x] PEOPLE-TC-0152: A request that moves the start of a started record after today, or that leaves an Ended record with no end date or with one from today on, is refused and changes nothing; other corrections of these dates are saved.\
-      `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
 - [x] PEOPLE-TC-0153: A change of a record that another manager changed since it was read is refused, and the other manager's dates stay.\
-      `@USER-FR-0010` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-FR-0010` `@integration` `@high`
 
 ## Permission for the people of an Organization
 
 - [x] PEOPLE-TC-0114: Each permission allows only its own operations, by direct requests too.\
-      `@USER-FR-0010` `@USER-FR-0012` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@feature/access` `@USER-FR-0010` `@USER-FR-0012` `@integration` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -375,26 +375,26 @@ Requirements: [people.md](../../docs/product/people.md).
   ```
 
 - [x] PEOPLE-TC-0115: An engagement cannot be read, changed or removed through the operations for memberships, nor a membership through those for engagements.\
-      `@USER-FR-0010` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@feature/access` `@USER-FR-0010` `@integration` `@high`
 - [x] PEOPLE-TC-0116: A record of another Organization or of another person, named by its identity, reads as one that does not exist and is not changed or removed, also for a manager of both Organizations.\
-      `@USER-AC-0015` `@USER-FR-0010` `@USER-FR-0011` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@feature/access` `@USER-AC-0015` `@USER-FR-0010` `@USER-FR-0011` `@integration` `@high`
 - [x] PEOPLE-TC-0117: Without a named Organization, or with an unknown one, a Project or one in which the manager has nothing, every request about memberships and engagements is refused like missing permission and never falls back to another Organization.\
-      `@AUTHORIZATION-BR-0034` `@USER-AC-0015` `@integration` `@high`
+      `@feature/people` `@feature/access` `@feature/organizations` `@AUTHORIZATION-BR-0034` `@USER-AC-0015` `@integration` `@high`
 - [x] PEOPLE-TC-0118: A manager of a parent Organization without a grant in its child can neither see nor change the records of the child, and the other way round.\
-      `@USER-AC-0015` `@AUTHORIZATION-BR-0033` `@integration` `@high`
+      `@feature/people` `@feature/access` `@feature/organizations` `@USER-AC-0015` `@AUTHORIZATION-BR-0033` `@integration` `@high`
 - [x] PEOPLE-TC-0119: In an archived Organization the records can be read, and adding, changing, ending and removing one is refused, also for a System Operator; after restoring they work again.\
-      `@USER-FR-0010` `@WORKSPACE-FR-0004` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@feature/access` `@USER-FR-0010` `@WORKSPACE-FR-0004` `@integration` `@high`
 - [x] PEOPLE-TC-0120: A change of a record that arrives while its Organization is being archived is refused and stores nothing, and one that is being saved is kept completely.\
-      `@USER-FR-0010` `@WORKSPACE-FR-0004` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@feature/access` `@USER-FR-0010` `@WORKSPACE-FR-0004` `@integration` `@high`
 - [x] PEOPLE-TC-0121: Adding, changing, ending and removing a record each leave one audit event that names the Organization, the person, what changed and who did it; a refused or unchanged request leaves none.\
-      `@USER-FR-0010` `@AUDIT-FR-0004` `@integration` `@high`
+      `@feature/people` `@feature/audit` `@feature/organizations` `@feature/access` `@USER-FR-0010` `@AUDIT-FR-0004` `@integration` `@high`
 - [x] PEOPLE-TC-0122: When the audit fails, no membership or engagement is added, changed or removed.\
-      `@USER-FR-0010` `@AUDIT-AC-0001` `@integration` `@high`
+      `@feature/people` `@feature/audit` `@feature/organizations` `@feature/access` `@USER-FR-0010` `@AUDIT-AC-0001` `@integration` `@high`
 
 ## Deleting a person with records
 
 - [x] PEOPLE-TC-0123: Deleting a person ends every Current record that day, removes every Upcoming one and leaves Ended ones unchanged, in every Organization.\
-      `@USER-AC-0019` `@USER-BR-0007` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-AC-0019` `@USER-BR-0007` `@integration` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -413,28 +413,28 @@ Requirements: [people.md](../../docs/product/people.md).
   ```
 
 - [x] PEOPLE-TC-0124: When the deletion of a person fails, all their records stay as they were, together with their access.\
-      `@USER-BR-0007` `@USER-RETENTION-FR-0002` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-BR-0007` `@USER-RETENTION-FR-0002` `@integration` `@high`
 - [x] PEOPLE-TC-0125: A record that is added or changed while the person is being deleted leaves them without a Current or Upcoming record that lasts beyond that day.\
-      `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-BR-0007` `@USER-FR-0010` `@integration` `@high`
 - [x] PEOPLE-TC-0126: Erasing a retained person later keeps their Ended records with the stable identity, does not move their end dates, and leaves no username or name in the records or their history.\
-      `@USER-BR-0007` `@USER-RETENTION-FR-0010` `@AUDIT-FR-0007` `@integration` `@high`
+      `@feature/people` `@feature/audit` `@feature/organizations` `@USER-BR-0007` `@USER-RETENTION-FR-0010` `@AUDIT-FR-0007` `@integration` `@high`
 
 ## List of the people of an Organization
 
 - [x] PEOPLE-TC-0127: For a viewer with every permission there, the list has each ACTIVE person once who has a membership or an engagement of any date, or a Group or a Role there, and nobody else, in the pages and in the total.\
-      `@USER-FR-0011` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@high`
 - [x] PEOPLE-TC-0128: Suspended, disabled and retained people are missing from the items and the total, also while records of theirs are stored.\
-      `@USER-FR-0011` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@high`
 - [x] PEOPLE-TC-0129: A viewer who may not list access there gets no Groups or Roles of anybody, and neither the list, its total, its search nor a direct request tells that somebody has only those.\
-      `@USER-FR-0011` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@high`
 - [x] PEOPLE-TC-0130: The records, Groups and Roles that a person has in another Organization, a child or the Instance appear neither in the list nor on the person's page, and change neither state nor total.\
-      `@USER-FR-0011` `@USER-AC-0015` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-FR-0011` `@USER-AC-0015` `@integration` `@high`
 - [x] PEOPLE-TC-0131: The search finds people by a part of their username or name, finds wildcard characters such as % and _ as text, and counts only what it found.\
-      `@USER-FR-0011` `@integration` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@medium`
 - [x] PEOPLE-TC-0132: A person's page has every membership and engagement, newest first, also when there are more than one page of a list holds.\
-      `@USER-FR-0011` `@integration` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@medium`
 - [x] PEOPLE-TC-0133: The list shows Member, Upcoming, Former member or none, and only the types of engagement that are Current.\
-      `@USER-UI-0008` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@browser` `@medium`
 
   ```gherkin
   Scenario Outline:
@@ -453,41 +453,41 @@ Requirements: [people.md](../../docs/product/people.md).
   ```
 
 - [x] PEOPLE-TC-0134: Memberships, engagements, Groups and Roles are shown only to a viewer to whom UI Statements show them, in the list and on the person's page, and the actions only to one who may use them.\
-      `@USER-UI-0008` `@AUTHORIZATION-BR-0039` `@browser` `@high`
+      `@feature/people` `@feature/access` `@feature/organizations` `@USER-UI-0008` `@AUTHORIZATION-BR-0039` `@browser` `@high`
 - [x] PEOPLE-TC-0135: After switching the Organization, the list and an open person's page never show records of the earlier one, also when its answer arrives late.\
-      `@USER-UI-0008` `@USER-FR-0011` `@browser` `@high`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@USER-FR-0011` `@browser` `@high`
 - [x] PEOPLE-TC-0136: The People entry, the list and a person's page look as approved on desktop and mobile, in both themes.\
-      `@USER-UI-0008` `@AUTHORIZATION-UI-0006` `@WORKSPACE-UI-0002` `@visual` `@low`
+      `@feature/people` `@feature/access` `@feature/organizations` `@USER-UI-0008` `@AUTHORIZATION-UI-0006` `@WORKSPACE-UI-0002` `@visual` `@low`
 - [x] PEOPLE-TC-0154: The page of somebody who has nothing in the Organization opens for a manager who may list People or find them by username, and is answered to any other viewer like that of an unknown person.\
-      `@USER-FR-0011` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-FR-0011` `@integration` `@high`
 
 ## Add a person to an Organization
 
 - [x] PEOPLE-TC-0137: The exact username of an ACTIVE person whom the access rules let the manager see finds that person alone; a part of a username, a name, an email address or a wildcard finds nobody.\
-      `@USER-FR-0012` `@USER-AC-0018` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-FR-0012` `@USER-AC-0018` `@integration` `@high`
 - [x] PEOPLE-TC-0138: An unknown username and that of a suspended, disabled, retained, erased, hidden or protected account get the same status, code, text and headers apart from the Request ID.\
-      `@USER-FR-0012` `@USER-AC-0018` `@integration` `@high`
+      `@feature/people` `@feature/organizations` `@USER-FR-0012` `@USER-AC-0018` `@integration` `@high`
 - [x] PEOPLE-TC-0139: Finding a person by username stores no record, grant, account or audit event about them, and sends no message.\
-      `@USER-FR-0012` `@USER-AC-0018` `@integration` `@medium`
+      `@feature/people` `@feature/organizations` `@feature/audit` `@USER-FR-0012` `@USER-AC-0018` `@integration` `@medium`
 - [x] PEOPLE-TC-0140: Add person offers the list of People to a manager who may list them and the username field to one who may not, and either way opens the page of the chosen person in the same Organization.\
-      `@USER-UI-0008` `@USER-AC-0018` `@browser` `@high`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@USER-AC-0018` `@browser` `@high`
 - [x] PEOPLE-TC-0141: A username that is not found keeps what was entered and says so without a reason, and a failed request is told apart from it and can be tried again.\
-      `@USER-UI-0008` `@USER-FR-0012` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@USER-FR-0012` `@browser` `@medium`
 - [x] PEOPLE-TC-0142: An Organization manager who may not list People adds a person by username, records a Contractor engagement and later a membership, ends the membership and records a new one, and all of it is still there after a reload.\
-      `@USER-AC-0014` `@USER-AC-0017` `@USER-AC-0018` `@e2e` `@high`
+      `@feature/people` `@feature/organizations` `@USER-AC-0014` `@USER-AC-0017` `@USER-AC-0018` `@e2e` `@high`
 
 ## Page of a person in an Organization
 
 - [x] PEOPLE-TC-0143: A refused record, such as one that overlaps, keeps the dialog open with every entered value and the reason; after a correction it is saved once.\
-      `@USER-UI-0008` `@browser` `@high`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@browser` `@high`
 - [x] PEOPLE-TC-0144: When saving a record gets no answer, the dialog does not report success, and trying again never leaves the record twice.\
-      `@USER-UI-0008` `@USER-BR-0007` `@browser` `@high`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@USER-BR-0007` `@browser` `@high`
 - [x] PEOPLE-TC-0145: Pressing Save twice quickly in a dialog of a record sends one request.\
-      `@USER-UI-0008` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@browser` `@medium`
 - [x] PEOPLE-TC-0146: Ending the membership of somebody who has Groups or Roles there says before it is confirmed that they keep that access, and the person's page still says so afterwards.\
-      `@USER-UI-0008` `@USER-AC-0017` `@browser` `@high`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@USER-AC-0017` `@browser` `@high`
 - [x] PEOPLE-TC-0147: The cards show the dates that were chosen and the state by the date in UTC, whatever the time zone of the account and of the browser.\
-      `@USER-UI-0008` `@USER-BR-0007` `@browser` `@high`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@USER-BR-0007` `@browser` `@high`
 
   ```gherkin
   Scenario Outline:
@@ -506,18 +506,18 @@ Requirements: [people.md](../../docs/product/people.md).
   ```
 
 - [x] PEOPLE-TC-0148: Remove is offered only for an Upcoming record, and when the record has started meanwhile the refusal is explained and the record stays shown.\
-      `@USER-UI-0008` `@USER-BR-0007` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@USER-BR-0007` `@browser` `@medium`
 - [x] PEOPLE-TC-0149: In an archived Organization the list and the cards are shown without any action, and a dialog that was open when it was archived keeps its values and says why the save is refused.\
-      `@USER-UI-0008` `@WORKSPACE-FR-0004` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@WORKSPACE-FR-0004` `@browser` `@medium`
 - [x] PEOPLE-TC-0150: Loading, no record, refused and failed are told apart in each card, and one failing card leaves the others usable.\
-      `@USER-UI-0008` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@browser` `@medium`
 - [x] PEOPLE-TC-0151: The dialogs of a record can be used by keyboard alone and return the focus when they close.\
-      `@USER-UI-0008` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@browser` `@medium`
 - [x] PEOPLE-TC-0155: A change of dates that is refused because the record has started or has Ended says so, and does not blame an overlap or another manager.\
-      `@USER-UI-0008` `@USER-BR-0007` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@USER-BR-0007` `@browser` `@medium`
 - [x] PEOPLE-TC-0156: When reading the records again fails after they were shown, the person's page has one Membership card and one Engagements card.\
-      `@USER-UI-0008` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@browser` `@medium`
 - [x] PEOPLE-TC-0157: Reading the records again after they failed to load keeps the Groups and Roles that were added or removed on the page but not saved yet.\
-      `@USER-UI-0008` `@WORKSPACE-UI-0007` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@WORKSPACE-UI-0007` `@browser` `@medium`
 - [x] PEOPLE-TC-0158: A viewer who may see the people but not their access is told that reading the records failed and can try again, and is not told that the person is unavailable.\
-      `@USER-UI-0008` `@browser` `@medium`
+      `@feature/people` `@feature/organizations` `@USER-UI-0008` `@browser` `@medium`

@@ -5,7 +5,10 @@ import { expect, selectScenario, test } from "#/capture/test.ts";
 
 test(
   "Account",
-  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0062:80BZ7mj8" }] },
+  {
+    tag: ["@feature/authentication", "@feature/general"],
+    annotation: [{ type: "testcase", description: "WORKSPACE-TC-0062:80BZ7mj8" }],
+  },
   async ({ page }, testInfo) => {
     await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
     await signIn(page);
@@ -19,7 +22,7 @@ test(
   },
 );
 
-test("Time zone selector", async ({ page }, testInfo) => {
+test("Time zone selector", { tag: ["@feature/authentication", "@feature/general"] }, async ({ page }, testInfo) => {
   await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
   await signIn(page);
   await page.getByRole("button", { name: "Account menu" }).filter({ visible: true }).click();
@@ -32,7 +35,7 @@ test("Time zone selector", async ({ page }, testInfo) => {
 test.describe("on a device in Vietnam", () => {
   test.use({ timezoneId: "Asia/Ho_Chi_Minh" });
 
-  test("Time zone suggestion", async ({ page }, testInfo) => {
+  test("Time zone suggestion", { tag: ["@feature/authentication", "@feature/general"] }, async ({ page }, testInfo) => {
     await selectScenario(page, "time-zone-unset");
     await signIn(page, "/org/default/tickets");
     await expect(page.getByRole("region", { name: "Time zone suggestion" })).toBeVisible();

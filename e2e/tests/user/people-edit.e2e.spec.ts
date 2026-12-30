@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 import { ana } from "#/fixtures/people.ts";
 
-test.describe("Edit person", () => {
+test.describe("Edit person", { tag: "@feature/people" }, () => {
   test(
     "confirms the changes, saves them and returns to the details page",
     {

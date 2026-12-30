@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.taskmigo.web.api.v0.testing.ApiIntegrationTestSupport;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
+@Tag("feature/platform")
 class MediaTypeApiIntegrationTest extends ApiIntegrationTestSupport {
 
     /**

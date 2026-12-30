@@ -51,6 +51,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 @TestPropertySource(properties = "taskmigo.acl-log.recording=true")
+@Tag("feature/access")
+@Tag("feature/tickets")
 class AclLogIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final OwnershipContext OWNER = OwnershipContext.defaultOrganization();

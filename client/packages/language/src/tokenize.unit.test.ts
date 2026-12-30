@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/search
+
 import { expect, test } from "vitest";
 import { tokenize } from "./index";
 

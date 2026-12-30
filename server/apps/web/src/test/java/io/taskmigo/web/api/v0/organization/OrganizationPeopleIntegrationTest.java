@@ -20,6 +20,10 @@ import org.springframework.context.ApplicationContext;
 import tools.jackson.databind.JsonNode;
 
 /// Records memberships and engagements through the API: their days, their history and their separation from access.
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/organizations")
+@Tag("feature/people")
 class OrganizationPeopleIntegrationTest extends OrganizationPeopleTestSupport {
 
     OrganizationPeopleIntegrationTest(ApplicationContext context) {

@@ -1,3 +1,6 @@
+// @module-tag feature/search
+// @module-tag feature/ui-kit
+
 import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";

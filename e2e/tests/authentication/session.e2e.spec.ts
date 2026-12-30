@@ -1,6 +1,6 @@
 import { expect, test } from "#/sdk";
 
-test.describe("Browser session", () => {
+test.describe("Browser session", { tag: "@feature/authentication" }, () => {
   test(
     "authenticated session survives a page reload",
     { annotation: { type: "requirement", description: "AUTHENTICATION-FR-0001" } },

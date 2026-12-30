@@ -25,8 +25,10 @@ import java.util.stream.IntStream;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/access")
 class EffectiveStatementResolverIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final AuditContext FIXTURE = AuditContext.system(

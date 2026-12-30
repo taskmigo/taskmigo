@@ -1,3 +1,7 @@
+// @module-tag feature/general
+// @module-tag feature/platform
+// @module-tag feature/ticket-fields
+
 import { describe, expect, it } from "vitest";
 import {
   isLocale,

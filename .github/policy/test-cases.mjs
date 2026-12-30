@@ -7,6 +7,7 @@ import { parseArgs } from "node:util";
 
 import { activeRequirementIds, parseRetirements, readRequirements, scanRequirements } from "./requirement-identity.mjs";
 import { caseIdSource, layerOf, sources, validateTraceability } from "./test-case-traceability.mjs";
+import { readFeatures, validateCatalogueFeatures, validateTestFeatures } from "./test-case-features.mjs";
 
 export { layerOf };
 export const layers = ["unit", "integration", "browser", "visual", "e2e"];
@@ -19,6 +20,7 @@ const legacyIdSource = String.raw`TKT-\d{3}`;
 const legacyIdPattern = new RegExp(`^${legacyIdSource}$`);
 const previousCasePattern = new RegExp(`^- \\[[ x]\\] (${caseIdSource}|${legacyIdSource}): `, "gm");
 const prefixOf = (file) => `${basename(file, ".md").toUpperCase()}-TC-`;
+const featureTag = /^@feature\/([a-z]+(?:-[a-z]+)*)$/;
 const requirementPattern = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-(?:BR|FR|UI|AC)-\d{4}$/;
 
 const diagnostic = (code, file, line, values = {}) => ({ code, file, line, ...values });
@@ -261,6 +263,8 @@ export function parseCases(file, text) {
     const item = {
       checked: mark === "x",
       feature,
+      features: [],
+      smoke: false,
       id,
       layer: undefined,
       line: itemLine,
@@ -288,14 +292,27 @@ export function parseCases(file, text) {
     const reqs = [];
     const layerTags = [];
     const riskTags = [];
+    // The features stand first, then @smoke, then the other tags.
+    let others = false;
     for (const tag of rawTags) {
-      if (!tag.startsWith("@") || !/^@[A-Za-z0-9-]+$/.test(tag)) {
+      const feature = featureTag.exec(tag)?.[1];
+      const selection = feature !== undefined || tag === "@smoke";
+      if (selection && (others || (feature !== undefined && item.smoke))) {
+        diagnostics.push(diagnostic("TC_METADATA_ORDER", file, metadataLocation, { id, actual: tag }));
+      }
+      others ||= !selection;
+      if (!selection && (!tag.startsWith("@") || !/^@[A-Za-z0-9-]+$/.test(tag))) {
         diagnostics.push(diagnostic("TC_METADATA_UNKNOWN", file, metadataLocation, { id, actual: tag }));
         continue;
       }
       if (seen.has(tag))
         diagnostics.push(diagnostic("TC_METADATA_DUPLICATE", file, metadataLocation, { id, actual: tag.slice(1) }));
       seen.add(tag);
+      if (selection) {
+        if (feature === undefined) item.smoke = true;
+        else item.features.push(feature);
+        continue;
+      }
       const value = tag.slice(1);
       if (value === "none" || requirementPattern.test(value)) reqs.push(value);
       else if (layers.includes(value)) layerTags.push(value);
@@ -470,10 +487,13 @@ export function readCatalogue(root) {
   const catalogueDiagnostics = catalogues.flatMap((catalogue) => catalogue.diagnostics);
   const validationDiagnostics = validateCases(cases, activeRequirementIds(product), retiredRequirements, retiredCases);
 
+  const features = readFeatures(root);
+
   return {
     catalogues,
     cases,
-    diagnostics: [...catalogueDiagnostics, ...validationDiagnostics],
+    features,
+    diagnostics: [...catalogueDiagnostics, ...validationDiagnostics, ...validateCatalogueFeatures(cases, features)],
     documents: readRequirements(product),
     retiredCases,
   };
@@ -629,13 +649,10 @@ async function main(argv) {
     const asked = new Set(requested);
     skipped = Object.keys(sources).filter((source) => !asked.has(source));
     const { discover } = await import("./test-case-discovery.mjs");
-    const result = validateTraceability({
-      cases: data.cases,
-      retiredCases: data.retiredCases,
-      evidence: discover(root, requested),
-      skipped,
-    });
+    const evidence = discover(root, requested);
+    const result = validateTraceability({ cases: data.cases, retiredCases: data.retiredCases, evidence, skipped });
     diagnostics.push(...result.diagnostics);
+    diagnostics.push(...validateTestFeatures({ cases: data.cases, features: data.features, evidence }));
     implemented = result.implemented.size;
   }
   diagnostics.sort(compareDiagnostics);

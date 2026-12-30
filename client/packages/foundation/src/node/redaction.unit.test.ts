@@ -1,3 +1,5 @@
+// @module-tag feature/platform
+
 import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";

@@ -1,3 +1,5 @@
+// @module-tag feature/authentication
+
 import { InvalidSessionError, SessionRenewalError } from "#/internal/server/auth/index.ts";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";

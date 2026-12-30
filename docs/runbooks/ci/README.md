@@ -34,6 +34,7 @@ CI and CI Retarget share one per-PR verification concurrency group; pushes use t
 - A check runs when a file that it depends on differs from the target branch, or on `next` from the previous push. [inputs.mjs](../../../.github/ci/inputs.mjs) lists the files of each check. A file that no list names runs every check.
 - A push to a pull request does not repeat a slow check (Client, React Doctor, Server, Traceability, UI Visual and Kubernetes Integration) that already passed in that pull request with exactly the same files, compared with the same files of the target branch. Qodana scans the head commit itself, so its result is never reused. The `Change impact` log lists the checks that it reused. A run on `next` reuses nothing.
 - A change that can affect the end-to-end tests runs them in Sandbox in its pull request, and in Sandbox and Production on `next`. A defect that needs two pods, several nodes or Redis Sentinel therefore shows up only after the merge: read the run on `next` after merging such a change. A release needs both results.
+- A Kubernetes Integration part runs the [smoke set](../../../e2e/README.md#smoke-set) first. When it fails, the other scenarios of that job do not run, and the report holds only the smoke scenarios of that part: fix the failure first. The full run leaves the smoke scenarios out, and the merged report of the environment holds both. The `isolated` part has no smoke scenario.
 
 ## Parts of a slow job
 

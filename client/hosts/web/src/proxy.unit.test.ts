@@ -1,3 +1,6 @@
+// @module-tag feature/authentication
+// @module-tag feature/platform
+
 import { NextRequest } from "next/server";
 import { beforeEach, expect, test, vi } from "vitest";
 import { InvalidSessionError, SessionRenewalError } from "@taskmigo/auth";

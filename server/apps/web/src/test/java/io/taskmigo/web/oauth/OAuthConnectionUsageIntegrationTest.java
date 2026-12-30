@@ -19,12 +19,14 @@ import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsentService;
 
 /// Leaves one database connection free, so an OAuth operation that needs a second one cannot finish. Under load, ten
 /// such operations hold the whole pool and wait for each other (#677).
+@Tag("feature/authentication")
 class OAuthConnectionUsageIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final Pattern ACCESS_TOKEN = Pattern.compile("\"access_token\":\"([^\"]+)\"");

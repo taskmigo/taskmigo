@@ -4,7 +4,7 @@ import { ana } from "#/fixtures/people.ts";
 // Credential inputs must not enter Playwright traces, screenshots, or videos, even on failure.
 test.use({ trace: "off", screenshot: "off", video: "off" });
 
-test.describe("Administrator-managed passwords", () => {
+test.describe("Administrator-managed passwords", { tag: ["@feature/authentication", "@feature/people"] }, () => {
   test(
     "a temporary password must be replaced before the User can sign in",
     {

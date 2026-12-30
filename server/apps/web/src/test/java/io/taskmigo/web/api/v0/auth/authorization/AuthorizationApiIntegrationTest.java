@@ -23,6 +23,8 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+@Tag("feature/access")
+@Tag("feature/search")
 class AuthorizationApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private final SubjectGrantAssignmentService grants;

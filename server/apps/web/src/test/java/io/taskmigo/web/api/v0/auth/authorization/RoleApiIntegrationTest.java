@@ -26,6 +26,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 
+@Tag("feature/access")
+@Tag("feature/audit")
 class RoleApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private final RoleService access;

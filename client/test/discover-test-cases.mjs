@@ -31,6 +31,7 @@ async function collect(specifications) {
   const { testModules, unhandledErrors } = await vitest.runTestSpecifications(specifications);
   const problems = unhandledErrors.map((error) => describe(error));
   const tests = [];
+  const tagged = [];
   for (const testModule of testModules) {
     const file = path.relative(repository, testModule.moduleId).split(path.sep).join("/");
     for (const suite of [testModule, ...testModule.children.allSuites()]) {
@@ -41,6 +42,16 @@ async function collect(specifications) {
       const declared = meta.testcase;
       const valid = declared === undefined || Array.isArray(declared);
       const aliases = Object.keys(meta).filter((key) => isAlias(key));
+      const features = testCase.tags.filter((tag) => tag.startsWith("feature/")).map((tag) => tag.slice(8));
+
+      tagged.push({
+        name: `${file} › ${testCase.fullName}`,
+        file,
+        line: testCase.location?.line,
+        features,
+        references: valid ? (declared ?? []) : [],
+      });
+
       if (declared === undefined && aliases.length === 0) continue;
 
       tests.push({
@@ -57,7 +68,7 @@ async function collect(specifications) {
     problems.push(`collected ${testModules.length} of ${specifications.length} test modules`);
   }
 
-  return { problems, tests };
+  return { problems, tests, tagged };
 }
 
 try {

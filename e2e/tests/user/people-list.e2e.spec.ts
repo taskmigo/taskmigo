@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 import { colleagues } from "#/fixtures/people.ts";
 
-test.describe("People list search", () => {
+test.describe("People list search", { tag: ["@feature/people", "@feature/search"] }, () => {
   test(
     "filters, sorts and remembers columns for the viewer",
     {

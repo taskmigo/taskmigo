@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/tooling
+
 import { describe, expect, it } from "vitest";
 
 import { collect, forgotten, unretired } from "./ui-resources.mjs";

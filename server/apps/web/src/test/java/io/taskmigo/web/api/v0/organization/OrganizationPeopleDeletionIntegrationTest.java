@@ -21,6 +21,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.ApplicationContext;
 
 /// Deletes people who have memberships and engagements.
+@Tag("feature/audit")
+@Tag("feature/organizations")
+@Tag("feature/people")
 class OrganizationPeopleDeletionIntegrationTest extends OrganizationPeopleTestSupport {
 
     private final UserRetentionService retention;

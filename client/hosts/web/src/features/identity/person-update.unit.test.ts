@@ -1,3 +1,5 @@
+// @module-tag feature/people
+
 import { expect, test } from "vitest";
 import { updateBody, type PersonOriginal } from "./person-update.ts";
 

@@ -1,3 +1,5 @@
+// @module-tag feature/platform
+
 import { createClient } from "@taskmigo/sdk";
 import { cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";

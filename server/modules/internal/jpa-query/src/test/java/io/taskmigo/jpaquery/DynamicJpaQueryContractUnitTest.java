@@ -23,11 +23,13 @@ import java.util.Map;
 import java.util.Set;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.springframework.data.jpa.domain.Specification;
 
+@Tag("feature/search")
 class DynamicJpaQueryContractUnitTest {
 
     @Test

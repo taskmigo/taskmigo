@@ -38,6 +38,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 
+@Tag("feature/access")
+@Tag("feature/audit")
+@Tag("feature/people")
 class UserApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private final RoleService access;

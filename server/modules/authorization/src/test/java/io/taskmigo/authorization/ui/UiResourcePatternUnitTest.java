@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@Tag("feature/access")
+@Tag("feature/ticket-fields")
 class UiResourcePatternUnitTest {
 
     /// Given: targets with no wildcard, with one in the middle and with one at the end.

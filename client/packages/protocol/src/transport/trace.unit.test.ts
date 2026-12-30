@@ -1,3 +1,5 @@
+// @module-tag feature/platform
+
 import { afterEach, expect, test, vi } from "vitest";
 import { attach, begin, bindTrace, createTrace, hostOptions, hostTrace, requestHeaders } from "./debug";
 import { isTraceConfig } from "./worker";

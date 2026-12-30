@@ -1,3 +1,6 @@
+// @module-tag feature/ticket-fields
+// @module-tag feature/ticket-types
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { cleanup, render } from "@testing-library/react";

@@ -38,6 +38,10 @@ test("each environment runs every scenario exactly once", () => {
   for (const [, line, block] of environments) {
     const rows = JSON.parse(line ?? block);
     assert.equal(new Set(rows.map(({ name }) => name)).size, rows.length);
+    // No smoke scenario measures time or stops pods, and each runs once in an environment.
+    const smoke = rows.filter((row) => row.smoke);
+    assert.equal(smoke.length, 1);
+    assert.notEqual(smoke[0].part, "isolated");
     const parts = rows.some(({ part }) => part) ? Object.keys(scenarioParts) : [""];
     assert.deepEqual([...new Set(rows.map(({ part }) => part))].sort(), parts.sort());
     for (const part of parts) {

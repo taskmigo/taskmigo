@@ -1,3 +1,9 @@
+// @module-tag feature/access
+// @module-tag feature/audit
+// @module-tag feature/search
+// @module-tag feature/ticket-fields
+// @module-tag feature/tickets
+
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";

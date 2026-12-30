@@ -18,6 +18,8 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /// Verifies the grapheme counter against the official Unicode conformance data.
+@Tag("feature/general")
+@Tag("feature/platform")
 class GraphemeCountUnitTest {
 
     private record ConformanceCase(String text, int expected) {}

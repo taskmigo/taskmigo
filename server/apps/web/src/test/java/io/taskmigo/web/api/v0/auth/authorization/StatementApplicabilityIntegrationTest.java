@@ -18,6 +18,8 @@ import org.springframework.context.ApplicationContext;
 import tools.jackson.databind.JsonNode;
 
 /// Chooses where Statements of the Instance count, and decides requests in every kind of access scope.
+@Tag("feature/access")
+@Tag("feature/organizations")
 class StatementApplicabilityIntegrationTest extends AccessScopeTestSupport {
 
     private static final String ROLES = "/api/v0/roles";

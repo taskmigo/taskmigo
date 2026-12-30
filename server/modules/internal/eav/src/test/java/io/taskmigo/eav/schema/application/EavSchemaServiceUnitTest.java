@@ -19,8 +19,10 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/ticket-fields")
 class EavSchemaServiceUnitTest {
 
     private static final Instant NOW = Instant.parse("2026-10-15T00:00:00Z");

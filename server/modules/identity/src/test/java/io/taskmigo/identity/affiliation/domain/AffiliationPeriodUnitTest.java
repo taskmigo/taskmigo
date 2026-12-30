@@ -17,6 +17,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 @Tag("requirement:USER-BR-0007")
+@Tag("feature/organizations")
+@Tag("feature/people")
 class AffiliationPeriodUnitTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 6, 15);

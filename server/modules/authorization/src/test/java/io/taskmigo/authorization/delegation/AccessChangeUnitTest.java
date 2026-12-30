@@ -19,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("feature/access")
 class AccessChangeUnitTest {
 
     private static final String LOG = "/api/v0/acl-logs";

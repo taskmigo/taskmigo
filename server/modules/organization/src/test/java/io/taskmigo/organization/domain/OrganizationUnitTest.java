@@ -15,6 +15,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@Tag("feature/general")
+@Tag("feature/organizations")
+@Tag("feature/people")
 class OrganizationUnitTest {
 
     /**

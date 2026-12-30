@@ -1,7 +1,7 @@
 import { expect, test } from "#/sdk";
 
 // These scenarios replace pods that every other scenario needs.
-test.describe("Pod replacement", { lock: "-exclusive-" }, () => {
+test.describe("Pod replacement", { tag: ["@feature/authentication", "@feature/platform"], lock: "-exclusive-" }, () => {
   test(
     "a rolling restart fails no request and keeps the user signed in",
     { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0010:LC2cLiJD" }] },

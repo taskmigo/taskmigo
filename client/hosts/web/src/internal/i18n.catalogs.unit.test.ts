@@ -1,3 +1,5 @@
+// @module-tag feature/general
+
 import { supportedLocales } from "@taskmigo/foundation/locale";
 import { describe, expect, it } from "vitest";
 import en from "../../messages/en.json";

@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatchers;
 
+@Tag("feature/audit")
+@Tag("feature/people")
 class DefaultAuditRecorderUnitTest {
 
     /**

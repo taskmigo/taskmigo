@@ -4,7 +4,10 @@ import { expect, test } from "#/capture/test.ts";
 
 test(
   "Home",
-  { annotation: [{ type: "testcase", description: "WORKSPACE-TC-0062:80BZ7mj8" }] },
+  {
+    tag: ["@feature/authentication", "@feature/general"],
+    annotation: [{ type: "testcase", description: "WORKSPACE-TC-0062:80BZ7mj8" }],
+  },
   async ({ page }, testInfo) => {
     await page.clock.setFixedTime(new Date("2026-12-01T00:00:00Z"));
     await test.step("Navigate page", () => page.goto("/"));
@@ -13,15 +16,19 @@ test(
   },
 );
 
-test("Mandatory password change", async ({ page }, testInfo) => {
-  await page.goto("http://127.0.0.1:4174/change-password");
-  await expect(page.getByRole("heading", { name: "Change password" })).toBeVisible();
-  await expect(page.getByLabel("New password", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Confirm new password")).toBeVisible();
-  await captureThemes(page, testInfo, "change-password");
-});
+test(
+  "Mandatory password change",
+  { tag: ["@feature/authentication", "@feature/general"] },
+  async ({ page }, testInfo) => {
+    await page.goto("http://127.0.0.1:4174/change-password");
+    await expect(page.getByRole("heading", { name: "Change password" })).toBeVisible();
+    await expect(page.getByLabel("New password", { exact: true })).toBeVisible();
+    await expect(page.getByLabel("Confirm new password")).toBeVisible();
+    await captureThemes(page, testInfo, "change-password");
+  },
+);
 
-test("Login", async ({ page }, testInfo) => {
+test("Login", { tag: ["@feature/authentication", "@feature/general"] }, async ({ page }, testInfo) => {
   await test.step("Navigate page", () => page.goto("/"));
   await page.getByRole("link", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL("http://127.0.0.1:4174/login");
@@ -43,7 +50,7 @@ test("Login", async ({ page }, testInfo) => {
   await captureScreenshot(page, ["screens", "login", `${testInfo.project.name.replace(/-light$/, "-dark")}.webp`]);
 });
 
-test("Login error", async ({ page }, testInfo) => {
+test("Login error", { tag: ["@feature/authentication", "@feature/general"] }, async ({ page }, testInfo) => {
   await test.step("Navigate page", () => page.goto("/"));
   await page.getByRole("link", { name: "Sign in" }).click();
   await page.getByLabel("Username").fill("preview");

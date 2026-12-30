@@ -48,6 +48,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @ResettablePostgresTest
 @SpringBootTest(classes = OrganizationConcurrencyIntegrationTest.TestApplication.class)
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@Tag("feature/audit")
+@Tag("feature/organizations")
 class OrganizationConcurrencyIntegrationTest {
 
     /// Every audited change, also of a transaction that fails later.

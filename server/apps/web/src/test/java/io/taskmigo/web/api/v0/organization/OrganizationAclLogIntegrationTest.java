@@ -23,6 +23,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 
 @TestPropertySource(properties = "taskmigo.acl-log.recording=true")
+@Tag("feature/access")
+@Tag("feature/organizations")
+@Tag("feature/ticket-fields")
+@Tag("feature/tickets")
 class OrganizationAclLogIntegrationTest extends OrganizationApiTestSupport {
 
     private static final Duration PATIENCE = Duration.ofSeconds(15);

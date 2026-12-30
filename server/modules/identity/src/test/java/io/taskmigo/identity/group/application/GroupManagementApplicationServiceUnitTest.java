@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @Tag("requirement:GROUP-FR-0003")
+@Tag("feature/people")
 class GroupManagementApplicationServiceUnitTest {
 
     private final GroupService groups = mock(GroupService.class);

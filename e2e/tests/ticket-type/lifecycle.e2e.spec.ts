@@ -1,7 +1,7 @@
 import { accepted, expect, test, type Created, type TicketDetail, type TicketType } from "#/sdk";
 import { equipment } from "#/fixtures/tickets.ts";
 
-test.describe("Lifecycle", () => {
+test.describe("Lifecycle", { tag: ["@feature/ticket-types", "@feature/tickets"] }, () => {
   test(
     "manages a Ticket Type lifecycle and preserves existing Tickets",
     {

@@ -1,3 +1,5 @@
+// @module-tag feature/ticket-types
+
 import { describe, expect, it } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { managedTicketType, typeMutationFailure, typeUpdate } from "./ticket-type-management-model";

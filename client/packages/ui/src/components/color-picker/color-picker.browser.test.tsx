@@ -1,3 +1,6 @@
+// @module-tag feature/ticket-types
+// @module-tag feature/ui-kit
+
 import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
