@@ -155,6 +155,6 @@ For a cross-namespace shared Gateway, its listeners must allow routes from the T
 
 ## Test
 
-The chart includes an optional Helm test pod. With `tests.enabled=true`, it validates OIDC discovery, the unauthenticated API contract, and the single browser client.
+The chart includes an optional Helm test pod. With `tests.enabled=true`, `helm test` checks OIDC discovery, that the API refuses a request without a token, and that the browser client answers.
 
 The repository GitHub Actions integration workflow exercises this mode against a disposable Kind cluster and PostgreSQL instance.

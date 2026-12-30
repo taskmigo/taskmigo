@@ -86,6 +86,9 @@ tasks:
         grep -A1 'name: TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE' <<<"$shared" | grep -q 'value: "false"'
         grep -q 'name: NODE_EXTRA_CA_CERTS' <<<"$shared"
         grep -q 'name: SPRING_SSL_BUNDLE_PEM_REDIS_TRUSTSTORE_CERTIFICATE' <<<"$shared"
+        # `helm test` passes without running anything when the chart has no test hook.
+        smoke="$({{.HELM}} template taskmigo helm/taskmigo --set tests.enabled=true --show-only templates/smoke-test.yaml)"
+        grep -q 'helm.sh/hook: test' <<<"$smoke"
 
   kubernetes:cluster:create:
     desc: Create the Kind cluster (KIND_TOPOLOGY=single-node or multi-node) unless it already exists

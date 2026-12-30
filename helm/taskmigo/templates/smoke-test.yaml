@@ -1,0 +1,52 @@
+{{- if and .Values.tests .Values.tests.enabled }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "taskmigo.fullname" . }}-test
+  labels:
+    {{- include "taskmigo.labels" . | nindent 4 }}
+    app.kubernetes.io/component: test
+  annotations:
+    helm.sh/hook: test
+    # The pod stays after a run, so that `helm test --logs` can read it.
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  restartPolicy: Never
+  securityContext:
+    {{- toYaml .Values.podSecurityContext | nindent 4 }}
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  containers:
+    - name: smoke-test
+      image: "{{ .Values.tests.image.repository }}:{{ .Values.tests.image.tag }}"
+      imagePullPolicy: {{ .Values.tests.image.pullPolicy }}
+      securityContext:
+        {{- toYaml .Values.containerSecurityContext | nindent 8 }}
+      env:
+        - name: WEB_URL
+          value: {{ printf "http://%s-web:%v" (include "taskmigo.fullname" .) .Values.web.service.port | quote }}
+        {{- if .Values.client.enabled }}
+        - name: CLIENT_URL
+          value: {{ printf "http://%s-client:%v" (include "taskmigo.fullname" .) .Values.client.service.port | quote }}
+        {{- end }}
+      command:
+        - /bin/sh
+        - -ec
+        - |
+          fail() {
+            echo "$1" >&2
+            exit 1
+          }
+          curl -fsS --retry 10 --retry-all-errors --max-time 20 "$WEB_URL/.well-known/openid-configuration" \
+            | grep -q '"issuer"' || fail "OIDC discovery at $WEB_URL names no issuer."
+          # A request that gets no answer reports the status 000.
+          status="$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$WEB_URL/api/v0/permissions")" || true
+          test "$status" = "401" || fail "The API answered $status to a request without a token, not 401."
+          {{- if .Values.client.enabled }}
+          curl -fsS --retry 10 --retry-all-errors --max-time 20 -o /dev/null "$CLIENT_URL/" \
+            || fail "The browser client at $CLIENT_URL does not answer."
+          {{- end }}
+          echo "Taskmigo answers."
+{{- end }}
