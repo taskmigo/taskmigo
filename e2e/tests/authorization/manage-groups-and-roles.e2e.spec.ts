@@ -22,7 +22,7 @@ test.describe("Manage Groups and Roles", () => {
         await page.getByLabel(/^Code/).fill(role.code);
         await page.getByRole("button", { name: "Add statements" }).click();
         const picker = page.getByRole("dialog");
-        await picker.getByRole("textbox").fill("ticket_update_object_allow");
+        await picker.getByRole("searchbox").fill("ticket_update_object_allow");
         await picker.getByRole("checkbox", { name: /ticket_update_object_allow/ }).check();
         await picker.getByRole("button", { name: "Done", exact: true }).click();
         await page.getByRole("button", { name: "Add role", exact: true }).click();

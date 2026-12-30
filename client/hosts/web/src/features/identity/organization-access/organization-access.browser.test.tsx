@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -10,6 +10,7 @@ import { CreateAccessRule } from "#/features/authorization/CreateAccessRule.tsx"
 import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
 import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { searchServer, typeQuickly } from "#/test/search-server.ts";
 import { AccessPlaceContext } from "../access-resource/access-place.ts";
 import { AccessResourceDetail } from "../access-resource/AccessResourceDetail.tsx";
 import { CreateAccessResource } from "../access-resource/CreateAccessResource.tsx";
@@ -125,6 +126,90 @@ test(
     await userEvent.click(page.getByRole("checkbox", { name: /Grace Hopper/ }));
     await userEvent.click(page.getByRole("button", { name: "Done" }));
     await expect.poll(() => push.mock.calls).toEqual([[inAcme("/work/access/people/grace")]]);
+  },
+);
+
+/** 45 people: 25 have "li" in their name and make 2 pages, and one is Grace. */
+const crowd = Array.from({ length: 45 }, (_, index) => {
+  const name = index < 25 ? "Alice " + index : "Bob " + index;
+
+  return { ...ada, userId: "u" + index, username: "u" + index, displayName: index === 44 ? "Grace" : name };
+});
+
+const crowdServer = () => searchServer(crowd, ({ displayName }) => displayName);
+const later = async () => new Promise((resolve) => setTimeout(resolve, 400));
+
+test(
+  "[#807] people are searched once for quickly typed text, and only the latest text counts",
+  {
+    meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0254:ZiEeEwm6"] },
+  },
+  async () => {
+    const server = crowdServer();
+    open(<PeopleWithAccess mayFindPeople />, { grants: server });
+    const field = page.getByRole("searchbox", { name: "Search people" });
+    const change = (value: string) => fireEvent.change(field.element(), { target: { value } });
+    const next = page.getByRole("button", { name: "Go to next page" });
+    await expect.element(next).toBeVisible();
+    const paging = server.hold();
+    (next.element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByText("Searching…")).toBeInTheDocument();
+    await expect.element(next).toHaveFocus();
+    paging.answer();
+    await expect.element(page.getByRole("link", { name: "Bob 25" })).toBeVisible();
+    await expect.element(page.getByText("Searching…")).not.toBeInTheDocument();
+    server.list.mockClear();
+
+    typeQuickly(field.element(), "Alice");
+    await expect.element(page.getByRole("link", { name: "Alice 0" })).toBeVisible();
+    expect(server.asked()).toEqual([["Alice", 1]]);
+
+    const held = server.hold();
+    change("Bob");
+    await vi.waitFor(() => expect(server.asked().at(-1)).toEqual(["Bob", 1]));
+    held.resume();
+    change("Grace");
+    await expect.element(page.getByRole("link", { name: "Grace" })).toBeVisible();
+    held.answer();
+    await later();
+    await expect.element(page.getByRole("link", { name: "Grace" })).toBeVisible();
+    await expect.element(page.getByRole("link", { name: /Bob/ })).not.toBeInTheDocument();
+
+    server.list.mockClear();
+    change("");
+    expect(server.asked()).toEqual([["", 1]]);
+    await expect.element(page.getByRole("link", { name: "Alice 0" })).toBeVisible();
+  },
+);
+
+test.each([
+  ["people", "", /45 people/],
+  ["nobody", "zzz", /No matching people/],
+])(
+  "[#807] while people are searched after %s were shown, the earlier answer does not pass for the new one",
+  { meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0255:YipjxQ5o"] } },
+  async (_, before, shown) => {
+    const server = crowdServer();
+    open(<PeopleWithAccess mayFindPeople />, { grants: server });
+    const field = page.getByRole("searchbox", { name: "Search people" });
+    await userEvent.fill(field, before);
+    await expect.element(page.getByText(shown)).toBeVisible();
+
+    const held = server.hold();
+    await userEvent.fill(field, "Grace");
+    await expect.element(page.getByRole("status").filter({ hasText: "Searching…" })).toBeInTheDocument();
+    for (const earlier of [
+      ...page.getByText(shown).elements(),
+      ...page.getByRole("link", { name: /Alice/ }).elements(),
+    ]) {
+      expect(earlier.closest("[inert]")).not.toBeNull();
+    }
+
+    held.answer();
+    await expect.element(page.getByRole("link", { name: "Grace" })).toBeVisible();
+    expect(page.getByRole("link", { name: "Grace" }).element().closest("[inert]")).toBeNull();
+    await expect.element(page.getByText("Searching…")).not.toBeInTheDocument();
   },
 );
 

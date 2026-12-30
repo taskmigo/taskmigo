@@ -248,6 +248,196 @@ Requirements: [access.md](../../docs/product/access.md).
 - [x] ACCESS-TC-0150: The ACL log entry of a request in an Organization keeps the Statements of the Instance and of the Organization that decided, also when they have the same code.\
       `@AUTHORIZATION-FR-0012` `@integration` `@medium`
 
+## Choosing Groups, Roles, Statements and people
+
+- [x] ACCESS-TC-0231: [#807] Typing a search quickly in a picker sends one request, for the last text and its first page, also from a later page and when the picker chooses people.\
+      `@AUTHORIZATION-UI-0002` `@USER-UI-0001` `@browser` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given the picker of <kind> is open on page 2 and its requests are counted from now on
+    When the manager types "organization" without a pause between the letters
+    Then exactly one request is sent, for "organization" and page 1
+    And the picker shows the matches of "organization" on page 1
+
+    Examples:
+      | kind       |
+      | Groups     |
+      | Roles      |
+      | Statements |
+      | people     |
+  ```
+
+- [x] ACCESS-TC-0232: [#807] Clearing the search of a picker asks for the unfiltered first page at once, without the wait that follows typing.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+- [x] ACCESS-TC-0233: [#807] An answer or failure that belongs to an earlier search or page of a picker never replaces what the latest one shows.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given the Statement picker is open and the answer to <earlier> is held back
+    When the manager <later> and that answer arrives
+    And the held answer then arrives as <late answer>
+    Then the entries, the page and the number of pages are still those of the later request
+    And no error is shown
+
+    Examples:
+      | earlier                 | later             | late answer |
+      | the search "org"        | searches "group"  | a success   |
+      | the search "org"        | searches "group"  | a failure   |
+      | the search "org"        | clears the search | a success   |
+      | page 2 of the full list | searches "group"  | a success   |
+      | page 2 of the full list | returns to page 1 | a success   |
+  ```
+
+- [x] ACCESS-TC-0234: [#807] Neither replacing a search of a picker with another text nor closing the picker while it searches shows or logs an error.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+- [x] ACCESS-TC-0235: [#807] Closing a picker right after typing sends no search afterwards.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@low`
+- [x] ACCESS-TC-0236: [#807] From the first typed letter until the answer arrives, a picker shows that it is searching. It does not say that nothing was found and does not present the entries or number of pages of the earlier text as the result.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given the Statement picker shows <before>
+    When the manager types "group" and the answer is held back
+    Then the picker shows that it is searching
+    And it does not say that no Statements were found
+    And neither the earlier entries nor the earlier number of pages are presented as the result for "group"
+
+    Examples:
+      | before                                |
+      | the first of 3 pages without a search |
+      | "No statements found." for "zzz"      |
+  ```
+
+- [x] ACCESS-TC-0237: [#807] A failed search or page of a picker says so, not that nothing was found, and shows no page number. Try again repeats that search and page, and another search works without it.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+- [x] ACCESS-TC-0238: [#807] A failed search of a picker keeps the typed text and every choice, and Done still returns the choices.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@high`
+- [x] ACCESS-TC-0239: [#807] The page number and the number of pages of a picker always belong together: opening page 2 of 3 slowly never reads "Page 2 of 1".\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+- [x] ACCESS-TC-0240: [#807] Previous on the first page and Next on the last page of a picker do nothing by pointer or keyboard and are announced as unavailable, and pressing Next quickly many times ends on the last page.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+- [x] ACCESS-TC-0241: [#807] A picker shows no page controls when everything fits on one page or nothing was found, and shows them again when a cleared search has several pages.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@low`
+- [x] ACCESS-TC-0242: [#807] When the opened page of a picker no longer has entries because others were deleted meanwhile, the manager can still go back to an earlier page, also when only one page is left.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+- [x] ACCESS-TC-0243: [#807] A picker keeps its position and size, and its search field, Cancel and Done stay in place, from opening through loading, results, no results, a failure and a cleared search.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given a viewport of <size>
+    And the position and size of the open Statement picker, its search field and its Done button are noted
+    When it goes through loading, 10 Statements, 1 Statement, no Statements, a failure and a cleared search
+    Then the noted positions and sizes are the same in every state
+
+    Examples:
+      | size       |
+      | 1280 x 800 |
+      | 390 x 844  |
+  ```
+
+- [x] ACCESS-TC-0244: [#807] In a small window a picker stays inside the window. Only its results scroll, and the title, search field, count, Cancel and Done stay completely visible, also with many choices.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@high`
+
+  ```gherkin
+  Scenario Outline:
+    Given a viewport of <size> and the language <language>
+    And <chosen> Statements with codes of 80 characters are chosen in the open picker
+    When the manager scrolls the 10 results to the end
+    Then the last result is completely visible
+    And the title, search field, count, Cancel and Done are completely visible and can be pressed
+    And nothing except the results has scrolled or can be scrolled
+
+    Examples:
+      | size       | language   | chosen |
+      | 1280 x 600 | English    | 0      |
+      | 1280 x 600 | English    | 40     |
+      | 390 x 664  | Vietnamese | 40     |
+      | 320 x 568  | Japanese   | 40     |
+  ```
+
+- [x] ACCESS-TC-0245: [#807] The whole code of a Statement can be read in the results and among the choices at 320 pixels. It breaks between its words, inside a word only when that word alone is wider than the line, and nothing scrolls sideways.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given a viewport 320 pixels wide
+    When the Statement picker shows and has chosen the Statement <code>
+    Then every character of the code is visible in both places
+    And its lines break <where>
+
+    Examples:
+      | code                                                     | where               |
+      | organization_administrator_access_statement_create_allow | after an underscore |
+      | one word of 100 letters without a separator              | inside the word     |
+  ```
+
+- [ ] ACCESS-TC-0246: [#807] The Statement picker looks as approved while loading, with results, without results and after a failure, in both themes on desktop and mobile.\
+      `@AUTHORIZATION-UI-0002` `@visual` `@low`
+- [x] ACCESS-TC-0247: [#807] While a picker searches, the focus stays in the search field and no typed letter is lost. After paging by keyboard the focus stays in the picker, also on the last page.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+- [x] ACCESS-TC-0248: [#807] A screen reader is told when a picker searches, when nothing was found and when a search failed.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@low`
+- [x] ACCESS-TC-0249: Choices made in a picker on several pages and under several searches stay chosen, are counted once and are exactly what Done returns, also for entries that the current search does not show.\
+      `@AUTHORIZATION-UI-0002` `@USER-UI-0001` `@browser` `@high`
+
+  ```gherkin
+  Scenario:
+    Given a Role with the Statement "ticket_read" and its Statement picker open
+    When the manager chooses one Statement on page 1 and one on page 2
+    And searches "group", chooses "group_read", unchecks it and chooses it again
+    And searches a text that matches nothing
+    Then "4 selected" is shown
+    When the manager clears the search
+    Then the chosen Statements of page 1 are shown as chosen
+    When the manager presses Done
+    Then the Role form lists exactly those 4 Statements
+  ```
+
+- [x] ACCESS-TC-0250: Done while a search of a picker is still waiting or loading returns every choice at once, and the late answer changes nothing in the form.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@high`
+- [x] ACCESS-TC-0251: Cancel, Escape and the close button of a picker leave the assignments of the form as they were, and opening it again starts without a search on page 1.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+- [x] ACCESS-TC-0252: Where one person is chosen, choosing another on another page or under another search replaces the first, and the count stays at one.\
+      `@AUTHORIZATION-UI-0006` `@browser` `@medium`
+- [x] ACCESS-TC-0253: A picker never shows entries of another kind or of another access scope that was open before, also not while it loads: Statements after child Roles, and those of one Organization after those of another or of the Instance.\
+      `@AUTHORIZATION-UI-0006` `@AUTHORIZATION-FR-0018` `@browser` `@high`
+- [x] ACCESS-TC-0254: [#807] The search in People with access sends one request for quickly typed text, for its first page, and a late answer to an earlier text never replaces the result of the latest. Clearing it shows everybody at once.\
+      `@AUTHORIZATION-UI-0006` `@browser` `@medium`
+- [x] ACCESS-TC-0255: [#807] Until the answer to a new text arrives, People with access shows that it is searching and does not present the people or total of the earlier text as the result.\
+      `@AUTHORIZATION-UI-0006` `@browser` `@medium`
+- [x] ACCESS-TC-0256: [#807] The Ticket search of the playground sends one request for quickly typed text, a late answer to an earlier text never replaces the result of the latest, and a failed search can be repeated.\
+      `@AUTHORIZATION-UI-0003` `@browser` `@medium`
+- [x] ACCESS-TC-0257: [#807] The Ticket search of the playground keeps its position and size while loading, with results, without results and after a failure, and only its results scroll in a small window.\
+      `@AUTHORIZATION-UI-0003` `@browser` `@low`
+- [x] ACCESS-TC-0258: [#807] In a very low window, as on a phone held sideways or at a high zoom, every result of a picker can still be scrolled completely into view, and Cancel and Done can be pressed.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+
+  ```gherkin
+  Scenario Outline:
+    Given a viewport of <size> with a <pointer> pointer
+    And the Statement picker shows page 1 of 3 with 10 Statements
+    When the manager scrolls to each result
+    Then that result is completely visible and can be chosen
+    And Cancel and Done are completely visible or can be scrolled to, and can be pressed
+
+    Examples:
+      | size      | pointer |
+      | 844 x 390 | touch   |
+      | 667 x 375 | touch   |
+      | 640 x 360 | touch   |
+      | 640 x 360 | mouse   |
+      | 320 x 256 | mouse   |
+  ```
+
+- [x] ACCESS-TC-0259: [#807] When the results of a picker are scrolled, another page and another search still open at their first entry, and choosing an entry leaves the results where they are.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@medium`
+- [x] ACCESS-TC-0260: [#807] Another page of a searched text and Try again after a failure are asked for at once, without the wait that follows typing.\
+      `@AUTHORIZATION-UI-0002` `@browser` `@low`
+
 ## Screens for the access of an Organization
 
 - [x] ACCESS-TC-0170: Every request of these pages names the selected Organization, whatever the page passes.\

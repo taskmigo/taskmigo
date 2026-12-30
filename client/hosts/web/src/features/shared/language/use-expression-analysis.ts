@@ -4,23 +4,10 @@ import { useSDK } from "@taskmigo/sdk-react";
 import { useEffect, useRef, useState } from "react";
 import { LocalLanguageClient } from "#/internal/runtime/language/local-language-client.ts";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { waitForTyping } from "#/internal/shared/wait-for-typing.ts";
 import { cachedLanguageSchema, denyLanguageSchema, languageSchemaKey, useLanguageSchema } from "./use-language-schema";
 
 const schemaAccessDenied = new SdkRequestError(403);
-
-async function waitForTyping(signal: AbortSignal) {
-  signal.throwIfAborted();
-  const { promise, resolve, reject } = Promise.withResolvers<void>();
-  const timer = globalThis.setTimeout(resolve, 220);
-  const abort = () => reject(signal.reason);
-  signal.addEventListener("abort", abort, { once: true });
-  try {
-    await promise;
-  } finally {
-    globalThis.clearTimeout(timer);
-    signal.removeEventListener("abort", abort);
-  }
-}
 
 type LocalDiagnostics = Parameters<Parameters<typeof LocalLanguageClient.open>[1]>[0];
 const emptyDiagnostics: NonNullable<LocalDiagnostics["entries"]> = [];

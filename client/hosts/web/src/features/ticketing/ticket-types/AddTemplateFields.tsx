@@ -8,7 +8,7 @@ import { SearchInput } from "@taskmigo/ui/Form";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useLabel } from "../labels/use-label";
-import { ResponsiveDialog } from "../ResponsiveDialog";
+import { ResponsiveDialog } from "#/features/shared/ResponsiveDialog.tsx";
 
 /** Pick any number of active registered fields; searching never drops what is already selected. */
 export function AddTemplateFields({

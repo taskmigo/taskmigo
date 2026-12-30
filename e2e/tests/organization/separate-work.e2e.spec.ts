@@ -51,7 +51,7 @@ test.describe("Separate work", () => {
         // The manager is the System User, who cannot be an administrator and is therefore not suggested.
         await dialog.getByRole("button", { name: "Choose administrators" }).click();
         const people = page.getByRole("dialog", { name: "Choose people" });
-        await people.getByRole("textbox", { name: "Search people" }).fill(username);
+        await people.getByRole("searchbox", { name: "Search people" }).fill(username);
         await people.getByRole("checkbox", { name: new RegExp(username) }).check();
         await people.getByRole("button", { name: "Done" }).click();
         const created = await web.answerTo<Created>("POST", "organizations", () =>

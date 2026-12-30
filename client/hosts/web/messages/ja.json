@@ -324,8 +324,6 @@
         "none": "ステートメントが見つかりません。"
       },
       "searchPlaceholder": "名前またはコードで検索",
-      "retry": "再試行",
-      "loading": "読み込み中…",
       "page": "{page} / {total} ページ",
       "count": "{count} 件選択中",
       "cancel": "キャンセル",
@@ -695,7 +693,6 @@
       "title": "Ticket から取得",
       "description": "Ticket の値でこの input を置き換えます。Ticket は変更されません。",
       "search": "タイトルで検索",
-      "loading": "読み込み中…",
       "none": "Ticket が見つかりません。"
     },
     "create": {
@@ -1681,6 +1678,10 @@
     "back": "翻訳に戻る",
     "cancel": "キャンセル",
     "done": "完了"
+  },
+  "liveSearch": {
+    "searching": "検索中…",
+    "retry": "再試行"
   },
   "organizationAccess": {
     "title": "アクセス権を持つ人",

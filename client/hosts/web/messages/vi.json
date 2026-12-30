@@ -324,8 +324,6 @@
         "none": "Không tìm thấy Statement."
       },
       "searchPlaceholder": "Tìm theo tên hoặc mã",
-      "retry": "Thử lại",
-      "loading": "Đang tải…",
       "page": "Trang {page}/{total}",
       "count": "Đã chọn {count}",
       "cancel": "Huỷ",
@@ -695,7 +693,6 @@
       "title": "Lấy từ Ticket",
       "description": "Giá trị của Ticket thay cho input này. Ticket không thay đổi.",
       "search": "Tìm theo tiêu đề",
-      "loading": "Đang tải…",
       "none": "Không tìm thấy Ticket."
     },
     "create": {
@@ -1681,6 +1678,10 @@
     "back": "Quay lại bản dịch",
     "cancel": "Huỷ",
     "done": "Xong"
+  },
+  "liveSearch": {
+    "searching": "Đang tìm…",
+    "retry": "Thử lại"
   },
   "organizationAccess": {
     "title": "Người có quyền truy cập",

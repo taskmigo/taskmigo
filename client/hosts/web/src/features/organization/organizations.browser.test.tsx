@@ -193,7 +193,7 @@ test(
 
     await userEvent.click(form.getByRole("button", { name: "Choose administrators" }));
     const picker = page.getByRole("dialog", { name: "Choose people" });
-    await userEvent.fill(picker.getByRole("textbox", { name: "Search people" }), 'gr"');
+    await userEvent.fill(picker.getByRole("searchbox", { name: "Search people" }), 'gr"');
     await userEvent.click(picker.getByRole("checkbox", { name: /Grace Hopper/ }));
     await userEvent.click(picker.getByRole("button", { name: "Done" }));
     await expect.element(picker).not.toBeInTheDocument();

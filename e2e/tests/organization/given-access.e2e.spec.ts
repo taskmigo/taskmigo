@@ -90,7 +90,7 @@ test.describe("Given access", () => {
           await administrator.getByRole("button", { name: "Add statements" }).click();
           const picker = administrator.getByRole("dialog");
           for (const scope of ["request", "object", "ui"]) {
-            await picker.getByRole("textbox").fill(code + "_" + scope);
+            await picker.getByRole("searchbox").fill(code + "_" + scope);
             await picker.getByRole("checkbox", { name: new RegExp(code + "_" + scope) }).check();
           }
           await picker.getByRole("button", { name: "Done", exact: true }).click();
@@ -102,12 +102,12 @@ test.describe("Given access", () => {
           await administrator.goto(inOrganization("/work/access/people"));
           await administrator.getByRole("button", { name: "Add person" }).click();
           const people = administrator.getByRole("dialog");
-          await people.getByRole("textbox").fill(users.member.username);
+          await people.getByRole("searchbox").fill(users.member.username);
           await people.getByRole("checkbox", { name: new RegExp(users.member.username) }).check();
           await people.getByRole("button", { name: "Done", exact: true }).click();
           await administrator.getByRole("button", { name: "Add roles" }).click();
           const roles = administrator.getByRole("dialog");
-          await roles.getByRole("textbox").fill(code);
+          await roles.getByRole("searchbox").fill(code);
           await roles.getByRole("checkbox", { name: new RegExp("Readers " + unique) }).check();
           await roles.getByRole("button", { name: "Done", exact: true }).click();
           await administrator.getByRole("button", { name: "Save changes" }).click();
