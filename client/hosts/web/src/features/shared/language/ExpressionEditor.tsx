@@ -17,7 +17,7 @@ function LogicalNode({ node }: { node: LanguageNode }) {
   if (node.children.length === 0) {
     return (
       <div className="min-w-0 py-1">
-        <code className="whitespace-pre-wrap break-all text-xs">{node.label}</code>
+        <code className="text-xs break-all whitespace-pre-wrap">{node.label}</code>
       </div>
     );
   }
@@ -212,7 +212,7 @@ export function ExpressionEditor({
           {t(`status.${status}`)} {messages.join(" ")}
         </p>
         {unlocated.length > 0 && (
-          <div aria-label={t("diagnostics")} className="space-y-1 break-all text-xs text-destructive">
+          <div aria-label={t("diagnostics")} className="space-y-1 text-xs break-all text-destructive">
             {unlocated.map((diagnostic, index) => (
               <p key={index + ":" + diagnostic.category}>{diagnostic.message}</p>
             ))}

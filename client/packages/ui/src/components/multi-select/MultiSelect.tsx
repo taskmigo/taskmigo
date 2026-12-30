@@ -53,7 +53,7 @@ export function MultiSelect({
     >
       <Combobox.Chips
         ref={anchor}
-        className="flex min-h-9 w-full min-w-0 items-center gap-1 rounded-md border border-input bg-transparent py-1 pr-1 pl-1.5 text-sm shadow-xs focus-within:border-transparent focus-within:ring-2 focus-within:ring-ring has-disabled:cursor-not-allowed has-disabled:opacity-50 pointer-coarse:min-h-11 dark:bg-input/30"
+        className="flex min-h-9 w-full min-w-0 items-center gap-1 rounded-md border border-input bg-transparent py-1 pr-1 pl-1.5 text-sm shadow-xs focus-within:border-transparent focus-within:ring-2 focus-within:ring-ring has-disabled:cursor-not-allowed has-disabled:opacity-50 dark:bg-input/30 pointer-coarse:min-h-11"
       >
         <Combobox.Value>
           {(selected: MultiSelectOption[]) => (

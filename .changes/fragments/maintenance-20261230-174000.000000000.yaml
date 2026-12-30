@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Sort Tailwind CSS classes with Oxfmt against the UI theme, leaving shadcn components unformatted. The formatting check now needs the UI theme dependencies installed from the client workspace.
+time: 2026-12-30T17:40:00.000000000Z

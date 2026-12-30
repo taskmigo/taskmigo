@@ -31,12 +31,16 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
-          key: root-pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'mise.lock') }}
+          key: formatting-pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'client/pnpm-lock.yaml', 'mise.lock') }}
           restore-keys: |
-            root-pnpm-${{ runner.os }}-${{ runner.arch }}-
+            formatting-pnpm-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
+
+      # oxfmt sorts Tailwind classes against the UI theme, whose imports resolve from the client workspace.
+      - name: Install theme dependencies
+        run: pnpm --dir client install --frozen-lockfile --ignore-scripts --filter @taskmigo/ui
 
       - name: Check formatting
         id: formatting

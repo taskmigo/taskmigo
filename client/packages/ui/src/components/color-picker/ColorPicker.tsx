@@ -54,7 +54,7 @@ export function ColorPicker({ id, value, onChange, disabled = false, preview }: 
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-80 max-w-[calc(100vw-2rem)] max-h-(--available-height) overflow-y-auto"
+        className="max-h-(--available-height) w-80 max-w-[calc(100vw-2rem)] overflow-y-auto"
       >
         <PopoverTitle>{labels.choose}</PopoverTitle>
         <div className="space-y-2">

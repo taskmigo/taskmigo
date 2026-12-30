@@ -269,7 +269,7 @@ function ShellFrame({
         </div>
       </aside>
       <div className="min-w-0 flex-1 bg-[#ececf0] dark:bg-[#111113]">
-        <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-[#ececf0] px-4 md:h-14 dark:bg-[#111113] md:px-6">
+        <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-[#ececf0] px-4 md:h-14 md:px-6 dark:bg-[#111113]">
           {drawer}
           <Button
             variant="ghost"
