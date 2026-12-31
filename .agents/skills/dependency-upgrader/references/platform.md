@@ -17,7 +17,7 @@ Requirements particular to this area: the minimum runner of an action, the node 
 | --- | --- |
 | Node.js | `mise.toml`, every `engines`, the Node images in both Dockerfiles, `@types/node` |
 | pnpm | `mise.toml`, every `packageManager` and `engines`, `npm install --global pnpm@` in both Dockerfiles |
-| Java | `mise.toml`, the Temurin images, the toolchain in `server/build.gradle.kts`, `.devcontainer/devcontainer.json`, `server/qodana.yaml` |
+| Java | `mise.toml`, the Temurin images, the toolchain in `server/build.gradle.kts`, `server/qodana.yaml` |
 | mise | `min_version`, `version:` of every `jdx/mise-action` step, `.claude/hooks/session-start.sh` |
 | PostgreSQL | `compose.yaml`, `deploy/kind/`, server test containers |
 | Redis | `compose.yaml`, `deploy/kind/`, server test containers, `client/packages/redis/test/`, `ui-visual.yaml` |
