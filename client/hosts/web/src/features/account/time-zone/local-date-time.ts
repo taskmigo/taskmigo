@@ -1,4 +1,5 @@
-import { localTime, offsetAt, type TimeZoneRules } from "./time-zone-rules.ts";
+import { DateTime } from "luxon";
+import { localTime, offsetAt, type TimeZoneRules } from "@taskmigo/foundation/time-zone";
 
 /**
  * What a person entered as a date and time, as one string:
@@ -29,10 +30,14 @@ const reach = 2 * 24 * 3600;
 
 /** The moments a local time can mean, by the rules of the server. */
 export function readLocal(rules: TimeZoneRules, text: string): LocalMeaning {
-  const local = localText.test(text) ? Date.parse(text + "Z") : Number.NaN;
-  if (Number.isNaN(local) || !new Date(local).toISOString().startsWith(text.slice(0, 10))) {
+  // Luxon normalizes 24:00 incorrectly for years below 100, so reject it before parsing.
+  const parsed =
+    localText.test(text) && Number(text.slice(11, 13)) < 24 ? DateTime.fromISO(text, { zone: "utc" }) : undefined;
+
+  if (!parsed?.isValid || parsed.toISODate() !== text.slice(0, 10)) {
     return { kind: "incomplete" };
   }
+  const local = parsed.toMillis();
 
   const near = rules.changes.filter(({ at }) => Math.abs(at - local / 1000) <= reach);
   const before = offsetAt(rules, new Date(local - reach * 1000));
@@ -64,14 +69,17 @@ export function isInstant(entry: DateTimeEntry): boolean {
 
 /** The text of an entry in the time zone, with seconds and fractions only when there are some. */
 export function entryText(rules: TimeZoneRules, entry: DateTimeEntry): string {
-  return isInstant(entry)
-    ? localTime(rules, new Date(entry))
-        .toISOString()
-        .slice(0, -1)
-        .replace(/(\.\d*?[1-9])0+$/, "$1")
-        .replace(/\.0+$/, "")
-        .replace(/:00$/, "")
-    : entry;
+  if (!isInstant(entry)) {
+    return entry;
+  }
+
+  const local = DateTime.fromJSDate(localTime(rules, new Date(entry)), { zone: "utc" });
+
+  return (
+    local
+      .toISO({ includeOffset: false, suppressMilliseconds: true, suppressSeconds: true })
+      ?.replace(/(\.\d*?[1-9])0+$/, "$1") ?? entry
+  );
 }
 
 /** The choices of an entry whose time occurs twice, also after one was chosen. */

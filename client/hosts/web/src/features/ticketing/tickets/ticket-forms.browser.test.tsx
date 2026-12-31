@@ -737,19 +737,19 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
   );
 
   test(
-    "keeps the time zone of its form, and shows in the new one after the save",
+    "updates the form time zone while preserving the entered instant",
     {
       meta: {
         requirement: ["GENERAL-AC-0012"],
-        testcase: ["TICKET-SCREENS-TC-0058:tT6e9vN2", "TICKET-SCREENS-TC-0059:ngEqSDf-"],
+        testcase: ["TICKET-SCREENS-TC-0058:LBPzp6QB", "TICKET-SCREENS-TC-0059:ngEqSDf-"],
       },
     },
     async () => {
       await editIn("Asia/Ho_Chi_Minh", "2026-12-24T09:30:00Z");
       await userEvent.fill(input("due, time"), "10:00");
       await moveAccountTo("Asia/Tokyo (UTC+09:00)");
-      await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
-      await expect.element(input("due, time")).toHaveValue("10:00");
+      await expect.element(due).toMatchTextContent("Asia/Tokyo (UTC+09:00)");
+      await expect.element(input("due, time")).toHaveValue("12:00");
       read.mockResolvedValue(ticketWith({ customFields: { ...stored, due: "2026-12-24T03:00:00Z" } }));
       await userEvent.click(button("Save changes"));
 
@@ -762,8 +762,8 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
   );
 
   test(
-    "of a new Ticket keeps the time zone that applied when the first one appeared",
-    { meta: { testcase: ["TICKET-SCREENS-TC-0058:tT6e9vN2"] } },
+    "of a new Ticket follows the current account time zone",
+    { meta: { testcase: ["TICKET-SCREENS-TC-0058:LBPzp6QB"] } },
     async () => {
       show(
         <>
@@ -779,7 +779,7 @@ describe("a date and time", { meta: { requirement: ["GENERAL-FR-0005", "TICKET-U
       await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
       await moveAccountTo("Asia/Tokyo (UTC+09:00)");
       await choose("Ticket type", "Deployment");
-      await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+      await expect.element(due).toMatchTextContent("Asia/Tokyo (UTC+09:00)");
     },
   );
 

@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Use server-supplied time zone rules consistently across devices and update open forms when the account time zone changes.
+time: 2026-12-31T08:57:32.269863373Z

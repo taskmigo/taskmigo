@@ -71,10 +71,6 @@ export function dateTimeLimits(field: TemplateField) {
   return { minimum, maximum };
 }
 
-export function hasDateTime(fields: readonly Pick<TemplateField, "dataType">[]): boolean {
-  return fields.some(({ dataType }) => dataType === "DATETIME");
-}
-
 function parseFieldValue(field: TemplateField, label: string, raw: string): Exclude<FieldValue, null | string[]> {
   switch (field.dataType) {
     case "NUMBER": {

@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { TemplateVersion } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { TimeZoneSetting } from "#/features/account/TimeZoneSetting.tsx";
@@ -86,10 +86,12 @@ function open(zone?: TestZone, screen: "version" | "type" = "version") {
     },
   };
 
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
   render(
     <IntlTestProvider>
       <AllowedUi>
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <QueryClientProvider client={client}>
           <SDKProvider sdk={sdk as never}>
             <DialogScope>
               <TimeZoneSetting />
@@ -109,6 +111,8 @@ function open(zone?: TestZone, screen: "version" | "type" = "version") {
       </AllowedUi>
     </IntlTestProvider>,
   );
+
+  return client;
 }
 
 const button = (name: string) => page.getByRole("button", { name });
@@ -205,20 +209,34 @@ describe(
     });
 
     test(
-      "keep one time zone when the account changes, also in the review",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0142:4BILpgxI"] } },
+      "follow the account time zone in the editor and review",
+      { meta: { testcase: ["TICKET-SCREENS-TC-0142:V_ZBrq6X"] } },
       async () => {
         open("Asia/Ho_Chi_Minh");
         await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
         await userEvent.click(page.getByRole("option", { name: "Asia/Tokyo (UTC+09:00)" }));
         await expect.element(page.getByText("Time zone saved.")).toBeVisible();
         await edit("due");
-        await expect.element(limit("Minimum")).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+        await expect.element(limit("Minimum")).toMatchTextContent("Asia/Tokyo (UTC+09:00)");
         await enter("Maximum", "2026-12-31", "18:30");
 
-        await expect.element(await review()).toMatchTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
+        await expect.element(await review()).toMatchTextContent("Dec 31, 2026, 18:30 (UTC+09:00)");
       },
     );
+
+    test("review follows account changes while open", async () => {
+      const client = open("Asia/Ho_Chi_Minh");
+      await edit("due");
+      await enter("Maximum", "2026-12-31", "18:30");
+      const dialog = await review();
+      await expect.element(dialog).toMatchTextContent("Dec 31, 2026, 18:30 (UTC+07:00)");
+
+      await act(() => {
+        client.setQueryData(["account", "settings"], settingsIn("Asia/Tokyo"));
+      });
+
+      await expect.element(dialog).toMatchTextContent("Dec 31, 2026, 20:30 (UTC+09:00)");
+    });
 
     test(
       "block the review while one is unfinished, and keep it while another Field is edited",

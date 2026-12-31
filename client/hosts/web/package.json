@@ -37,6 +37,7 @@
     "@taskmigo/ui": "workspace:*",
     "jsonc-parser": "3.3.1",
     "lucide-react": "1.88.0",
+    "luxon": "3.7.2",
     "next": "16.5.3",
     "next-intl": "4.17.4",
     "react": "19.3.1",
@@ -48,6 +49,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
+    "@types/luxon": "3.7.1",
     "tailwindcss": "4.3.5"
   }
 }

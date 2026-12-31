@@ -29,7 +29,7 @@ function DueForm({ stored, ...limits }: { stored: string; minimum?: string; maxi
   const [value, setValue] = useState(stored);
 
   return (
-    <FormTimeZoneContext value={useFormTimeZone(true)}>
+    <FormTimeZoneContext value={useFormTimeZone()}>
       {/* oxlint-disable-next-line react/forbid-elements -- Shows what the browser refuses to submit. */}
       <form
         onSubmit={(event) => {
@@ -321,8 +321,8 @@ describe("a date and time input", { meta: { requirement: ["GENERAL-FR-0005"] } }
 
 describe("the time zone of an open form", { meta: { requirement: ["GENERAL-FR-0005"] } }, () => {
   test(
-    "stays when the account changes",
-    { meta: { requirement: ["GENERAL-AC-0012"], testcase: ["TICKET-SCREENS-TC-0058:tT6e9vN2"] } },
+    "follows the account while preserving the entered instant",
+    { meta: { requirement: ["GENERAL-AC-0012"], testcase: ["TICKET-SCREENS-TC-0058:LBPzp6QB"] } },
     async () => {
       openIn("Asia/Ho_Chi_Minh");
       await userEvent.fill(date, "2026-12-20");
@@ -331,10 +331,54 @@ describe("the time zone of an open form", { meta: { requirement: ["GENERAL-FR-00
       await userEvent.click(page.getByRole("option", { name: "Asia/Tokyo (UTC+09:00)" }));
       await expect.element(page.getByText("Time zone saved.")).toBeVisible();
 
-      await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
-      await expect.element(time).toHaveValue("09:30");
-      await userEvent.fill(time, "10:30");
+      await expect.element(due).toMatchTextContent("Asia/Tokyo (UTC+09:00)");
+      await expect.element(time).toHaveValue("11:30");
+      await expect.element(value).toHaveTextContent("2026-12-20T02:30:00.000Z");
+      await userEvent.fill(time, "12:30");
       await expect.element(value).toHaveTextContent("2026-12-20T03:30:00.000Z");
+    },
+  );
+
+  test("keeps unfinished text when the account changes", async () => {
+    openIn("America/New_York");
+    await userEvent.fill(date, "2026-11-01");
+    await userEvent.fill(time, "01:30");
+    await expect.element(value).toHaveTextContent("2026-11-01T01:30");
+    await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
+    await userEvent.click(page.getByRole("option", { name: "Asia/Tokyo (UTC+09:00)" }));
+    await expect.element(page.getByText("Time zone saved.")).toBeVisible();
+    await expect.element(date).toHaveValue("2026-11-01");
+    await expect.element(time).toHaveValue("01:30");
+    await expect.element(value).toHaveTextContent("2026-11-01T01:30");
+    await expect.element(due).toMatchTextContent("Asia/Tokyo");
+    await expect.element(due).toMatchTextContent("Confirm this time in the new time zone.");
+    const confirm = page.getByRole("button", { name: "Confirm time" });
+    (confirm.element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(value).toHaveTextContent("2026-10-31T16:30:00.000Z");
+    await expect.element(time).toHaveFocus();
+  });
+
+  test(
+    "requires a choice when retained text is repeated in the new zone",
+    { meta: { testcase: ["TICKET-SCREENS-TC-0179:OoPNCVS3"] } },
+    async () => {
+      openIn("America/New_York");
+      await userEvent.fill(date, "2026-11-01");
+      await userEvent.fill(time, "01:30");
+      await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
+      await userEvent.click(page.getByRole("option", { name: "Asia/Tokyo (UTC+09:00)" }));
+      await expect.element(due).toMatchTextContent("Asia/Tokyo");
+      await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
+      await userEvent.click(page.getByRole("option", { name: "America/New_York (UTC-05:00)" }));
+      await expect.element(due).toMatchTextContent("America/New_York");
+      await expect.element(date).toHaveValue("2026-11-01");
+      await expect.element(time).toHaveValue("01:30");
+      await expect.element(value).toHaveTextContent("2026-11-01T01:30");
+      await expect.element(offset("UTC-04:00")).toBeVisible();
+      await expect.element(offset("UTC-05:00")).toBeVisible();
+      await userEvent.click(offset("UTC-05:00"));
+      await expect.element(value).toHaveTextContent("2026-11-01T06:30:00.000Z");
     },
   );
 

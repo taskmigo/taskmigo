@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { enterLocal, entryText, readLocal, sameEntry } from "./local-date-time.ts";
-import { utc, type TimeZoneRules } from "./time-zone-rules.ts";
+import { localTime, offsetAt, utc, type TimeZoneRules } from "@taskmigo/foundation/time-zone";
 
 const file = new URL(
   "../../../../../../../server/modules/identity/src/main/resources/io/taskmigo/identity/user/time-zones.txt",
@@ -129,6 +129,21 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
     },
   );
 
+  test("local conversion matches server offsets at every transition", () => {
+    const wrong: string[] = [];
+    for (const rules of zones.values()) {
+      for (const { at } of rules.changes) {
+        for (const delta of [-1, 0, 1]) {
+          const instant = new Date(at * 1000 + delta);
+          if (localTime(rules, instant).getTime() !== instant.getTime() + offsetAt(rules, instant) * 1000) {
+            wrong.push(rules.name + " " + instant.toISOString());
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
   test(
     "in every time zone, a moment that is shown and entered again is the same moment",
     { meta: { testcase: ["GENERAL-TC-0051:GGH6490U", "GENERAL-TC-0052:lhf3vY8E"] } },
@@ -157,10 +172,26 @@ describe("an entered date and time", { meta: { requirement: ["GENERAL-FR-0005"] 
     },
   );
 
-  test.each(["T", "2026-03-08T", "T09:30", "2026-02-30T09:30", "12026-03-08T09:30", "2026-03-08T24:30"])(
-    "“%s” is incomplete",
+  test.each([
+    "T",
+    "2026-03-08T",
+    "T09:30",
+    "2026-02-29T09:30",
+    "2026-02-30T09:30",
+    "12026-03-08T09:30",
+    "2026-03-08T24:00",
+    "2026-03-08T24:30",
+    "0000-01-01T24:00",
+    "0099-12-31T24:00",
+  ])("“%s” is incomplete", (text) => {
+    expect(readLocal(newYork, text)).toEqual({ kind: "incomplete" });
+  });
+
+  test.each(["0000-02-29T12:34", "0099-12-31T23:59", "2000-02-29T12:34", "9999-12-31T23:59"])(
+    "parses valid UTC date %s without changing its year",
     (text) => {
-      expect(readLocal(newYork, text)).toEqual({ kind: "incomplete" });
+      const meaning = readLocal(utc, text);
+      expect(meaning).toEqual({ kind: "instant", at: text + ":00.000Z" });
     },
   );
 });

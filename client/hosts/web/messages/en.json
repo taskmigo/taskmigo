@@ -127,6 +127,8 @@
       "loading": "Loading your time zone…",
       "locked": "This cannot be changed until your time zone is loaded.",
       "incomplete": "Enter both a date and a time.",
+      "confirmAfterZoneChange": "Confirm this time in the new time zone.",
+      "confirmTime": "Confirm time",
       "skipped": "This time does not exist: the clocks go from {from} to {to}. Enter a time from {to} on, or an earlier one.",
       "repeated": "The clocks go back, so this time occurs twice. Choose one:",
       "between": "From {minimum} to {maximum}",
