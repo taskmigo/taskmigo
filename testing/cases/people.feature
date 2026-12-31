@@ -1045,7 +1045,7 @@ Feature: People, groups and retention
     @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @integration @medium
     Scenario: PEOPLE-TC-0229: A move that happens while a directory is being read gives items and a total that both belong to the hierarchy before it or both to the one after it.
 
-    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-FR-0008 @integration @high
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-FR-0008 @integration @high @automated
     Scenario: PEOPLE-TC-0230: An ended membership or participation, a deleted or suspended person and a revoked permission are gone from the next request of every directory, and another User's earlier result is never returned.
 
     @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @e2e @medium
