@@ -251,3 +251,57 @@ test("reads a retirement group as one retirement per ID and rejects a repeated I
   }
   assert.throws(() => parseCaseRetirements(registry(group(""))), /Invalid Test Case retirement group/);
 });
+
+test("rejects Gherkin that the catalogue format does not have, also where the parser would drop it", () => {
+  const lines = (...extra) => [
+    "  Scenario:",
+    "    Given a field",
+    "    When it is saved",
+    "    Then it stays",
+    ...extra,
+  ];
+  const header = (...after) => ["  Scenario:", ...after, ...lines().slice(1)];
+  const outline = (...examples) => ["  Scenario Outline:", ...lines().slice(1, 3), "    Then <key> stays", ...examples];
+  const rows = ["      | key |", "      | a   |"];
+  const scenarios = {
+    "a comment": lines("    # only for keys"),
+    "a language comment": lines("    # language: fr"),
+    "a description": header("    Only for keys."),
+    "a doc string": lines('      """', "      text", '      """'),
+    "a named scenario": ["  Scenario: named", ...lines().slice(1)],
+    "a second scenario": lines(...lines()),
+    "a rule": lines("  Rule:"),
+    "a background": header("  Background:", "    Given a key"),
+    "a star step": lines("    * it is shown"),
+    "an empty step": lines("    And "),
+    "text after the last cell": lines("      | a | b"),
+    "an escaped last pipe": lines("      | a \\|"),
+    "a table without a step": header("      | a |"),
+    "a ragged table": lines("      | a |", "      | a | b |"),
+    "named examples": outline("    Examples: keys", ...rows),
+    "tagged examples": outline("    @only", "    Examples:", ...rows),
+    "another examples keyword": outline("    Scenarios:", ...rows),
+    "a ragged examples table": outline("    Examples:", "      | key |", "      | a | b |"),
+  };
+  for (const [name, scenario] of Object.entries(scenarios)) {
+    const { diagnostics } = parse(makeEntry({ scenario: scenario.join("\n") }));
+    assert.ok(
+      diagnostics.some(({ code }) => code === "TC_GHERKIN_INVALID"),
+      name,
+    );
+  }
+});
+
+test("addresses a Gherkin error with its line in the catalogue file", () => {
+  const scenario = ["  Scenario:", "    Given a field", "    Whenever it is saved"].join("\n");
+  const { diagnostics } = parse(makeEntry({ scenario }));
+  assert.deepEqual(
+    diagnostics.map(({ code, line }) => [code, line]),
+    [["TC_GHERKIN_INVALID", 11]],
+  );
+  const described = ["  Scenario:", "", "    Only for keys.", "    When it is saved", "    Then it stays"].join("\n");
+  assert.deepEqual(
+    parse(makeEntry({ scenario: described })).diagnostics.map(({ line, actual }) => [line, actual]),
+    [[11, "Only for keys."]],
+  );
+});

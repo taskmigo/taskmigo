@@ -5,6 +5,9 @@ import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { AstBuilder, Errors, GherkinClassicTokenMatcher, Parser } from "@cucumber/gherkin";
+import { IdGenerator } from "@cucumber/messages";
+
 import { activeRequirementIds, parseRetirements, readRequirements, scanRequirements } from "./requirement-identity.mjs";
 import { caseIdSource, layerOf, sources, validateTraceability } from "./test-case-traceability.mjs";
 import { readFeatures, validateCatalogueFeatures, validateTestFeatures } from "./test-case-features.mjs";
@@ -48,17 +51,6 @@ function plainTitle(title) {
   return collapse(unformatted).replace(/`([^`]*)`/g, "$1");
 }
 
-function tableCells(row) {
-  const cells = [""];
-  // An escape takes the next character with it, so `\\|` is a backslash and then the end of a cell.
-  for (const [token] of row.matchAll(/\\.|./gu)) {
-    if (token === "|") cells.push("");
-    else cells[cells.length - 1] += token;
-  }
-  // Only Gherkin's escapes lose their backslash, so `\\d+` and `d+` stay two values.
-  return cells.map((cell) => cell.trim().replace(/\\([|\\n])/g, (_, value) => (value === "n" ? "\n" : value)));
-}
-
 /**
  * The canonical form of one specification. Only what a test has to prove is part of it: the title, the scenario with its
  * steps, tables and examples in their written order, and the layer. Status, risk, requirements, location and layout are
@@ -83,78 +75,79 @@ export function fingerprint(canonical) {
   return createHash("sha256").update(canonical, "utf8").digest().subarray(0, 6).toString("base64url");
 }
 
+/** The catalogue writes no `Feature:` line, which Gherkin requires, so one is put before each block. */
+function parseDocument(source) {
+  const parser = new Parser(new AstBuilder(IdGenerator.incrementing()), new GherkinClassicTokenMatcher());
+  return parser.parse(`Feature:\n${source}`);
+}
+
+/** A row whose last `|` is not the end of its line. The parser would leave the rest out, and so would the fingerprint. */
+const unclosedRow = /^\s*\|(?!(?:(?:\\.|[^\\|])*\|)+\s*$)/;
+
 function parseGherkin(id, file, line, block, title, diagnostics) {
   const text = block.map((entry) => entry.text).join("\n");
+  const invalid = (at, values) => diagnostics.push(diagnostic("TC_GHERKIN_INVALID", file, at, { id, ...values }));
   const first = block.find((entry) => entry.text.trim());
   const header = /^\s*(Scenario|Scenario Outline):\s*$/.exec(first?.text ?? "");
   if (!header) {
-    diagnostics.push(
-      diagnostic("TC_GHERKIN_INVALID", file, first?.line ?? line, {
-        id,
-        expected: "unnamed Scenario or Scenario Outline",
-      }),
-    );
+    invalid(first?.line ?? line, { expected: "unnamed Scenario or Scenario Outline" });
     return undefined;
   }
 
-  const outline = header[1] === "Scenario Outline";
-  const examples = [];
-  const steps = [];
-  let table;
-  let examplesStarted = false;
-
-  for (const entry of block.slice(block.indexOf(first) + 1)) {
-    const textLine = entry.text;
-    if (!textLine.trim()) continue;
-    if (/^\s*(?:Feature|Rule|Background|Scenario(?: Outline)?):/.test(textLine)) {
-      diagnostics.push(diagnostic("TC_GHERKIN_INVALID", file, entry.line, { id, actual: textLine.trim() }));
-      continue;
+  // Line 1 of the parsed source is the added `Feature:` line.
+  const fileLine = (location) => block[0].line + location.line - 2;
+  let document;
+  try {
+    document = parseDocument(text);
+  } catch (error) {
+    if (!(error instanceof Errors.GherkinException)) throw error;
+    for (const { location, message: reason } of error.errors ?? [error]) {
+      invalid(fileLine(location), { actual: reason.replace(/^\(\d+:\d+\): /, "") });
     }
-    if (/^\s+Examples:\s*$/.test(textLine)) {
-      if (!outline)
-        diagnostics.push(
-          diagnostic("TC_GHERKIN_INVALID", file, entry.line, { id, actual: "Examples without Scenario Outline" }),
-        );
-      examplesStarted = true;
-      table = { header: undefined, rows: [], line: entry.line };
-      examples.push(table);
-      continue;
-    }
-    const step = /^\s+(Given|When|Then|And|But)\s+(.+)$/.exec(textLine);
-    if (step && !examplesStarted) {
-      steps.push({ keyword: step[1], text: step[2], line: entry.line });
-      continue;
-    }
-    const dataRow = /^\s+\|(.+)\|\s*$/.exec(textLine);
-    if (dataRow) {
-      const cells = tableCells(dataRow[1]);
-      if (examplesStarted) {
-        if (!table.header) table.header = cells;
-        else table.rows.push(cells);
-      } else if (!steps.length) {
-        diagnostics.push(
-          diagnostic("TC_GHERKIN_INVALID", file, entry.line, { id, actual: "data table without a step" }),
-        );
-      } else {
-        (steps.at(-1).table ??= []).push(cells);
-      }
-      continue;
-    }
-    diagnostics.push(diagnostic("TC_GHERKIN_INVALID", file, entry.line, { id, actual: textLine.trim() }));
+    return undefined;
   }
+
+  // What the parser accepts beyond the format would be left out of the fingerprint, so it is reported.
+  for (const entry of block) {
+    if (unclosedRow.test(entry.text)) invalid(entry.line, { actual: entry.text.trim() });
+  }
+  for (const comment of document.comments) invalid(fileLine(comment.location), { actual: comment.text.trim() });
+  const [{ scenario }, ...others] = document.feature.children;
+  for (const other of others) {
+    const { location, keyword } = other.scenario ?? other.rule ?? other.background;
+    invalid(fileLine(location), { actual: `${keyword}:` });
+  }
+  if (scenario.description) {
+    // A description starts at the first line under the header that is neither blank nor a comment.
+    const start = block.find((entry) => entry.line > first.line && /^\s*[^\s#]/.test(entry.text));
+    invalid(start.line, { actual: start.text.trim() });
+  }
+
+  const outline = header[1] === "Scenario Outline";
+  const steps = scenario.steps.map((step) => {
+    const keyword = step.keyword.trim();
+    if (keyword === "*" || !step.text || step.docString) {
+      invalid(fileLine(step.location), { actual: step.docString ? "doc string" : `${keyword} ${step.text}`.trim() });
+    }
+    const table = step.dataTable?.rows.map((row) => row.cells.map((cell) => cell.value));
+    return { keyword, text: step.text, line: fileLine(step.location), ...(table ? { table } : {}) };
+  });
+  const examples = scenario.examples.map((example) => {
+    if (example.keyword !== "Examples" || example.name || example.description || example.tags.length) {
+      invalid(fileLine(example.location), { actual: "Examples takes no name, description or tag" });
+    }
+    return {
+      header: example.tableHeader?.cells.map((cell) => cell.value),
+      rows: example.tableBody.map((row) => row.cells.map((cell) => cell.value)),
+      line: fileLine(example.location),
+    };
+  });
 
   if (!steps.some(({ keyword }) => keyword === "When")) {
     diagnostics.push(diagnostic("TC_GHERKIN_INVALID", file, line, { id, expected: "at least one When step" }));
   }
   if (!steps.some(({ keyword }) => keyword === "Then")) {
     diagnostics.push(diagnostic("TC_GHERKIN_INVALID", file, line, { id, expected: "at least one Then step" }));
-  }
-  for (const { table: rows, line: stepLine } of steps) {
-    if (rows?.some((row) => row.length !== rows[0].length)) {
-      diagnostics.push(
-        diagnostic("TC_GHERKIN_INVALID", file, stepLine, { id, actual: "data table row width differs" }),
-      );
-    }
   }
   const normalizeName = (value) =>
     value
@@ -177,11 +170,6 @@ function parseGherkin(id, file, line, block, title, diagnostics) {
       continue;
     }
     validExamples.push(example);
-    if (example.rows.some((row) => row.length !== example.header.length)) {
-      diagnostics.push(
-        diagnostic("TC_GHERKIN_INVALID", file, example.line, { id, actual: "Examples row width differs from header" }),
-      );
-    }
     exampleRows += example.rows.length;
   }
   if (outline && (examples.length === 0 || exampleRows === 0)) {

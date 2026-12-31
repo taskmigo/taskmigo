@@ -10,6 +10,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -96,6 +97,12 @@ function catalogueRepository(files: Record<string, string>) {
   execFileSync("git", ["init", "--quiet"], { cwd: root });
 
   return root;
+}
+
+/** Copies the policy scripts, with the root packages that they import. */
+function copyPolicy(root: string) {
+  cpSync(path.join(repository, ".github/policy"), path.join(root, ".github/policy"), { recursive: true });
+  symlinkSync(path.join(repository, "node_modules"), path.join(root, "node_modules"), "junction");
 }
 
 const fingerprints = (root: string): Record<string, string> =>
@@ -276,7 +283,7 @@ describe("fingerprint lookup", () => {
   it("prints the reference that is current for the case", meta("GENERAL-TC-0062:AvkfXTZd"), () => {
     // A catalogue of its own, so that no change to the real one decides this test.
     const root = catalogueRepository({ "a.md": markdown() });
-    cpSync(path.join(repository, ".github/policy"), path.join(root, ".github/policy"), { recursive: true });
+    copyPolicy(root);
     const policy = path.join(root, ".github/policy/test-cases.mjs");
 
     const lookup = (cwd: string) =>
@@ -426,7 +433,7 @@ describe("traceability", () => {
 
   it("changes no file, also when the reference and the checkbox are outdated", meta("GENERAL-TC-0075:8wAXS1hn"), () => {
     const root = catalogueRepository({ "a.md": markdown({ checked: " " }) });
-    cpSync(path.join(repository, ".github/policy"), path.join(root, ".github/policy"), { recursive: true });
+    copyPolicy(root);
     const references = [`EXAMPLE-TC-0001:${outdated}`];
     const output = { problems: [], tests: [{ name: "a test", file: "client/a.test.ts", references }], tagged: [] };
     // Stands in for Vitest's collection, so that the command judges a known reference.
@@ -618,7 +625,7 @@ describe("IDs named after their catalogue file", () => {
     { meta: { testcase: ["GENERAL-TC-0081:ul_p6me8", "GENERAL-TC-0080:xDnDRGJL"] } },
     () => {
       const root = catalogueRepository({ "other.md": caseWithId("OTHER-TC-0001") });
-      cpSync(path.join(repository, ".github/policy"), path.join(root, ".github/policy"), { recursive: true });
+      copyPolicy(root);
       const git = (...arguments_: string[]) => execFileSync("git", arguments_, { cwd: root, encoding: "utf8" }).trim();
 
       git("add", ".");

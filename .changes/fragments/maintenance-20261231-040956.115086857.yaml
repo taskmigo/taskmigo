@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Parse Test Case scenarios with the official Cucumber Gherkin parser instead of a hand-written one, so the catalogue check follows Gherkin syntax while existing fingerprints stay the same.
+time: 2026-12-31T04:09:56.115086857Z

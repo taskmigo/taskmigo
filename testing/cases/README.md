@@ -51,7 +51,7 @@ Use Level 2 when setup, actions or assertions need more detail. Add exactly one 
   ```
 ````
 
-Use concrete domain terms, actors, actions and observable outcomes. Gherkin supports steps, Data Tables, and `Examples` for Scenario Outlines. Every placeholder in an outline must have a matching Examples column. Do not invent behavior where the Product Specification is silent; raise the question.
+Use concrete domain terms, actors, actions and observable outcomes. Gherkin supports steps, Data Tables, and `Examples` for Scenario Outlines. Every placeholder in an outline must have a matching Examples column. Do not invent behavior where the Product Specification is silent; raise the question. The official Cucumber parser reads the block. Its comments, descriptions, doc strings, tags and `*` steps are not part of this format and are reported.
 
 Nothing else may stand under a case: other text would be left out of its fingerprint, so it is reported.
 

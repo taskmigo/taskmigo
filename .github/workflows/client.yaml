@@ -40,7 +40,7 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: ${{ steps.pnpm-store.outputs.path }}
-          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'mise.lock') }}
+          key: pnpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('client/pnpm-lock.yaml', 'pnpm-lock.yaml', 'mise.lock') }}
           restore-keys: |
             pnpm-${{ runner.os }}-${{ runner.arch }}-
 
@@ -67,6 +67,11 @@ jobs:
           path: client/pnpm-lock.yaml
           if-no-files-found: error
           retention-days: 1
+
+      # Client tests run the Test Case tooling, which uses the root packages.
+      - name: Install tooling dependencies
+        working-directory: .
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Verify upstream component integrity
         run: pnpm check:shadcn
