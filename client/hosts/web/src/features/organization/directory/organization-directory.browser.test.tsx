@@ -188,7 +188,9 @@ test(
     signedInAgain.unmount();
 
     // The hierarchy changes while no page shows the directory. Opening it again never shows what it held before.
-    open(directory({ people: async () => ok([ada]) }), acme, queries).unmount();
+    const beforeTheMove = open(directory({ people: async () => ok([ada]) }), acme, queries);
+    await expect.element(text("Ada Lovelace")).toBeVisible();
+    beforeTheMove.unmount();
 
     await expect
       .poll(() =>
