@@ -29,7 +29,7 @@ const script = path.join(repository, ".github/policy/test-cases.mjs");
 
 interface Case {
   id: string;
-  checked: boolean;
+  automated: boolean;
   layer: string;
   fingerprint: string;
   file: string;
@@ -51,7 +51,7 @@ interface Evidence {
 }
 
 const specification = {
-  checked: "x",
+  automated: " @automated",
   risk: "high",
   requirement: "TICKET-FR-0001",
   layer: "unit",
@@ -63,25 +63,25 @@ const specification = {
   rows: ["a"],
 };
 
-function markdown(change: Partial<typeof specification> = {}) {
+/** What stands above the first case of a catalogue file. */
+const head = "Feature: Example\n\n  Rule: Saving\n\n";
+
+function catalogueText(change: Partial<typeof specification> = {}) {
   const item = { ...specification, ...change };
 
-  return [
-    "## Saving",
-    "",
-    `- [${item.checked}] EXAMPLE-TC-0001: ${item.title}\\`,
-    `      \`@feature/tickets\` \`@${item.requirement}\` \`@${item.layer}\` \`@${item.risk}\``,
-    "",
-    "  ```gherkin",
-    "  Scenario Outline:",
-    `    Given ${item.given}`,
-    ...item.table,
-    ...item.steps,
-    "    Examples:",
-    `      | ${item.header} |`,
-    ...item.rows.map((row) => `      | ${row} |`),
-    "  ```",
-  ].join("\n");
+  return (
+    head +
+    [
+      `    @feature/tickets @${item.requirement} @${item.layer} @${item.risk}${item.automated}`,
+      `    Scenario Outline: EXAMPLE-TC-0001: ${item.title}`,
+      `      Given ${item.given}`,
+      ...item.table,
+      ...item.steps,
+      "    Examples:",
+      `      | ${item.header} |`,
+      ...item.rows.map((row) => `      | ${row} |`),
+    ].join("\n")
+  );
 }
 
 /** A repository that holds these catalogue files and the product requirements that their cases name. */
@@ -116,20 +116,20 @@ const snapshot = (root: string) =>
     .map((file) => [file, readFileSync(path.join(root, file), "utf8")]);
 
 function fingerprintOf(text: string): string {
-  const [item] = catalogue.parseCases("testing/cases/example.md", text).cases;
+  const [item] = catalogue.parseCases("testing/cases/example.feature", text).cases;
 
   return catalogue.fingerprint(catalogue.canonicalSpecification(item));
 }
 
-const original = fingerprintOf(markdown());
+const original = fingerprintOf(catalogueText());
 const outdated = "AAAAAAAA";
 
 const testCase = (change: Partial<Case> = {}): Case => ({
   id: "EXAMPLE-TC-0001",
-  checked: true,
+  automated: true,
   layer: "unit",
   fingerprint: original,
-  file: "testing/cases/example.md",
+  file: "testing/cases/example.feature",
   line: 3,
   ...change,
 });
@@ -197,48 +197,53 @@ describe("specification fingerprint", () => {
       change: { steps: ["    When it is saved", "    And the key stays <key>"] },
     },
   ])("changes with $part", meta("GENERAL-TC-0058:dRetK_Wk"), ({ change }) => {
-    expect(fingerprintOf(markdown(change))).not.toBe(original);
+    expect(fingerprintOf(catalogueText(change))).not.toBe(original);
   });
 
   it("keeps the fingerprint of every other case", meta("GENERAL-TC-0058:dRetK_Wk"), () => {
-    const second = markdown().replace("EXAMPLE-TC-0001", "EXAMPLE-TC-0002").replace("## Saving\n\n", "");
-    const root = catalogueRepository({ "a.md": `${markdown()}\n\n${second}` });
+    const second = catalogueText().replace("EXAMPLE-TC-0001", "EXAMPLE-TC-0002").replace(head, "");
+    const root = catalogueRepository({ "a.feature": `${catalogueText()}\n\n${second}` });
     const before = fingerprints(root);
 
-    writeFileSync(path.join(root, "testing/cases/a.md"), `${markdown({ header: "name" })}\n\n${second}`);
-    writeFileSync(path.join(root, "testing/cases/b.md"), markdown().replace("EXAMPLE-TC-0001", "EXAMPLE-TC-0003"));
+    writeFileSync(path.join(root, "testing/cases/a.feature"), `${catalogueText({ header: "name" })}\n\n${second}`);
+
+    writeFileSync(
+      path.join(root, "testing/cases/b.feature"),
+      catalogueText().replace("EXAMPLE-TC-0001", "EXAMPLE-TC-0003"),
+    );
+
     const after = fingerprints(root);
 
     expect(after["EXAMPLE-TC-0001"]).not.toBe(before["EXAMPLE-TC-0001"]);
     expect(after["EXAMPLE-TC-0002"]).toBe(before["EXAMPLE-TC-0002"]);
   });
 
-  it("stays when the case is in another catalogue file", meta("GENERAL-TC-0059:1pkOn1zw"), () => {
-    for (const file of ["a.md", "z.md"]) {
-      expect(fingerprints(catalogueRepository({ [file]: markdown() }))).toEqual({ "EXAMPLE-TC-0001": original });
+  it("stays when the case is in another catalogue file", meta("GENERAL-TC-0059:v6aNH0im"), () => {
+    for (const file of ["a.feature", "z.feature"]) {
+      expect(fingerprints(catalogueRepository({ [file]: catalogueText() }))).toEqual({ "EXAMPLE-TC-0001": original });
     }
   });
 
   it.each([
-    { part: "the checkbox", text: markdown({ checked: " " }) },
-    { part: "the risk", text: markdown({ risk: "low" }) },
-    { part: "the requirement tags", text: markdown({ requirement: "TICKET-FR-0002" }) },
-    { part: "the catalogue heading", text: markdown().replace("## Saving", "## Keeping") },
+    { part: "the automated tag", text: catalogueText({ automated: "" }) },
+    { part: "the risk", text: catalogueText({ risk: "low" }) },
+    { part: "the requirement tags", text: catalogueText({ requirement: "TICKET-FR-0002" }) },
+    { part: "the catalogue heading", text: catalogueText().replace("Rule: Saving", "Rule: Keeping") },
     {
       part: "the order of the tags",
-      text: markdown().replace("`@TICKET-FR-0001` `@unit` `@high`", "`@high` `@unit` `@TICKET-FR-0001`"),
+      text: catalogueText().replace("@TICKET-FR-0001 @unit @high", "@high @unit @TICKET-FR-0001"),
     },
-    { part: "the indentation of the steps", text: markdown().replaceAll("    When", "        When") },
-    { part: "the padding of the table", text: markdown().replace("| key   | a     |", "|key|a|") },
-    { part: "blank lines between the steps", text: markdown().replace("    When", "\n\n    When") },
-    { part: "the line endings", text: markdown().replaceAll("\n", "\r\n") },
-    { part: "Markdown emphasis in the title", text: markdown({ title: "A **field** keeps its `case`." }) },
-    { part: "spaces outside literals", text: markdown({ given: 'a  field  with key "a b"' }) },
-  ])("stays with a change of $part", meta("GENERAL-TC-0059:1pkOn1zw"), ({ text }) => {
+    { part: "the indentation of the steps", text: catalogueText().replaceAll("    When", "        When") },
+    { part: "the padding of the table", text: catalogueText().replace("| key   | a     |", "|key|a|") },
+    { part: "blank lines between the steps", text: catalogueText().replace("    When", "\n\n    When") },
+    { part: "the line endings", text: catalogueText().replaceAll("\n", "\r\n") },
+    { part: "backticks in the title", text: catalogueText({ title: "A field keeps its `case`." }) },
+    { part: "spaces outside literals", text: catalogueText({ given: 'a  field  with key "a b"' }) },
+  ])("stays with a change of $part", meta("GENERAL-TC-0059:v6aNH0im"), ({ text }) => {
     expect(fingerprintOf(text)).toBe(original);
   });
 
-  it("is eight Base64URL characters of the SHA-256 of the canonical form", meta("GENERAL-TC-0059:1pkOn1zw"), () => {
+  it("is eight Base64URL characters of the SHA-256 of the canonical form", meta("GENERAL-TC-0059:v6aNH0im"), () => {
     expect(catalogue.fingerprint("abc")).toBe("ungWv48B");
     expect(original).toMatch(/^[A-Za-z0-9_-]{8}$/);
   });
@@ -252,8 +257,8 @@ describe("specification fingerprint", () => {
     ['"2 * 3 * 4"', '"2 3 4"'],
     ['"#1"', '"1"'],
   ])("changes when the literal %s becomes %s", meta("GENERAL-TC-0060:s1bQGSyu"), (before, after) => {
-    expect(fingerprintOf(markdown({ given: `a value ${after}` }))).not.toBe(
-      fingerprintOf(markdown({ given: `a value ${before}` })),
+    expect(fingerprintOf(catalogueText({ given: `a value ${after}` }))).not.toBe(
+      fingerprintOf(catalogueText({ given: `a value ${before}` })),
     );
   });
 
@@ -275,14 +280,14 @@ describe("specification fingerprint", () => {
     },
     { division: "an empty cell", first: { table: ["      |  | a |"] }, second: { table: ["      | a |  |"] } },
   ])("tells $division apart", meta("GENERAL-TC-0061:8sNRzHYh"), ({ first, second }) => {
-    expect(fingerprintOf(markdown(first))).not.toBe(fingerprintOf(markdown(second)));
+    expect(fingerprintOf(catalogueText(first))).not.toBe(fingerprintOf(catalogueText(second)));
   });
 });
 
 describe("fingerprint lookup", () => {
   it("prints the reference that is current for the case", meta("GENERAL-TC-0062:AvkfXTZd"), () => {
     // A catalogue of its own, so that no change to the real one decides this test.
-    const root = catalogueRepository({ "a.md": markdown() });
+    const root = catalogueRepository({ "a.feature": catalogueText() });
     copyPolicy(root);
     const policy = path.join(root, ".github/policy/test-cases.mjs");
 
@@ -326,30 +331,30 @@ describe("fingerprint lookup", () => {
 
 describe("traceability", () => {
   it.each([
-    { checked: false, references: [], expected: [] },
-    { checked: true, references: [], expected: ["TC_IMPLEMENTATION_MISSING"] },
-    { checked: true, references: [`EXAMPLE-TC-0001:${original}`], expected: [] },
-    { checked: true, references: [`EXAMPLE-TC-0001:${outdated}`], expected: ["TC_OUTDATED"] },
+    { automated: false, references: [], expected: [] },
+    { automated: true, references: [], expected: ["TC_IMPLEMENTATION_MISSING"] },
+    { automated: true, references: [`EXAMPLE-TC-0001:${original}`], expected: [] },
+    { automated: true, references: [`EXAMPLE-TC-0001:${outdated}`], expected: ["TC_OUTDATED"] },
     {
-      checked: true,
+      automated: true,
       references: [
         `EXAMPLE-TC-0001:${original === original.toLowerCase() ? original.toUpperCase() : original.toLowerCase()}`,
       ],
       expected: ["TC_OUTDATED"],
     },
-    { checked: false, references: [`EXAMPLE-TC-0001:${original}`], expected: ["TC_CATALOGUE_OUTDATED"] },
+    { automated: false, references: [`EXAMPLE-TC-0001:${original}`], expected: ["TC_CATALOGUE_OUTDATED"] },
   ])(
-    "gives $expected for checked $checked with $references",
-    meta("GENERAL-TC-0064:mbeq9vAW"),
-    ({ checked, references, expected }) => {
+    "gives $expected for automated $automated with $references",
+    meta("GENERAL-TC-0064:7ycAtq0b"),
+    ({ automated, references, expected }) => {
       const tests = references.length > 0 ? [implementation(references)] : [];
-      expect(codes(validate([testCase({ checked })], complete(tests)))).toEqual(expected);
+      expect(codes(validate([testCase({ automated })], complete(tests)))).toEqual(expected);
     },
   );
 
   it(
     "reports an outdated implementation beside a current one, in either order",
-    meta("GENERAL-TC-0065:f2AixYMv"),
+    meta("GENERAL-TC-0065:sqvLSowY"),
     () => {
       const tests = [
         implementation([`EXAMPLE-TC-0001:${original}`], "current"),
@@ -374,10 +379,10 @@ describe("traceability", () => {
     ]);
   });
 
-  it("reports every problem of one case", meta("GENERAL-TC-0067:feGxQ9RR"), () => {
+  it("reports every problem of one case", meta("GENERAL-TC-0067:u6RiyZhE"), () => {
     const test = implementation([`EXAMPLE-TC-0001:${outdated}`], "a test", "integration");
 
-    expect(codes(validate([testCase({ checked: false })], complete([test])))).toEqual([
+    expect(codes(validate([testCase({ automated: false })], complete([test])))).toEqual([
       "TC_CATALOGUE_OUTDATED",
       "TC_LAYER_MISMATCH",
       "TC_OUTDATED",
@@ -410,9 +415,9 @@ describe("traceability", () => {
     "EXAMPLE-TC-0001:abcdefgh:x",
     "example-tc-0001:abcdefgh",
     "",
-  ])("does not count the invalid reference %j", meta("GENERAL-TC-0070:vPVByxxC"), (reference) => {
+  ])("does not count the invalid reference %j", meta("GENERAL-TC-0070:ZK8lmqB1"), (reference) => {
     const test = implementation([reference]);
-    const [diagnostic, ...others] = validate([testCase({ checked: false })], complete([test]));
+    const [diagnostic, ...others] = validate([testCase({ automated: false })], complete([test]));
 
     expect(others).toEqual([]);
     expect(diagnostic).toMatchObject({ test: "a test", actual: reference });
@@ -431,36 +436,40 @@ describe("traceability", () => {
     ]);
   });
 
-  it("changes no file, also when the reference and the checkbox are outdated", meta("GENERAL-TC-0075:8wAXS1hn"), () => {
-    const root = catalogueRepository({ "a.md": markdown({ checked: " " }) });
-    copyPolicy(root);
-    const references = [`EXAMPLE-TC-0001:${outdated}`];
-    const output = { problems: [], tests: [{ name: "a test", file: "client/a.test.ts", references }], tagged: [] };
-    // Stands in for Vitest's collection, so that the command judges a known reference.
-    mkdirSync(path.join(root, "client/test"), { recursive: true });
+  it(
+    "changes no file, also when the reference and the automated tag are outdated",
+    meta("GENERAL-TC-0075:8wAXS1hn"),
+    () => {
+      const root = catalogueRepository({ "a.feature": catalogueText({ automated: "" }) });
+      copyPolicy(root);
+      const references = [`EXAMPLE-TC-0001:${outdated}`];
+      const output = { problems: [], tests: [{ name: "a test", file: "client/a.test.ts", references }], tagged: [] };
+      // Stands in for Vitest's collection, so that the command judges a known reference.
+      mkdirSync(path.join(root, "client/test"), { recursive: true });
 
-    writeFileSync(
-      path.join(root, "client/test/discover-test-cases.mjs"),
-      `import { writeFileSync } from "node:fs";\nwriteFileSync(process.argv[2], ${JSON.stringify(JSON.stringify(output))});\n`,
-    );
+      writeFileSync(
+        path.join(root, "client/test/discover-test-cases.mjs"),
+        `import { writeFileSync } from "node:fs";\nwriteFileSync(process.argv[2], ${JSON.stringify(JSON.stringify(output))});\n`,
+      );
 
-    const before = snapshot(root);
+      const before = snapshot(root);
 
-    const run = (cliArguments: string[]) =>
-      spawnSync(process.execPath, [path.join(root, ".github/policy/test-cases.mjs"), ...cliArguments], {
-        encoding: "utf8",
-      });
+      const run = (cliArguments: string[]) =>
+        spawnSync(process.execPath, [path.join(root, ".github/policy/test-cases.mjs"), ...cliArguments], {
+          encoding: "utf8",
+        });
 
-    const traced = run(["--source=vitest"]);
-    const looked = run(["--fingerprint", "EXAMPLE-TC-0001"]);
-    const listed = run(["--gaps"]);
+      const traced = run(["--source=vitest"]);
+      const looked = run(["--fingerprint", "EXAMPLE-TC-0001"]);
+      const listed = run(["--gaps"]);
 
-    expect(traced.status).toBe(1);
-    expect(traced.stderr).toContain("TC_OUTDATED");
-    expect(traced.stderr).toContain("TC_CATALOGUE_OUTDATED");
-    expect([looked.status, listed.status]).toEqual([0, 0]);
-    expect(snapshot(root)).toEqual(before);
-  });
+      expect(traced.status).toBe(1);
+      expect(traced.stderr).toContain("TC_OUTDATED");
+      expect(traced.stderr).toContain("TC_CATALOGUE_OUTDATED");
+      expect([looked.status, listed.status]).toEqual([0, 0]);
+      expect(snapshot(root)).toEqual(before);
+    },
+  );
 
   it("keeps a retired ID retired", meta("GENERAL-TC-0076:gWocUOnY"), () => {
     const retired = new Map([
@@ -490,7 +499,7 @@ describe("discovery evidence", () => {
   it.each([
     { state: "absent", evidence: [] as Evidence[] },
     { state: "failed to load a file", evidence: [{ source: "vitest", complete: false, problem: "x", tests: [] }] },
-  ])("is insufficient when a runner's evidence is $state", meta("GENERAL-TC-0071:BEKjGYaV"), ({ evidence }) => {
+  ])("is insufficient when a runner's evidence is $state", meta("GENERAL-TC-0071:sitO2d4R"), ({ evidence }) => {
     const others = complete().filter(({ source }) => source !== "vitest");
 
     expect(validate([testCase()], [...others, ...evidence])).toEqual([
@@ -518,7 +527,7 @@ describe("discovery evidence", () => {
 
   it.each(["vitest", "junit"] as const)(
     "is insufficient when a readable %s report comes from a failed run",
-    meta("GENERAL-TC-0071:BEKjGYaV"),
+    meta("GENERAL-TC-0071:sitO2d4R"),
     (runner) => {
       const evidence = failedRuns[runner]();
       const others = complete().filter(({ source }) => source !== runner);
@@ -529,7 +538,7 @@ describe("discovery evidence", () => {
     },
   );
 
-  it("is insufficient when one of several reports is cut off", meta("GENERAL-TC-0071:BEKjGYaV"), () => {
+  it("is insufficient when one of several reports is cut off", meta("GENERAL-TC-0071:sitO2d4R"), () => {
     const { root, write } = serverDirectory();
 
     const evidence = discovery.discoverJunit(root, () => {
@@ -541,7 +550,7 @@ describe("discovery evidence", () => {
     expect(judge(evidence)).toEqual(["TC_EVIDENCE_INCOMPLETE"]);
   });
 
-  it("removes the reports of an earlier revision", meta("GENERAL-TC-0071:BEKjGYaV"), () => {
+  it("removes the reports of an earlier revision", meta("GENERAL-TC-0071:sitO2d4R"), () => {
     const { root, reports, write } = serverDirectory();
     write("old.xml", events(`testcase:EXAMPLE-TC-0001:${original}`));
 
@@ -555,7 +564,7 @@ describe("discovery evidence", () => {
   it.each([
     { state: "not readable", output: "{", failed: undefined },
     { state: "empty after an interruption", output: "", failed: "node exited with SIGINT" },
-  ])("is insufficient when the output is $state", meta("GENERAL-TC-0071:BEKjGYaV"), ({ output, failed }) => {
+  ])("is insufficient when the output is $state", meta("GENERAL-TC-0071:sitO2d4R"), ({ output, failed }) => {
     const evidence = discovery.discoverVitest(repository, (_command: string, commandArguments: string[]) => {
       writeFileSync(commandArguments.at(-1) as string, output);
 
@@ -583,7 +592,7 @@ describe("Vitest discovery", () => {
     };
   }
 
-  it("counts a test whatever its outcome would be", meta("GENERAL-TC-0073:XTT-Sy9N"), () => {
+  it("counts a test whatever its outcome would be", meta("GENERAL-TC-0073:BUn6oXVx"), () => {
     const { problems, tests } = discover();
 
     const found = Object.fromEntries(
@@ -603,9 +612,11 @@ describe("Vitest discovery", () => {
   });
 });
 
-const caseWithId = (id: string) => markdown().replace("EXAMPLE-TC-0001", id);
+const caseWithId = (id: string) => catalogueText().replace("EXAMPLE-TC-0001", id);
 
-const parseWithId = (id: string) => catalogue.parseCases("testing/cases/example.md", caseWithId(id));
+const catalogueOf = (...ids: string[]) => head + ids.map((id) => caseWithId(id).replace(head, "")).join("\n\n");
+
+const parseWithId = (id: string) => catalogue.parseCases("testing/cases/example.feature", caseWithId(id));
 
 describe("IDs named after their catalogue file", () => {
   it.each(["EXAMPLE-TC-0001", "TICKET-SCREENS-TC-0001", "OAUTH2-TC-0001", "EXAMPLE-TC-10000"])(
@@ -624,7 +635,7 @@ describe("IDs named after their catalogue file", () => {
     "[#759] asks a new case for the name of its file and lets a moved case keep its ID",
     { meta: { testcase: ["GENERAL-TC-0081:ul_p6me8", "GENERAL-TC-0080:xDnDRGJL"] } },
     () => {
-      const root = catalogueRepository({ "other.md": caseWithId("OTHER-TC-0001") });
+      const root = catalogueRepository({ "other.feature": caseWithId("OTHER-TC-0001") });
       copyPolicy(root);
       const git = (...arguments_: string[]) => execFileSync("git", arguments_, { cwd: root, encoding: "utf8" }).trim();
 
@@ -640,21 +651,18 @@ describe("IDs named after their catalogue file", () => {
           env: { ...process.env, TEST_CASE_BASE: base },
         });
 
-      git("rm", "--quiet", "testing/cases/other.md");
-      writeFileSync(path.join(root, "testing/cases/example.md"), caseWithId("OTHER-TC-0001"));
+      git("rm", "--quiet", "testing/cases/other.feature");
+      writeFileSync(path.join(root, "testing/cases/example.feature"), caseWithId("OTHER-TC-0001"));
       // A new case of a file with a hyphen in its name, and one past 9999.
 
       writeFileSync(
-        path.join(root, "testing/cases/ticket-screens.md"),
-        ["TICKET-SCREENS-TC-0001", "TICKET-SCREENS-TC-10000"].map((id) => caseWithId(id)).join("\n\n"),
+        path.join(root, "testing/cases/ticket-screens.feature"),
+        catalogueOf("TICKET-SCREENS-TC-0001", "TICKET-SCREENS-TC-10000"),
       );
 
       expect(check().status).toBe(0);
 
-      writeFileSync(
-        path.join(root, "testing/cases/new.md"),
-        ["OTHER-TC-0002", "TKT-002"].map((id) => caseWithId(id)).join("\n\n"),
-      );
+      writeFileSync(path.join(root, "testing/cases/new.feature"), catalogueOf("OTHER-TC-0002", "TKT-002"));
 
       const rejected = check();
 
@@ -663,6 +671,60 @@ describe("IDs named after their catalogue file", () => {
       expect(rejected.stdout).toMatch(/"TC_ID_MALFORMED".*"TKT-002"/);
     },
   );
+
+  it.each([
+    { format: "a .feature file", file: "a.feature", text: catalogueText().replace("Outline: ", "Outline:   ") },
+    { format: "a Markdown file", file: "a.md", text: "- [x] EXAMPLE-TC-0001: A case.\\\n" },
+  ])("reports a case that was removed since $format of the base", ({ file, text }) => {
+    const root = catalogueRepository({ [file]: text });
+    copyPolicy(root);
+    const git = (...arguments_: string[]) => execFileSync("git", arguments_, { cwd: root, encoding: "utf8" }).trim();
+
+    git("add", ".");
+    git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "--no-gpg-sign", "-m", "base");
+
+    const base = git("rev-parse", "HEAD");
+
+    git("rm", "--quiet", `testing/cases/${file}`);
+
+    const result = spawnSync(process.execPath, [path.join(root, ".github/policy/test-cases.mjs"), "--mode=agent"], {
+      cwd: root,
+      encoding: "utf8",
+      env: { ...process.env, TEST_CASE_BASE: base },
+    });
+
+    expect(result.stdout).toMatch(/"TC_ID_REMOVED".*"EXAMPLE-TC-0001"/);
+  });
+
+  it("takes no case from the guide of the catalogue", () => {
+    const guide = "- [ ] EXAMPLE-TC-9999: An example.\n";
+    const root = catalogueRepository({ "a.feature": catalogueText(), "README.md": guide });
+    copyPolicy(root);
+    const git = (...arguments_: string[]) => execFileSync("git", arguments_, { cwd: root, encoding: "utf8" }).trim();
+
+    git("add", ".");
+    git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "--no-gpg-sign", "-m", "base");
+
+    const base = git("rev-parse", "HEAD");
+
+    writeFileSync(path.join(root, "testing/cases/README.md"), "No example.\n");
+
+    const result = spawnSync(process.execPath, [path.join(root, ".github/policy/test-cases.mjs"), "--mode=agent"], {
+      cwd: root,
+      encoding: "utf8",
+      env: { ...process.env, TEST_CASE_BASE: base },
+    });
+
+    expect(result.status).toBe(0);
+  });
+
+  it("reports a Markdown catalogue file, whose cases no check would read", () => {
+    const root = catalogueRepository({ "a.feature": catalogueText(), "b.md": "- [x] B-TC-0001: A case.\\\n" });
+
+    const { diagnostics } = catalogue.readCatalogue(root) as { diagnostics: (Diagnostic & { file: string })[] };
+
+    expect(diagnostics.map(({ code, file }) => [code, file])).toContainEqual(["TC_FILE_UNKNOWN", "testing/cases/b.md"]);
+  });
 
   it(
     "[#759] leads from each old ID to one new ID and keeps the old one retired",

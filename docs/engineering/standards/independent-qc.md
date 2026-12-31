@@ -13,9 +13,9 @@ The author of a change does not decide alone what to test or whether the tests a
 
 ## How it runs
 
-1. **Design, before the code.** The author starts QC with the requirement or the issue. QC writes the cases in the [test cases](../../../testing/cases/README.md) without a check mark, and returns them with the questions that the specification does not answer.
+1. **Design, before the code.** The author starts QC with the requirement or the issue. QC writes the cases in the [test cases](../../../testing/cases/README.md) without `@automated`, and returns them with the questions that the specification does not answer.
 2. **Build.** The author writes the code and a test for each case, at the layer that the case names.
-3. **Review, before the pull request is ready.** The author starts a new QC with the same requirement or issue and the commits to compare. QC looks for missing cases, tries to break the change, and proves that each test fails without it. It checks a case only when its test is a proof, and returns `PASS` or a list of findings.
+3. **Review, before the pull request is ready.** The author starts a new QC with the same requirement or issue and the commits to compare. QC looks for missing cases, tries to break the change, and proves that each test fails without it. It tags a case `@automated` only when its test is a proof, and returns `PASS` or a list of findings.
 4. **Repeat.** The author fixes the findings and starts QC again. After two rounds without `PASS`, the maintainer decides. When the code changes after a `PASS`, QC reviews that last change before the merge.
 
 The pull request reports the result in its **QC** section, including what stays open.
@@ -40,7 +40,7 @@ One QC run, design or review, takes at most 15 minutes.
 
 - Give QC the mode, the requirement or issue, and the commits. Leave out how the change works, which tests exist and what you believe is covered.
 - Start QC as a new agent each time. Never continue your own conversation in the role of QC.
-- Only QC adds, rewords, ranks or checks cases. The author does not remove a case or weaken it. A disagreement goes to the maintainer with both reasons.
+- Only QC adds, rewords, ranks or tags cases. The author does not remove a case or weaken it. A disagreement goes to the maintainer with both reasons.
 - QC does not change product code or tests, so it never reviews its own work.
 - You may add how to run the tests in your environment, and which commands or hosts are off limits. That is not part of the solution.
 

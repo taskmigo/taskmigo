@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -17,12 +17,14 @@ export const layers = ["unit", "integration", "browser", "visual", "e2e"];
 export const risks = ["high", "medium", "low"];
 const idPattern = new RegExp(`^${caseIdSource}$`);
 const caseStart = new RegExp(`^${caseIdSource}`);
-const caseLinePattern = new RegExp(`^- \\[([ x])\\] (${caseIdSource}): (.+?)\\\\$`);
+const caseNamePattern = new RegExp(`^(${caseIdSource}): (.+)$`);
 /** #759: IDs from before the file prefixes. Only the retirement registry and older revisions still hold them. */
 const legacyIdSource = String.raw`TKT-\d{3}`;
 const legacyIdPattern = new RegExp(`^${legacyIdSource}$`);
-const previousCasePattern = new RegExp(`^- \\[[ x]\\] (${caseIdSource}|${legacyIdSource}): `, "gm");
-const prefixOf = (file) => `${basename(file, ".md").toUpperCase()}-TC-`;
+/** Revisions from before the .feature files hold the cases as Markdown task items. */
+const markdownCasePattern = new RegExp(`^- \\[[ x]\\] (${caseIdSource}|${legacyIdSource}): `, "gm");
+const isCatalogue = (path) => dirname(path) === "testing/cases" && path.endsWith(".feature");
+const prefixOf = (file) => `${basename(file, ".feature").toUpperCase()}-TC-`;
 const featureTag = /^@feature\/([a-z]+(?:-[a-z]+)*)$/;
 const requirementPattern = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-(?:BR|FR|UI|AC)-\d{4}$/;
 
@@ -41,15 +43,8 @@ function outsideLiterals(text, change) {
 
 const collapse = (text) => outsideLiterals(text, (value) => value.replace(/\s+/g, " ")).trim();
 
-/** A catalogue title is Markdown, so links, emphasis and code delimiters are presentation only. */
-function plainTitle(title) {
-  const unformatted = outsideLiterals(title, (value) =>
-    value
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-      .replace(/(?<![\p{L}\p{N}])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\p{L}\p{N}])/gu, "$2"),
-  );
-  return collapse(unformatted).replace(/`([^`]*)`/g, "$1");
-}
+/** Backticks in a title only mark a value as code, so they are presentation and not part of it. */
+const plainTitle = (title) => collapse(title).replace(/`([^`]*)`/g, "$1");
 
 /**
  * The canonical form of one specification. Only what a test has to prove is part of it: the title, the scenario with its
@@ -75,86 +70,54 @@ export function fingerprint(canonical) {
   return createHash("sha256").update(canonical, "utf8").digest().subarray(0, 6).toString("base64url");
 }
 
-/** The catalogue writes no `Feature:` line, which Gherkin requires, so one is put before each block. */
 function parseDocument(source) {
   const parser = new Parser(new AstBuilder(IdGenerator.incrementing()), new GherkinClassicTokenMatcher());
-  return parser.parse(`Feature:\n${source}`);
+  return parser.parse(source);
 }
 
 /** A row whose last `|` is not the end of its line. The parser would leave the rest out, and so would the fingerprint. */
 const unclosedRow = /^\s*\|(?!(?:(?:\\.|[^\\|])*\|)+\s*$)/;
 
-function parseGherkin(id, file, line, block, title, diagnostics) {
-  const text = block.map((entry) => entry.text).join("\n");
+const normalizeName = (value) =>
+  value
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+/** A description is free text that no fingerprint holds, so it is reported where it starts. */
+function descriptionLine(lines, after) {
+  return lines.findIndex((text, index) => index >= after && /^\s*[^\s#]/.test(text)) + 1;
+}
+
+/** The steps and examples of one scenario, or undefined for a case that its name specifies completely. */
+function readScenario({ id, file, line, node, title, diagnostics }) {
   const invalid = (at, values) => diagnostics.push(diagnostic("TC_GHERKIN_INVALID", file, at, { id, ...values }));
-  const first = block.find((entry) => entry.text.trim());
-  const header = /^\s*(Scenario|Scenario Outline):\s*$/.exec(first?.text ?? "");
-  if (!header) {
-    invalid(first?.line ?? line, { expected: "unnamed Scenario or Scenario Outline" });
-    return undefined;
-  }
+  const outline = node.keyword === "Scenario Outline";
+  if (!outline && node.steps.length === 0 && node.examples.length === 0) return undefined;
 
-  // Line 1 of the parsed source is the added `Feature:` line.
-  const fileLine = (location) => block[0].line + location.line - 2;
-  let document;
-  try {
-    document = parseDocument(text);
-  } catch (error) {
-    if (!(error instanceof Errors.GherkinException)) throw error;
-    for (const { location, message: reason } of error.errors ?? [error]) {
-      invalid(fileLine(location), { actual: reason.replace(/^\(\d+:\d+\): /, "") });
-    }
-    return undefined;
-  }
-
-  // What the parser accepts beyond the format would be left out of the fingerprint, so it is reported.
-  for (const entry of block) {
-    if (unclosedRow.test(entry.text)) invalid(entry.line, { actual: entry.text.trim() });
-  }
-  for (const comment of document.comments) invalid(fileLine(comment.location), { actual: comment.text.trim() });
-  const [{ scenario }, ...others] = document.feature.children;
-  for (const other of others) {
-    const { location, keyword } = other.scenario ?? other.rule ?? other.background;
-    invalid(fileLine(location), { actual: `${keyword}:` });
-  }
-  if (scenario.description) {
-    // A description starts at the first line under the header that is neither blank nor a comment.
-    const start = block.find((entry) => entry.line > first.line && /^\s*[^\s#]/.test(entry.text));
-    invalid(start.line, { actual: start.text.trim() });
-  }
-
-  const outline = header[1] === "Scenario Outline";
-  const steps = scenario.steps.map((step) => {
+  const steps = node.steps.map((step) => {
     const keyword = step.keyword.trim();
     if (keyword === "*" || !step.text || step.docString) {
-      invalid(fileLine(step.location), { actual: step.docString ? "doc string" : `${keyword} ${step.text}`.trim() });
+      invalid(step.location.line, { actual: step.docString ? "doc string" : `${keyword} ${step.text}`.trim() });
     }
     const table = step.dataTable?.rows.map((row) => row.cells.map((cell) => cell.value));
-    return { keyword, text: step.text, line: fileLine(step.location), ...(table ? { table } : {}) };
+    return { keyword, text: step.text, line: step.location.line, ...(table ? { table } : {}) };
   });
-  const examples = scenario.examples.map((example) => {
+  const examples = node.examples.map((example) => {
     if (example.keyword !== "Examples" || example.name || example.description || example.tags.length) {
-      invalid(fileLine(example.location), { actual: "Examples takes no name, description or tag" });
+      invalid(example.location.line, { actual: "Examples takes no name, description or tag" });
     }
     return {
       header: example.tableHeader?.cells.map((cell) => cell.value),
       rows: example.tableBody.map((row) => row.cells.map((cell) => cell.value)),
-      line: fileLine(example.location),
+      line: example.location.line,
     };
   });
 
-  if (!steps.some(({ keyword }) => keyword === "When")) {
-    diagnostics.push(diagnostic("TC_GHERKIN_INVALID", file, line, { id, expected: "at least one When step" }));
+  for (const keyword of ["When", "Then"]) {
+    if (!steps.some((step) => step.keyword === keyword)) invalid(line, { expected: `at least one ${keyword} step` });
   }
-  if (!steps.some(({ keyword }) => keyword === "Then")) {
-    diagnostics.push(diagnostic("TC_GHERKIN_INVALID", file, line, { id, expected: "at least one Then step" }));
-  }
-  const normalizeName = (value) =>
-    value
-      .toLocaleLowerCase()
-      .replace(/[^\p{L}\p{N}]+/gu, " ")
-      .trim();
-  if (steps.some(({ text: stepText }) => normalizeName(stepText) === normalizeName(title))) {
+  if (steps.some(({ text }) => normalizeName(text) === normalizeName(title))) {
     diagnostics.push(diagnostic("TC_GHERKIN_REPEATS_TITLE", file, line, { id }));
   }
 
@@ -166,7 +129,7 @@ function parseGherkin(id, file, line, block, title, diagnostics) {
       example.header.some((name) => !name) ||
       new Set(example.header).size !== example.header.length
     ) {
-      diagnostics.push(diagnostic("TC_GHERKIN_INVALID", file, example.line, { id, actual: "invalid Examples header" }));
+      invalid(example.line, { actual: "invalid Examples header" });
       continue;
     }
     validExamples.push(example);
@@ -181,81 +144,140 @@ function parseGherkin(id, file, line, block, title, diagnostics) {
       }),
     );
   }
-  if (!outline && examples.length > 0) {
-    diagnostics.push(
-      diagnostic("TC_GHERKIN_INVALID", file, line, { id, actual: "Examples requires Scenario Outline" }),
-    );
-  }
-  const placeholders = new Set([...text.matchAll(/<([^<>]+)>/g)].map((match) => match[1]));
+  if (!outline && examples.length > 0) invalid(line, { actual: "Examples requires Scenario Outline" });
+
+  const values = [
+    ...steps.flatMap(({ text, table }) => [text, ...(table ?? []).flat()]),
+    ...examples.flatMap(({ rows }) => rows.flat()),
+  ];
+  const placeholders = new Set(values.flatMap((value) => [...value.matchAll(/<([^<>]+)>/g)].map((match) => match[1])));
+  const missing = (at, field) => diagnostics.push(diagnostic("TC_GHERKIN_PARAMETER_MISSING", file, at, { id, field }));
   if (validExamples.length === 0) {
-    for (const name of placeholders)
-      diagnostics.push(diagnostic("TC_GHERKIN_PARAMETER_MISSING", file, line, { id, field: name }));
-  } else {
-    for (const example of validExamples) {
-      const exampleHeaders = new Set(example.header);
-      for (const name of placeholders) {
-        if (!exampleHeaders.has(name))
-          diagnostics.push(diagnostic("TC_GHERKIN_PARAMETER_MISSING", file, example.line, { id, field: name }));
-      }
-      for (const name of exampleHeaders) {
-        if (!placeholders.has(name))
-          diagnostics.push(diagnostic("TC_GHERKIN_PARAMETER_UNUSED", file, example.line, { id, field: name }));
-      }
+    for (const name of placeholders) missing(line, name);
+  }
+  for (const example of validExamples) {
+    const headers = new Set(example.header);
+    for (const name of placeholders) if (!headers.has(name)) missing(example.line, name);
+    for (const name of headers) {
+      if (!placeholders.has(name))
+        diagnostics.push(diagnostic("TC_GHERKIN_PARAMETER_UNUSED", file, example.line, { id, field: name }));
     }
   }
   return { outline, steps, examples };
+}
+
+/** Reads the tags of one case into it. The features stand first, then @smoke, then the other tags. */
+function readTags(item, tags, diagnostics) {
+  const { id, file, tagLine } = item;
+  const report = (code, values) => diagnostics.push(diagnostic(code, file, tagLine, { id, ...values }));
+  const seen = new Set();
+  const reqs = [];
+  const layerTags = [];
+  const riskTags = [];
+  let others = false;
+  for (const tag of tags) {
+    const feature = featureTag.exec(tag)?.[1];
+    const selection = feature !== undefined || tag === "@smoke";
+    if (selection && (others || (feature !== undefined && item.smoke))) report("TC_METADATA_ORDER", { actual: tag });
+    others ||= !selection;
+    if (!selection && !/^@[A-Za-z0-9-]+$/.test(tag)) {
+      report("TC_METADATA_UNKNOWN", { actual: tag });
+      continue;
+    }
+    if (seen.has(tag)) report("TC_METADATA_DUPLICATE", { actual: tag.slice(1) });
+    seen.add(tag);
+    const value = tag.slice(1);
+    if (feature !== undefined) item.features.push(feature);
+    else if (tag === "@smoke") item.smoke = true;
+    else if (tag === "@automated") item.automated = true;
+    else if (value === "none" || requirementPattern.test(value)) reqs.push(value);
+    else if (layers.includes(value)) layerTags.push(value);
+    else if (risks.includes(value)) riskTags.push(value);
+    else report("TC_METADATA_UNKNOWN", { actual: tag });
+  }
+
+  if (reqs.length === 0) report("TC_METADATA_MISSING", { field: "requirement" });
+  if (reqs.includes("none") && reqs.length > 1) {
+    report("TC_METADATA_CONFLICT", { field: "requirement", actual: reqs });
+  }
+  for (const [field, found] of [
+    ["layer", layerTags],
+    ["risk", riskTags],
+  ]) {
+    if (found.length === 0) report("TC_METADATA_MISSING", { field });
+    if (found.length > 1) report("TC_METADATA_CONFLICT", { field, actual: found });
+  }
+  item.requirements = reqs.filter((value) => value !== "none");
+  item.layer = layerTags[0];
+  item.risk = riskTags[0];
 }
 
 /** Parse one catalogue file and collect line-addressed schema diagnostics. */
 export function parseCases(file, text) {
   const cases = [];
   const diagnostics = [];
-  let feature;
-  let open;
+  const result = (extra) => ({ cases, diagnostics, errors: diagnostics.map(message), ...extra });
+  const invalid = (line, values) => diagnostics.push(diagnostic("TC_GHERKIN_INVALID", file, line, values));
   const lines = text.split(/\r?\n/);
 
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index];
-    const heading = /^## (.+)$/.exec(line);
-    if (heading) {
-      feature = heading[1].trim();
-      open = undefined;
-      continue;
+  let document;
+  try {
+    document = parseDocument(text);
+  } catch (error) {
+    if (!(error instanceof Errors.GherkinException)) throw error;
+    for (const { location, message: reason } of error.errors ?? [error]) {
+      invalid(location.line, { actual: reason.replace(/^\(\d+:\d+\): /, "") });
     }
-    if (!line.startsWith("- [")) {
-      // Text under a case that is not its scenario would be left out of the fingerprint, so none may be there.
-      if (line.startsWith("#")) open = undefined;
-      else if (open && line.trim()) {
-        diagnostics.push(diagnostic("TC_CONTENT_UNEXPECTED", file, index + 1, { id: open, actual: line.trim() }));
-        open = undefined;
-      }
-      continue;
-    }
-    open = undefined;
+    // No case of the file is known, so nothing can be said about which ones it still holds.
+    return result({ unreadable: true });
+  }
 
-    const itemLine = index + 1;
-    const match = caseLinePattern.exec(line);
+  const { feature, comments } = document;
+  if (!feature) {
+    invalid(1, { expected: "a Feature" });
+    return result({ unreadable: true });
+  }
+  // What the parser accepts beyond the format would be left out of the fingerprint, so it is reported.
+  for (const [index, row] of lines.entries()) {
+    if (unclosedRow.test(row)) invalid(index + 1, { actual: row.trim() });
+  }
+  for (const comment of comments) invalid(comment.location.line, { actual: comment.text.trim() });
+  if (feature.language !== "en") invalid(1, { actual: `language ${feature.language}` });
+  for (const tag of feature.tags) invalid(tag.location.line, { actual: tag.name });
+  // The parser drops a comment at the end of a tag line, and reads a misspelled case here as part of the description.
+  for (const [index, row] of lines.entries()) {
+    if (/^\s*@.*\s#/.test(row)) invalid(index + 1, { actual: row.trim() });
+  }
+  for (const row of (feature.description ?? "").split("\n")) {
+    if (/^\s*(?:Scenario|Example|Rule)\b[^:]*:/.test(row) || new RegExp(`${caseIdSource}:`).test(row)) {
+      invalid(lines.indexOf(row, feature.location.line) + 1, { actual: row.trim() });
+    }
+  }
+
+  const readCase = (node, rule) => {
+    const line = node.location.line;
+    const match = caseNamePattern.exec(node.name);
     if (!match) {
-      const partial = /^- \[([ x])\] (?:(\S+): )?(.+)$/.exec(line);
-      const rawId = partial?.[2];
+      const rawId = /^(\S+): /.exec(node.name)?.[1];
       diagnostics.push(
-        diagnostic(rawId ? "TC_ID_MALFORMED" : "TC_ID_MISSING", file, itemLine, {
+        diagnostic(rawId ? "TC_ID_MALFORMED" : "TC_ID_MISSING", file, line, {
           ...(rawId ? { id: rawId } : {}),
-          expected: `- [ ] ${prefixOf(file)}0001: Name.\\`,
+          expected: `Scenario: ${prefixOf(file)}0001: Name.`,
         }),
       );
-      continue;
+      return;
     }
 
-    const [, mark, id, title] = match;
+    const [, id, title] = match;
     const item = {
-      checked: mark === "x",
-      feature,
+      automated: false,
+      rule,
       features: [],
       smoke: false,
       id,
       layer: undefined,
-      line: itemLine,
+      line,
+      tagLine: node.tags[0]?.location.line ?? line,
       requirements: [],
       risk: undefined,
       scenario: undefined,
@@ -264,101 +286,39 @@ export function parseCases(file, text) {
     };
     cases.push(item);
 
-    if (!feature) diagnostics.push(diagnostic("TC_FEATURE_MISSING", file, itemLine, { id }));
-    if (!item.title || caseStart.test(item.title))
-      diagnostics.push(diagnostic("TC_NAME_MISSING", file, itemLine, { id }));
-
-    const metadataLine = lines[index + 1];
-    const metadataLocation = itemLine + 1;
-    const metadataMatch = /^ {2,6}((?:`[^`]+`)(?: `[^`]+`)*)$/.exec(metadataLine ?? "");
-    if (!metadataMatch) {
-      diagnostics.push(diagnostic("TC_METADATA_MISSING", file, metadataLocation, { id, field: "metadata" }));
-      continue;
+    if (!rule) diagnostics.push(diagnostic("TC_RULE_MISSING", file, line, { id }));
+    if (!item.title || caseStart.test(item.title)) diagnostics.push(diagnostic("TC_NAME_MISSING", file, line, { id }));
+    if (node.keyword !== "Scenario" && node.keyword !== "Scenario Outline") {
+      invalid(line, { id, expected: "Scenario or Scenario Outline", actual: node.keyword });
     }
-    const rawTags = [...metadataMatch[1].matchAll(/`([^`]+)`/g)].map((tag) => tag[1]);
-    const seen = new Set();
-    const reqs = [];
-    const layerTags = [];
-    const riskTags = [];
-    // The features stand first, then @smoke, then the other tags.
-    let others = false;
-    for (const tag of rawTags) {
-      const feature = featureTag.exec(tag)?.[1];
-      const selection = feature !== undefined || tag === "@smoke";
-      if (selection && (others || (feature !== undefined && item.smoke))) {
-        diagnostics.push(diagnostic("TC_METADATA_ORDER", file, metadataLocation, { id, actual: tag }));
-      }
-      others ||= !selection;
-      if (!selection && (!tag.startsWith("@") || !/^@[A-Za-z0-9-]+$/.test(tag))) {
-        diagnostics.push(diagnostic("TC_METADATA_UNKNOWN", file, metadataLocation, { id, actual: tag }));
-        continue;
-      }
-      if (seen.has(tag))
-        diagnostics.push(diagnostic("TC_METADATA_DUPLICATE", file, metadataLocation, { id, actual: tag.slice(1) }));
-      seen.add(tag);
-      if (selection) {
-        if (feature === undefined) item.smoke = true;
-        else item.features.push(feature);
-        continue;
-      }
-      const value = tag.slice(1);
-      if (value === "none" || requirementPattern.test(value)) reqs.push(value);
-      else if (layers.includes(value)) layerTags.push(value);
-      else if (risks.includes(value)) riskTags.push(value);
-      else diagnostics.push(diagnostic("TC_METADATA_UNKNOWN", file, metadataLocation, { id, actual: tag }));
+    if (node.description) {
+      const start = descriptionLine(lines, line);
+      invalid(start, { id, actual: lines[start - 1].trim() });
     }
+    readTags(
+      item,
+      node.tags.map((tag) => tag.name),
+      diagnostics,
+    );
+    item.scenario = readScenario({ id, file, line, node, title: item.title, diagnostics });
+  };
 
-    if (reqs.length === 0)
-      diagnostics.push(diagnostic("TC_METADATA_MISSING", file, metadataLocation, { id, field: "requirement" }));
-    if (reqs.includes("none") && reqs.length > 1) {
-      diagnostics.push(
-        diagnostic("TC_METADATA_CONFLICT", file, metadataLocation, { id, field: "requirement", actual: reqs }),
-      );
-    }
-    if (layerTags.length === 0)
-      diagnostics.push(diagnostic("TC_METADATA_MISSING", file, metadataLocation, { id, field: "layer" }));
-    if (layerTags.length > 1)
-      diagnostics.push(
-        diagnostic("TC_METADATA_CONFLICT", file, metadataLocation, { id, field: "layer", actual: layerTags }),
-      );
-    if (riskTags.length === 0)
-      diagnostics.push(diagnostic("TC_METADATA_MISSING", file, metadataLocation, { id, field: "risk" }));
-    if (riskTags.length > 1)
-      diagnostics.push(
-        diagnostic("TC_METADATA_CONFLICT", file, metadataLocation, { id, field: "risk", actual: riskTags }),
-      );
-    item.requirements = reqs.filter((value) => value !== "none");
-    item.layer = layerTags[0];
-    item.risk = riskTags[0];
-    open = id;
-
-    index += 1;
-    let cursor = index + 1;
-    while (cursor < lines.length && lines[cursor].trim() === "") cursor += 1;
-    if (lines[cursor] === "  ```gherkin") {
-      const block = [];
-      let end = cursor + 1;
-      for (; end < lines.length && lines[end] !== "  ```"; end += 1) block.push({ text: lines[end], line: end + 1 });
-      if (end >= lines.length) {
-        diagnostics.push(diagnostic("TC_GHERKIN_UNCLOSED", file, cursor + 1, { id }));
-        index = lines.length;
-      } else {
-        item.scenario = parseGherkin(id, file, cursor + 1, block, item.title, diagnostics);
-        index = end;
-        let extra = end + 1;
-        while (extra < lines.length && lines[extra].trim() === "") extra += 1;
-        if (lines[extra] === "  ```gherkin") {
-          diagnostics.push(diagnostic("TC_GHERKIN_MULTIPLE", file, extra + 1, { id, expected: "one Gherkin block" }));
-          while (extra < lines.length && lines[extra] !== "  ```") extra += 1;
-          index = extra;
-        }
+  const readChildren = (children, rule) => {
+    for (const { scenario, rule: nested, background } of children) {
+      if (scenario) readCase(scenario, rule);
+      if (background) invalid(background.location.line, { actual: "Background:" });
+      if (!nested) continue;
+      for (const tag of nested.tags) invalid(tag.location.line, { actual: tag.name });
+      if (nested.description) {
+        const start = descriptionLine(lines, nested.location.line);
+        invalid(start, { actual: lines[start - 1].trim() });
       }
-    } else {
-      index += cursor - index - 1;
+      readChildren(nested.children, nested.name.trim());
     }
-  }
+  };
+  readChildren(feature.children);
 
-  return { cases, diagnostics, errors: diagnostics.map(message) };
+  return result();
 }
 
 /** A retirement never changes, so one recorded before the file prefixes keeps its old IDs. */
@@ -421,9 +381,9 @@ export function validateCases(cases, requirements, retiredRequirements, retiredC
       diagnostics.push(diagnostic("TC_ID_RETIRED_REUSE", item.file, item.line, { id: item.id }));
     for (const requirement of item.requirements) {
       if (retiredRequirements.has(requirement)) {
-        diagnostics.push(diagnostic("TC_REQUIREMENT_RETIRED", item.file, item.line + 1, { id: item.id, requirement }));
+        diagnostics.push(diagnostic("TC_REQUIREMENT_RETIRED", item.file, item.tagLine, { id: item.id, requirement }));
       } else if (!requirements.has(requirement)) {
-        diagnostics.push(diagnostic("TC_REQUIREMENT_UNKNOWN", item.file, item.line + 1, { id: item.id, requirement }));
+        diagnostics.push(diagnostic("TC_REQUIREMENT_UNKNOWN", item.file, item.tagLine, { id: item.id, requirement }));
       }
     }
   }
@@ -461,9 +421,9 @@ export function readCatalogue(root) {
     .split("\0")
     .filter(Boolean);
   const catalogues = tracked
-    .filter((path) => dirname(path) === "testing/cases" && path.endsWith(".md") && basename(path) !== "README.md")
+    .filter(isCatalogue)
     .sort()
-    .map((path) => ({ name: basename(path, ".md"), ...parseCases(path, readFileSync(join(root, path), "utf8")) }));
+    .map((path) => ({ name: basename(path, ".feature"), ...parseCases(path, readFileSync(join(root, path), "utf8")) }));
   const product = join(root, "docs/product");
   const retirementText = readFileSync(join(root, "docs/product/retired-requirements.json"), "utf8");
   const retiredRequirements = parseRetirements(retirementText);
@@ -472,7 +432,13 @@ export function readCatalogue(root) {
   const cases = catalogues
     .flatMap((catalogue) => catalogue.cases)
     .map((item) => ({ ...item, fingerprint: fingerprint(canonicalSpecification(item)) }));
-  const catalogueDiagnostics = catalogues.flatMap((catalogue) => catalogue.diagnostics);
+  // A case in any other file of the directory would be in no gate.
+  const others = new Set(["testing/cases/README.md", "testing/cases/retired-ids.json"]);
+  const strays = tracked
+    .filter((path) => path.startsWith("testing/cases/") && !isCatalogue(path) && !others.has(path))
+    .filter((path) => existsSync(join(root, path)))
+    .map((path) => diagnostic("TC_FILE_UNKNOWN", path, 1, { expected: "a .feature file" }));
+  const catalogueDiagnostics = [...strays, ...catalogues.flatMap((catalogue) => catalogue.diagnostics)];
   const validationDiagnostics = validateCases(cases, activeRequirementIds(product), retiredRequirements, retiredCases);
 
   const features = readFeatures(root);
@@ -489,7 +455,7 @@ export function readCatalogue(root) {
 
 export function summary(catalogues, documents = {}, root = process.cwd()) {
   const rows = catalogues.map(({ name, cases }) => {
-    const missing = cases.filter((item) => !item.checked);
+    const missing = cases.filter((item) => !item.automated);
     return [
       name,
       cases.length,
@@ -499,7 +465,7 @@ export function summary(catalogues, documents = {}, root = process.cwd()) {
   });
   const total = rows.reduce((sum, row) => sum.map((value, index) => value + (row[index + 1] ?? 0)), [0, 0, 0, 0, 0]);
   const table = [
-    ["Capability", "Cases", "Implemented", "Missing: high", "Missing: medium", "Missing: low"],
+    ["Capability", "Cases", "Automated", "Missing: high", "Missing: medium", "Missing: low"],
     ["---", "---:", "---:", "---:", "---:", "---:"],
     ...rows,
     ["**Total**", ...total],
@@ -524,8 +490,8 @@ export function gaps(catalogues) {
     .flatMap((risk) =>
       catalogues.flatMap(({ name, cases }) =>
         cases
-          .filter((item) => !item.checked && item.risk === risk)
-          .map((item) => `- ${risk}, ${item.layer}: ${name}, ${item.feature}: ${item.title}`),
+          .filter((item) => !item.automated && item.risk === risk)
+          .map((item) => `- ${risk}, ${item.layer}: ${name}, ${item.rule}: ${item.title}`),
       ),
     )
     .join("\n");
@@ -533,6 +499,7 @@ export function gaps(catalogues) {
 
 /** The history rules compare this revision's catalogue and retirement registry with those of `base`. */
 function readHistory(root, base, data) {
+  if (data.catalogues.some(({ unreadable }) => unreadable)) return [];
   const registry = "testing/cases/retired-ids.json";
   if (!/^[a-f0-9]{40}$/.test(base) || /^0+$/.test(base)) {
     return [diagnostic("TC_BASE_INVALID", registry, 1, { actual: base })];
@@ -542,10 +509,18 @@ function readHistory(root, base, data) {
   try {
     const paths = git("ls-tree", "-r", "--name-only", base, "--", "testing/cases").split("\n");
     const previous = paths.includes(registry) ? parseCaseRetirements(git("show", `${base}:${registry}`)) : new Map();
+    // The parser reads a .feature file, so that the history knows every case that the catalogue did.
     const previousIds = paths
-      .filter((path) => /^testing\/cases\/[^/]+\.md$/.test(path) && basename(path) !== "README.md")
-      .flatMap((path) => [...git("show", `${base}:${path}`).matchAll(previousCasePattern)])
-      .map((match) => match[1]);
+      .filter((path) => dirname(path) === "testing/cases" && basename(path) !== "README.md")
+      .flatMap((path) => {
+        if (isCatalogue(path)) {
+          const { cases, unreadable } = parseCases(path, git("show", `${base}:${path}`));
+          if (unreadable) throw new Error(`${path} of the base is not Gherkin`);
+          return cases.map(({ id }) => id);
+        }
+        if (!path.endsWith(".md")) return [];
+        return [...git("show", `${base}:${path}`).matchAll(markdownCasePattern)].map((match) => match[1]);
+      });
     const ids = new Set(data.cases.map(({ id }) => id));
     const known = new Set(previousIds);
     // A moved case keeps its ID, so only a new one has to carry the name of its file.

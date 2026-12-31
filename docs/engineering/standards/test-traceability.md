@@ -54,12 +54,12 @@ The fingerprint is the first 6 bytes (48 bits) of the SHA-256 of the canonical s
 
 The canonical specification is the UTF-8 JSON array `[layer, title, scenario]`, without added white space, where `scenario` is `null` or `[outline, steps, examples]`, each step is `[keyword, text, tableRows]` and each Examples table is `[header, rows]`, all in written order:
 
-- The title loses Markdown links, emphasis and code delimiters.
+- The title loses the backticks around code.
 - In the title and step text, runs of white space become one space. Text inside `"quotes"` or `` `backticks` `` is a literal and is kept as written.
 - Table and Examples cells lose their surrounding padding only. `\|`, `\\` and `\n` are read as Gherkin escapes.
 - Letter case and Unicode code points are kept; no normalization is applied.
 
-The checkbox, risk, requirements, feature heading, catalogue file, indentation, blank lines and line endings are not part of it, and changing one case never changes another's fingerprint.
+The `@automated` tag, risk, requirements, rule, catalogue file, indentation, blank lines and line endings are not part of it, and changing one case never changes another's fingerprint.
 
 ```bash
 node .github/policy/test-cases.mjs --fingerprint TICKETS-TC-0001               # add --mode=agent for JSON
@@ -73,7 +73,7 @@ A fingerprint is written by the author of the test, person or Coding Agent, afte
 2. Get its fingerprint with `--fingerprint`.
 3. Write or review the test.
 4. Declare the reviewed reference.
-5. QC reviews the test and checks the case. Until then the gate reports the reference as `TC_CATALOGUE_OUTDATED`.
+5. QC reviews the test and tags the case `@automated`. Until then the gate reports the reference as `TC_CATALOGUE_OUTDATED`.
 6. Run `node .github/policy/test-cases.mjs --trace`, which lists the references with each runner and validates them.
 
 ### How references are listed
@@ -101,8 +101,8 @@ The CI `Traceability` job lists all sources in one job from the checked-out revi
 
 | Code                        | Meaning                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------ |
-| `TC_IMPLEMENTATION_MISSING` | A checked case has no reference.                                               |
-| `TC_CATALOGUE_OUTDATED`     | An unchecked case has a reference.                                             |
+| `TC_IMPLEMENTATION_MISSING` | A case tagged `@automated` has no reference.                                   |
+| `TC_CATALOGUE_OUTDATED`     | A case without `@automated` has one.                                           |
 | `TC_OUTDATED`               | A reference declares another fingerprint than the case has now.                |
 | `TC_FINGERPRINT_MISSING`    | A reference has no fingerprint.                                                |
 | `TC_REF_MALFORMED`          | A reference is not `<ID>:<fingerprint>`.                                       |
@@ -112,7 +112,7 @@ The CI `Traceability` job lists all sources in one job from the checked-out revi
 | `TC_LAYER_MISMATCH`         | The test is at another layer than the case.                                    |
 | `TC_EVIDENCE_INCOMPLETE`    | A source could not be listed completely.                                       |
 
-An unchecked case without a reference is simply not implemented. Every reference is judged on its own, so a current implementation never hides an outdated one, and one case can get several results. `--mode=agent` prints one JSON object per result and a summary object.
+A case without `@automated` and without a reference is simply not implemented. Every reference is judged on its own, so a current implementation never hides an outdated one, and one case can get several results. `--mode=agent` prints one JSON object per result and a summary object.
 
 The registry at `testing/cases/retired-ids.json` reserves removed IDs. The Policy workflow compares it with the base revision and rejects changed or removed entries and reuse.
 

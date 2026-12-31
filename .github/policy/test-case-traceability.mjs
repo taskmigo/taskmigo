@@ -32,10 +32,11 @@ export const caseIdSource = String.raw`[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-TC-(?:\d{4}
 export const isBareReference = (tag) => new RegExp(`^${caseIdSource}(:|$)`).test(tag);
 
 const hints = {
-  TC_CATALOGUE_OUTDATED: "Ask QC to review this test and check the case, or remove the reference.",
+  TC_CATALOGUE_OUTDATED: "Ask QC to review this test and tag the case @automated, or remove the reference.",
   TC_EVIDENCE_INCOMPLETE: "Fix the discovery problem. Missing implementations are not judged until it succeeds.",
   TC_FINGERPRINT_MISSING: "Review the specification, then declare testcase:<ID>:<fingerprint>. See --fingerprint <ID>.",
-  TC_IMPLEMENTATION_MISSING: "Declare the reviewed reference on the test that proves this case, or uncheck the case.",
+  TC_IMPLEMENTATION_MISSING:
+    "Declare the reviewed reference on the test that proves this case, or remove @automated from the case.",
   TC_LAYER_MISMATCH: "Prove the case at its own layer, or ask QC to change the layer.",
   TC_OUTDATED: "Review the current specification and this test before updating the fingerprint.",
   TC_REF_ALIAS: "Use testcase as the only Test Case key, annotation type or tag prefix, spelled like that.",
@@ -104,13 +105,13 @@ export function validateTraceability({ cases, retiredCases = new Map(), evidence
         if (fingerprint !== item.fingerprint) {
           add("TC_OUTDATED", { ...at, id, expected: item.fingerprint, actual: fingerprint });
         }
-        if (!item.checked) add("TC_CATALOGUE_OUTDATED", { ...at, id });
+        if (!item.automated) add("TC_CATALOGUE_OUTDATED", { ...at, id });
       }
     }
   }
 
   for (const item of cases) {
-    if (!item.checked || implemented.has(item.id)) continue;
+    if (!item.automated || implemented.has(item.id)) continue;
     const able = Object.keys(sources).filter((source) => sources[source].includes(item.layer));
     if (able.every((source) => complete.has(source))) {
       add("TC_IMPLEMENTATION_MISSING", { file: item.file, line: item.line, id: item.id, expected: item.layer });
