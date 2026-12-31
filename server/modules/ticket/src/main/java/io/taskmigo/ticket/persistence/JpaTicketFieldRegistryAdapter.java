@@ -4,7 +4,9 @@ import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.ticket.field.application.TicketFieldRegistry;
 import io.taskmigo.ticket.field.application.api.TicketFieldException;
 import jakarta.persistence.EntityManager;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -36,6 +38,15 @@ class JpaTicketFieldRegistryAdapter implements TicketFieldRegistry {
     @Override
     public List<Entry> findAll(UUID ownerId) {
         return this.repository.findAllByOwnerId(ownerId).stream().map(TicketFieldIdentityEntity::toEntry).toList();
+    }
+
+    @Override
+    public Map<UUID, List<Entry>> findAllOfOwners(Collection<UUID> ownerIds) {
+        return this.repository
+            .findAllByOwnerIdIn(ownerIds)
+            .stream()
+            .map(TicketFieldIdentityEntity::toEntry)
+            .collect(Collectors.groupingBy(entry -> entry.owner().ownerId()));
     }
 
     @Override

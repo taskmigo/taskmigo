@@ -10,7 +10,6 @@ import java.util.UUID;
 
 /// Stores memberships and engagements. An owner without a Project selects the records of the Organization itself.
 public interface AffiliationRepository {
-    /// Returns all records of the owner.
     /// Returns today's records of these Users of the Organizations themselves and of the Projects.
     List<Affiliation> current(
         Collection<UUID> organizationIds,
@@ -19,6 +18,7 @@ public interface AffiliationRepository {
         LocalDate today
     );
 
+    /// Returns the records of these Users of the owner.
     List<Affiliation> of(OwnershipContext owner, Collection<UUID> userIds);
 
     List<Affiliation> of(OwnershipContext owner, UUID userId);

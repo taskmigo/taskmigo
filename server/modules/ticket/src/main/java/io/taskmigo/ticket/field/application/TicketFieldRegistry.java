@@ -7,11 +7,14 @@ import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.field.application.api.TicketFieldException;
 import io.taskmigo.ticket.field.application.api.TicketFieldStatus;
 import io.taskmigo.ticket.field.application.api.TicketFieldType;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /// Stores the field definitions of each Organization and Project independently of template versions.
 ///
@@ -26,6 +29,14 @@ public interface TicketFieldRegistry {
 
     @SuppressWarnings("NullableProblems")
     List<Entry> findAll(UUID ownerId);
+
+    /// Returns the fields of each of the owners that has any.
+    default Map<UUID, List<Entry>> findAllOfOwners(Collection<UUID> ownerIds) {
+        return ownerIds
+            .stream()
+            .flatMap(ownerId -> this.findAll(ownerId).stream())
+            .collect(Collectors.groupingBy(entry -> entry.owner().ownerId()));
+    }
 
     /// Returns the distinct keys of the fields that Organizations own.
     Set<String> findOrganizationKeys();

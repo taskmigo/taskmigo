@@ -144,10 +144,13 @@ class DirectorySources {
         Map<UUID, OrganizationInfo> byId = all
             .stream()
             .collect(Collectors.toMap(OrganizationInfo::id, Function.identity()));
-        Map<UUID, List<OrganizationInfo>> children = all
-            .stream()
-            .filter(organization -> organization.parentId() != null)
-            .collect(Collectors.groupingBy(organization -> Objects.requireNonNull(organization.parentId())));
+        Map<UUID, List<OrganizationInfo>> children = new HashMap<>();
+        for (OrganizationInfo organization : all) {
+            UUID parentId = organization.parentId();
+            if (parentId != null) {
+                children.computeIfAbsent(parentId, _ -> new ArrayList<>()).add(organization);
+            }
+        }
         Map<UUID, OrganizationInfo> asked = new LinkedHashMap<>();
         List<UUID> next = new ArrayList<>(List.of(rootId));
         while (!next.isEmpty()) {

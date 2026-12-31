@@ -1,6 +1,7 @@
 package io.taskmigo.ticket.persistence;
 
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,6 +14,8 @@ interface JpaTicketFieldIdentityRepository extends JpaRepository<TicketFieldIden
     Optional<TicketFieldIdentityEntity> findByIdAndOwnerId(UUID id, UUID ownerId);
 
     List<TicketFieldIdentityEntity> findAllByOwnerId(UUID ownerId);
+
+    List<TicketFieldIdentityEntity> findAllByOwnerIdIn(Collection<UUID> ownerIds);
 
     List<FieldKey> findDistinctByProjectIdIsNull();
 

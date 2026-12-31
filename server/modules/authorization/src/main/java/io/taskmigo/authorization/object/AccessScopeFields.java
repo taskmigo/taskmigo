@@ -2,6 +2,9 @@ package io.taskmigo.authorization.object;
 
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.query.QueryFieldContext;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /// Finds the runtime fields that Object Statements can name in an access scope, such as the Ticket Fields of an
 /// Organization.
@@ -15,4 +18,11 @@ public interface AccessScopeFields {
 
     /// Reads the fields as they are now.
     QueryFieldContext in(AccessScope accessScope);
+
+    /// Reads the fields of several access scopes, which an implementation reads together.
+    default Map<AccessScope, QueryFieldContext> inAll(Collection<AccessScope> accessScopes) {
+        Map<AccessScope, QueryFieldContext> fields = new LinkedHashMap<>();
+        accessScopes.forEach(accessScope -> fields.put(accessScope, this.in(accessScope)));
+        return fields;
+    }
 }

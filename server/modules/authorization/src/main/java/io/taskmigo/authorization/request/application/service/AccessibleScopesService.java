@@ -74,7 +74,7 @@ public final class AccessibleScopesService implements AccessibleScopes {
         Collection<AuthorizationRequest> requests
     ) {
         List<EffectiveStatement> held = this.statements.resolveEverywhere(principal.id());
-        RequestAuthorization decisions = this.decisions(held);
+        RequestAuthorization decisions = this.decisions(held, this.artifacts);
         return candidates
             .stream()
             .filter(candidate ->
@@ -98,14 +98,15 @@ public final class AccessibleScopesService implements AccessibleScopes {
         AuthorizationRequest request
     ) {
         List<EffectiveStatement> held = this.statements.resolveEverywhere(principal.id());
-        RequestAuthorization decisions = this.decisions(held);
+        // A cheap check first, so that nothing is read for the candidates that no Allow can open.
+        List<AccessScope> possible = candidates
+            .stream()
+            .filter(candidate -> held.stream().anyMatch(each -> mayAllow(each.statement(), request.in(candidate))))
+            .toList();
+        RequestAuthorization decisions = this.decisions(held, this.artifacts.reading(possible));
         Map<AccessScope, AuthorizationContext> granted = new LinkedHashMap<>();
-        for (AccessScope candidate : candidates) {
-            AuthorizationRequest there = request.in(candidate);
-            if (held.stream().noneMatch(each -> mayAllow(each.statement(), there))) {
-                continue;
-            }
-            RequestAuthorizationResult result = decisions.authorize(principal, there);
+        for (AccessScope candidate : possible) {
+            RequestAuthorizationResult result = decisions.authorize(principal, request.in(candidate));
             if (result.granted()) {
                 granted.put(candidate, result.context());
             }
@@ -113,14 +114,14 @@ public final class AccessibleScopesService implements AccessibleScopes {
         return granted;
     }
 
-    private RequestAuthorization decisions(List<EffectiveStatement> held) {
+    private RequestAuthorization decisions(List<EffectiveStatement> held, StatementArtifactFactory factory) {
         return new RequestAuthorizationService(
             (_, accessScope) ->
                 held
                     .stream()
                     .filter(each -> applies(each.statement(), accessScope))
                     .toList(),
-            this.artifacts,
+            factory,
             this.roles
         );
     }
