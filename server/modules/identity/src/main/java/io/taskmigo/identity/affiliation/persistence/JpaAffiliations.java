@@ -4,6 +4,7 @@ import io.taskmigo.identity.affiliation.application.AffiliationRepository;
 import io.taskmigo.identity.affiliation.domain.Affiliation;
 import io.taskmigo.organization.model.OwnershipContext;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -21,8 +22,19 @@ class JpaAffiliations implements AffiliationRepository {
     }
 
     @Override
-    public List<Affiliation> of(OwnershipContext owner) {
-        return domain(this.records.findAllByOrganizationIdAndProjectId(owner.organizationId(), owner.projectId()));
+    public List<Affiliation> current(
+        Collection<UUID> organizationIds,
+        Collection<UUID> projectIds,
+        Collection<UUID> userIds,
+        LocalDate today
+    ) {
+        return userIds.isEmpty()
+            ? List.of()
+            : domain(
+                  this.records.findAll(
+                      AffiliationSpecifications.currentRecords(organizationIds, projectIds, userIds, today)
+                  )
+              );
     }
 
     @Override

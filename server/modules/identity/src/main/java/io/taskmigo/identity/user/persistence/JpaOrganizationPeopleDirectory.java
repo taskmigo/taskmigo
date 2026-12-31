@@ -2,6 +2,7 @@ package io.taskmigo.identity.user.persistence;
 
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.foundation.OffsetPage;
+import io.taskmigo.identity.affiliation.AffiliationType;
 import io.taskmigo.identity.affiliation.persistence.AffiliationSpecifications;
 import io.taskmigo.identity.persistence.query.JpaObjectAuthorizationPredicateBinder;
 import io.taskmigo.identity.persistence.query.JpaQueryPredicateBinder;
@@ -15,6 +16,8 @@ import io.taskmigo.jpaquery.JpaQuerySortSpecifications;
 import io.taskmigo.jpaquery.JpaQuerySpecifications;
 import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.ListQuerySpec;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
@@ -111,11 +114,18 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
     }
 
     @Override
-    public OffsetPage<UserInfo> search(Collection<UUID> ids, @Nullable String search, int page, int perPage) {
-        if (ids.isEmpty()) {
+    public OffsetPage<UserInfo> recorded(
+        List<Recorded> sources,
+        @Nullable AffiliationType type,
+        LocalDate today,
+        @Nullable String search,
+        int page,
+        int perPage
+    ) {
+        if (sources.isEmpty()) {
             return new OffsetPage<>(List.of(), 0, 0);
         }
-        Specification<UserEntity> specification = eligible(ids);
+        Specification<UserEntity> specification = active().and(Specification.anyOf(this.shownBy(sources, type, today)));
         if (search != null && !search.isBlank()) {
             specification = specification.and(named(search.strip()));
         }
@@ -128,6 +138,60 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
             result.getTotalElements(),
             result.getTotalPages()
         );
+    }
+
+    /// Returns one condition for all sources that show everybody, so that their number does not grow the query, and one
+    /// for each source with a condition of its own.
+    private List<Specification<UserEntity>> shownBy(
+        List<Recorded> sources,
+        @Nullable AffiliationType type,
+        LocalDate today
+    ) {
+        List<Specification<UserEntity>> shown = new ArrayList<>();
+        List<UUID> organizations = new ArrayList<>();
+        List<UUID> projects = new ArrayList<>();
+        for (Recorded source : sources) {
+            if (source.visible().isAlwaysFalse()) {
+                continue;
+            }
+            UUID organizationId = source.organizationId();
+            UUID projectId = source.projectId();
+            boolean everybody = source.visible().isAlwaysTrue();
+            if (organizationId != null) {
+                if (everybody) {
+                    organizations.add(organizationId);
+                } else {
+                    shown.add(
+                        AffiliationSpecifications.<UserEntity>currentIn(
+                            List.of(organizationId),
+                            type,
+                            today,
+                            UserEntity_.id
+                        ).and(this.listAuthorizationBinder.bind(source.visible()))
+                    );
+                }
+            } else if (projectId != null) {
+                if (everybody) {
+                    projects.add(projectId);
+                } else {
+                    shown.add(
+                        AffiliationSpecifications.<UserEntity>currentInProjects(
+                            List.of(projectId),
+                            today,
+                            UserEntity_.id
+                        ).and(this.listAuthorizationBinder.bind(source.visible()))
+                    );
+                }
+            }
+        }
+        if (!organizations.isEmpty()) {
+            shown.add(AffiliationSpecifications.currentIn(organizations, type, today, UserEntity_.id));
+        }
+        if (!projects.isEmpty()) {
+            shown.add(AffiliationSpecifications.currentInProjects(projects, today, UserEntity_.id));
+        }
+        // Without any source that shows somebody, nobody matches.
+        return shown.isEmpty() ? List.of((root, query, builder) -> builder.disjunction()) : shown;
     }
 
     @Override

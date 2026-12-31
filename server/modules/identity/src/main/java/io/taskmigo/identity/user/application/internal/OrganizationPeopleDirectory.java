@@ -2,10 +2,13 @@ package io.taskmigo.identity.user.application.internal;
 
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.foundation.OffsetPage;
+import io.taskmigo.identity.affiliation.AffiliationType;
 import io.taskmigo.identity.user.UserInfo;
 import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.ListQuerySpec;
+import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -28,8 +31,27 @@ public interface OrganizationPeopleDirectory {
     /// Returns which of these Users the list of people of one source shows the caller.
     Set<UUID> listed(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> authorization);
 
-    /// Returns a page of these Users by name, narrowed to those whose name or username contains the search text.
-    OffsetPage<UserInfo> search(Collection<UUID> ids, @Nullable String search, int page, int perPage);
+    /// Returns a page, by name, of the Users who today have a record of at least one of the sources that shows them,
+    /// narrowed to those whose name or username contains the search text.
+    ///
+    /// @param type the type of the records of the Organizations that count, or null for any
+    OffsetPage<UserInfo> recorded(
+        List<Recorded> sources,
+        @Nullable AffiliationType type,
+        LocalDate today,
+        @Nullable String search,
+        int page,
+        int perPage
+    );
+
+    /// One Organization or Project whose records are read, with the Users that it shows to the caller.
+    ///
+    /// @param organizationId the Organization whose own records are read, or null for a Project
+    record Recorded(
+        @Nullable UUID organizationId,
+        @Nullable UUID projectId,
+        ObjectAuthorizationPredicate<UserInfo> visible
+    ) {}
 
     /// Returns which of these Users the caller may see the access of.
     Set<UUID> visible(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> access);

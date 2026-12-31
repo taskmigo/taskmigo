@@ -20,7 +20,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -45,6 +45,12 @@ import org.springframework.web.bind.annotation.RestController;
 @OpenApiCommonErrors
 @Tag(name = "Organization directory")
 class OrganizationDirectoryController {
+
+    /// Orders the sources by name as a reader does, so that the case of a letter does not move one to the end.
+    private static final Comparator<SourceResponse> BY_NAME = Comparator.comparing(
+        SourceResponse::name,
+        String.CASE_INSENSITIVE_ORDER
+    ).thenComparing(SourceResponse::key);
 
     private static final String BELOW = "Include the Organizations below, on every level";
     private static final String SOURCE = "Keep what is seen through this Organization";
@@ -81,12 +87,7 @@ class OrganizationDirectoryController {
             authentication
         );
         return this.responses.ok(
-            found
-                .readable()
-                .stream()
-                .map(found::organization)
-                .sorted(Comparator.comparing(SourceResponse::name).thenComparing(SourceResponse::key))
-                .toList(),
+            found.readable().stream().map(found::organization).sorted(BY_NAME).toList(),
             "resource.organization-directory.sources-listed",
             "Sources listed"
         );
@@ -113,10 +114,11 @@ class OrganizationDirectoryController {
     ) {
         UUID rootId = organizationId(accessScope);
         DirectorySources.Sources found = this.sources.find(rootId, includeDescendants, authentication);
+        Map<UUID, DirectorySources.SourceProject> projects = this.sources.projects(found);
         OffsetPage<DirectoryPerson> page = this.directory.people(
             rootId,
-            found.people(),
-            this.sources.members(found, authentication),
+            this.sources.people(found),
+            this.sources.members(projects, authentication),
             new OrganizationDirectoryService.Filter(search, sourceOrganizationId, relationship),
             pagination.getPage(),
             pagination.getPageSize()
@@ -125,7 +127,7 @@ class OrganizationDirectoryController {
             page
                 .items()
                 .stream()
-                .map(person -> person(rootId, person, found))
+                .map(person -> person(rootId, person, found, projects))
                 .toList(),
             new ApiResponse.OffsetPagination(pagination, page),
             "resource.organization-directory.people-listed",
@@ -151,41 +153,31 @@ class OrganizationDirectoryController {
     ) {
         UUID rootId = organizationId(accessScope);
         DirectorySources.Sources found = this.sources.find(rootId, includeDescendants, authentication);
-        String text = search == null ? "" : search.strip().toLowerCase(Locale.ROOT);
-        List<ProjectResponse> matching = found
-            .projects()
-            .stream()
-            .filter(project -> sourceOrganizationId == null || project.through().containsKey(sourceOrganizationId))
-            .filter(
-                project ->
-                    project.info().name().toLowerCase(Locale.ROOT).contains(text) || project.info().key().contains(text)
-            )
-            .map(project -> project(rootId, project, found))
-            .sorted(
-                Comparator.comparing(ProjectResponse::name)
-                    .thenComparing(ProjectResponse::key)
-                    .thenComparing(ProjectResponse::id)
-            )
-            .toList();
-        OffsetPage<ProjectResponse> page = slice(matching, pagination.getPage(), pagination.getPageSize());
+        OffsetPage<DirectorySources.SourceProject> page = this.sources.projects(
+            found,
+            sourceOrganizationId,
+            search,
+            pagination.getPage(),
+            pagination.getPageSize()
+        );
         return this.responses.ok(
-            page.items(),
+            page
+                .items()
+                .stream()
+                .map(project -> project(rootId, project, found))
+                .toList(),
             new ApiResponse.OffsetPagination(pagination, page),
             "resource.organization-directory.projects-listed",
             "Projects listed"
         );
     }
 
-    private static <T> OffsetPage<T> slice(List<T> all, int page, int perPage) {
-        long from = Math.min((long) (page - 1) * perPage, all.size());
-        return new OffsetPage<>(
-            all.subList((int) from, (int) Math.min(from + perPage, all.size())),
-            all.size(),
-            (all.size() + perPage - 1) / perPage
-        );
-    }
-
-    private static PersonResponse person(UUID rootId, DirectoryPerson person, DirectorySources.Sources found) {
+    private static PersonResponse person(
+        UUID rootId,
+        DirectoryPerson person,
+        DirectorySources.Sources found,
+        Map<UUID, DirectorySources.SourceProject> projects
+    ) {
         return new PersonResponse(
             person.user().id(),
             person.user().username(),
@@ -194,7 +186,7 @@ class OrganizationDirectoryController {
             person
                 .relationships()
                 .stream()
-                .map(relationship -> relationship(rootId, relationship, found))
+                .map(relationship -> relationship(rootId, relationship, found, projects))
                 .toList()
         );
     }
@@ -202,10 +194,12 @@ class OrganizationDirectoryController {
     private static RelationshipResponse relationship(
         UUID rootId,
         DirectoryRelationship relationship,
-        DirectorySources.Sources found
+        DirectorySources.Sources found,
+        Map<UUID, DirectorySources.SourceProject> projects
     ) {
         UUID projectId = relationship.projectId();
-        DirectorySources.SourceProject project = projectId == null ? null : found.project(projectId);
+        DirectorySources.SourceProject project =
+            projectId == null ? null : Objects.requireNonNull(projects.get(projectId));
         return new RelationshipResponse(
             relationship.type(),
             project == null
@@ -223,11 +217,7 @@ class OrganizationDirectoryController {
     }
 
     private static List<SourceResponse> sorted(List<UUID> ids, DirectorySources.Sources found) {
-        return ids
-            .stream()
-            .map(found::organization)
-            .sorted(Comparator.comparing(SourceResponse::name).thenComparing(SourceResponse::key))
-            .toList();
+        return ids.stream().map(found::organization).sorted(BY_NAME).toList();
     }
 
     private static ProjectResponse project(
@@ -248,7 +238,7 @@ class OrganizationDirectoryController {
                     SourceResponse organization = found.organization(Objects.requireNonNull(entry.getKey()));
                     return new ParticipantResponse(organization, entry.getValue(), rootId.equals(organization.id()));
                 })
-                .sorted(Comparator.comparing(participant -> participant.organization().name()))
+                .sorted(Comparator.comparing(ParticipantResponse::organization, BY_NAME))
                 .toList()
         );
     }

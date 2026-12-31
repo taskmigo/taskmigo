@@ -1,6 +1,7 @@
 package io.taskmigo.organization.persistence;
 
 import io.taskmigo.foundation.DomainFailureType;
+import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.organization.application.ProjectStore;
 import io.taskmigo.organization.application.api.OrganizationException;
 import io.taskmigo.organization.domain.Project;
@@ -18,6 +19,10 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.hibernate.exception.ConstraintViolationException;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 
 /// Adapts Project storage to Spring Data JPA.
@@ -76,6 +81,34 @@ public class JpaProjectStore implements ProjectStore {
             .stream()
             .map(id -> Objects.requireNonNull(found.get(id)))
             .toList();
+    }
+
+    @Override
+    public List<Project> listOf(Collection<UUID> organizationIds) {
+        return this.projects
+            .findAll(ProjectSpecifications.takenBy(organizationIds))
+            .stream()
+            .map(ProjectEntity::toDomain)
+            .toList();
+    }
+
+    @Override
+    public OffsetPage<Project> search(
+        Collection<UUID> organizationIds,
+        @Nullable String search,
+        int page,
+        int perPage
+    ) {
+        Specification<ProjectEntity> wanted = ProjectSpecifications.takenBy(organizationIds);
+        if (search != null && !search.isBlank()) {
+            wanted = wanted.and(ProjectSpecifications.matching(search.strip()));
+        }
+        var found = this.projects.findAll(wanted, PageRequest.of(page - 1, perPage, Sort.by("name", "key", "id")));
+        return new OffsetPage<>(
+            found.map(ProjectEntity::toDomain).getContent(),
+            found.getTotalElements(),
+            found.getTotalPages()
+        );
     }
 
     @Override

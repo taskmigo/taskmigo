@@ -1,9 +1,12 @@
 package io.taskmigo.web.api.v0.organization;
 
 import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
+import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import io.taskmigo.authorization.request.application.api.AccessibleScopes;
+import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.affiliation.application.api.OrganizationDirectoryService.OrganizationSource;
 import io.taskmigo.identity.affiliation.application.api.OrganizationDirectoryService.ProjectSource;
 import io.taskmigo.identity.user.UserInfo;
@@ -14,8 +17,8 @@ import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.organization.model.ProjectInfo;
 import io.taskmigo.organization.model.ProjectOrganizations;
 import io.taskmigo.organization.model.ProjectRole;
+import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationResolver;
 import io.taskmigo.web.api.support.objectauthorization.ResolvedObjectAuthorization;
-import io.taskmigo.web.api.support.objectauthorization.ScopedVisibility;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -28,6 +31,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 
@@ -44,72 +49,94 @@ class DirectorySources {
     private final OrganizationService organizations;
     private final ProjectService projects;
     private final AccessibleScopes accessible;
-    private final ScopedVisibility visibility;
+    private final ObjectAuthorizationResolver objects;
 
     DirectorySources(
         OrganizationService organizations,
         ProjectService projects,
         AccessibleScopes accessible,
-        ScopedVisibility visibility
+        ObjectAuthorizationResolver objects
     ) {
         this.organizations = organizations;
         this.projects = projects;
         this.accessible = accessible;
-        this.visibility = visibility;
+        this.objects = objects;
     }
 
     Sources find(UUID rootId, boolean includeDescendants, JwtAuthenticationToken authentication) {
         Map<UUID, OrganizationInfo> asked = this.asked(rootId, includeDescendants);
         List<AccessScope> scopes = asked.keySet().stream().map(AccessScope::organization).toList();
         AuthorizationPrincipal principal = principal(authentication);
-        List<OrganizationSource> people = new ArrayList<>();
-        for (AccessScope scope : this.among(scopes, principal, PEOPLE_PATH)) {
-            ResolvedObjectAuthorization<UserInfo> visible = this.visibility.of(
-                authentication,
-                scope,
-                PEOPLE_PATH,
-                PEOPLE_OPERATION
-            );
-            if (visible != null) {
-                people.add(new OrganizationSource(scope.id(), visible.predicate()));
-            }
-        }
-        Set<UUID> projectSources = this.among(scopes, principal, PROJECTS_PATH)
+        Map<AccessScope, AuthorizationContext> people = this.granted(scopes, principal, PEOPLE_PATH);
+        Set<UUID> projectSources = this.granted(scopes, principal, PROJECTS_PATH)
+            .keySet()
             .stream()
             .map(AccessScope::id)
-            .collect(Collectors.toSet());
-        Set<UUID> readable = new LinkedHashSet<>(people.stream().map(OrganizationSource::organizationId).toList());
-        readable.addAll(projectSources);
-        return new Sources(asked, readable, people, this.projectsOf(projectSources));
+            .collect(Collectors.toCollection(LinkedHashSet::new));
+        return new Sources(asked, people, projectSources);
     }
 
-    /// Returns the Projects of the sources whose members the caller may view.
-    List<ProjectSource> members(Sources sources, JwtAuthenticationToken authentication) {
-        List<ProjectSource> members = new ArrayList<>();
-        List<AccessScope> scopes = sources
-            .projects()
+    /// Returns the Organizations whose people the caller may list, with whom each one shows.
+    List<OrganizationSource> people(Sources sources) {
+        return sources.people
+            .entrySet()
             .stream()
-            .map(project -> AccessScope.project(project.info().id()))
+            .map(entry -> new OrganizationSource(entry.getKey().id(), this.visible(entry.getValue())))
             .toList();
-        for (AccessScope scope : this.among(scopes, principal(authentication), MEMBERS_PATH)) {
-            ResolvedObjectAuthorization<UserInfo> visible = this.visibility.of(
-                authentication,
-                scope,
-                MEMBERS_PATH,
-                PEOPLE_OPERATION
-            );
-            if (visible != null) {
-                SourceProject project = sources.project(scope.id());
-                members.add(
-                    new ProjectSource(
-                        OwnershipContext.project(project.info().organizationId(), scope.id()),
-                        project.through().keySet(),
-                        visible.predicate()
-                    )
-                );
-            }
+    }
+
+    /// Returns every Project that the caller sees through a source.
+    Map<UUID, SourceProject> projects(Sources sources) {
+        return this.through(this.projects.listOf(sources.projectSources), sources);
+    }
+
+    /// Returns a page of those Projects by name.
+    ///
+    /// @param organizationId the one source to keep, or null for all
+    OffsetPage<SourceProject> projects(
+        Sources sources,
+        @Nullable UUID organizationId,
+        @Nullable String search,
+        int page,
+        int perPage
+    ) {
+        Set<UUID> asked = sources.projectSources;
+        if (organizationId != null) {
+            asked = asked.contains(organizationId) ? Set.of(organizationId) : Set.of();
         }
-        return members;
+        OffsetPage<ProjectInfo> found = this.projects.search(asked, search, page, perPage);
+        Map<UUID, SourceProject> listed = this.through(found.items(), sources);
+        return new OffsetPage<>(
+            found
+                .items()
+                .stream()
+                .flatMap(project -> Stream.ofNullable(listed.get(project.id())))
+                .toList(),
+            found.totalItems(),
+            found.totalPages()
+        );
+    }
+
+    /// Returns those of the Projects whose members the caller may view.
+    List<ProjectSource> members(Map<UUID, SourceProject> projects, JwtAuthenticationToken authentication) {
+        List<AccessScope> scopes = projects.keySet().stream().map(AccessScope::project).toList();
+        return this.granted(scopes, principal(authentication), MEMBERS_PATH)
+            .entrySet()
+            .stream()
+            .map(entry -> {
+                SourceProject project = Objects.requireNonNull(projects.get(entry.getKey().id()));
+                return new ProjectSource(
+                    OwnershipContext.project(project.info().organizationId(), project.info().id()),
+                    project.through().keySet(),
+                    this.visible(entry.getValue())
+                );
+            })
+            .toList();
+    }
+
+    private ObjectAuthorizationPredicate<UserInfo> visible(AuthorizationContext context) {
+        ResolvedObjectAuthorization<UserInfo> visible = this.objects.resolve(context, PEOPLE_OPERATION);
+        return visible.predicate();
     }
 
     private Map<UUID, OrganizationInfo> asked(UUID rootId, boolean includeDescendants) {
@@ -133,24 +160,31 @@ class DirectorySources {
         return asked;
     }
 
-    private Map<UUID, SourceProject> projectsOf(Set<UUID> sourceIds) {
-        Map<UUID, ProjectInfo> found = new LinkedHashMap<>();
-        sourceIds.forEach(id -> this.projects.list(id).forEach(project -> found.put(project.id(), project)));
-        Map<UUID, ProjectOrganizations> taking = this.projects.organizations(found.keySet());
+    private Map<UUID, SourceProject> through(List<ProjectInfo> found, Sources sources) {
+        Map<UUID, ProjectOrganizations> taking = this.projects.organizations(
+            found.stream().map(ProjectInfo::id).toList()
+        );
         Map<UUID, SourceProject> listed = new LinkedHashMap<>();
-        found.values().forEach(project -> {
-            Map<UUID, ProjectRole> through = new HashMap<>(Objects.requireNonNull(taking.get(project.id())).roles());
-            through.keySet().retainAll(sourceIds);
-            // An Organization can have left since its list was read.
-            if (!through.isEmpty()) {
-                listed.put(project.id(), new SourceProject(project, through));
+        found.forEach(project -> {
+            ProjectOrganizations organizations = taking.get(project.id());
+            // An Organization can have left since the Project was read.
+            if (organizations != null) {
+                Map<UUID, ProjectRole> through = new HashMap<>(organizations.roles());
+                through.keySet().retainAll(sources.projectSources);
+                if (!through.isEmpty()) {
+                    listed.put(project.id(), new SourceProject(project, through));
+                }
             }
         });
         return listed;
     }
 
-    private List<AccessScope> among(Collection<AccessScope> scopes, AuthorizationPrincipal principal, String path) {
-        return this.accessible.among(scopes, principal, List.of(new AuthorizationRequest("GET", path, Map.of())));
+    private Map<AccessScope, AuthorizationContext> granted(
+        Collection<AccessScope> scopes,
+        AuthorizationPrincipal principal,
+        String path
+    ) {
+        return this.accessible.granted(scopes, principal, new AuthorizationRequest("GET", path, Map.of()));
     }
 
     private static AuthorizationPrincipal principal(JwtAuthenticationToken authentication) {
@@ -165,42 +199,31 @@ class DirectorySources {
     record SourceProject(ProjectInfo info, Map<UUID, ProjectRole> through) {}
 
     /// What the caller may read of the Organizations that the directory asks for.
-    ///
-    /// @param asked the Organization of the directory and, when asked, those below it
-    /// @param readable those of them of which the caller may list people or Projects
     static final class Sources {
 
         private final Map<UUID, OrganizationInfo> asked;
-        private final Set<UUID> readable;
-        private final List<OrganizationSource> people;
-        private final Map<UUID, SourceProject> projects;
+        private final Map<AccessScope, AuthorizationContext> people;
+        private final Set<UUID> projectSources;
 
         private Sources(
             Map<UUID, OrganizationInfo> asked,
-            Set<UUID> readable,
-            List<OrganizationSource> people,
-            Map<UUID, SourceProject> projects
+            Map<AccessScope, AuthorizationContext> people,
+            Set<UUID> projectSources
         ) {
             this.asked = asked;
-            this.readable = readable;
-            this.people = List.copyOf(people);
-            this.projects = projects;
+            this.people = people;
+            this.projectSources = projectSources;
         }
 
+        /// Returns the Organizations of which the caller may list people or Projects.
         Set<UUID> readable() {
-            return this.readable;
-        }
-
-        List<OrganizationSource> people() {
-            return this.people;
-        }
-
-        Collection<SourceProject> projects() {
-            return this.projects.values();
-        }
-
-        SourceProject project(UUID id) {
-            return Objects.requireNonNull(this.projects.get(id));
+            Set<UUID> readable = this.people
+                .keySet()
+                .stream()
+                .map(AccessScope::id)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+            readable.addAll(this.projectSources);
+            return readable;
         }
 
         OrganizationDirectoryController.SourceResponse organization(UUID id) {

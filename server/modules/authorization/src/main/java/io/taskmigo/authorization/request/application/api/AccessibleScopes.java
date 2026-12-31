@@ -1,10 +1,12 @@
 package io.taskmigo.authorization.request.application.api;
 
 import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
@@ -31,5 +33,15 @@ public interface AccessibleScopes {
         Collection<AccessScope> candidates,
         AuthorizationPrincipal principal,
         Collection<AuthorizationRequest> requests
+    );
+
+    /// Returns the access scopes in which the User may make the request, in the given order, each with the context of
+    /// that decision, from which the Object conditions of the same operation follow. The Statements are read once.
+    ///
+    /// @param request a request without a body; its own access scope does not matter
+    Map<AccessScope, AuthorizationContext> granted(
+        Collection<AccessScope> candidates,
+        AuthorizationPrincipal principal,
+        AuthorizationRequest request
     );
 }

@@ -1,5 +1,6 @@
 package io.taskmigo.organization.application;
 
+import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.organization.application.api.ProjectService;
 import io.taskmigo.organization.domain.Project;
 import io.taskmigo.organization.domain.ProjectKey;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.transaction.annotation.Transactional;
 
 /// Provides Project identity queries constrained by the Organizations that take part.
@@ -35,6 +37,26 @@ public class DefaultProjectService implements ProjectService {
     @Override
     public List<ProjectInfo> list(UUID organizationId) {
         return this.projects.list(organizationId).stream().map(DefaultProjectService::info).toList();
+    }
+
+    @Override
+    public List<ProjectInfo> listOf(Collection<UUID> organizationIds) {
+        return this.projects.listOf(organizationIds).stream().map(DefaultProjectService::info).toList();
+    }
+
+    @Override
+    public OffsetPage<ProjectInfo> search(
+        Collection<UUID> organizationIds,
+        @Nullable String search,
+        int page,
+        int perPage
+    ) {
+        OffsetPage<Project> found = this.projects.search(organizationIds, search, page, perPage);
+        return new OffsetPage<>(
+            found.items().stream().map(DefaultProjectService::info).toList(),
+            found.totalItems(),
+            found.totalPages()
+        );
     }
 
     @Override
