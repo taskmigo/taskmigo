@@ -549,13 +549,13 @@ Feature: General requirements
     @feature/tooling @none @unit @medium @automated
     Scenario: GENERAL-TC-0083: [#759] A retirement recorded before the new ID form, with a replacement of the old form, is still accepted unchanged.
 
-    @feature/tooling @none @unit @medium
+    @feature/tooling @none @unit @medium @automated
     Scenario: GENERAL-TC-0095: An example ID in the guide of the catalogue is not a case, so changing or removing the example needs no retirement.
 
-    @feature/tooling @none @unit @high
+    @feature/tooling @none @unit @high @automated
     Scenario: GENERAL-TC-0096: A case that is removed without being retired is reported, also when the earlier revision kept it in a Markdown file.
 
-    @feature/tooling @none @unit @high
+    @feature/tooling @none @unit @high @automated
     Scenario Outline: GENERAL-TC-0097: Text of a catalogue file that the fingerprint would leave out is reported and not ignored.
       Given a catalogue file with a valid case
       When the file also holds <text>
@@ -570,8 +570,8 @@ Feature: General requirements
         | a step that starts with *                             |
         | text after the last cell separator of a table row     |
 
-    @feature/tooling @none @unit @medium
+    @feature/tooling @none @unit @medium @automated
     Scenario: GENERAL-TC-0098: A case with a misspelled Scenario keyword above the first Rule is reported and not read as the description of the file.
 
-    @feature/tooling @none @unit @medium
+    @feature/tooling @none @unit @medium @automated
     Scenario: GENERAL-TC-0099: A Markdown file of cases that is left in the catalogue directory is reported.

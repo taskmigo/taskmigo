@@ -618,6 +618,60 @@ const catalogueOf = (...ids: string[]) => head + ids.map((id) => caseWithId(id).
 
 const parseWithId = (id: string) => catalogue.parseCases("testing/cases/example.feature", caseWithId(id));
 
+/** The line of the file, counted from 1, that holds this text for the first time. */
+const lineOf = (text: string, part: string) => text.split("\n").findIndex((line) => line.includes(part)) + 1;
+
+describe("text outside the catalogue format", () => {
+  const file = "testing/cases/example.feature";
+  const valid = catalogueText();
+  const after = (line: string, added: string) => valid.replace(line, `${line}\n${added}`);
+  const given = `      Given ${specification.given}`;
+  const heading = "    Scenario Outline: EXAMPLE-TC-0001: A field keeps its case.";
+
+  const reported = (text: string) =>
+    (catalogue.parseCases(file, text).diagnostics as { code: string; file: string; line: number }[]).map((found) => [
+      found.code,
+      found.file,
+      found.line,
+    ]);
+
+  it.each([
+    { kind: "a comment", part: "# why", text: after(given, "      # why") },
+    { kind: "a description under a case", part: "Only keys.", text: after(heading, "      Only keys.") },
+    { kind: "a description under a Rule", part: "Only keys.", text: after("  Rule: Saving", "    Only keys.") },
+    { kind: "a doc string", part: "Given", text: after(given, '        """\n        text\n        """') },
+    {
+      kind: "a Background",
+      part: "Background:",
+      text: valid.replace("  Rule: Saving", "  Background:\n    Given a key\n\n  Rule: Saving"),
+    },
+    { kind: "a tag on the Feature", part: "@extra", text: `@extra\n${valid}` },
+    { kind: "a tag on a Rule", part: "@extra", text: valid.replace("  Rule: Saving", "  @extra\n  Rule: Saving") },
+    {
+      kind: "a tag on an Examples table",
+      part: "Examples:",
+      text: valid.replace("    Examples:", "    @extra\n    Examples:"),
+    },
+    { kind: "a step that starts with *", part: "* it is shown", text: after(given, "      * it is shown") },
+    { kind: "text after the last cell", part: "| value | more", text: valid.replace("| value |", "| value | more") },
+  ])("reports $kind with its file and line", meta("GENERAL-TC-0097:uTIA2ORr"), ({ part, text }) => {
+    const found = reported(text);
+
+    expect(found).toContainEqual(["TC_GHERKIN_INVALID", file, expect.any(Number)]);
+    expect(found.map((entry) => entry[2])).toContain(lineOf(text, part));
+  });
+
+  it.each(["Scenaro", "Scenario Outlin"])(
+    "reports a case above the first Rule that is written as %s",
+    meta("GENERAL-TC-0098:M4LvsG-C"),
+    (keyword) => {
+      const text = valid.replace("  Rule: Saving", `  ${keyword}: EXAMPLE-TC-0002: Lost.\n\n  Rule: Saving`);
+
+      expect(reported(text)).toEqual([["TC_GHERKIN_INVALID", file, lineOf(text, "Lost.")]]);
+    },
+  );
+});
+
 describe("IDs named after their catalogue file", () => {
   it.each(["EXAMPLE-TC-0001", "TICKET-SCREENS-TC-0001", "OAUTH2-TC-0001", "EXAMPLE-TC-10000"])(
     "[#759] accepts %s and its reference",
@@ -675,28 +729,32 @@ describe("IDs named after their catalogue file", () => {
   it.each([
     { format: "a .feature file", file: "a.feature", text: catalogueText().replace("Outline: ", "Outline:   ") },
     { format: "a Markdown file", file: "a.md", text: "- [x] EXAMPLE-TC-0001: A case.\\\n" },
-  ])("reports a case that was removed since $format of the base", ({ file, text }) => {
-    const root = catalogueRepository({ [file]: text });
-    copyPolicy(root);
-    const git = (...arguments_: string[]) => execFileSync("git", arguments_, { cwd: root, encoding: "utf8" }).trim();
+  ])(
+    "reports a case that was removed since $format of the base",
+    meta("GENERAL-TC-0096:f3yUAGnV"),
+    ({ file, text }) => {
+      const root = catalogueRepository({ [file]: text });
+      copyPolicy(root);
+      const git = (...arguments_: string[]) => execFileSync("git", arguments_, { cwd: root, encoding: "utf8" }).trim();
 
-    git("add", ".");
-    git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "--no-gpg-sign", "-m", "base");
+      git("add", ".");
+      git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "--quiet", "--no-gpg-sign", "-m", "base");
 
-    const base = git("rev-parse", "HEAD");
+      const base = git("rev-parse", "HEAD");
 
-    git("rm", "--quiet", `testing/cases/${file}`);
+      git("rm", "--quiet", `testing/cases/${file}`);
 
-    const result = spawnSync(process.execPath, [path.join(root, ".github/policy/test-cases.mjs"), "--mode=agent"], {
-      cwd: root,
-      encoding: "utf8",
-      env: { ...process.env, TEST_CASE_BASE: base },
-    });
+      const result = spawnSync(process.execPath, [path.join(root, ".github/policy/test-cases.mjs"), "--mode=agent"], {
+        cwd: root,
+        encoding: "utf8",
+        env: { ...process.env, TEST_CASE_BASE: base },
+      });
 
-    expect(result.stdout).toMatch(/"TC_ID_REMOVED".*"EXAMPLE-TC-0001"/);
-  });
+      expect(result.stdout).toMatch(/"TC_ID_REMOVED".*"EXAMPLE-TC-0001"/);
+    },
+  );
 
-  it("takes no case from the guide of the catalogue", () => {
+  it("takes no case from the guide of the catalogue", meta("GENERAL-TC-0095:RmvSRNWG"), () => {
     const guide = "- [ ] EXAMPLE-TC-9999: An example.\n";
     const root = catalogueRepository({ "a.feature": catalogueText(), "README.md": guide });
     copyPolicy(root);
@@ -718,7 +776,7 @@ describe("IDs named after their catalogue file", () => {
     expect(result.status).toBe(0);
   });
 
-  it("reports a Markdown catalogue file, whose cases no check would read", () => {
+  it("reports a Markdown catalogue file, whose cases no check would read", meta("GENERAL-TC-0099:E_rndil6"), () => {
     const root = catalogueRepository({ "a.feature": catalogueText(), "b.md": "- [x] B-TC-0001: A case.\\\n" });
 
     const { diagnostics } = catalogue.readCatalogue(root) as { diagnostics: (Diagnostic & { file: string })[] };
