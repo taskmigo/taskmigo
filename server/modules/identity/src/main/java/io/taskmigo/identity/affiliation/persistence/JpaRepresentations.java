@@ -27,15 +27,15 @@ class JpaRepresentations implements RepresentationRepository {
     }
 
     @Override
+    public List<Representation> of(UUID projectId, UUID userId) {
+        return domain(this.records.findAllByProjectIdAndUserId(projectId, userId));
+    }
+
+    @Override
     public List<Representation> among(Collection<UUID> projectIds, Collection<UUID> userIds) {
         return projectIds.isEmpty() || userIds.isEmpty()
             ? List.of()
             : domain(this.records.findAllByProjectIdInAndUserIdIn(projectIds, userIds));
-    }
-
-    @Override
-    public List<Representation> of(UUID projectId, UUID userId) {
-        return domain(this.records.findAllByProjectIdAndUserId(projectId, userId));
     }
 
     @Override
