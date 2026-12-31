@@ -109,7 +109,7 @@ class OrganizationDirectoryController {
     ) {
         UUID rootId = organizationId(accessScope);
         DirectorySources.Sources found = this.sources.find(rootId, includeDescendants, authentication);
-        Map<UUID, DirectorySources.SourceProject> projects = this.sources.projects(found);
+        Map<UUID, DirectorySources.SourceProject> projects = this.sources.memberCandidates(found, authentication);
         OffsetPage<DirectoryPerson> page = this.directory.people(
             rootId,
             this.sources.people(found),

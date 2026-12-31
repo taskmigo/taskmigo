@@ -85,9 +85,20 @@ class DirectorySources {
             .toList();
     }
 
-    /// Returns every Project that the caller sees through a source.
-    Map<UUID, SourceProject> projects(Sources sources) {
-        return this.through(this.projects.listOf(sources.projectSources), sources);
+    /// Returns the Projects seen through a source whose members the caller's Statements can open. Only those are
+    /// loaded, because most callers have access in few of the Projects of a hierarchy.
+    Map<UUID, SourceProject> memberCandidates(Sources sources, JwtAuthenticationToken authentication) {
+        Set<UUID> named = this.accessible.candidates(
+            AccessScope.Type.PROJECT,
+            principal(authentication),
+            List.of(new AuthorizationRequest("GET", MEMBERS_PATH, Map.of()))
+        );
+        if (sources.projectSources.isEmpty() || (named != null && named.isEmpty())) {
+            return Map.of();
+        }
+        List<ProjectInfo> found =
+            named == null ? this.projects.listOf(sources.projectSources) : this.projects.listAmong(named);
+        return this.through(found, sources);
     }
 
     /// Returns a page of those Projects by name.
