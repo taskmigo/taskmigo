@@ -1,0 +1,8 @@
+---
+kind: maintenance
+body: |-
+  Keep the Test Cases in Gherkin `.feature` files, read by the official Cucumber parser, instead of Markdown.
+
+  - The `@automated` tag replaces the checkbox of an implemented case.
+  - Moving a case keeps its fingerprint. Only the tooling cases reworded for the tag have new ones.
+time: 2026-12-31T04:09:56.115086857Z

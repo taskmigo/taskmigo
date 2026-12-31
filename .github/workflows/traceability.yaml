@@ -38,6 +38,10 @@ jobs:
           restore-keys: |
             gradle-${{ runner.os }}-${{ runner.arch }}-
 
+      # The catalogue reader uses the root packages.
+      - name: Install tooling dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
       - name: Install client dependencies
         run: pnpm --dir client install --frozen-lockfile
 

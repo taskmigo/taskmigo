@@ -65,7 +65,7 @@ function judge(tests, version) {
   const declaring = tests.find(({ references }) => references.some((value) => value.startsWith("EXAMPLE-TC-0901:")));
   const item = {
     id: "EXAMPLE-TC-0901",
-    checked: true,
+    automated: true,
     layer: declaring.layer,
     fingerprint: fingerprint(canonicalSpecification(version)),
     file: "fixture",

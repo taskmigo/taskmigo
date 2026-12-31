@@ -61,7 +61,7 @@ Some runs differ from the file name:
 
 ## Run the tests of a feature first
 
-While you change a feature, run its tests rather than the whole suite. [testing/features.json](../../../testing/features.json) names the features and what each holds. Pick every feature whose behavior the change can reach. The tag line of each [test case](../../../testing/cases/README.md) shows its features.
+While you change a feature, run its tests rather than the whole suite. [testing/features.json](../../../testing/features.json) names the features and what each holds. Pick every feature whose behavior the change can reach. The tags of each [test case](../../../testing/cases/README.md) show its features.
 
 Run the [smoke set](../../../e2e/README.md#smoke-set) first when a deployed system is at hand, then the tests of the feature:
 

@@ -17,6 +17,8 @@
     "@commitlint/config-conventional": "20.3.0",
     "@commitlint/lint": "20.5.3",
     "@commitlint/load": "20.5.3",
+    "@cucumber/gherkin": "43.1.2",
+    "@cucumber/messages": "35.0.0",
     "conventional-changelog-conventionalcommits": "9.1.0",
     "conventional-commits-parser": "6.2.0",
     "conventional-recommended-bump": "12.1.1",

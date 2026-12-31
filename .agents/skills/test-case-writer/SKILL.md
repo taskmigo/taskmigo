@@ -11,7 +11,7 @@ Act as [independent QC](../../../docs/engineering/standards/independent-qc.md), 
 
 Read only affected Product Specification requirements, linked rules, existing cases and relevant open or closed bugs. Inspect code for shared data, concurrency and fake dependencies, not as authority for expected behavior.
 
-Design before implementation; leave new cases unchecked. In review, derive cases independently before reading the author's tests.
+Design before implementation; leave new cases without `@automated`. In review, derive cases independently before reading the author's tests.
 
 ## 2. Derive cases
 
@@ -26,20 +26,26 @@ Read [examples](references/examples.md) when exploring unfamiliar failure modes 
 
 ## 3. Write the catalogue
 
-Use the active [catalogue schema](../../../testing/cases/README.md) as the sole format authority. Keep names natural, concise and observable for humans and coding agents. Include setup, inputs, ordering and expected outcomes only when necessary to disambiguate the case and permitted by the schema. Avoid repeating specification text or prescribing implementation.
+Use the active [catalogue schema](../../../testing/cases/README.md) as the sole format authority. Keep one `.feature` file per Product Specification, and put each case under the `Rule` of its topic.
 
-Start each tag line with every feature whose change should run the case, such as `@feature/ticket-fields`, from [features.json](../../../testing/features.json). A case that crosses features names each. `@smoke` follows the features, as the [schema](../../../testing/cases/README.md#schema) says.
+Write Gherkin that a person understands without the source code:
+
+- The title states the observable behavior. A `Scenario` without steps is enough when the title is complete.
+- Add steps only when setup, actions or assertions would otherwise be ambiguous. `Given` holds the state, `When` the one action under test, `Then` what a user or caller can observe.
+- Use concrete domain terms and values. Do not repeat specification text, prescribe implementation or name selectors and classes.
+- Use a `Scenario Outline` when only values differ. Keep independent failure modes in separate cases.
+- A comment or description is not part of a case and is reported. Never trade clarity for token savings.
+
+Start the tags with every feature whose change should run the case, such as `@feature/ticket-fields`, from [features.json](../../../testing/features.json). A case that crosses features names each. `@smoke` follows the features, as the [schema](../../../testing/cases/README.md#schema) says.
 
 Choose the lowest sufficient [test layer](../../../docs/engineering/standards/test-layers.md), and name the layer of the test that proves the case: a test at another layer cannot implement it. Follow [traceability](../../../docs/engineering/standards/test-traceability.md).
 
 Risk: high for data, privacy, access or blocked main tasks; medium for wrong or confusing results with a workaround; low for appearance or convenience.
 
-Keep one Markdown file per Product Specification and follow the [active catalogue schema](../../../testing/cases/README.md). Prefer Level 1 when the name states the observable behavior. Use Level 2 only when setup, actions or assertions would otherwise be ambiguous. Write concrete domain-language steps that a human can understand without source code; never trade clarity for token savings.
-
 ## 4. Review proof (review mode only)
 
 - Compare every affected case against the change; examine other callers and views of shared data.
-- Read assertions before naming proof. A matching title is not proof. Split partially proven cases; check only proven cases and uncheck invalidated proof.
+- Read assertions before naming proof. A matching title is not proof. Split partially proven cases; tag only proven cases `@automated` and remove the tag from invalidated proof.
 - Run new regression tests against base product code where possible; verify they fail for the intended reason. If unavailable, disclose and explain from code. Repeat time/order-sensitive tests.
 - Never infer coverage from likelihood, test existence or a green CI alone.
 - Check that each new or changed test declares the [features](../../../docs/engineering/standards/test-layers.md#declare-the-feature) whose changes should run it. A missing feature hides the test from the fast run.
@@ -55,11 +61,11 @@ The [smoke set](../../../e2e/README.md#smoke-set) has to stay true while the pro
 
 ## 5. Deliver
 
-Run `node .github/policy/test-cases.mjs --gaps` and `node .github/policy/test-cases.mjs --mode=agent`; report failures or inability to run. These check the catalogue only. Run `node .github/policy/test-cases.mjs --trace` when the runner toolchains are available; otherwise name traceability as unchecked for CI. Treat the checkbox as implemented only when the assertion is at the declared layer and the test declares the case's reviewed reference. A matching fingerprint is not proof that the assertion is right. When you change a case's title, scenario or layer, its references become outdated: name the tests that need a new review. Report test execution and QC verification separately. Report in order:
+Run `node .github/policy/test-cases.mjs --gaps` and `node .github/policy/test-cases.mjs --mode=agent`; report failures or inability to run. These check the catalogue only. Run `node .github/policy/test-cases.mjs --trace` when the runner toolchains are available; otherwise name traceability as unchecked for CI. Add `@automated` only when the assertion is at the declared layer and the test declares the case's reviewed reference. A matching fingerprint is not proof that the assertion is right. When you change a case's title, scenario or layer, its references become outdated: name the tests that need a new review. Report test execution and QC verification separately. Report in order:
 
 1. Review verdict: PASS only when no finding blocks merge; otherwise FINDINGS.
 2. Findings by user harm, reproduction or code evidence, blocking versus deferrable.
-3. Cases added, changed or checked.
+3. Cases added, changed, tagged `@automated` or untagged.
 4. Smoke set: unchanged and why, or what has to change.
 5. Unanswered specification questions.
 6. Unchecked areas and reasons.

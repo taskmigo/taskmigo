@@ -83,7 +83,7 @@ const cases = {
     "ui_visual",
   ],
   "client/packages/kernel/src/communication.unit.test.ts": ["client", "policy", "react_doctor", "traceability"],
-  "testing/cases/tickets.md": ["markdown", "policy", "traceability"],
+  "testing/cases/tickets.feature": ["policy", "traceability"],
   "server/apps/openapi-generator/src/main/java/io/taskmigo/openapi/OpenApiGenerationConfiguration.java": [
     "kubernetes_integration",
     "kubernetes_sandbox",

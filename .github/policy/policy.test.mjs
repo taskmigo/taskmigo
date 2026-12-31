@@ -119,11 +119,11 @@ test("agents are routed to an independent QC that knows its method", () => {
 });
 
 test("every product specification has one file of test cases", () => {
-  const names = (directory) =>
+  const names = (directory, extension) =>
     files
-      .filter((path) => dirname(path) === directory && path.endsWith(".md") && !path.endsWith("/README.md"))
-      .map((path) => path.slice(directory.length));
-  assert.deepEqual(names("testing/cases"), names("docs/product"));
+      .filter((path) => dirname(path) === directory && path.endsWith(extension) && !path.endsWith("/README.md"))
+      .map((path) => path.slice(directory.length, -extension.length));
+  assert.deepEqual(names("testing/cases", ".feature"), names("docs/product", ".md"));
 });
 
 test("architecture authoring has a discoverable skill, template and evaluation scenarios", () => {

@@ -12,7 +12,7 @@ export const readFeatures = (root) =>
   Object.keys(JSON.parse(readFileSync(join(root, "testing/features.json"), "utf8")));
 
 const hints = {
-  TC_FEATURE_TAG_MISSING: "Declare the features of this case first on its tag line, for example `@feature/tickets`.",
+  TC_FEATURE_TAG_MISSING: "Declare the features of this case first on its tags, for example `@feature/tickets`.",
   TC_FEATURE_TAG_UNKNOWN: "Use a feature of testing/features.json.",
   TC_SMOKE_LAYER: "Only an end-to-end case can be in the smoke set.",
   TEST_FEATURE_MISSING: "Declare the feature of this test, see docs/engineering/standards/test-layers.md.",
@@ -69,7 +69,7 @@ export function validateTestFeatures({ cases, features, evidence }) {
   // Only the end-to-end listing can show that a smoke case has no smoke scenario.
   if (evidence.some(({ source, complete }) => source === "playwright-e2e" && complete)) {
     for (const item of cases) {
-      if (!item.smoke || !item.checked || smokeProved.has(item.id)) continue;
+      if (!item.smoke || !item.automated || smokeProved.has(item.id)) continue;
       add("TEST_SMOKE_TAG_MISSING", { file: item.file, line: item.line, id: item.id });
     }
   }
