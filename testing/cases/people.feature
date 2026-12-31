@@ -990,7 +990,7 @@ Feature: People, groups and retention
       Then the person is on exactly one page and counted once
       And each membership, each engagement type and the Project with its participating and represented sources is listed
 
-    @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @integration @high
+    @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @integration @high @automated
     Scenario: PEOPLE-TC-0217: A person is Direct exactly when they have a current membership or engagement of the Organization itself, so a member of only its own Project and a person known only from below are Indirect.
 
     @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @integration @high
@@ -1002,7 +1002,7 @@ Feature: People, groups and retention
     @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @integration @high @automated
     Scenario: PEOPLE-TC-0219: Suspended, disabled, retained and erased people and the System User are in no directory and no total, and somebody who has only Groups or Roles is not listed.
 
-    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @USER-BR-0006 @WORKSPACE-AC-0014 @integration @high
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @USER-BR-0006 @WORKSPACE-AC-0014 @integration @high @automated
     Scenario: PEOPLE-TC-0220: Reading, searching and filtering a directory records no membership, engagement, representation, Role, Group or grant, and lets neither the reader nor the listed people open anything that was refused before.
 
     @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high
@@ -1012,7 +1012,7 @@ Feature: People, groups and retention
       Then only the parent's own people are returned and counted
       And asking for the child as a source is answered like asking for an unknown Organization
 
-    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high @automated
     Scenario: PEOPLE-TC-0222: A refused source in the middle of a hierarchy is left out without a trace, the permitted sources below it still count, and nobody shows a relationship of it.
       Given A with B below it and C below B, and a User who may read the people of A and C but not of B
       And a person who is in A, B and C and another who is only in B
@@ -1039,7 +1039,7 @@ Feature: People, groups and retention
     @feature/people @feature/organizations @feature/access @feature/search @WORKSPACE-FR-0008 @integration @medium @automated
     Scenario: PEOPLE-TC-0227: Narrowing to a source or to a kind of relationship keeps the people who have such a relationship, still shows all of theirs, and counts only those people.
 
-    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0016 @integration @high
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0016 @integration @high @automated
     Scenario: PEOPLE-TC-0228: After an Organization moves, the next directory of the old parent no longer shows what came through it and that of the new parent does, with every record unchanged.
 
     @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @integration @medium

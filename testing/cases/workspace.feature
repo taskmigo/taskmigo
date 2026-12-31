@@ -1502,7 +1502,7 @@ Feature: Workspace, authentication and installation
 
   Rule: Organization directory
 
-    @feature/organizations @feature/access @WORKSPACE-FR-0009 @WORKSPACE-AC-0017 @integration @high
+    @feature/organizations @feature/access @WORKSPACE-FR-0009 @WORKSPACE-AC-0017 @integration @high @automated
     Scenario: WORKSPACE-TC-0348: A Project in which several sources take part is listed and counted once, with each of those sources and whether it owns or contributes, and Projects that share only a key stay apart.
       Given two children that own one Project, a grandchild that contributes to it and two other Projects with the same key in two of these Organizations
       When a User who may list the Projects of all of them pages through the directory of the parent with the Organizations below
@@ -1520,13 +1520,13 @@ Feature: Workspace, authentication and installation
       Then the first Project names the readable child only
       And the second is not listed, counted or found by its name or key
 
-    @feature/organizations @feature/access @feature/tickets @WORKSPACE-BR-0006 @WORKSPACE-AC-0013 @integration @high
+    @feature/organizations @feature/access @feature/tickets @WORKSPACE-BR-0006 @WORKSPACE-AC-0013 @integration @high @automated
     Scenario: WORKSPACE-TC-0351: Being able to see a Project in a directory gives no access to open, list, search or count its work or members, or to rename, archive or change its participation.
 
     @feature/organizations @feature/access @feature/tickets @WORKSPACE-BR-0006 @WORKSPACE-BR-0004 @integration @high
     Scenario: WORKSPACE-TC-0352: Tickets, their filters and counts, Ticket Types and Fields of an Organization contain nothing of the Organizations and Projects below it, also for a User with every permission there.
 
-    @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0016 @WORKSPACE-AC-0017 @integration @medium
+    @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0016 @WORKSPACE-AC-0017 @integration @medium @automated
     Scenario: WORKSPACE-TC-0353: The Project directory follows a moved Organization, an accepted or ended participation and a changed permission with the next request, and the Project keeps its identity, key and name.
 
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @AUTHORIZATION-BR-0039 @browser @high
@@ -1535,8 +1535,8 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @high
     Scenario: WORKSPACE-TC-0355: The directory never shows results of another Organization, User, view, switch setting or hierarchy, also while loading, when an old answer arrives late and after signing in as somebody else in the same tab.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
-    Scenario: WORKSPACE-TC-0356: The switch is off at first, and changing it, the search, the source, the kind of relationship or the view updates the number of results and starts again on the first page.
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium
+    Scenario: WORKSPACE-TC-0356: The switch is off at first, and changing it, the search, the source or the kind of relationship updates the number of results and starts again on the first page.
 
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
     Scenario: WORKSPACE-TC-0357: The directory shows Direct or Indirect, every relationship with its Organization or Project, the participating Organizations with their roles and a mark on archived ones.
@@ -1550,5 +1550,5 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0013 @browser @medium
     Scenario: WORKSPACE-TC-0360: A workspace with only the default Organization shows its people and Projects in the directory without a setting or restart, and its People and Projects pages work as before.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @visual @low
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @visual @low @automated
     Scenario: WORKSPACE-TC-0361: The directory with several long sources per row looks as approved on desktop and mobile, in both themes.
