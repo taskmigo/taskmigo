@@ -189,6 +189,7 @@ test(
 
     // The hierarchy changes while no page shows the directory. Opening it again never shows what it held before.
     open(directory({ people: async () => ok([ada]) }), acme, queries).unmount();
+
     await expect
       .poll(() =>
         queries
@@ -197,6 +198,7 @@ test(
           .filter((query) => query.state.data),
       )
       .toEqual([]);
+
     const moved = Promise.withResolvers<unknown>();
     open(directory({ people: () => moved.promise }), acme, queries);
     await expect.element(page.getByRole("heading", { name: "Directory" })).toBeVisible();
