@@ -24,7 +24,7 @@ Work in this order. Each step produces something the next one needs.
 | --- | --- | --- |
 | Server | `server/` Gradle files | [server.md](references/server.md) |
 | pnpm | `package.json` in the root, `client/`, `e2e/`, `visual/` | [node.md](references/node.md) |
-| Platform: tools, runtimes, images, actions, Kubernetes | `mise.toml`, Dockerfiles, `compose.yaml`, `deploy/`, `Taskfile.yml`, `.github/workflows/`, `.devcontainer/` | [platform.md](references/platform.md) |
+| Platform: tools, runtimes, images, actions, Kubernetes | `mise.toml`, Dockerfiles, `compose.yaml`, `deploy/`, `Taskfile.yml`, `.github/workflows/` | [platform.md](references/platform.md) |
 
 ### 2. Upgrade set
 
