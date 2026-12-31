@@ -1,3 +1,6 @@
+// @module-tag feature/access
+// @module-tag feature/organizations
+// @module-tag feature/people
 import { describe, expect, it } from "vitest";
 import { all, chosenSource } from "./directory-view.ts";
 

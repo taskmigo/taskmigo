@@ -190,7 +190,7 @@ test(
 
 test(
   "the switch is off at first, and every choice shows the new number on the first page",
-  { meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0356:hG7fxtCc"] } },
+  { meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0356:b786VLNV"] } },
   async () => {
     const sdk = directory({
       people: async (input) => ok([ada], input.includeDescendants ? 45 : 25),

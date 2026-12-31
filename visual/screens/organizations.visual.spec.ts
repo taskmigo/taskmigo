@@ -232,7 +232,7 @@ test(
 test(
   "Organization directory",
   {
-    tag: ["@feature/organizations", "@feature/people"],
+    tag: ["@feature/access", "@feature/organizations", "@feature/people"],
     annotation: [{ type: "testcase", description: "WORKSPACE-TC-0361:DdlIi7zq" }],
   },
   async ({ page }, testInfo) => {
