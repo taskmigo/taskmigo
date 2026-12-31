@@ -12,6 +12,12 @@ export interface DirectoryView {
 export const all = "all";
 
 /** The chosen source, or none once the directory no longer reads it. */
-export function chosenSource(choice: string, sources: readonly DirectorySource[]) {
-  return sources.some(({ id }) => id === choice) ? choice : all;
+export function chosenSource(choice: string, { organizationId, includeDescendants, sources }: DirectoryView) {
+  const read = includeDescendants || choice === organizationId;
+
+  return read && sources.some(({ id }) => id === choice) ? choice : all;
+}
+
+export function sourceLabel({ name, archived }: DirectorySource, archivedMark: string) {
+  return archived ? `${name} · ${archivedMark}` : name;
 }

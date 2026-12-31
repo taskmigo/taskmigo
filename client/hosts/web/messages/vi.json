@@ -2135,6 +2135,9 @@
     "roles": {
       "OWNER": "Chủ sở hữu",
       "CONTRIBUTOR": "Cộng tác"
-    }
+    },
+    "through": "qua",
+    "sourcesFailed": "Không tải được danh sách tổ chức.",
+    "retry": "Thử lại"
   }
 }

@@ -246,7 +246,7 @@ test(
 
     await expect
       .element(ofGrace)
-      .toMatchTextContent("Project memberOld Unit · ArchivedAcme Labs · RepresentsOld Unit · Archived");
+      .toMatchTextContent("Project memberProject: Old UnitArchivedthroughAcme Labs · RepresentsOld Unit · Archived");
 
     await userEvent.click(page.getByRole("tab", { name: "Projects" }));
     const project = page.getByRole("row", { name: /Shared work/ });

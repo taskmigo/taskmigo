@@ -5,6 +5,7 @@ import { relationshipType, type DirectoryPerson, type DirectoryRelationship } fr
 import { useSDK } from "@taskmigo/sdk-react";
 import { Badge } from "@taskmigo/ui/Badge";
 import type { DataTableFeatures } from "@taskmigo/ui/DataTable";
+import { FolderKanban } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { PersonAvatar } from "#/features/identity/PersonParts.tsx";
@@ -12,7 +13,7 @@ import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { Choice } from "./DirectoryFilters.tsx";
 import { DirectoryList } from "./DirectoryList.tsx";
 import { DirectorySourceBadge } from "./DirectorySourceBadge.tsx";
-import { all, chosenSource, type DirectoryView } from "./directory-view.ts";
+import { all, chosenSource, sourceLabel, type DirectoryView } from "./directory-view.ts";
 
 const columnHelper = createColumnHelper<DataTableFeatures, DirectoryPerson>();
 
@@ -41,14 +42,25 @@ function Relationship({ relationship }: { relationship: DirectoryRelationship })
   return (
     <li className="flex flex-wrap items-center gap-1">
       <span>{t(`relationships.${relationship.type}`)}</span>
-      {relationship.project && <DirectorySourceBadge source={relationship.project} />}
-      {relationship.organizations.map((source) => (
-        <DirectorySourceBadge
-          key={source.id}
-          source={source}
-          detail={relationship.represents.some(({ id }) => id === source.id) ? t("represented") : undefined}
-        />
-      ))}
+      {relationship.project && (
+        <span className="flex min-w-0 items-center gap-1 font-medium wrap-anywhere">
+          <FolderKanban aria-hidden="true" className="size-4 shrink-0" />
+          <span className="sr-only">{t("project")}: </span>
+          {relationship.project.name}
+          {relationship.project.archived && <Badge variant="outline">{t("archived")}</Badge>}
+        </span>
+      )}
+      {relationship.project && <span className="text-muted-foreground">{t("through")}</span>}
+      <ul className="contents">
+        {relationship.organizations.map((source) => (
+          <li key={source.id} className="min-w-0">
+            <DirectorySourceBadge
+              source={source}
+              detail={relationship.represents.some(({ id }) => id === source.id) ? t("represented") : undefined}
+            />
+          </li>
+        ))}
+      </ul>
     </li>
   );
 }
@@ -71,7 +83,7 @@ export function DirectoryPeople({ organizationId, includeDescendants, sources }:
   const sdk = useSDK();
   const [chosen, setChosen] = useState(all);
   const [relationship, setRelationship] = useState(all);
-  const source = chosenSource(chosen, sources);
+  const source = chosenSource(chosen, { organizationId, includeDescendants, sources });
   const type = relationshipType.safeParse(relationship).data;
 
   const columns = useMemo(
@@ -136,7 +148,7 @@ export function DirectoryPeople({ organizationId, includeDescendants, sources }:
             value={source}
             options={[
               { value: all, label: t("allSources") },
-              ...sources.map(({ id, name }) => ({ value: id, label: name })),
+              ...sources.map((item) => ({ value: item.id, label: sourceLabel(item, t("archived")) })),
             ]}
             onChange={(value) => {
               setChosen(value);

@@ -12,7 +12,7 @@ import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { Choice } from "./DirectoryFilters.tsx";
 import { DirectoryList } from "./DirectoryList.tsx";
 import { DirectorySourceBadge } from "./DirectorySourceBadge.tsx";
-import { all, chosenSource, type DirectoryView } from "./directory-view.ts";
+import { all, chosenSource, sourceLabel, type DirectoryView } from "./directory-view.ts";
 
 const columnHelper = createColumnHelper<DataTableFeatures, DirectoryProject>();
 
@@ -22,7 +22,7 @@ function Name({ project }: { project: DirectoryProject }) {
   return (
     <span className="flex min-w-0 flex-wrap items-center gap-2">
       <span className="min-w-0">
-        <span className="block truncate font-medium">{project.name}</span>
+        <span className="block font-medium wrap-anywhere whitespace-normal">{project.name}</span>
         <span className="block truncate text-xs text-muted-foreground">{project.key}</span>
       </span>
       {project.archived && <Badge variant="outline">{t("archived")}</Badge>}
@@ -46,7 +46,7 @@ export function DirectoryProjects({ organizationId, includeDescendants, sources 
   const t = useTranslations("directory");
   const sdk = useSDK();
   const [chosen, setChosen] = useState(all);
-  const source = chosenSource(chosen, sources);
+  const source = chosenSource(chosen, { organizationId, includeDescendants, sources });
 
   const columns = useMemo(
     () =>
@@ -103,7 +103,7 @@ export function DirectoryProjects({ organizationId, includeDescendants, sources 
           value={source}
           options={[
             { value: all, label: t("allSources") },
-            ...sources.map(({ id, name }) => ({ value: id, label: name })),
+            ...sources.map((item) => ({ value: item.id, label: sourceLabel(item, t("archived")) })),
           ]}
           onChange={(value) => {
             setChosen(value);
