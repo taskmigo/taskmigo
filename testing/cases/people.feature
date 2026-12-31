@@ -972,3 +972,78 @@ Feature: People, groups and retention
 
     @feature/people @feature/organizations @USER-UI-0008 @browser @medium @automated
     Scenario: PEOPLE-TC-0158: A viewer who may see the people but not their access is told that reading the records failed and can try again, and is not told that the person is unavailable.
+
+  Rule: Consolidated People of an Organization and its descendants
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-FR-0008 @WORKSPACE-AC-0014 @integration @high
+    Scenario: PEOPLE-TC-0215: The people of an Organization directory come from the Organization alone until those below are included, and then from every level below, never from a parent, a sibling or an unrelated root.
+      Given an Organization with four levels below it, one of them archived, with Projects that some of them own or only contribute to
+      And people with a membership, only an engagement or only a membership in such a Project, and others only in the parent, a sibling and an unrelated root
+      When a User who may read all of these opens the directory without and then with the Organizations below
+      Then without them only people of the Organization and of its Projects are listed
+      And with them also those of all four levels and their Projects, and nobody from elsewhere
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @WORKSPACE-AC-0014 @integration @high
+    Scenario: PEOPLE-TC-0216: The directory lists a person with several relationships once, with each relationship that the User may see and its source, and the total and pages count the person once.
+      Given a person with a membership of two sources, two engagement types of a third, a membership of a Project in which two sources take part and representations of one of them
+      When a User who may read all of these pages through the directory with two people per page
+      Then the person is on exactly one page and counted once
+      And each membership, each engagement type and the Project with its participating and represented sources is listed
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @integration @high
+    Scenario: PEOPLE-TC-0217: A person is Direct exactly when they have a current membership or engagement of the Organization itself, so a member of only its own Project and a person known only from below are Indirect.
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @integration @high
+    Scenario: PEOPLE-TC-0218: Only relationships that are current by the date in UTC make somebody listed or are shown: one that starts or ends today counts, one that ended yesterday or starts tomorrow does not, also for Project memberships and representations.
+      Given people whose only relationship or representation starts today, ends today, ended yesterday or starts tomorrow
+      When the directory is read while the account's time zone has another date than UTC
+      Then only what starts or ends today in UTC, or spans it, is listed and counted
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @integration @high
+    Scenario: PEOPLE-TC-0219: Suspended, disabled, retained and erased people and the System User are in no directory and no total, and somebody who has only Groups or Roles is not listed.
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @USER-BR-0006 @WORKSPACE-AC-0014 @integration @high
+    Scenario: PEOPLE-TC-0220: Reading, searching and filtering a directory records no membership, engagement, representation, Role, Group or grant, and lets neither the reader nor the listed people open anything that was refused before.
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high
+    Scenario: PEOPLE-TC-0221: Permission in a parent alone gives no relationship, name or count of an Organization below it or of its Projects, also by direct requests with every search, filter and page.
+      Given a User who may read the directory and the people of a parent and has no grant below it
+      When they include the Organizations below, search for a person of a child, narrow to the child and page past the end
+      Then only the parent's own people are returned and counted
+      And asking for the child as a source is answered like asking for an unknown Organization
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high
+    Scenario: PEOPLE-TC-0222: A refused source in the middle of a hierarchy is left out without a trace, the permitted sources below it still count, and nobody shows a relationship of it.
+      Given A with B below it and C below B, and a User who may read the people of A and C but not of B
+      And a person who is in A, B and C and another who is only in B
+      When the User opens the directory of A with the Organizations below
+      Then the first person is listed with A and C only, and the second is neither listed, counted nor found
+      And B is not named, offered as a source or given as the parent of C
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high
+    Scenario: PEOPLE-TC-0223: Members of a Project appear only to a User who may list Projects in a participating source and view the members of that Project, and either permission alone shows none of them.
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @integration @high
+    Scenario: PEOPLE-TC-0224: A directory names no Organization that the User cannot read, not as a participant of a member's Project and not as one that the member represents.
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @AUTHORIZATION-BR-0034 @integration @high
+    Scenario: PEOPLE-TC-0225: A Deny on a source, a Project or a person, also one of the Instance that applies there and also for a System Operator, removes what it covers before merging, counting and paging.
+      Given a User who is allowed to read every source
+      When a matching Deny covers the people of one child, the members of one Project or one person in one source
+      Then items, relationships, Direct or Indirect, total and pages are those of what remains
+      And every page before the last one is full
+
+    @feature/people @feature/organizations @feature/access @feature/search @WORKSPACE-FR-0008 @WORKSPACE-BR-0006 @integration @medium
+    Scenario: PEOPLE-TC-0226: People are searched by name and username and ordered by name across all sources, wildcard characters are found as text, and pages hold every match once, also with equal names.
+
+    @feature/people @feature/organizations @feature/access @feature/search @WORKSPACE-FR-0008 @integration @medium
+    Scenario: PEOPLE-TC-0227: Narrowing to a source or to a kind of relationship keeps the people who have such a relationship, still shows all of theirs, and counts only those people.
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0016 @integration @high
+    Scenario: PEOPLE-TC-0228: After an Organization moves, the next directory of the old parent no longer shows what came through it and that of the new parent does, with every record unchanged.
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @integration @medium
+    Scenario: PEOPLE-TC-0229: A move that happens while a directory is being read gives items and a total that both belong to the hierarchy before it or both to the one after it.
+
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-FR-0008 @integration @high
+    Scenario: PEOPLE-TC-0230: An ended membership or participation, a deleted or suspended person and a revoked permission are gone from the next request of every directory, on every server, and another User's earlier result is never returned.
