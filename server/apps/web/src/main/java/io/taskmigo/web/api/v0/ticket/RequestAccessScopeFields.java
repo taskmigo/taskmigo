@@ -54,16 +54,19 @@ final class RequestAccessScopeFields implements AccessScopeFields {
         Map<AccessScope, QueryFieldContext> fields = new LinkedHashMap<>();
         accessScopes.forEach(accessScope -> {
             if (
-                request.getAttribute(
-                    ATTRIBUTE + accessScope.id(),
-                    RequestAttributes.SCOPE_REQUEST
-                ) instanceof QueryFieldContext known
+                request.getAttribute(ATTRIBUTE + accessScope.id(), RequestAttributes.SCOPE_REQUEST) instanceof
+                    QueryFieldContext known
             ) {
                 fields.put(accessScope, known);
             }
         });
         this.registry
-            .inAll(accessScopes.stream().filter(accessScope -> !fields.containsKey(accessScope)).toList())
+            .inAll(
+                accessScopes
+                    .stream()
+                    .filter(accessScope -> !fields.containsKey(accessScope))
+                    .toList()
+            )
             .forEach((accessScope, read) -> {
                 request.setAttribute(ATTRIBUTE + accessScope.id(), read, RequestAttributes.SCOPE_REQUEST);
                 fields.put(accessScope, read);
