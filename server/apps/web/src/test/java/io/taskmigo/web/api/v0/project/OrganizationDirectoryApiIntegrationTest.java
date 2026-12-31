@@ -57,6 +57,12 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         UUID direct = this.person();
         UUID indirect = this.person();
         this.engage(this.grandchild, direct);
+        Place rootProject = this.project(this.organization, "ownproject");
+        UUID ownMember = this.person();
+        UUID engaged = this.person();
+        ok(this.member(rootProject, "project-members", ownMember));
+        this.engage(this.organization, engaged);
+        this.administer(rootProject);
         ok(this.member(this.organization, "organization-people", direct));
         ok(this.member(project, "project-members", indirect));
         this.administer(this.child);
@@ -76,6 +82,8 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
                 .valueStream()
                 .map(item -> item.path("type").asString())
         ).containsExactlyInAnyOrder("MEMBERSHIP", "CONTRACTOR");
+        assertThat(entry(all, engaged).path("direct").asBoolean()).isTrue();
+        assertThat(entry(all, ownMember).path("direct").asBoolean()).isFalse();
         JsonNode second = entry(all, indirect);
         assertThat(second.path("direct").asBoolean()).isFalse();
         JsonNode relationship = second.path("relationships").get(0);
@@ -144,7 +152,14 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         List<String> records = this.memberships().stream().map(String::valueOf).toList();
         assertThat(ids(this.people("&includeDescendants=true").data())).contains(person);
 
+        UUID reader = this.person();
+        this.permit(this.otherOrganization, reader, allow("directory", "GET", "/api/v0/organization-directory/.*"));
+        this.permit(this.grandchild, reader, allow("list_source", "GET", "/api/v0/organization-people"));
+        String there = this.otherOrganization.at("organization-directory/people") + "&includeDescendants=true";
+        assertThat(ids(ok(this.get(reader, there)).data())).doesNotContain(person);
+
         this.move(this.grandchild, this.otherOrganization);
+        assertThat(ids(ok(this.get(reader, there)).data())).contains(person);
 
         assertThat(ids(this.people("&includeDescendants=true").data())).doesNotContain(person);
         assertThat(this.memberships().stream().map(String::valueOf).toList()).isEqualTo(records);
@@ -164,6 +179,16 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
             project.id(),
             this.grandchild.id()
         );
+        Place sibling = this.organization("sibling");
+        this.move(sibling, this.organization);
+        this.participate(project, sibling, "together");
+        this.jdbc.update(
+            "update project_organizations set participation_role = 'OWNER' where organization_id = ?",
+            sibling.id()
+        );
+        Place one = this.project(this.child, "samekey");
+        Place two = this.project(sibling, "samekey");
+        this.administer(sibling);
         this.administer(this.child);
         this.administer(this.grandchild);
 
@@ -182,7 +207,12 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
                 .path("organizations")
                 .valueStream()
                 .map(item -> item.path("organization").path("key").asString() + " " + item.path("role").asString())
-        ).containsExactlyInAnyOrder("child OWNER", "grandchild CONTRIBUTOR");
+        ).containsExactlyInAnyOrder("child OWNER", "grandchild CONTRIBUTOR", "sibling OWNER");
+        JsonNode same = ok(
+            this.get(this.viewer, this.address("projects", "&includeDescendants=true&search=samekey"))
+        ).data();
+        assertThat(projectIds(same)).containsExactlyInAnyOrder(one.id(), two.id());
+        same.forEach(item -> assertThat(item.path("organizations").size()).isEqualTo(1));
     }
 
     @Test
@@ -224,6 +254,16 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         Place fourth = this.organization("fourth-level");
         this.move(third, this.grandchild);
         this.move(fourth, third);
+        Place fifth = this.organization("fifth-level");
+        this.move(fifth, fourth);
+        Place contributed = this.project(this.otherOrganization, "lent");
+        this.participate(contributed, third, "lent");
+        UUID engaged = this.person();
+        UUID lent = this.person();
+        this.engage(fifth, engaged);
+        ok(this.member(contributed, "project-members", lent));
+        this.administer(fifth);
+        this.administer(contributed);
         Place sibling = this.organization("sibling");
         this.move(sibling, this.organization);
         Place own = this.project(fourth, "deep");
@@ -240,15 +280,15 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         for (Place place : List.of(this.child, this.grandchild, third, fourth, sibling, own)) {
             this.administer(place);
         }
-        this.archiveOrganization(fourth);
+        this.archiveOrganization(fifth);
 
         JsonNode mine = ok(this.get(this.viewer, this.child.at("organization-directory/people"))).data();
         JsonNode all = ok(
             this.get(this.viewer, this.child.at("organization-directory/people") + "&includeDescendants=true")
         ).data();
 
-        assertThat(ids(mine)).doesNotContain(above, beside, elsewhere, deepest, projectOnly);
-        assertThat(ids(all)).contains(deepest, projectOnly).doesNotContain(above, beside, elsewhere);
+        assertThat(ids(mine)).doesNotContain(above, beside, elsewhere, deepest, projectOnly, engaged, lent);
+        assertThat(ids(all)).contains(deepest, projectOnly, engaged, lent).doesNotContain(above, beside, elsewhere);
     }
 
     @Test
@@ -311,11 +351,52 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         this.record(this.organization, "organization-people", ended, TODAY.minusDays(3), TODAY.minusDays(1));
         this.record(this.organization, "organization-people", upcoming, TODAY.plusDays(1), null);
         this.record(project, "project-members", formerMember, TODAY.minusDays(3), TODAY.minusDays(1));
+        UUID joinsToday = this.person();
+        UUID leavesToday = this.person();
+        UUID joinsTomorrow = this.person();
+        this.record(project, "project-members", joinsToday, TODAY, null);
+        this.record(project, "project-members", leavesToday, TODAY.minusDays(3), TODAY);
+        this.record(project, "project-members", joinsTomorrow, TODAY.plusDays(1), null);
+        ok(this.represent(project, joinsToday, this.organization));
+        ok(
+            this.call(
+                project.administrator(),
+                "POST",
+                project.at("project-members/" + leavesToday + "/representations"),
+                Map.of(
+                    "organizationId",
+                    this.organization.id(),
+                    "startDate",
+                    TODAY.toString(),
+                    "endDate",
+                    TODAY.toString()
+                )
+            )
+        );
+        this.jdbc.update(
+            "update project_representations set start_date = ?, end_date = ? where user_id = ?",
+            TODAY.minusDays(2),
+            TODAY.minusDays(1),
+            leavesToday
+        );
+        this.jdbc.update(
+            """
+            insert into user_settings (user_id, time_zone) values (?, 'Pacific/Kiritimati')
+            on conflict (user_id) do update set time_zone = excluded.time_zone
+            """,
+            this.viewer
+        );
         this.administer(project);
 
-        List<UUID> listed = ids(this.people("").data());
+        JsonNode people = this.people("&pageSize=100").data();
+        List<UUID> listed = ids(people);
 
-        assertThat(listed).contains(startsToday, endsToday).doesNotContain(ended, upcoming, formerMember);
+        assertThat(listed)
+            .contains(startsToday, endsToday)
+            .doesNotContain(ended, upcoming, formerMember, joinsTomorrow);
+        assertThat(listed).contains(joinsToday, leavesToday);
+        assertThat(entry(people, joinsToday).path("relationships").get(0).path("represents").size()).isEqualTo(1);
+        assertThat(entry(people, leavesToday).path("relationships").get(0).path("represents")).isEmpty();
     }
 
     @Test
@@ -366,16 +447,30 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         ok(this.member(project, "project-members", listed));
         ok(this.member(this.child, "organization-people", listed));
         this.administer(this.child);
+        ok(this.represent(project, listed, this.child));
         this.administer(project);
         List<String> closed = List.of(this.organization.at("tickets"), this.child.at("tickets"), project.at("tickets"));
         List<String> records = this.memberships().stream().map(String::valueOf).toList();
         List<String> rules = this.stored().stream().map(String::valueOf).toList();
 
+        String represented = "select * from project_representations order by id";
+        List<String> representations = this.jdbc.queryForList(represented).stream().map(String::valueOf).toList();
+        UUID reader = this.reader(this.child, "/api/v0/organization-people");
+        List<String> readerClosed = List.of(this.child.at("tickets"), project.at("tickets"));
+        readerClosed.forEach(path -> assertThat(this.get(reader, path).status()).as(path).isEqualTo(403));
+        records = this.memberships().stream().map(String::valueOf).toList();
+        rules = this.stored().stream().map(String::valueOf).toList();
+
+        ok(this.get(reader, this.address("people", "&includeDescendants=true")));
         this.people("&includeDescendants=true&search=person&relationship=MEMBERSHIP");
         ok(this.get(this.viewer, this.address("projects", "&includeDescendants=true")));
 
         assertThat(this.memberships().stream().map(String::valueOf).toList()).isEqualTo(records);
         assertThat(this.stored().stream().map(String::valueOf).toList()).isEqualTo(rules);
+        assertThat(this.jdbc.queryForList(represented).stream().map(String::valueOf).toList()).isEqualTo(
+            representations
+        );
+        readerClosed.forEach(path -> assertThat(this.get(reader, path).status()).as(path).isEqualTo(403));
         closed.forEach(path -> assertThat(this.get(listed, path).status()).as(path).isEqualTo(403));
     }
 
@@ -391,6 +486,24 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         assertThat(listed.data().toString()).contains(project.id().toString());
         assertThat(this.get(reader, project.at("tickets")).status()).isEqualTo(403);
         assertThat(this.get(reader, project.at("project-members")).status()).isEqualTo(403);
+        String change = this.child.at("projects/" + project.id());
+        assertThat(this.call(reader, "PATCH", change, Map.of("name", "Renamed")).status()).isEqualTo(403);
+        assertThat(
+            this.call(
+                reader,
+                "POST",
+                this.child.at("projects/" + project.id() + "/invitations"),
+                Map.of("organizationKey", this.key(this.grandchild), "role", "CONTRIBUTOR")
+            ).status()
+        ).isEqualTo(403);
+        assertThat(
+            this.call(
+                reader,
+                "DELETE",
+                this.child.at("projects/" + project.id() + "/organizations/" + this.child.id()),
+                null
+            ).status()
+        ).isEqualTo(403);
         assertThat(
             this.call(reader, "POST", this.child.at("projects/" + project.id() + "/archive"), null).status()
         ).isEqualTo(403);
@@ -413,6 +526,13 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         assertThat(ids(people.data())).contains(both).doesNotContain(middleOnly);
         assertThat(entry(people.data(), both).path("relationships").size()).isEqualTo(2);
         assertThat(people.json().toString()).doesNotContain(this.child.id().toString());
+        assertThat(total(people)).isEqualTo(ids(people.data()).size());
+        assertThat(ids(this.people("&includeDescendants=true&search=" + this.username(middleOnly)).data())).isEmpty();
+        assertThat(
+            ok(this.get(this.viewer, this.address("sources", "&includeDescendants=true")))
+                .data()
+                .toString()
+        ).doesNotContain(this.child.id().toString());
     }
 
     @Test
@@ -441,6 +561,16 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         assertThat(ids(people.data())).contains(member);
         assertThat(projects.data().toString()).doesNotContain("hiddenproject");
         assertThat(searched.data()).isEmpty();
+        assertThat(total(searched)).isZero();
+        assertThat(total(projects)).isEqualTo(projects.data().size());
+        Answer unreadable = ok(
+            this.get(
+                this.viewer,
+                this.address("projects", "&includeDescendants=true&sourceOrganizationId=" + this.grandchild.id())
+            )
+        );
+        assertThat(unreadable.data()).isEmpty();
+        assertThat(total(unreadable)).isZero();
     }
 
     @Test
@@ -473,6 +603,13 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
             .contains(shown)
             .doesNotContain(hidden, inProject);
         assertThat(ids(after.data())).hasSize(1);
+        JsonNode remaining = this.people("&includeDescendants=true&pageSize=100").data();
+        assertThat(total(after)).isEqualTo(ids(remaining).size());
+        for (int page = 1; page < total(after); page++) {
+            assertThat(ids(this.people("&includeDescendants=true&pageSize=1&page=" + page).data())).hasSize(1);
+        }
+        assertThat(entry(remaining, shown).path("direct").asBoolean()).isFalse();
+        assertThat(entry(remaining, shown).path("relationships").size()).isEqualTo(1);
 
         UUID statement = this.create(
             this.operator,
@@ -513,20 +650,25 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         UUID first = this.named("Aaron", "Person");
         UUID twin = this.named("Same", "Name");
         UUID otherTwin = this.named("Same", "Name");
-        for (UUID person : List.of(percent, first, twin, otherTwin)) {
-            ok(this.member(this.organization, "organization-people", person));
-        }
+        ok(this.member(this.organization, "organization-people", percent));
+        ok(this.member(this.child, "organization-people", first));
+        ok(this.member(this.organization, "organization-people", twin));
+        ok(this.member(this.grandchild, "organization-people", otherTwin));
+        this.administer(this.child);
+        this.administer(this.grandchild);
 
         List<UUID> paged = new ArrayList<>();
         for (int page = 1; page <= 4; page++) {
-            paged.addAll(ids(this.people("&pageSize=1&page=" + page).data()));
+            paged.addAll(
+                ids(this.people("&includeDescendants=true&relationship=MEMBERSHIP&pageSize=1&page=" + page).data())
+            );
         }
 
         assertThat(paged).containsExactlyInAnyOrder(percent, first, twin, otherTwin);
         assertThat(paged.subList(0, 2)).containsExactly(percent, first);
         assertThat(ids(this.people("&search=%25").data())).containsExactly(percent);
         assertThat(ids(this.people("&search=_").data())).isEmpty();
-        assertThat(ids(this.people("&search=aaron%20pers").data())).containsExactly(first);
+        assertThat(ids(this.people("&includeDescendants=true&search=aaron%20pers").data())).containsExactly(first);
     }
 
     @Test
@@ -616,6 +758,20 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         assertThat(projectIds(byKey.data())).containsExactly(below.id());
         assertThat(byKey.data().get(0).path("archived").asBoolean()).isTrue();
         assertThat(projectIds(bySource.data())).containsExactly(below.id());
+        assertThat(total(all)).isEqualTo(all.data().size());
+        assertThat(total(byKey)).isEqualTo(1);
+        assertThat(total(bySource)).isEqualTo(1);
+        String name = all
+            .data()
+            .valueStream()
+            .filter(item -> item.path("id").asString().equals(own.id().toString()))
+            .findFirst()
+            .orElseThrow()
+            .path("name")
+            .asString();
+        assertThat(
+            projectIds(ok(this.get(this.viewer, this.address("projects", "&search=" + name.substring(0, 4)))).data())
+        ).contains(own.id());
     }
 
     @Test
@@ -623,13 +779,14 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
     @DisplayName("adds nothing of an Organization below to the Tickets, Types and Fields")
     void shouldKeepWorkApart() {
         this.work(this.child, "NUMBER", 1, "Below");
+        this.work(this.project(this.grandchild, "working"), "NUMBER", 2, "Further below");
         this.administer(this.child);
         this.administer(this.grandchild);
 
         for (String resource : List.of("tickets", "ticket-types", "ticket-fields")) {
-            assertThat(ok(this.get(this.viewer, this.organization.at(resource))).data())
-                .as(resource)
-                .isEmpty();
+            Answer answer = ok(this.get(this.viewer, this.organization.at(resource)));
+            assertThat(answer.data()).as(resource).isEmpty();
+            assertThat(total(answer)).as(resource).isZero();
         }
     }
 
@@ -646,6 +803,23 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         assertThat(ok(this.get(reader, address)).data()).isEmpty();
 
         this.move(this.grandchild, this.child);
+        JsonNode before = ok(this.get(reader, address)).data().get(0);
+        Place owner = this.project(this.otherOrganization, "joined");
+        this.participate(owner, this.grandchild, "joined");
+        assertThat(projectIds(ok(this.get(reader, address)).data())).containsExactlyInAnyOrder(
+            project.id(),
+            owner.id()
+        );
+        this.jdbc.update(
+            "delete from project_organizations where project_id = ? and organization_id = ?",
+            owner.id(),
+            this.grandchild.id()
+        );
+        JsonNode after = ok(this.get(reader, address)).data();
+        assertThat(projectIds(after)).containsExactly(project.id());
+        for (String identity : List.of("id", "key", "name")) {
+            assertThat(after.get(0).path(identity)).isEqualTo(before.path(identity));
+        }
         ok(this.grant(this.operator, this.grandchild, reader));
         assertThat(ok(this.get(reader, address)).data()).isEmpty();
     }
@@ -808,6 +982,10 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
             .filter(item -> item.path("userId").asString().equals(id.toString()))
             .findFirst()
             .orElseThrow();
+    }
+
+    private static int total(Answer answer) {
+        return answer.json().path("meta").path("pagination").path("offset").path("totalItems").asInt();
     }
 
     private static Answer ok(Answer answer) {
