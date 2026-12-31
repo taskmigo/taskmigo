@@ -107,4 +107,4 @@ export type UIResourceFamilyId =
   | "tickets.history.custom-fields"
   | "tickets.sort.custom-fields";
 
-export const UI_MANIFEST_VERSION = "ada6ceacd09fe9e5af41426ea2ae95e103f2e58501db57122e931718ec4ef051";
+export const UI_MANIFEST_VERSION = "0a2c818cbed53d7d8bc3052109b57b01b194c7194e6bc8bbc82c3ea5cab929a6";

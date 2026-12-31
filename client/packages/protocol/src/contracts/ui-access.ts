@@ -5,7 +5,7 @@ import { httpResult, organizationScope, resourceEnvelope } from "#/contracts/res
 const uiResource = z.object({
   id: z.string(),
   label: z.string(),
-  context: z.enum(["instance", "organization", "project"]),
+  context: z.enum(["instance", "organization", "project", "work"]),
 });
 
 export type UIResourceItem = z.infer<typeof uiResource>;

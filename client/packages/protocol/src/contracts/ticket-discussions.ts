@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineService } from "#/define-service.ts";
-import { httpResult, offsetPage, organizationScope, resourceEnvelope } from "#/contracts/resource.ts";
+import { httpResult, offsetPage, workScope, resourceEnvelope } from "#/contracts/resource.ts";
 
 const resourceId = z
   .string()
@@ -67,9 +67,9 @@ export const discussionCreationEnvelope = resourceEnvelope(z.object({ id: resour
 export const commentRevisionListEnvelope = resourceEnvelope(z.array(commentRevision));
 export const commentChangeEnvelope = resourceEnvelope(z.unknown());
 
-const ticketInput = organizationScope.extend({ ticketId: resourceId });
+const ticketInput = workScope.extend({ ticketId: resourceId });
 const discussionInput = ticketInput.extend({ discussionId: resourceId });
-const commentInput = organizationScope.extend({ commentId: resourceId });
+const commentInput = workScope.extend({ commentId: resourceId });
 
 export const ticketDiscussionsContract = defineService({
   list: {

@@ -77,6 +77,7 @@ const screenUrls = new Map([
   ["project-members", "/org/[organizationKey]/project/[projectKey]/members"],
   ["project-person", "/org/[organizationKey]/project/[projectKey]/members/[userId]"],
   ["project-switcher", "/org/[organizationKey]/project/[projectKey]/members/[userId]"],
+  ["project-settings", "/org/[organizationKey]/project/[projectKey]/settings"],
   ["people", "/instance/users"],
   ["people-filter", "/instance/users"],
   ["people-selection", "/instance/users"],

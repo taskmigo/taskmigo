@@ -39,6 +39,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
@@ -360,38 +361,46 @@ class TicketTypeServiceUnitTest {
         private final Map<UUID, Entry> fields = new LinkedHashMap<>();
 
         @Override
-        public Optional<Entry> findByKey(UUID organizationId, String key) {
-            return this.findAll(organizationId)
+        public Optional<Entry> findByKey(UUID ownerId, String key) {
+            return this.findAll(ownerId)
                 .stream()
                 .filter(entry -> entry.key().equals(key))
                 .findFirst();
         }
 
         @Override
-        public Optional<Entry> findById(UUID organizationId, UUID id) {
-            return Optional.ofNullable(this.fields.get(id)).filter(value ->
-                value.organizationId().equals(organizationId)
-            );
+        public Optional<Entry> findById(UUID ownerId, UUID id) {
+            return Optional.ofNullable(this.fields.get(id)).filter(value -> value.owner().ownerId().equals(ownerId));
         }
 
         @Override
-        public List<Entry> findAll(UUID organizationId) {
+        public List<Entry> findAll(UUID ownerId) {
             return this.fields
                 .values()
                 .stream()
-                .filter(value -> value.organizationId().equals(organizationId))
+                .filter(value -> value.owner().ownerId().equals(ownerId))
                 .toList();
         }
 
         @Override
-        public Optional<Entry> lockById(UUID organizationId, UUID id) {
-            return this.findById(organizationId, id);
+        public Set<String> findOrganizationKeys() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Set<String> findProjectKeys() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<Entry> lockById(UUID ownerId, UUID id) {
+            return this.findById(ownerId, id);
         }
 
         @Override
         public void insert(Entry entry) {
             if (
-                this.findByKey(entry.organizationId(), entry.key()).isPresent() || this.fields.containsKey(entry.id())
+                this.findByKey(entry.owner().ownerId(), entry.key()).isPresent() || this.fields.containsKey(entry.id())
             ) {
                 throw new IllegalArgumentException("Duplicate field");
             }
@@ -409,10 +418,10 @@ class TicketTypeServiceUnitTest {
         private final Map<UUID, TicketType> values = new LinkedHashMap<>();
 
         @Override
-        public List<TicketType> findAllById(UUID organizationId, Collection<UUID> ids) {
+        public List<TicketType> findAllById(UUID ownerId, Collection<UUID> ids) {
             return ids
                 .stream()
-                .map(id -> this.findById(organizationId, id))
+                .map(id -> this.findById(ownerId, id))
                 .flatMap(Optional::stream)
                 .toList();
         }
@@ -423,35 +432,33 @@ class TicketTypeServiceUnitTest {
         }
 
         @Override
-        public Optional<TicketType> findById(UUID organizationId, UUID id) {
-            return Optional.ofNullable(this.values.get(id)).filter(value ->
-                value.organizationId().equals(organizationId)
-            );
+        public Optional<TicketType> findById(UUID ownerId, UUID id) {
+            return Optional.ofNullable(this.values.get(id)).filter(value -> value.owner().ownerId().equals(ownerId));
         }
 
         @Override
-        public Optional<TicketType> lockById(UUID organizationId, UUID id) {
-            return this.findById(organizationId, id);
+        public Optional<TicketType> lockById(UUID ownerId, UUID id) {
+            return this.findById(ownerId, id);
         }
 
         @Override
-        public Optional<TicketType> lockForCreation(UUID organizationId, UUID id) {
-            return this.findById(organizationId, id);
+        public Optional<TicketType> lockForCreation(UUID ownerId, UUID id) {
+            return this.findById(ownerId, id);
         }
 
         @Override
-        public boolean existsByKey(UUID organizationId, String key) {
-            return this.findAll(organizationId)
+        public boolean existsByKey(UUID ownerId, String key) {
+            return this.findAll(ownerId)
                 .stream()
                 .anyMatch(type -> type.key().equals(key));
         }
 
         @Override
-        public List<TicketType> findAll(UUID organizationId) {
+        public List<TicketType> findAll(UUID ownerId) {
             return this.values
                 .values()
                 .stream()
-                .filter(value -> value.organizationId().equals(organizationId))
+                .filter(value -> value.owner().ownerId().equals(ownerId))
                 .toList();
         }
     }

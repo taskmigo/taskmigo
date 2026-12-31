@@ -15,6 +15,8 @@ interface HttpOptions<T> {
   readonly schema: { parse(value: unknown): T };
   /** The Organization to work in; the default Organization when it is missing. */
   readonly organizationId?: string | undefined;
+  /** The Project of that Organization to work in; the Organization itself when it is missing. */
+  readonly projectId?: string | undefined;
 }
 
 interface HttpMutationOptions<T> extends HttpOptions<T> {
@@ -64,7 +66,7 @@ export class HttpClient {
   async #request<T>(
     method: HttpMethod,
     path: `/${string}`,
-    { signal, schema, organizationId, body }: HttpMutationOptions<T>,
+    { signal, schema, organizationId, projectId, body }: HttpMutationOptions<T>,
     cancellable = method === "GET",
   ): Promise<HttpResult<T>> {
     signal.throwIfAborted();
@@ -74,6 +76,9 @@ export class HttpClient {
       const url = new URL("/api/bff/v0" + path, globalThis.location.origin);
       if (organizationId) {
         url.searchParams.set("organizationId", organizationId);
+      }
+      if (projectId) {
+        url.searchParams.set("projectId", projectId);
       }
 
       const response = await this.#client(url, {

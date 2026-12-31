@@ -193,5 +193,12 @@ test(
     await page.getByRole("button", { name: "Project: Customer website" }).locator("visible=true").click();
     await expect(page.getByRole("link", { name: /^Nam Phong Logistics/ })).toBeVisible();
     await captureThemes(page, testInfo, "project-switcher");
+    await useLightTheme(page);
+
+    await page.goto(new URL(page.url()).pathname.replace(/\/members\/.*$/, "/settings"));
+    await expect(page.getByRole("heading", { name: "Project settings", level: 1 })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: /^Ticket fields/ })).toBeVisible();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "project-settings");
   },
 );

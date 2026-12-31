@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.context.request.RequestAttributes;
 
-/// Answers a Ticket request with the Fields of the Organization in which it was decided, exactly as Statements saw them.
+/// Answers a Ticket request with the Fields of the Organization or Project in which it was decided, exactly as Statements saw them.
 ///
 /// The Fields do not depend on the requested Ticket or Type.
 @Component

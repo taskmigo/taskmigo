@@ -3,6 +3,7 @@ package io.taskmigo.ticket.field.application.api;
 import io.taskmigo.organization.model.OwnershipContext;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
@@ -21,6 +22,12 @@ public interface TicketFieldService {
     RegisteredTicketField get(OwnershipContext owner, UUID id);
 
     List<RegisteredTicketField> list(OwnershipContext owner);
+
+    /// Returns the keys that any Organization has registered, in one read however many Organizations there are.
+    Set<String> organizationKeys();
+
+    /// Returns the keys that any Project has registered, in one read however many Projects there are.
+    Set<String> projectKeys();
 
     /// Updates the default labels or archives a field without changing its identity.
     ///

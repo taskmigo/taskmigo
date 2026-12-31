@@ -43,9 +43,9 @@ export function WorkspaceOverview() {
       available: !!team,
     },
     {
-      title: nav(scope === "instance" ? "instanceSettings" : "organizationSettings"),
-      description: t(scope === "instance" ? "settings.instanceDescription" : "settings.organizationDescription"),
-      href: scope === "instance" ? routes.instanceSettings : routes.organizationSettings,
+      title: nav(`${scope}Settings`),
+      description: t(`settings.${scope}Description`),
+      href: routes[`${scope}Settings`],
       action: t("settings.action"),
       icon: Settings,
       available: access?.some((item) => "group" in item),

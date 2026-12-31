@@ -15,6 +15,7 @@ export const routes = {
   organizationRules: "/org/access-rules",
   organizationProjects: "/org/projects",
   projectMembers: "/org/~project/members",
+  projectSettings: "/org/~project/settings",
   newOrganizationRule: "/org/access-rules/new",
   people: "/instance/users",
   newPerson: "/instance/users/new",

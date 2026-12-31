@@ -34,13 +34,9 @@ export function withOrganization(sdk: SdkClient, organizationId: string, onRefus
   const ruled = <S extends object>(service: S) =>
     selecting(service, { accessScope: { organizationId } }, 403, onRefusal);
 
-  const { schema, analyze } = scoped({ schema: sdk.language.schema, analyze: sdk.language.analyze });
-  const language = Object.freeze({ ...sdk.language, schema, analyze });
-  shareLocalSessions(sdk.language, language);
-
   return Object.freeze({
     ...sdk,
-    language,
+    language: scopedLanguage(sdk.language, scoped),
     tickets: scoped(sdk.tickets),
     ticketTypes: scoped(sdk.ticketTypes),
     ticketFields: scoped(sdk.ticketFields),
@@ -56,8 +52,8 @@ export function withOrganization(sdk: SdkClient, organizationId: string, onRefus
 }
 
 /**
- * The same SDK for the pages of one Project. Every call about its members names it, so no feature can forget the
- * selection.
+ * The same SDK for the pages of one Project. Every call about its work and members names it, so no feature can forget
+ * the selection.
  *
  * `onRefusal` is called when a change may have been refused because the Project was archived meanwhile.
  */
@@ -67,10 +63,27 @@ export function withProject(
   projectId: string,
   onRefusal: () => void,
 ): SdkClient {
-  const { projectMembers } = sdk;
+  const scoped = <S extends object>(service: S) => selecting(service, { organizationId, projectId }, 409, onRefusal);
 
   return Object.freeze({
     ...sdk,
-    projectMembers: selecting(projectMembers, { accessScope: { organizationId, projectId } }, 403, onRefusal),
+    language: scopedLanguage(sdk.language, scoped),
+    tickets: scoped(sdk.tickets),
+    ticketTypes: scoped(sdk.ticketTypes),
+    ticketFields: scoped(sdk.ticketFields),
+    ticketDiscussions: scoped(sdk.ticketDiscussions),
+    projectMembers: selecting(sdk.projectMembers, { accessScope: { organizationId, projectId } }, 403, onRefusal),
   });
+}
+
+/** The same language service, whose descriptions of expressions are those of the selected owner of work. */
+function scopedLanguage(
+  language: SdkClient["language"],
+  scoped: <S extends object>(service: S) => S,
+): SdkClient["language"] {
+  const { schema, analyze } = scoped({ schema: language.schema, analyze: language.analyze });
+  const selected = Object.freeze({ ...language, schema, analyze });
+  shareLocalSessions(language, selected);
+
+  return selected;
 }

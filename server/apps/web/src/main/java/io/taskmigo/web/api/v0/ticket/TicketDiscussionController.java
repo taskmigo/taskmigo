@@ -37,7 +37,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
 import io.taskmigo.web.request.RequestIds;
-import io.taskmigo.web.security.accessscope.SelectedOrganization;
+import io.taskmigo.web.security.accessscope.SelectedWorkOwner;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -108,7 +108,7 @@ class TicketDiscussionController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<List<DiscussionSummary>, ApiResponse.OffsetMeta>> list(
         @PathVariable UUID ticketId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @ParameterObject @Valid OffsetPageRequest pagination,
         @Parameter(
             description = "Order by the time the discussion was started",
@@ -146,7 +146,7 @@ class TicketDiscussionController {
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> create(
         @PathVariable UUID ticketId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @Valid @RequestBody CreateDiscussionRequest input,
         JwtAuthenticationToken authentication,
         HttpServletRequest request
@@ -170,7 +170,7 @@ class TicketDiscussionController {
     ResponseEntity<ApiResponse<DiscussionDetail, ApiResponse.BasicMeta>> read(
         @PathVariable UUID ticketId,
         @PathVariable UUID discussionId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         JwtAuthenticationToken authentication
     ) {
         DiscussionInfo discussion = this.discussions.read(
@@ -192,7 +192,7 @@ class TicketDiscussionController {
     ResponseEntity<ApiResponse<List<CommentResponse>, ApiResponse.OffsetMeta>> listComments(
         @PathVariable UUID ticketId,
         @PathVariable UUID discussionId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @ParameterObject @Valid OffsetPageRequest pagination,
         @Parameter(
             description = "Order by the time the comment was written",
@@ -247,7 +247,7 @@ class TicketDiscussionController {
     ResponseEntity<ApiResponse<Map<String, UUID>, ApiResponse.BasicMeta>> addComment(
         @PathVariable UUID ticketId,
         @PathVariable UUID discussionId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @Valid @RequestBody CreateCommentRequest input,
         JwtAuthenticationToken authentication,
         HttpServletRequest request
@@ -272,7 +272,7 @@ class TicketDiscussionController {
         @PathVariable UUID ticketId,
         @PathVariable UUID discussionId,
         @PathVariable UUID commentId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         JwtAuthenticationToken authentication
     ) {
         List<CommentRevisionInfo> revisions = this.discussions.listRevisions(
@@ -313,7 +313,7 @@ class TicketDiscussionController {
         String path = "/api/v0/ticket-comments/" + comments.getFirst().id();
         Map<String, String> variables = Map.of("commentId", comments.getFirst().id().toString());
         List<UUID> ids = comments.stream().map(CommentInfo::id).toList();
-        AccessScope accessScope = AccessScope.organization(owner.organizationId());
+        AccessScope accessScope = WorkScopes.of(owner);
         AuthorizationRequest update = new AuthorizationRequest("PATCH", path, variables).in(accessScope);
         AuthorizationRequest delete = new AuthorizationRequest("DELETE", path, variables).in(accessScope);
         AuthorizationRequest restore = new AuthorizationRequest("POST", path + "/restore", variables).in(accessScope);
@@ -369,7 +369,7 @@ class TicketDiscussionController {
         var ticketRead = this.authorization.authorize(
             new AuthorizationPrincipal(actorId(authentication), username(authentication)),
             new AuthorizationRequest("GET", "/api/v0/tickets/" + ticketId, Map.of("ticketId", ticketId.toString())).in(
-                AccessScope.organization(owner.organizationId())
+                WorkScopes.of(owner)
             )
         );
         if (!ticketRead.granted()) {

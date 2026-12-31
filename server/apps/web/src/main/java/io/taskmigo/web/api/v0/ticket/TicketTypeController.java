@@ -17,7 +17,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
-import io.taskmigo.web.security.accessscope.SelectedOrganization;
+import io.taskmigo.web.security.accessscope.SelectedWorkOwner;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -62,7 +62,7 @@ class TicketTypeController {
     @OpenApiUnsupportedMediaType
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<TypeResponse, ApiResponse.BasicMeta>> create(
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @Valid @RequestBody CreateTypeRequest request
     ) {
         TicketTypeInfo type = this.types.create(
@@ -86,7 +86,7 @@ class TicketTypeController {
     @OpenApiNotFound
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<List<TypeResponse>, ApiResponse.BasicMeta>> list(
-        @SelectedOrganization OwnershipContext owner
+        @SelectedWorkOwner OwnershipContext owner
     ) {
         return this.responses.ok(
             this.types.list(owner).stream().map(TypeResponse::from).toList(),
@@ -101,7 +101,7 @@ class TicketTypeController {
     @OpenApiNotFound
     ResponseEntity<ApiResponse<TypeResponse, ApiResponse.BasicMeta>> get(
         @PathVariable UUID ticketTypeId,
-        @SelectedOrganization OwnershipContext owner
+        @SelectedWorkOwner OwnershipContext owner
     ) {
         return this.responses.ok(
             TypeResponse.from(this.types.get(owner, ticketTypeId)),
@@ -118,7 +118,7 @@ class TicketTypeController {
     @OpenApiUnsupportedMediaType
     ResponseEntity<ApiResponse<TypeResponse, ApiResponse.BasicMeta>> update(
         @PathVariable UUID ticketTypeId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @Valid @RequestBody UpdateTypeRequest request
     ) {
         return this.responses.ok(
@@ -145,7 +145,7 @@ class TicketTypeController {
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<TicketTemplateResponse, ApiResponse.BasicMeta>> createTemplate(
         @PathVariable UUID ticketTypeId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @Valid @RequestBody CreateTemplateRequest request
     ) {
         TicketTemplateInfo template = this.types.createTemplate(
@@ -168,7 +168,7 @@ class TicketTypeController {
     @OpenApiNotFound
     ResponseEntity<ApiResponse<List<TicketTemplateResponse>, ApiResponse.BasicMeta>> listTemplates(
         @PathVariable UUID ticketTypeId,
-        @SelectedOrganization OwnershipContext owner
+        @SelectedWorkOwner OwnershipContext owner
     ) {
         return this.responses.ok(
             this.types.listTemplates(owner, ticketTypeId).stream().map(TicketTemplateResponse::from).toList(),
@@ -184,7 +184,7 @@ class TicketTypeController {
     ResponseEntity<ApiResponse<TicketTemplateResponse, ApiResponse.BasicMeta>> getTemplate(
         @PathVariable UUID ticketTypeId,
         @PathVariable UUID templateVersionId,
-        @SelectedOrganization OwnershipContext owner
+        @SelectedWorkOwner OwnershipContext owner
     ) {
         return this.responses.ok(
             TicketTemplateResponse.from(this.types.getTemplate(owner, ticketTypeId, templateVersionId)),

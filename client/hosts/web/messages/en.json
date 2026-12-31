@@ -35,6 +35,7 @@
       "organizationRules": "Organization access rules",
       "instanceSettings": "System settings",
       "organizationSettings": "Organization settings",
+      "projectSettings": "Project settings",
       "organizationProjects": "Projects",
       "projectMembers": "Members"
     },
@@ -79,6 +80,7 @@
     "addRule": "Add access rule",
     "instanceSettings": "System settings",
     "organizationSettings": "Organization settings",
+    "projectSettings": "Project settings",
     "organizationProjects": "Projects",
     "projectMembers": "Members",
     "projectMember": "Member"
@@ -152,7 +154,8 @@
     "settings": {
       "instanceDescription": "Configure this Taskmigo instance.",
       "organizationDescription": "Configure ticket types, fields and access in this organization.",
-      "action": "Open settings"
+      "action": "Open settings",
+      "projectDescription": "Configure how work is tracked in this project."
     }
   },
   "settings": {
@@ -190,6 +193,10 @@
     },
     "organization": {
       "heading": "Organization settings",
+      "subheading": "Configure {name}."
+    },
+    "project": {
+      "heading": "Project settings",
       "subheading": "Configure {name}."
     }
   },

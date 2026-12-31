@@ -7,6 +7,7 @@ import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.web.security.accessscope.AccessScopeSelection;
 import io.taskmigo.web.security.accessscope.ScopeSupport;
+import io.taskmigo.web.security.accessscope.SelectedWorkOwner;
 import org.springdoc.core.customizers.OperationCustomizer;
 import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.web.method.HandlerMethod;
@@ -17,14 +18,26 @@ final class AccessScopeOpenApiCustomizer implements OperationCustomizer {
     static {
         // The server fills these in, so they are not parameters of an operation.
         SpringDocUtils.getConfig().addRequestWrapperToIgnore(AuthorizationContext.class, AccessScope.class);
+        SpringDocUtils.getConfig().addAnnotationsToIgnore(SelectedWorkOwner.class);
     }
 
     @Override
     public Operation customize(Operation operation, HandlerMethod handler) {
         ScopeSupport support = ScopeSupport.of(handler.getMethod());
-        // SelectedOrganization documents its own parameter.
-        if (support == ScopeSupport.NONE || support == ScopeSupport.WORK) {
+        if (support == ScopeSupport.NONE) {
             return operation;
+        }
+        if (support == ScopeSupport.WORK) {
+            return operation
+                .addParametersItem(
+                    identity(
+                        AccessScopeSelection.ORGANIZATION,
+                        "The Organization to work in. Omit it for the default Organization."
+                    )
+                )
+                .addParametersItem(
+                    identity(AccessScopeSelection.PROJECT, "Works in this Project of the Organization.")
+                );
         }
         return operation
             .addParametersItem(

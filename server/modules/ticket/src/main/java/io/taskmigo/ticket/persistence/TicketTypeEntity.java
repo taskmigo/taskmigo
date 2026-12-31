@@ -1,5 +1,6 @@
 package io.taskmigo.ticket.persistence;
 
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.ticket.type.domain.OklchColor;
 import io.taskmigo.ticket.type.domain.TicketType;
 import io.taskmigo.ticket.type.domain.TicketTypeIcon;
@@ -12,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "ticket_types")
@@ -23,6 +25,13 @@ class TicketTypeEntity {
 
     @Column(name = "organization_id", nullable = false, updatable = false)
     private UUID organizationId;
+
+    @Column(name = "project_id", updatable = false)
+    private @Nullable UUID projectId;
+
+    /// The Project, or else the Organization. The database derives it, so that one value names the owner in queries.
+    @Column(name = "owner_id", insertable = false, updatable = false)
+    private UUID ownerId;
 
     @Column(name = "type_key", nullable = false, length = 200)
     private String key;
@@ -54,7 +63,9 @@ class TicketTypeEntity {
 
     TicketTypeEntity(TicketType type) {
         this.id = type.id();
-        this.organizationId = type.organizationId();
+        this.organizationId = type.owner().organizationId();
+        this.projectId = type.owner().projectId();
+        this.ownerId = type.owner().ownerId();
         this.key = type.key();
         this.name = type.name();
         this.status = type.status();
@@ -68,7 +79,8 @@ class TicketTypeEntity {
     void update(TicketType type) {
         if (
             !this.id.equals(type.id()) ||
-            !this.organizationId.equals(type.organizationId()) ||
+            !this.organizationId.equals(type.owner().organizationId()) ||
+            !this.ownerId.equals(type.owner().ownerId()) ||
             !this.key.equals(type.key()) ||
             !this.schemaDefinitionId.equals(type.schemaDefinitionId())
         ) {
@@ -84,7 +96,7 @@ class TicketTypeEntity {
     TicketType toDomain() {
         return new TicketType(
             this.id,
-            this.organizationId,
+            new OwnershipContext(this.organizationId, this.projectId),
             this.key,
             this.name,
             this.status,

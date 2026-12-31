@@ -14,7 +14,7 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
-import io.taskmigo.web.security.accessscope.SelectedOrganization;
+import io.taskmigo.web.security.accessscope.SelectedWorkOwner;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -58,7 +58,7 @@ class TicketFieldController {
     @OpenApiUnsupportedMediaType
     @ResponseStatus(HttpStatus.CREATED)
     ResponseEntity<ApiResponse<RegisteredTicketField, ApiResponse.BasicMeta>> create(
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @Valid @RequestBody CreateRequest request
     ) {
         RegisteredTicketField field = this.fields.create(
@@ -80,7 +80,7 @@ class TicketFieldController {
     @OpenApiNotFound
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<List<RegisteredTicketField>, ApiResponse.BasicMeta>> list(
-        @SelectedOrganization OwnershipContext owner
+        @SelectedWorkOwner OwnershipContext owner
     ) {
         return this.responses.ok(this.fields.list(owner), "resource.ticket-field.listed", "Ticket fields listed");
     }
@@ -91,7 +91,7 @@ class TicketFieldController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<RegisteredTicketField, ApiResponse.BasicMeta>> get(
         @PathVariable UUID fieldId,
-        @SelectedOrganization OwnershipContext owner
+        @SelectedWorkOwner OwnershipContext owner
     ) {
         return this.responses.ok(this.fields.get(owner, fieldId), "resource.ticket-field.read", "Ticket field read");
     }
@@ -104,7 +104,7 @@ class TicketFieldController {
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<RegisteredTicketField, ApiResponse.BasicMeta>> update(
         @PathVariable UUID fieldId,
-        @SelectedOrganization OwnershipContext owner,
+        @SelectedWorkOwner OwnershipContext owner,
         @Valid @RequestBody UpdateRequest request
     ) {
         return this.responses.ok(

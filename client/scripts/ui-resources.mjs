@@ -10,7 +10,7 @@ import { parseSync } from "oxc-parser";
 
 const PART = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const ID = new RegExp(`^${PART}(?:\\.${PART})+$`, "u");
-const CONTEXTS = ["instance", "organization", "project"];
+const CONTEXTS = ["instance", "organization", "project", "work"];
 const DEFINITIONS = { defineUIResource: "resources", defineUIResourceFamily: "families" };
 
 const byName = (map) => [...map.values()].toSorted((first, second) => (first.id < second.id ? -1 : 1));

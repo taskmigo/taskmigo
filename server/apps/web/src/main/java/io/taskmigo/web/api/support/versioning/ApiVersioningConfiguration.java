@@ -4,7 +4,7 @@ import io.taskmigo.web.api.support.objectauthorization.AuthorizationContextArgum
 import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationPredicateArgumentResolver;
 import io.taskmigo.web.api.support.query.QueryFieldContextArgumentResolver;
 import io.taskmigo.web.security.accessscope.SelectedAccessScopeArgumentResolver;
-import io.taskmigo.web.security.accessscope.SelectedOrganizationArgumentResolver;
+import io.taskmigo.web.security.accessscope.SelectedWorkOwnerArgumentResolver;
 import java.util.List;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,20 +21,20 @@ class ApiVersioningConfiguration implements WebMvcConfigurer {
     private final ObjectAuthorizationPredicateArgumentResolver objectAuthorization;
     private final QueryFieldContextArgumentResolver queryFieldContext;
     private final SelectedAccessScopeArgumentResolver selectedAccessScope;
-    private final SelectedOrganizationArgumentResolver selectedOrganization;
+    private final SelectedWorkOwnerArgumentResolver selectedWorkOwner;
 
     ApiVersioningConfiguration(
         AuthorizationContextArgumentResolver authorizationContext,
         ObjectAuthorizationPredicateArgumentResolver objectAuthorization,
         QueryFieldContextArgumentResolver queryFieldContext,
         SelectedAccessScopeArgumentResolver selectedAccessScope,
-        SelectedOrganizationArgumentResolver selectedOrganization
+        SelectedWorkOwnerArgumentResolver selectedWorkOwner
     ) {
         this.authorizationContext = authorizationContext;
         this.objectAuthorization = objectAuthorization;
         this.queryFieldContext = queryFieldContext;
         this.selectedAccessScope = selectedAccessScope;
-        this.selectedOrganization = selectedOrganization;
+        this.selectedWorkOwner = selectedWorkOwner;
     }
 
     @Override
@@ -57,6 +57,6 @@ class ApiVersioningConfiguration implements WebMvcConfigurer {
         resolvers.add(this.objectAuthorization);
         resolvers.add(this.queryFieldContext);
         resolvers.add(this.selectedAccessScope);
-        resolvers.add(this.selectedOrganization);
+        resolvers.add(this.selectedWorkOwner);
     }
 }

@@ -71,7 +71,7 @@ class UiResourceController {
             throw new UnopenedScopeException();
         }
         List<String> allowed = this.access.allowed(principal, accessScope);
-        if (accessScope.type() == AccessScope.Type.ORGANIZATION && !this.opens(principal, accessScope, true)) {
+        if (!accessScope.isInstance() && !this.opens(principal, accessScope, true)) {
             allowed = allowed
                 .stream()
                 .filter(id -> !this.catalog.isFamilyMember(id))
@@ -125,12 +125,14 @@ class UiResourceController {
     }
 
     private boolean opens(AuthorizationPrincipal principal, AccessScope accessScope, boolean withFields) {
-        var pages =
-            accessScope.type() == AccessScope.Type.PROJECT
-                ? ProjectPages.ANY
-                : withFields
-                  ? OrganizationPages.WITH_FIELDS
-                  : OrganizationPages.ANY;
+        boolean project = accessScope.type() == AccessScope.Type.PROJECT;
+        var pages = withFields
+            ? project
+                ? ProjectPages.WITH_FIELDS
+                : OrganizationPages.WITH_FIELDS
+            : project
+              ? ProjectPages.ANY
+              : OrganizationPages.ANY;
         return !this.accessible.among(List.of(accessScope), principal, pages).isEmpty();
     }
 
@@ -162,7 +164,7 @@ class UiResourceController {
     record Item(
         String id,
         String label,
-        @Schema(allowableValues = { "instance", "organization", "project" }) String context
+        @Schema(allowableValues = { "instance", "organization", "project", "work" }) String context
     ) {
         static Item of(String id, String label, String context) {
             return new Item(id, label, context.toLowerCase(Locale.ROOT));

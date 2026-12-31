@@ -504,6 +504,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -559,6 +565,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -634,13 +646,6 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: organizationId
-        in: query
-        description: The Organization to work in. Omit it for the default Organization.
-        required: false
-        schema:
-          type: string
-          format: uuid
       - name: page
         in: query
         description: Page number to retrieve (1-based index)
@@ -673,6 +678,19 @@ paths:
           enum:
           - asc
           - desc
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -734,6 +752,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -815,13 +839,6 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: organizationId
-        in: query
-        description: The Organization to work in. Omit it for the default Organization.
-        required: false
-        schema:
-          type: string
-          format: uuid
       - name: page
         in: query
         description: Page number to retrieve (1-based index)
@@ -854,6 +871,19 @@ paths:
           enum:
           - asc
           - desc
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -921,6 +951,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -997,6 +1033,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -1052,6 +1094,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -1134,6 +1182,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -1195,6 +1249,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -1271,6 +1331,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -1326,6 +1392,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -1405,6 +1477,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -3253,6 +3331,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -3314,6 +3398,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -3396,6 +3486,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -3457,6 +3553,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -3539,6 +3641,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -3600,6 +3708,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -3682,6 +3796,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -3749,6 +3869,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -5806,13 +5932,6 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: organizationId
-        in: query
-        description: The Organization to work in. Omit it for the default Organization.
-        required: false
-        schema:
-          type: string
-          format: uuid
       - name: page
         in: query
         description: Page number to retrieve (1-based index)
@@ -5835,6 +5954,19 @@ paths:
           description: Number of items per page
           maximum: 100
           minimum: 1
+      - name: organizationId
+        in: query
+        description: The Organization to work in. Omit it for the default Organization.
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -5903,6 +6035,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -5983,6 +6121,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
       responses:
         "200":
           description: OK
@@ -6051,6 +6195,12 @@ paths:
         in: query
         description: The Organization to work in. Omit it for the default Organization.
         required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Works in this Project of the Organization.
         schema:
           type: string
           format: uuid
@@ -10009,6 +10159,7 @@ components:
           - instance
           - organization
           - project
+          - work
     UiResources:
       type: object
       properties:

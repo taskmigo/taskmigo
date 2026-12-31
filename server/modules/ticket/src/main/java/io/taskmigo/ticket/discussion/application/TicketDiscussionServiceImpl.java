@@ -157,7 +157,7 @@ public class TicketDiscussionServiceImpl implements TicketDiscussionService {
     @Override
     public CommentLocation locate(OwnershipContext owner, UUID commentId) {
         return this.discussions
-            .locateComment(owner.organizationId(), commentId)
+            .locateComment(owner.ownerId(), commentId)
             .orElseThrow(TicketDiscussionServiceImpl::unknownComment);
     }
 
@@ -293,10 +293,8 @@ public class TicketDiscussionServiceImpl implements TicketDiscussionService {
     }
 
     private boolean visible(UUID ticketId, TicketVisibility visibility) {
-        UUID organizationId = visibility.owner().organizationId();
-        return this.tickets
-            .findAuthorized(organizationId, ticketId, visibility.predicate(), visibility.context())
-            .isPresent();
+        UUID ownerId = visibility.owner().ownerId();
+        return this.tickets.findAuthorized(ownerId, ticketId, visibility.predicate(), visibility.context()).isPresent();
     }
 
     private Discussion requireDiscussion(UUID ticketId, UUID discussionId, TicketVisibility visibility) {

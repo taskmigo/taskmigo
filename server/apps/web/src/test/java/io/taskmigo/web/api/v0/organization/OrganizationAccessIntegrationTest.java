@@ -118,16 +118,17 @@ class OrganizationAccessIntegrationTest extends AccessScopeTestSupport {
     }
 
     /**
-     * Verifies that work is never decided in the Instance or in a Project.
+     * Verifies that neither the Instance nor a Project opens the work of an Organization.
      *
      * Given: a User with a Role of the Instance that allows everything there, and the administrator of a Project.
-     * Expect: neither reads work of the default Organization, of the Organization of the Project or of the Project.
+     * Expect: neither reads work of the default Organization or of the Organization of the Project, and the
+     * administrator of the Project reads the work of the Project only.
      */
     @Test
     @Tag("requirement:AUTHORIZATION-BR-0034")
-    @DisplayName("refuses work to those who have access only in the Instance or a Project")
+    @DisplayName("refuses Organization work to those who have access only in the Instance or a Project")
     @Tag("testcase:WORKSPACE-TC-0035:JMXVq7jo")
-    @Tag("testcase:WORKSPACE-TC-0136:mJIatGLZ")
+    @Tag("testcase:WORKSPACE-TC-0136:BjUIKTeH")
     void shouldRefuseWorkWhenAccessIsNotInOrganization() {
         // Arrange
         UUID person = this.person(this.installed.role("administrator"));
@@ -138,8 +139,8 @@ class OrganizationAccessIntegrationTest extends AccessScopeTestSupport {
             assertThat(this.get(person, "/api/v0/" + resource).status()).isEqualTo(403);
             assertThat(this.get(person, this.organization.at(resource)).status()).isEqualTo(403);
             assertThat(this.get(this.project.administrator(), this.organization.at(resource)).status()).isEqualTo(403);
-            assertThat(this.get(this.project.administrator(), this.project.at(resource)).status()).isEqualTo(403);
-            assertThat(this.get(this.operator, this.project.at(resource)).status()).isEqualTo(403);
+            assertThat(this.get(person, this.project.at(resource)).status()).isEqualTo(403);
+            assertThat(this.get(this.project.administrator(), this.project.at(resource)).status()).isEqualTo(200);
         }
     }
 

@@ -37,11 +37,11 @@ flowchart LR
 
 A request names the scope in the query parameters `organizationId` and `projectId`. Without them the operation belongs to the Instance.
 
-- **Work needs no selection.** A handler with a [`@SelectedOrganization`](../../server/apps/web/src/main/java/io/taskmigo/web/security/accessscope/SelectedOrganization.java) parameter is decided in the default Organization without one, and refuses a Project.
+- **Work needs no selection.** A handler with a [`@SelectedWorkOwner`](../../server/apps/web/src/main/java/io/taskmigo/web/security/accessscope/SelectedWorkOwner.java) parameter is decided in the selected Organization or Project, and in the default Organization without a selection.
 - **Any other handler opts in** with an [`@SelectedAccessScope`](../../server/apps/web/src/main/java/io/taskmigo/web/security/accessscope/SelectedAccessScope.java) parameter. An operation without either refuses every selection, so a new operation cannot answer from the Instance by mistake.
 - **The selection is read from the raw query**, before the controller. An empty, repeated or contradicting value is refused.
 - **Every refused selection looks the same**, and like a request without permission. An unknown Organization can therefore not be told from one without access.
-- **An archived scope can only be read.** Changing its access rules is refused like missing permission. A change of work in an archived Organization passes the decision and is then refused as a conflict, so that a person who may work there learns why.
+- **An archived scope can only be read.** Changing its access rules is refused like missing permission. A change of work in an archived Organization or Project passes the decision and is then refused as a conflict, so that a person who may work there learns why.
 
 ## Deciding
 
@@ -76,4 +76,4 @@ The comparison never gives the benefit of the doubt, because a caller could use 
 
 ## Not covered yet
 
-Projects have access scopes, a lifecycle and members, but no work and no pages for their Groups, Roles and access rules ([#703](https://github.com/taskmigo/taskmigo/issues/703)). An Organization adds a person from the list of Users of the Instance, or by their exact username for a manager who may not list them ([USER-FR-0012](../product/people.md#user-fr-0012--find-a-person-by-username)). Nothing invites somebody without an account.
+Projects have access scopes, a lifecycle, members and work, but no pages for their Groups, Roles and access rules ([#703](https://github.com/taskmigo/taskmigo/issues/703)). An Organization adds a person from the list of Users of the Instance, or by their exact username for a manager who may not list them ([USER-FR-0012](../product/people.md#user-fr-0012--find-a-person-by-username)). Nothing invites somebody without an account.

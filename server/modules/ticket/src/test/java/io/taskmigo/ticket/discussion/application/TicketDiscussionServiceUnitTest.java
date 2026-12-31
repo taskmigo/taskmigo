@@ -88,7 +88,7 @@ class TicketDiscussionServiceUnitTest {
         );
         Ticket ticket = Ticket.create(
             TICKET,
-            OWNER.organizationId(),
+            OWNER,
             UUID.randomUUID(),
             UUID.randomUUID(),
             "Ticket",

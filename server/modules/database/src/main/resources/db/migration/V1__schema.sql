@@ -607,11 +607,16 @@ CREATE INDEX ix_eav_field_values_enum_values ON eav_field_values USING GIN (enum
 CREATE TABLE ticket_field_registry (
     id UUID PRIMARY KEY,
     organization_id UUID NOT NULL REFERENCES organizations(id),
+    project_id UUID,
+    -- The Project, or else the Organization. No two owners share one, so constraints and queries name an owner by it.
+    owner_id UUID NOT NULL GENERATED ALWAYS AS (COALESCE(project_id, organization_id)) STORED,
     field_key VARCHAR(200) NOT NULL,
     labels JSONB NOT NULL,
     data_type VARCHAR(16) NOT NULL,
     status VARCHAR(16) NOT NULL,
-    CONSTRAINT uk_ticket_field_registry_organization_key UNIQUE (organization_id, field_key),
+    CONSTRAINT fk_ticket_field_registry_project FOREIGN KEY (project_id, organization_id)
+        REFERENCES projects(id, organization_id) ON DELETE RESTRICT,
+    CONSTRAINT uk_ticket_field_registry_owner_key UNIQUE (owner_id, field_key),
     CONSTRAINT ck_ticket_field_registry_key CHECK (field_key ~ '^[A-Za-z][A-Za-z0-9_]*$'),
     CONSTRAINT ck_ticket_field_registry_labels CHECK ((btrim(labels ->> 'en') <> '') IS TRUE),
     CONSTRAINT ck_ticket_field_registry_status CHECK (status IN ('ACTIVE', 'ARCHIVED')),
@@ -623,6 +628,9 @@ CREATE TABLE ticket_field_registry (
 CREATE TABLE ticket_types (
     id UUID PRIMARY KEY,
     organization_id UUID NOT NULL REFERENCES organizations(id),
+    project_id UUID,
+    -- The Project, or else the Organization. No two owners share one, so constraints and queries name an owner by it.
+    owner_id UUID NOT NULL GENERATED ALWAYS AS (COALESCE(project_id, organization_id)) STORED,
     type_key VARCHAR(200) NOT NULL,
     name VARCHAR(200) NOT NULL,
     status VARCHAR(16) NOT NULL,
@@ -631,8 +639,10 @@ CREATE TABLE ticket_types (
     schema_definition_id UUID NOT NULL REFERENCES eav_schema_definitions(id) ON DELETE RESTRICT,
     created_at timestamptz(3) NOT NULL,
     updated_at timestamptz(3) NOT NULL,
-    CONSTRAINT uk_ticket_types_organization_key UNIQUE (organization_id, type_key),
-    CONSTRAINT uk_ticket_types_id_organization_id UNIQUE (id, organization_id),
+    CONSTRAINT fk_ticket_types_project FOREIGN KEY (project_id, organization_id)
+        REFERENCES projects(id, organization_id) ON DELETE RESTRICT,
+    CONSTRAINT uk_ticket_types_owner_key UNIQUE (owner_id, type_key),
+    CONSTRAINT uk_ticket_types_id_owner_id UNIQUE (id, owner_id),
     CONSTRAINT uk_ticket_types_schema_definition UNIQUE (schema_definition_id),
     CONSTRAINT ck_ticket_types_key_nonblank CHECK (btrim(type_key) <> ''),
     CONSTRAINT ck_ticket_types_name_nonblank CHECK (btrim(name) <> ''),
@@ -644,6 +654,9 @@ CREATE TABLE ticket_types (
 CREATE TABLE tickets (
     id UUID PRIMARY KEY,
     organization_id UUID NOT NULL REFERENCES organizations(id),
+    project_id UUID,
+    -- The Project, or else the Organization. No two owners share one, so constraints and queries name an owner by it.
+    owner_id UUID NOT NULL GENERATED ALWAYS AS (COALESCE(project_id, organization_id)) STORED,
     ticket_type_id UUID NOT NULL,
     schema_instance_id UUID NOT NULL REFERENCES eav_schema_instances(id) ON DELETE RESTRICT,
     title VARCHAR(500) NOT NULL,
@@ -653,15 +666,17 @@ CREATE TABLE tickets (
     updated_at timestamptz(3) NOT NULL,
     version BIGINT DEFAULT 0 NOT NULL,
     CONSTRAINT uk_tickets_schema_instance UNIQUE (schema_instance_id),
-    -- A Ticket never uses a Type of another Organization.
-    CONSTRAINT fk_tickets_ticket_type FOREIGN KEY (ticket_type_id, organization_id)
-        REFERENCES ticket_types(id, organization_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_tickets_project FOREIGN KEY (project_id, organization_id)
+        REFERENCES projects(id, organization_id) ON DELETE RESTRICT,
+    -- A Ticket never uses a Type of another Organization or Project.
+    CONSTRAINT fk_tickets_ticket_type FOREIGN KEY (ticket_type_id, owner_id)
+        REFERENCES ticket_types(id, owner_id) ON DELETE RESTRICT,
     CONSTRAINT ck_tickets_title_nonblank CHECK (btrim(title) <> ''),
     CONSTRAINT ck_tickets_status_nonblank CHECK (btrim(status) <> ''),
     CONSTRAINT ck_tickets_version CHECK (version >= 0)
 );
 CREATE INDEX ix_tickets_ticket_type_id ON tickets(ticket_type_id);
-CREATE INDEX ix_tickets_organization_id ON tickets(organization_id, id);
+CREATE INDEX ix_tickets_owner_id ON tickets(owner_id, id);
 CREATE INDEX ix_tickets_status_id ON tickets(status, id);
 CREATE INDEX ix_tickets_created_at_id ON tickets(created_at, id);
 

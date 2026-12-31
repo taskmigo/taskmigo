@@ -33,7 +33,7 @@ export const pageActions = {
     label: "Add an organization access rule",
     context: "organization",
   }),
-  createTicket: defineUIResource({ id: "tickets.actions.create", label: "Create a ticket", context: "organization" }),
+  createTicket: defineUIResource({ id: "tickets.actions.create", label: "Create a ticket", context: "work" }),
 } as const;
 
 /** Changes that are made where their control is, without a page of their own. */
@@ -132,32 +132,32 @@ export const changeActions = {
   createTicketType: defineUIResource({
     id: "ticket-types.actions.create",
     label: "Add a ticket type",
-    context: "organization",
+    context: "work",
   }),
   editTicketType: defineUIResource({
     id: "ticket-types.actions.edit",
     label: "Edit a ticket type",
-    context: "organization",
+    context: "work",
   }),
   createTemplateVersion: defineUIResource({
     id: "ticket-types.actions.create-template-version",
     label: "Add a template version",
-    context: "organization",
+    context: "work",
   }),
   createTicketField: defineUIResource({
     id: "ticket-fields.actions.create",
     label: "Add a ticket field",
-    context: "organization",
+    context: "work",
   }),
   editTicketField: defineUIResource({
     id: "ticket-fields.actions.edit",
     label: "Edit a ticket field",
-    context: "organization",
+    context: "work",
   }),
   archiveTicketField: defineUIResource({
     id: "ticket-fields.actions.archive",
     label: "Archive a ticket field",
-    context: "organization",
+    context: "work",
   }),
 } as const;
 

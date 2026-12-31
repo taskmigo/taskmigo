@@ -15,7 +15,7 @@ export function WorkspaceSettings() {
   const t = useTranslations("settings");
   const nav = useTranslations("shell.nav");
   const { scope, items: access, incomplete } = useWorkspaceScope();
-  const { id, selected } = useOrganizationSelection();
+  const { id, selected, selectedProject } = useOrganizationSelection();
   const inAddress = scopeOf(usePathname());
   const uiAccess = useTranslations("uiAccess");
   const groups = ["ticketManagement", "organizationAccess", "peopleAccess", "system"] as const;
@@ -23,7 +23,14 @@ export function WorkspaceSettings() {
   // The scope falls back to the Organization for somebody without any page of the Instance, whose settings are refused.
   const withoutInstance = inAddress === "instance" && scope !== "instance" && !!access && !incomplete;
 
-  if (withoutInstance || (inAddress === "organization" && id === unknownOrganizationId)) {
+  // The User cannot open what the address names, or it does not exist.
+  const unknown =
+    (inAddress === "organization" && id === unknownOrganizationId) ||
+    (inAddress === "project" && !selectedProject && !!access && !incomplete);
+
+  const owner = scope === "project" ? selectedProject : selected;
+
+  if (withoutInstance || unknown) {
     return (
       <Alert>
         <AlertTitle>{uiAccess("denied")}</AlertTitle>
@@ -34,14 +41,10 @@ export function WorkspaceSettings() {
   return (
     <section className="space-y-6">
       <div className="space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {t(`${scope === "instance" ? "instance" : "organization"}.heading`)}
-        </h1>
-        {(scope === "instance" || selected) && (
+        <h1 className="text-2xl font-semibold tracking-tight">{t(`${scope}.heading`)}</h1>
+        {(scope === "instance" || owner) && (
           <p className="text-sm text-muted-foreground">
-            {scope === "instance"
-              ? t("instance.subheading")
-              : t("organization.subheading", { name: selected?.name ?? "" })}
+            {scope === "instance" ? t("instance.subheading") : t(`${scope}.subheading`, { name: owner?.name ?? "" })}
           </p>
         )}
       </div>

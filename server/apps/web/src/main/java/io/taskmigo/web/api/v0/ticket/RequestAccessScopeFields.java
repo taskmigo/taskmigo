@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 
-/// Reads the Ticket Fields of an Organization once within a request, so that authorizing and answering it see the same
+/// Reads the Ticket Fields of an Organization or Project once within a request, so that authorizing and answering it see the same
 /// ones.
 ///
 /// Without this, every decision that a request needs reads the whole registry again. A later request must see new Fields,

@@ -17,10 +17,19 @@ const organizationNamespace = "/org/";
 /**
  * Pages of one Project of an Organization, as in `/org/acme/project/website/members`. Their routes are
  * `/org/~project/...`: a key has no `~`, so a route is never the address of an Organization, also not of one whose key
- * is `project`.
+ * is `project`. The pages of work are the exception: a Project shows the same ones as an Organization, so they have one
+ * route, `/org/tickets`, and only the address tells whose work it is.
  */
 const projectAddress = /^\/org\/[^/]+\/project\/[^/]+/;
 const projectRoute = "/org/~project/";
+const workRoutes = ["/org/tickets", "/org/ticket-types", "/org/ticket-fields"];
+
+/** Whether a route or address without keys is a page of work. */
+function isWork(href: string) {
+  const [path = ""] = href.split(/[?#]/u);
+
+  return workRoutes.some((route) => path === route || path.startsWith(route + "/"));
+}
 
 export type WorkspaceScope = "instance" | "organization" | "project";
 
@@ -48,7 +57,14 @@ export function projectKeyOf(pathname: string) {
 
 /** The route of an address, without the keys that name its Organization and Project. */
 export function routeOf(pathname: string) {
-  return pathname.replace(projectAddress, "/org/~project").replace(/^\/org\/(?!~project\/)[^/]+/, "/org");
+  const inProject = projectAddress.exec(pathname);
+  if (inProject) {
+    const page = pathname.slice(inProject[0].length);
+
+    return isWork("/org" + page) ? "/org" + page : "/org/~project" + page;
+  }
+
+  return pathname.replace(/^\/org\/(?!~project\/)[^/]+/, "/org");
 }
 
 export interface WorkOrganization {
@@ -80,13 +96,15 @@ export interface WorkOrganization {
 export const WorkOrganizationContext = createContext<WorkOrganization>({ readOnly: false });
 
 /**
- * The address of a route of an Organization or of a Project, in the given one. Every other route is its own address.
+ * The address of a route of an Organization or of a Project, in the given one. Every other route is its own address. With
+ * the key of a Project, the pages of work are those of the Project.
  */
 export function workPath(href: string, key: string = defaultOrganizationKey, projectKey?: string) {
-  if (href.startsWith(projectRoute) && projectKey !== undefined) {
-    const page = href.slice(projectRoute.length);
+  if (projectKey !== undefined && (href.startsWith(projectRoute) || isWork(href))) {
+    const prefix = href.startsWith(projectRoute) ? projectRoute : organizationNamespace;
+    const project = `${encodeURIComponent(key)}/project/${encodeURIComponent(projectKey)}`;
 
-    return `${organizationNamespace}${encodeURIComponent(key)}/project/${encodeURIComponent(projectKey)}/${page}`;
+    return `${organizationNamespace}${project}/${href.slice(prefix.length)}`;
   }
 
   return href.startsWith(organizationNamespace)
@@ -101,6 +119,9 @@ export function useWorkPath() {
   return (href: string) => workPath(href, key, projectKey);
 }
 
+/** Whether the Organization, or on the pages of a Project also the Project, is archived. */
 export function useReadOnlyWork() {
-  return use(WorkOrganizationContext).readOnly;
+  const { readOnly, project } = use(WorkOrganizationContext);
+
+  return readOnly || !!project?.readOnly;
 }

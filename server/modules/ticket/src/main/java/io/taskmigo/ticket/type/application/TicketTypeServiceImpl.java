@@ -81,7 +81,7 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         this.ownership.requireWritable(owner);
         String normalizedKey = requireNonBlank(key, "Ticket Type key");
         String normalizedName = requireNonBlank(name, "Ticket Type name");
-        if (this.ticketTypes.existsByKey(owner.organizationId(), normalizedKey)) {
+        if (this.ticketTypes.existsByKey(owner.ownerId(), normalizedKey)) {
             throw new TicketTypeException(
                 DomainFailureType.CONFLICT,
                 "Ticket Type key already exists: " + normalizedKey
@@ -92,7 +92,7 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         UUID schemaDefinitionId = this.schemas.createDefinition("ticket-type:" + id, normalizedName);
         TicketType type = TicketType.active(
             id,
-            owner.organizationId(),
+            owner,
             normalizedKey,
             normalizedName,
             schemaDefinitionId,
@@ -114,7 +114,7 @@ public class TicketTypeServiceImpl implements TicketTypeService {
     @Transactional(readOnly = true)
     @Override
     public List<TicketTypeInfo> list(OwnershipContext owner) {
-        List<TicketType> types = this.ticketTypes.findAll(owner.organizationId());
+        List<TicketType> types = this.ticketTypes.findAll(owner.ownerId());
         Map<UUID, EavSchemaVersionInfo> current = this.schemas
             .currentVersions(types.stream().map(TicketType::schemaDefinitionId).toList())
             .stream()
@@ -190,7 +190,7 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         List<EavFieldSpec> resolved = List.copyOf(Objects.requireNonNull(fields))
             .stream()
             .sorted(Comparator.comparing(TicketFieldSpec::fieldId))
-            .map(field -> this.toEavField(type.organizationId(), field, base.get(field.fieldId())))
+            .map(field -> this.toEavField(type.owner().ownerId(), field, base.get(field.fieldId())))
             .toList();
         EavSchemaVersionInfo draft = this.schemas.createDraft(type.schemaDefinitionId());
         this.schemas.replaceDraftFields(type.schemaDefinitionId(), draft.id(), resolved);
@@ -226,14 +226,14 @@ public class TicketTypeServiceImpl implements TicketTypeService {
     private TicketType lockType(OwnershipContext owner, UUID id) {
         this.ownership.requireWritable(owner);
         return this.ticketTypes
-            .lockById(owner.organizationId(), id)
+            .lockById(owner.ownerId(), id)
             .orElseThrow(() -> new TicketTypeException(DomainFailureType.NOT_FOUND, "Unknown Ticket Type"));
     }
 
     private TicketType requireType(OwnershipContext owner, UUID id) {
         Objects.requireNonNull(id);
         return this.ticketTypes
-            .findById(owner.organizationId(), id)
+            .findById(owner.ownerId(), id)
             .orElseThrow(() -> new TicketTypeException(DomainFailureType.NOT_FOUND, "Unknown Ticket Type"));
     }
 
@@ -241,9 +241,9 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         return this.clock.instant().truncatedTo(ChronoUnit.MILLIS);
     }
 
-    private EavFieldSpec toEavField(UUID organizationId, TicketFieldSpec field, @Nullable EavFieldSpec base) {
+    private EavFieldSpec toEavField(UUID ownerId, TicketFieldSpec field, @Nullable EavFieldSpec base) {
         // The registry lock also serializes activations that publish option keys of the same field.
-        TicketFieldRegistry.Entry entry = this.requireActiveField(organizationId, field.fieldId());
+        TicketFieldRegistry.Entry entry = this.requireActiveField(ownerId, field.fieldId());
         Map<String, Object> constraints =
             entry.dataType() == TicketFieldType.ENUM
                 ? this.optionIdentity.resolve(entry, field.constraints(), base)
@@ -258,9 +258,9 @@ public class TicketTypeServiceImpl implements TicketTypeService {
         );
     }
 
-    private TicketFieldRegistry.Entry requireActiveField(UUID organizationId, UUID fieldId) {
+    private TicketFieldRegistry.Entry requireActiveField(UUID ownerId, UUID fieldId) {
         TicketFieldRegistry.Entry entry = this.fields
-            .lockById(organizationId, fieldId)
+            .lockById(ownerId, fieldId)
             .orElseThrow(() ->
                 new TicketFieldException(DomainFailureType.NOT_FOUND, "Unknown Ticket field: " + fieldId)
             );

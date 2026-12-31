@@ -51,29 +51,40 @@ export class Tickets implements ContractHandler<TicketContract> {
       signal,
       schema: ticketListEnvelope,
       organizationId: input.organizationId,
+      projectId: input.projectId,
     });
   }
 
-  get({ organizationId, id }: HandlerInput<TicketContract["get"]>, { signal }: HandlerContext) {
-    return http.get(`/tickets/${encodeURIComponent(id)}`, { signal, organizationId, schema: ticketDetailEnvelope });
+  get({ organizationId, projectId, id }: HandlerInput<TicketContract["get"]>, { signal }: HandlerContext) {
+    return http.get(`/tickets/${encodeURIComponent(id)}`, {
+      signal,
+      organizationId,
+      projectId,
+      schema: ticketDetailEnvelope,
+    });
   }
 
-  history({ organizationId, id, ...page }: HandlerInput<TicketContract["history"]>, { signal }: HandlerContext) {
+  history(
+    { organizationId, projectId, id, ...page }: HandlerInput<TicketContract["history"]>,
+    { signal }: HandlerContext,
+  ) {
     return http.get(`/tickets/${encodeURIComponent(id)}/history?${pageQuery(page)}`, {
       signal,
       organizationId,
+      projectId,
       schema: historyEnvelope,
     });
   }
 
-  create({ organizationId, ...input }: HandlerInput<TicketContract["create"]>, { signal }: HandlerContext) {
-    return http.post("/tickets", { signal, organizationId, schema: ticketCreationEnvelope, body: input });
+  create({ organizationId, projectId, ...input }: HandlerInput<TicketContract["create"]>, { signal }: HandlerContext) {
+    return http.post("/tickets", { signal, organizationId, projectId, schema: ticketCreationEnvelope, body: input });
   }
 
-  update({ organizationId, id, patch }: HandlerInput<TicketContract["update"]>, { signal }: HandlerContext) {
+  update({ organizationId, projectId, id, patch }: HandlerInput<TicketContract["update"]>, { signal }: HandlerContext) {
     return http.patch(`/tickets/${encodeURIComponent(id)}`, {
       signal,
       organizationId,
+      projectId,
       schema: ticketEnvelope,
       body: patch,
     });
@@ -82,53 +93,65 @@ export class Tickets implements ContractHandler<TicketContract> {
 
 /** Existing Type settings and appearance operations. */
 export class TicketTypes implements ContractHandler<TypeContract> {
-  list({ organizationId }: HandlerInput<TypeContract["list"]>, { signal }: HandlerContext) {
-    return http.get("/ticket-types", { signal, organizationId, schema: ticketTypeListEnvelope });
+  list({ organizationId, projectId }: HandlerInput<TypeContract["list"]>, { signal }: HandlerContext) {
+    return http.get("/ticket-types", { signal, organizationId, projectId, schema: ticketTypeListEnvelope });
   }
 
-  listTemplates({ organizationId, id }: HandlerInput<TypeContract["listTemplates"]>, { signal }: HandlerContext) {
+  listTemplates(
+    { organizationId, projectId, id }: HandlerInput<TypeContract["listTemplates"]>,
+    { signal }: HandlerContext,
+  ) {
     return http.get(`/ticket-types/${encodeURIComponent(id)}/templates`, {
       signal,
       organizationId,
+      projectId,
       schema: templateHistoryEnvelope,
     });
   }
 
   getTemplate(
-    { organizationId, id, templateVersionId }: HandlerInput<TypeContract["getTemplate"]>,
+    { organizationId, projectId, id, templateVersionId }: HandlerInput<TypeContract["getTemplate"]>,
     { signal }: HandlerContext,
   ) {
     return http.get(`/ticket-types/${encodeURIComponent(id)}/templates/${encodeURIComponent(templateVersionId)}`, {
       signal,
       organizationId,
+      projectId,
       schema: templateVersionEnvelope,
     });
   }
 
   createTemplate(
-    { organizationId, id, ...body }: HandlerInput<TypeContract["createTemplate"]>,
+    { organizationId, projectId, id, ...body }: HandlerInput<TypeContract["createTemplate"]>,
     { signal }: HandlerContext,
   ) {
     return http.post(`/ticket-types/${encodeURIComponent(id)}/templates`, {
       signal,
       organizationId,
+      projectId,
       schema: templateVersionEnvelope,
       body,
     });
   }
 
-  get({ organizationId, id }: HandlerInput<TypeContract["get"]>, { signal }: HandlerContext) {
-    return http.get(`/ticket-types/${encodeURIComponent(id)}`, { signal, organizationId, schema: ticketTypeEnvelope });
+  get({ organizationId, projectId, id }: HandlerInput<TypeContract["get"]>, { signal }: HandlerContext) {
+    return http.get(`/ticket-types/${encodeURIComponent(id)}`, {
+      signal,
+      organizationId,
+      projectId,
+      schema: ticketTypeEnvelope,
+    });
   }
 
-  create({ organizationId, ...input }: HandlerInput<TypeContract["create"]>, { signal }: HandlerContext) {
-    return http.post("/ticket-types", { signal, organizationId, schema: ticketTypeEnvelope, body: input });
+  create({ organizationId, projectId, ...input }: HandlerInput<TypeContract["create"]>, { signal }: HandlerContext) {
+    return http.post("/ticket-types", { signal, organizationId, projectId, schema: ticketTypeEnvelope, body: input });
   }
 
-  update({ organizationId, id, patch }: HandlerInput<TypeContract["update"]>, { signal }: HandlerContext) {
+  update({ organizationId, projectId, id, patch }: HandlerInput<TypeContract["update"]>, { signal }: HandlerContext) {
     return http.patch(`/ticket-types/${encodeURIComponent(id)}`, {
       signal,
       organizationId,
+      projectId,
       schema: ticketTypeEnvelope,
       body: patch,
     });

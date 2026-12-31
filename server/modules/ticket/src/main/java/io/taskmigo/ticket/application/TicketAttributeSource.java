@@ -44,8 +44,8 @@ public class TicketAttributeSource implements ObjectAttributeSource {
     @Override
     public Optional<Map<String, Object>> read(UUID id, QueryFieldContext context) {
         return this.fields
-            .organizationId(context)
-            .flatMap(organizationId -> this.tickets.findById(organizationId, id))
+            .ownerId(context)
+            .flatMap(ownerId -> this.tickets.findById(ownerId, id))
             .map(this::attributes);
     }
 

@@ -3,6 +3,9 @@ package io.taskmigo.web.api.v0.project;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.request.AuthorizationPrincipal;
+import io.taskmigo.authorization.request.application.api.AccessibleScopes;
+import io.taskmigo.web.api.support.ProjectPages;
 import io.taskmigo.web.api.v0.testing.AccessScopeTestSupport;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,8 +30,11 @@ import tools.jackson.databind.JsonNode;
 @Tag("feature/people")
 class ProjectApiIntegrationTest extends AccessScopeTestSupport {
 
+    private final AccessibleScopes accessible;
+
     ProjectApiIntegrationTest(ApplicationContext context) {
         super(context);
+        this.accessible = context.getBean(AccessibleScopes.class);
     }
 
     @Test
@@ -203,6 +209,15 @@ class ProjectApiIntegrationTest extends AccessScopeTestSupport {
                 .map(item -> item.path("id").asString())
                 .toList()
         ).containsExactly(this.project.id().toString());
+    }
+
+    @Test
+    @Tag("requirement:WORKSPACE-FR-0002")
+    @DisplayName("loads no Project for a person whose installed Roles open none")
+    void shouldLoadNoProjectForPersonWithoutAccess() {
+        AuthorizationPrincipal person = new AuthorizationPrincipal(this.person(), "person");
+
+        assertThat(this.accessible.candidates(AccessScope.Type.PROJECT, person, ProjectPages.ANY)).isEmpty();
     }
 
     @Test

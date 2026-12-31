@@ -35,6 +35,7 @@
       "organizationRules": "Quy tắc của Organization",
       "instanceSettings": "Cài đặt hệ thống",
       "organizationSettings": "Cài đặt tổ chức",
+      "projectSettings": "Cài đặt Project",
       "organizationProjects": "Project",
       "projectMembers": "Thành viên"
     },
@@ -79,6 +80,7 @@
     "addRule": "Thêm quy tắc",
     "instanceSettings": "Cài đặt hệ thống",
     "organizationSettings": "Cài đặt tổ chức",
+    "projectSettings": "Cài đặt Project",
     "organizationProjects": "Project",
     "projectMembers": "Thành viên",
     "projectMember": "Thành viên"
@@ -152,7 +154,8 @@
     "settings": {
       "instanceDescription": "Cấu hình bản cài đặt Taskmigo này.",
       "organizationDescription": "Cấu hình loại Ticket, trường và quyền truy cập trong Organization này.",
-      "action": "Mở cài đặt"
+      "action": "Mở cài đặt",
+      "projectDescription": "Cấu hình cách theo dõi công việc trong Project này."
     }
   },
   "settings": {
@@ -190,6 +193,10 @@
     },
     "organization": {
       "heading": "Cài đặt tổ chức",
+      "subheading": "Cấu hình {name}."
+    },
+    "project": {
+      "heading": "Cài đặt Project",
       "subheading": "Cấu hình {name}."
     }
   },

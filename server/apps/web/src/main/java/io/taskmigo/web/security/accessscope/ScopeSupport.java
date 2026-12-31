@@ -13,13 +13,14 @@ public enum ScopeSupport {
     OPTIONAL_READING,
     /// The operation exists only in an Organization or a Project.
     REQUIRED,
-    /// The operation concerns the work of one Organization, which is the default one without a selection.
+    /// The operation concerns the work of one Organization or Project, which is that of the default Organization without a
+    /// selection.
     WORK;
 
-    /// Reads what a handler declares with {@link SelectedAccessScope} or {@link SelectedOrganization}.
+    /// Reads what a handler declares with {@link SelectedAccessScope} or {@link SelectedWorkOwner}.
     public static ScopeSupport of(Method handler) {
         for (Parameter parameter : handler.getParameters()) {
-            if (parameter.isAnnotationPresent(SelectedOrganization.class)) {
+            if (parameter.isAnnotationPresent(SelectedWorkOwner.class)) {
                 return WORK;
             }
             SelectedAccessScope selected = parameter.getAnnotation(SelectedAccessScope.class);

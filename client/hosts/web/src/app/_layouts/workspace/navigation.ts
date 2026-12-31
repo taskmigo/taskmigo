@@ -31,9 +31,9 @@ export const pageResources = {
   auditHistory: defineUIResource({ id: "audit-history.page", label: "Audit history page", context: "instance" }),
   organizationProjects: defineUIResource({ id: "projects.page", label: "Projects page", context: "organization" }),
   projectMembers: defineUIResource({ id: "project-members.page", label: "Project members page", context: "project" }),
-  tickets: defineUIResource({ id: "tickets.page", label: "Tickets page", context: "organization" }),
-  ticketTypes: defineUIResource({ id: "ticket-types.page", label: "Ticket types page", context: "organization" }),
-  ticketFields: defineUIResource({ id: "ticket-fields.page", label: "Ticket fields page", context: "organization" }),
+  tickets: defineUIResource({ id: "tickets.page", label: "Tickets page", context: "work" }),
+  ticketTypes: defineUIResource({ id: "ticket-types.page", label: "Ticket types page", context: "work" }),
+  ticketFields: defineUIResource({ id: "ticket-fields.page", label: "Ticket fields page", context: "work" }),
   organizationPeople: defineUIResource({
     id: "organization-people.page",
     label: "People page",
@@ -117,8 +117,8 @@ const instanceDestinations = [
   },
 ] as const;
 
-/** Pages about the selected Organization. */
-const organizationDestinations = [
+/** Pages about the work of the selected Organization or Project, which are the same for both. */
+const workDestinations = [
   {
     label: "tickets",
     href: routes.tickets,
@@ -139,6 +139,11 @@ const organizationDestinations = [
     icon: FileText,
     group: "ticketManagement",
   },
+] as const;
+
+/** Pages about the selected Organization. */
+const organizationDestinations = [
+  ...workDestinations,
   {
     label: "organizationProjects",
     href: routes.organizationProjects,
@@ -174,6 +179,7 @@ const organizationDestinations = [
 
 /** Pages about the selected Project. */
 const projectDestinations = [
+  ...workDestinations,
   {
     label: "projectMembers",
     href: routes.projectMembers,
@@ -194,6 +200,7 @@ export const overview = { label: "overview", href: routes.overview, icon: House 
 export const settings = {
   instance: { label: "instanceSettings", href: routes.instanceSettings, icon: Settings },
   organization: { label: "organizationSettings", href: routes.organizationSettings, icon: Settings },
+  project: { label: "projectSettings", href: routes.projectSettings, icon: Settings },
 } as const;
 
 /** The pages of the sidebar that stand under Team. */
@@ -214,6 +221,7 @@ export function isSettingsRoute(pathname: string) {
   return (
     route === settings.instance.href ||
     route === settings.organization.href ||
+    route === settings.project.href ||
     [...instanceDestinations, ...organizationDestinations].some(
       (item) => "group" in item && matchesRoute(route, item.href),
     )

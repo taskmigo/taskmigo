@@ -601,8 +601,10 @@ export function createWorkspaceHandlers() {
       const query = new URL(request.url).searchParams;
       const within = query.has("organizationId") ? "organization" : "instance";
       const context = query.has("projectId") ? "project" : within;
+      // The parts of work are on the same screens in Organizations and in Projects.
+      const contexts = context === "instance" ? [context] : [context, "work"];
       const shown = (part: { context: string; id: string }) =>
-        part.context === context &&
+        contexts.includes(part.context) &&
         (managesOrganizations(request) || !/^(?:organizations?|projects)[.-]/.test(part.id));
 
       return json(

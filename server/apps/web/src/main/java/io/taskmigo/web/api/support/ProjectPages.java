@@ -9,14 +9,28 @@ import java.util.stream.Stream;
 public final class ProjectPages {
 
     /// Reading any of these lets a User open the Project.
-    public static final List<AuthorizationRequest> ANY = Stream.of(
+    public static final List<AuthorizationRequest> ANY = reads(
+        "/api/v0/tickets",
+        "/api/v0/ticket-types",
+        "/api/v0/ticket-fields",
         "/api/v0/project-members",
         "/api/v0/groups",
         "/api/v0/roles",
         "/api/v0/statements"
-    )
-        .map(path -> new AuthorizationRequest("GET", path, Map.of()))
-        .toList();
+    );
+
+    /// Reading any of these shows the keys of the custom Fields of the Project.
+    public static final List<AuthorizationRequest> WITH_FIELDS = reads(
+        "/api/v0/tickets",
+        "/api/v0/ticket-types",
+        "/api/v0/ticket-fields"
+    );
 
     private ProjectPages() {}
+
+    private static List<AuthorizationRequest> reads(String... paths) {
+        return Stream.of(paths)
+            .map(path -> new AuthorizationRequest("GET", path, Map.of()))
+            .toList();
+    }
 }

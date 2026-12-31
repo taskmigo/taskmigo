@@ -138,15 +138,23 @@ class AccessScopeSelectionUnitTest {
     }
 
     /// Given: operations on work, with and without a selection.
-    /// Expect: work is in the default Organization or the selected one, also when that is archived, and never in the
-    /// Instance or a Project.
+    /// Expect: work is in the default Organization or the selected Organization or Project, also when that is archived,
+    /// and never in the Instance or in a Project without its Organization.
     @Test
-    @DisplayName("selects an organization for work")
-    void shouldSelectOrganizationWhenOperationConcernsWork() {
+    @DisplayName("selects an organization or a project for work")
+    void shouldSelectOwnerWhenOperationConcernsWork() {
+        this.storeProject(null);
         assertThat(this.select(null, ScopeSupport.WORK)).contains(AccessScope.organization(DefaultOrganization.ID));
         assertThat(this.select(SELECTED, ScopeSupport.WORK)).contains(FIRST);
-        assertThat(this.select(SELECTED + "&projectId=" + PROJECT, ScopeSupport.WORK)).isEmpty();
+        assertThat(this.select(SELECTED + "&projectId=" + PROJECT, ScopeSupport.WORK)).contains(
+            AccessScope.project(PROJECT)
+        );
+        assertThat(this.select("projectId=" + PROJECT, ScopeSupport.WORK)).isEmpty();
         assertThat(this.select("organizationId=" + PROJECT, ScopeSupport.WORK)).isEmpty();
+        this.storeProject(Instant.EPOCH);
+        assertThat(this.select(SELECTED + "&projectId=" + PROJECT, ScopeSupport.WORK)).contains(
+            AccessScope.project(PROJECT)
+        );
         this.storeOrganization(Instant.EPOCH);
         assertThat(this.select(SELECTED, ScopeSupport.WORK)).contains(FIRST);
         when(this.scopes.contains(any())).thenReturn(false);

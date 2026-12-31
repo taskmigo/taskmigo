@@ -97,7 +97,7 @@ class TicketServiceUnitTest {
     void shouldCreateTicketPinnedToCurrentTemplate() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:test", "Test");
         UUID typeId = UUID.randomUUID();
-        this.ticketTypes.save(TicketType.active(typeId, OWNER.organizationId(), "test", "Test", definitionId, NOW));
+        this.ticketTypes.save(TicketType.active(typeId, OWNER, "test", "Test", definitionId, NOW));
         EavSchemaVersionInfo v1 = this.schemas.publishWithFields(
             definitionId,
             this.schemas.createDraft(definitionId).id(),
@@ -131,11 +131,9 @@ class TicketServiceUnitTest {
         UUID definitionId = this.schemas.createDefinition("ticket-type:retired", "Retired");
         UUID activeId = UUID.randomUUID();
         UUID retiredId = UUID.randomUUID();
+        this.ticketTypes.save(TicketType.active(activeId, OWNER, "active", "Active", definitionId, NOW));
         this.ticketTypes.save(
-            TicketType.active(activeId, OWNER.organizationId(), "active", "Active", definitionId, NOW)
-        );
-        this.ticketTypes.save(
-            TicketType.active(retiredId, OWNER.organizationId(), "retired", "Retired", definitionId, NOW).update(
+            TicketType.active(retiredId, OWNER, "retired", "Retired", definitionId, NOW).update(
                 "Retired",
                 TicketTypeStatus.RETIRED,
                 NOW
@@ -163,9 +161,7 @@ class TicketServiceUnitTest {
     void shouldUpdateAgainstPinnedHistoricalTemplate() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:history", "History");
         UUID typeId = UUID.randomUUID();
-        this.ticketTypes.save(
-            TicketType.active(typeId, OWNER.organizationId(), "history", "History", definitionId, NOW)
-        );
+        this.ticketTypes.save(TicketType.active(typeId, OWNER, "history", "History", definitionId, NOW));
         EavSchemaVersionInfo v1 = this.schemas.publishWithFields(
             definitionId,
             this.schemas.createDraft(definitionId).id(),
@@ -219,7 +215,7 @@ class TicketServiceUnitTest {
     void shouldAuditTicketCreationAndEffectiveUpdates() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:audit", "Audit");
         UUID typeId = UUID.randomUUID();
-        this.ticketTypes.save(TicketType.active(typeId, OWNER.organizationId(), "audit", "Audit", definitionId, NOW));
+        this.ticketTypes.save(TicketType.active(typeId, OWNER, "audit", "Audit", definitionId, NOW));
         EavSchemaVersionInfo v1 = this.schemas.publishWithFields(
             definitionId,
             this.schemas.createDraft(definitionId).id(),
@@ -284,7 +280,7 @@ class TicketServiceUnitTest {
     void shouldFailMutationWhenAuditRecordingFails() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:fail", "Fail");
         UUID typeId = UUID.randomUUID();
-        this.ticketTypes.save(TicketType.active(typeId, OWNER.organizationId(), "fail", "Fail", definitionId, NOW));
+        this.ticketTypes.save(TicketType.active(typeId, OWNER, "fail", "Fail", definitionId, NOW));
         this.schemas.publishWithFields(definitionId, this.schemas.createDraft(definitionId).id(), List.of());
         TicketService failing = new TicketServiceImpl(
             this.ticketTypes,
@@ -310,9 +306,7 @@ class TicketServiceUnitTest {
     void shouldRequireHistoryDecisionForHistoryAccess() {
         UUID definitionId = this.schemas.createDefinition("ticket-type:history-access", "History access");
         UUID typeId = UUID.randomUUID();
-        this.ticketTypes.save(
-            TicketType.active(typeId, OWNER.organizationId(), "history-access", "History access", definitionId, NOW)
-        );
+        this.ticketTypes.save(TicketType.active(typeId, OWNER, "history-access", "History access", definitionId, NOW));
         this.schemas.publishWithFields(definitionId, this.schemas.createDraft(definitionId).id(), List.of());
         UUID ticketId = this.service.create(OWNER, typeId, "T", "OPEN", Map.of(), UUID.randomUUID(), null);
         ObjectAuthorizationPredicate<TicketInfo> deny = new ObjectAuthorizationPredicate<>() {
@@ -361,10 +355,10 @@ class TicketServiceUnitTest {
         private final Map<UUID, TicketType> values = new LinkedHashMap<>();
 
         @Override
-        public List<TicketType> findAllById(UUID organizationId, Collection<UUID> ids) {
+        public List<TicketType> findAllById(UUID ownerId, Collection<UUID> ids) {
             return ids
                 .stream()
-                .map(id -> this.findById(organizationId, id))
+                .map(id -> this.findById(ownerId, id))
                 .flatMap(Optional::stream)
                 .toList();
         }
@@ -375,35 +369,33 @@ class TicketServiceUnitTest {
         }
 
         @Override
-        public Optional<TicketType> findById(UUID organizationId, UUID id) {
-            return Optional.ofNullable(this.values.get(id)).filter(value ->
-                value.organizationId().equals(organizationId)
-            );
+        public Optional<TicketType> findById(UUID ownerId, UUID id) {
+            return Optional.ofNullable(this.values.get(id)).filter(value -> value.owner().ownerId().equals(ownerId));
         }
 
         @Override
-        public Optional<TicketType> lockById(UUID organizationId, UUID id) {
-            return this.findById(organizationId, id);
+        public Optional<TicketType> lockById(UUID ownerId, UUID id) {
+            return this.findById(ownerId, id);
         }
 
         @Override
-        public Optional<TicketType> lockForCreation(UUID organizationId, UUID id) {
-            return this.findById(organizationId, id);
+        public Optional<TicketType> lockForCreation(UUID ownerId, UUID id) {
+            return this.findById(ownerId, id);
         }
 
         @Override
-        public boolean existsByKey(UUID organizationId, String key) {
-            return this.findAll(organizationId)
+        public boolean existsByKey(UUID ownerId, String key) {
+            return this.findAll(ownerId)
                 .stream()
                 .anyMatch(type -> type.key().equals(key));
         }
 
         @Override
-        public List<TicketType> findAll(UUID organizationId) {
+        public List<TicketType> findAll(UUID ownerId) {
             return this.values
                 .values()
                 .stream()
-                .filter(value -> value.organizationId().equals(organizationId))
+                .filter(value -> value.owner().ownerId().equals(ownerId))
                 .toList();
         }
     }
@@ -418,15 +410,13 @@ class TicketServiceUnitTest {
         }
 
         @Override
-        public Optional<Ticket> findById(UUID organizationId, UUID id) {
-            return Optional.ofNullable(this.values.get(id)).filter(value ->
-                value.organizationId().equals(organizationId)
-            );
+        public Optional<Ticket> findById(UUID ownerId, UUID id) {
+            return Optional.ofNullable(this.values.get(id)).filter(value -> value.owner().ownerId().equals(ownerId));
         }
 
         @Override
         public Optional<Ticket> findAuthorized(
-            UUID organizationId,
+            UUID ownerId,
             UUID id,
             ObjectAuthorizationPredicate<TicketInfo> authorization,
             QueryFieldContext context
@@ -434,12 +424,12 @@ class TicketServiceUnitTest {
             if (authorization.isAlwaysFalse()) {
                 return Optional.empty();
             }
-            return this.findById(organizationId, id);
+            return this.findById(ownerId, id);
         }
 
         @Override
         public OffsetPage<Ticket> list(
-            UUID organizationId,
+            UUID ownerId,
             int page,
             int perPage,
             @Nullable UUID ticketTypeId,
@@ -452,7 +442,7 @@ class TicketServiceUnitTest {
             List<Ticket> matching = this.values
                 .values()
                 .stream()
-                .filter(ticket -> ticket.organizationId().equals(organizationId))
+                .filter(ticket -> ticket.owner().ownerId().equals(ownerId))
                 .filter(ticket -> ticketTypeId == null || ticket.ticketTypeId().equals(ticketTypeId))
                 .sorted(Comparator.comparing(Ticket::id))
                 .toList();
