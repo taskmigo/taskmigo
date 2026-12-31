@@ -810,7 +810,7 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
     }
 
     @Test
-    @Tag("testcase:PEOPLE-TC-0230:I-DGKzuR")
+    @Tag("testcase:PEOPLE-TC-0230:4fgylVhC")
     @DisplayName("forgets an ended record, a suspended person and a revoked permission at the next request")
     void shouldForgetAtTheNextRequest() {
         UUID leaving = this.person();
@@ -847,6 +847,27 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         assertThat(ids(ok(this.get(other, this.address("people", "&includeDescendants=true"))).data()))
             .contains(stays)
             .doesNotContain(deleted);
+        Place shared = this.project(this.organization("outside"), "shared");
+        UUID participant = this.person();
+        this.participate(shared, this.child);
+        ok(this.member(shared, "project-members", participant));
+        this.administer(this.child);
+        this.administer(shared);
+        assertThat(ids(this.people("&includeDescendants=true&pageSize=100").data())).contains(participant);
+        this.jdbc.update(
+            "delete from project_organizations where project_id = ? and organization_id = ?",
+            shared.id(),
+            this.child.id()
+        );
+        assertThat(ids(this.people("&includeDescendants=true&pageSize=100").data())).doesNotContain(participant);
+
+        // What one User was just answered is not an answer for a User with fewer permissions.
+        UUID bare = this.person();
+        this.permit(this.organization, bare, allow("directory_bare", "GET", "/api/v0/organization-directory/.*"));
+        assertThat(ids(ok(this.get(reader, this.address("people", "&includeDescendants=true"))).data())).contains(
+            stays
+        );
+        assertThat(ok(this.get(bare, this.address("people", "&includeDescendants=true"))).data()).isEmpty();
         ok(this.grant(this.operator, this.child, reader));
         assertThat(ids(ok(this.get(reader, this.address("people", "&includeDescendants=true"))).data())).doesNotContain(
             stays

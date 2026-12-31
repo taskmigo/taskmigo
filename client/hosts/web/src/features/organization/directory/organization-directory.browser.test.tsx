@@ -135,6 +135,11 @@ test(
     await expect.element(text("Ada Lovelace")).toBeVisible();
     await expect.element(page.getByRole("button", { name: /add|edit|remove|delete|save/i })).not.toBeInTheDocument();
     await expect.element(page.getByRole("link")).not.toBeInTheDocument();
+
+    await userEvent.click(page.getByRole("tab", { name: "Projects" }));
+    await expect.element(text("Shared work")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: /add|edit|remove|delete|save/i })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("link")).not.toBeInTheDocument();
   },
 );
 
@@ -166,6 +171,11 @@ test(
     late.resolve(ok([grace]));
     await new Promise((resolve) => setTimeout(resolve, 100));
     await expect.element(page.getByText("Grace Hopper")).not.toBeInTheDocument();
+
+    // The other view shows nothing of the people while its own answer is awaited.
+    shown.rerender(screen(directory({ projects: never }), acme, queries));
+    await userEvent.click(page.getByRole("tab", { name: "Projects" }));
+    await expect.element(page.getByText("Ada Lovelace").first()).not.toBeVisible();
 
     shown.rerender(screen(directory({ people: never, sources: never }), globex, queries));
     await expect.element(page.getByText("Ada Lovelace")).not.toBeInTheDocument();
@@ -316,7 +326,7 @@ test(
 
 test(
   "a workspace with only the default Organization shows its people and Projects",
-  { meta: { requirement: ["WORKSPACE-FR-0006", "WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0360:w4WwzKtw"] } },
+  { meta: { requirement: ["WORKSPACE-FR-0006", "WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0360:-lOQTnKU"] } },
   async () => {
     const only = { id: acme, key: "default", name: "Default", archived: false };
 
