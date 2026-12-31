@@ -54,7 +54,7 @@ function Directory({ organizationId }: { organizationId: string }) {
       </label>
       {sources.isError && (
         <Alert variant="destructive">
-          <AlertTitle>{errorText(sources.error) ?? t("sourcesFailed")}</AlertTitle>
+          <AlertTitle>{errorText(sources.error, t("sourcesFailed"))}</AlertTitle>
           <AlertDescription>
             <Button variant="outline" onClick={() => void sources.refetch()}>
               {t("retry")}

@@ -2136,7 +2136,7 @@
       "OWNER": "所有者",
       "CONTRIBUTOR": "協力者"
     },
-    "through": "経由",
+    "through": "経由先：",
     "sourcesFailed": "組織を読み込めませんでした。",
     "retry": "再試行"
   }

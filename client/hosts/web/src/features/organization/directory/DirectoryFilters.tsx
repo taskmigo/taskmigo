@@ -22,7 +22,7 @@ export function Choice({
       </FormSelectTrigger>
       <SelectContent>
         {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
+          <SelectItem key={option.value} value={option.value} className="wrap-anywhere whitespace-normal">
             {option.label}
           </SelectItem>
         ))}
