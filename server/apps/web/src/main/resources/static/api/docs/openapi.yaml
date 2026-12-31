@@ -7854,12 +7854,13 @@ paths:
           default: false
       - name: search
         in: query
-        description: Part of a name or key
+        description: "Part of a name, username or key"
         required: false
         schema:
           type:
           - string
           - "null"
+          description: "Part of a name, username or key"
           maxLength: 255
           minLength: 0
       - name: sourceOrganizationId
@@ -7962,12 +7963,13 @@ paths:
           default: false
       - name: search
         in: query
-        description: Part of a name or username
+        description: "Part of a name, username or key"
         required: false
         schema:
           type:
           - string
           - "null"
+          description: "Part of a name, username or key"
           maxLength: 255
           minLength: 0
       - name: sourceOrganizationId

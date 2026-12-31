@@ -231,6 +231,9 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         assertThat(page.json().path("meta").path("pagination").path("offset").path("totalItems").asInt()).isEqualTo(1);
         assertThat(ids(found.data())).containsExactly(member);
         assertThat(wildcard.data()).isEmpty();
+        for (String view : List.of("people", "projects")) {
+            assertThat(this.get(this.viewer, this.address(view, "&search=" + "a".repeat(256))).status()).isEqualTo(422);
+        }
     }
 
     @Test

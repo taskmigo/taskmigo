@@ -17,7 +17,6 @@ import io.taskmigo.web.api.v0.support.response.ApiResponseFactory;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonErrors;
 import io.taskmigo.web.security.accessscope.SelectedAccessScope;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Size;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -54,8 +53,6 @@ class OrganizationDirectoryController {
 
     private static final String BELOW = "Include the Organizations below, on every level";
     private static final String SOURCE = "Keep what is seen through this Organization";
-    private static final int SEARCH_LENGTH = 255;
-
     private final DirectorySources sources;
     private final OrganizationDirectoryService directory;
     private final ApiResponseFactory responses;
@@ -102,9 +99,7 @@ class OrganizationDirectoryController {
     ResponseEntity<ApiResponse<List<PersonResponse>, ApiResponse.OffsetMeta>> people(
         @ParameterObject @Valid OffsetPageRequest pagination,
         @Parameter(description = BELOW) @RequestParam(defaultValue = "false") boolean includeDescendants,
-        @Parameter(description = "Part of a name or username") @RequestParam(required = false) @Size(
-            max = SEARCH_LENGTH
-        ) @Nullable String search,
+        @ParameterObject @Valid DirectorySearchRequest search,
         @Parameter(description = SOURCE) @RequestParam(required = false) @Nullable UUID sourceOrganizationId,
         @Parameter(description = "Keep people with a relationship of this type") @RequestParam(
             required = false
@@ -119,7 +114,7 @@ class OrganizationDirectoryController {
             rootId,
             this.sources.people(found),
             this.sources.members(projects, authentication),
-            new OrganizationDirectoryService.Filter(search, sourceOrganizationId, relationship),
+            new OrganizationDirectoryService.Filter(search.getSearch(), sourceOrganizationId, relationship),
             pagination.getPage(),
             pagination.getPageSize()
         );
@@ -144,9 +139,7 @@ class OrganizationDirectoryController {
     ResponseEntity<ApiResponse<List<ProjectResponse>, ApiResponse.OffsetMeta>> projects(
         @ParameterObject @Valid OffsetPageRequest pagination,
         @Parameter(description = BELOW) @RequestParam(defaultValue = "false") boolean includeDescendants,
-        @Parameter(description = "Part of a name or key") @RequestParam(required = false) @Size(
-            max = SEARCH_LENGTH
-        ) @Nullable String search,
+        @ParameterObject @Valid DirectorySearchRequest search,
         @Parameter(description = SOURCE) @RequestParam(required = false) @Nullable UUID sourceOrganizationId,
         JwtAuthenticationToken authentication,
         @SelectedAccessScope(required = true) AccessScope accessScope
@@ -156,7 +149,7 @@ class OrganizationDirectoryController {
         OffsetPage<DirectorySources.SourceProject> page = this.sources.projects(
             found,
             sourceOrganizationId,
-            search,
+            search.getSearch(),
             pagination.getPage(),
             pagination.getPageSize()
         );
