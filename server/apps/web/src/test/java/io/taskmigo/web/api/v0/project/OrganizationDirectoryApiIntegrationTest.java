@@ -952,6 +952,7 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
 
     @Test
     @Tag("testcase:WORKSPACE-TC-0353:pt3XHUBZ")
+    @Tag("testcase:PEOPLE-TC-0230:4fgylVhC")
     @DisplayName("follows a moved Organization, a participation and a permission with the next request")
     void shouldFollowChangesInTheProjectDirectory() {
         Place project = this.project(this.grandchild, "moving");

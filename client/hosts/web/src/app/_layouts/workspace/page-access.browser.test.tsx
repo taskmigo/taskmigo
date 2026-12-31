@@ -1,5 +1,6 @@
 // @module-tag feature/access
 // @module-tag feature/general
+// @module-tag feature/organizations
 
 import { cleanup, render } from "@testing-library/react";
 import { isValidElement, type ReactNode } from "react";

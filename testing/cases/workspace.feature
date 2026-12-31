@@ -1529,10 +1529,10 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0016 @WORKSPACE-AC-0017 @integration @medium @automated
     Scenario: WORKSPACE-TC-0353: The Project directory follows a moved Organization, an accepted or ended participation and a changed permission with the next request, and the Project keeps its identity, key and name.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @AUTHORIZATION-BR-0039 @browser @high
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @AUTHORIZATION-BR-0039 @browser @high @automated
     Scenario: WORKSPACE-TC-0354: Directory is offered in the navigation only when UI Statements show it, its address is refused otherwise like that of an unknown Organization, and it offers no action that changes anything.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @high
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @high @automated
     Scenario: WORKSPACE-TC-0355: The directory never shows results of another Organization, User, view, switch setting or hierarchy, also while loading, when an old answer arrives late and after signing in as somebody else in the same tab.
 
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
@@ -1547,7 +1547,7 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @WORKSPACE-FR-0006 @e2e @high @automated
     Scenario: WORKSPACE-TC-0359: A manager opens the directory of a parent Organization, includes those below, finds a contractor of a child's Project once as Indirect with its source, and the same after a reload.
 
-    @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0013 @browser @medium
+    @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0013 @browser @medium @automated
     Scenario: WORKSPACE-TC-0360: In a workspace with only the default Organization, its directory lists its people and its Projects with that Organization as their source.
 
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @visual @low @automated
