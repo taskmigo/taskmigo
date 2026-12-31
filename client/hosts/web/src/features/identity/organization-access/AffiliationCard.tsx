@@ -11,7 +11,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { PersonSection } from "../PersonSection.tsx";
-import { accessNotice, canEnd, dayInUtc, todayInUtc } from "./affiliation-model.ts";
+import { accessNotice, canEnd, type Days, dayInUtc, todayInUtc } from "./affiliation-model.ts";
 import { AffiliationDialog, type AffiliationKind } from "./AffiliationDialog.tsx";
 import type { AffiliationStore } from "./affiliation-store.ts";
 
@@ -28,6 +28,7 @@ export function AffiliationCard({
   editable,
   records,
   hasAccess,
+  representations = [],
 }: {
   kind: AffiliationKind;
   store: AffiliationStore;
@@ -36,6 +37,8 @@ export function AffiliationCard({
   records: readonly AffiliationRecord[];
   /** The person has Groups or Roles here. Undefined when that cannot be read. */
   hasAccess: boolean | undefined;
+  /** The representations of a member of a Project, which follow the days of their membership. */
+  representations?: readonly (Days & { membershipId: string })[];
 }) {
   const t = useTranslations("affiliations");
   const format = useFormatter();
@@ -53,12 +56,16 @@ export function AffiliationCard({
       store,
       ...(record && { record }),
       keepsAccess: kind === "membership" ? hasAccess : false,
+      representations,
     });
 
   const remove = (record: AffiliationRecord) =>
     void confirm({
       title: t(`${kind}.removeTitle`),
-      description: t("removeDescription", { date: formatDay(record.startDate) }),
+      description: [
+        t("removeDescription", { date: formatDay(record.startDate) }),
+        ...(representations.some((one) => one.membershipId === record.id) ? [t("removesRepresentation")] : []),
+      ].join(" "),
       confirmLabel: t("remove"),
       cancelLabel: t("cancel"),
       pendingLabel: t("removing"),

@@ -1861,7 +1861,12 @@
       "unconfirmed": "Hãy xem lại các bản ghi trước khi thử lại."
     },
     "projectRefused": "Bạn không được phép thực hiện thay đổi này, hoặc Project đã được lưu trữ.",
-    "projectConflict": "Các ngày này trùng với bản ghi khác, bản ghi đã được sửa trong lúc đó, hoặc Project đã được lưu trữ. Hãy đóng và xem lại danh sách."
+    "projectConflict": "Các ngày này trùng với bản ghi khác, bản ghi đã được sửa trong lúc đó, hoặc Project đã được lưu trữ. Hãy đóng và xem lại danh sách.",
+    "endsRepresentation": "Việc đại diện của người này kết thúc cùng tư cách thành viên.",
+    "cutsRepresentation": "Việc đại diện của người này được rút ngắn theo ngày mới.",
+    "strandsRepresentation": "Một bản ghi đại diện đã bắt đầu sẽ không còn ngày nào. Hãy đổi ngày của nó trước, để nó còn ngày chung với tư cách thành viên.",
+    "removesRepresentation": "Các bản ghi đại diện của nó cũng bị xoá.",
+    "removesUpcomingRepresentation": "Một bản ghi đại diện chưa bắt đầu sẽ bị xoá."
   },
   "projectMembers": {
     "title": "Thành viên",
@@ -1877,7 +1882,8 @@
     "pick": "Chọn một người. Sau đó bạn ghi tư cách thành viên.",
     "unavailable": "Người này không tồn tại hoặc bạn không có quyền xem thông tin này.",
     "loadFailed": "Không thể tải thông tin người này",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "represents": "Đại diện cho"
   },
   "projects": {
     "title": "Project",
@@ -2027,7 +2033,7 @@
       "leave": {
         "action": "Rời đi",
         "title": "Rời {project}?",
-        "description": "Thành viên và quyền của họ trong Project vẫn giữ nguyên cho tới khi quản trị viên Project thay đổi.",
+        "description": "Thành viên và quyền của họ trong Project vẫn giữ nguyên cho tới khi quản trị viên Project thay đổi. Thành viên ngừng đại diện cho Organization này.",
         "submit": "Rời Project",
         "pending": "Đang rời…",
         "failed": "Organization của bạn chưa rời được"
@@ -2036,7 +2042,7 @@
         "action": "Gỡ",
         "actionNamed": "Gỡ {name}",
         "title": "Gỡ {name} khỏi {project}?",
-        "description": "Thành viên và quyền của họ trong Project vẫn giữ nguyên cho tới khi quản trị viên Project thay đổi.",
+        "description": "Thành viên và quyền của họ trong Project vẫn giữ nguyên cho tới khi quản trị viên Project thay đổi. Thành viên ngừng đại diện cho Organization này.",
         "submit": "Gỡ Organization",
         "pending": "Đang gỡ…",
         "failed": "Chưa gỡ được Organization"
@@ -2055,5 +2061,37 @@
       "sent": "Đã mời {key}. Organization đó tham gia sau khi chấp nhận.",
       "joined": "{key} đã tham gia, vì bạn cũng quản lý các Project của Organization đó."
     }
+  },
+  "representations": {
+    "title": "Đại diện",
+    "empty": "Chưa ghi nhận việc đại diện nào. Người này tham gia độc lập.",
+    "add": "Thêm đại diện",
+    "addTitle": "Thêm đại diện",
+    "editTitle": "Sửa ngày đại diện",
+    "endTitle": "Kết thúc đại diện",
+    "removeTitle": "Xoá bản ghi đại diện này?",
+    "organization": "Organization",
+    "membershipFirst": "Hãy thêm tư cách thành viên trước.",
+    "outsideMembership": "Toàn bộ các ngày này phải nằm trong một thời gian làm thành viên.",
+    "overlaps": "Một bản ghi đại diện khác của Organization này đã bao gồm một số ngày trong đó.",
+    "organizationGone": "{name} không còn tham gia Project hoặc đã được lưu trữ.",
+    "changedMeanwhile": "Bản ghi đại diện đã được thay đổi trong lúc đó. Hãy đóng và xem lại danh sách.",
+    "removeFailed": "Chưa xoá được bản ghi đại diện",
+    "failure": {
+      "invalid": "Hãy kiểm tra lại ngày.",
+      "refused": "Bạn không được phép thay đổi, hoặc Project đã được lưu trữ.",
+      "unavailable": "Người hoặc bản ghi này không còn nữa.",
+      "conflict": "Project hoặc bản ghi đã thay đổi trong lúc đó, hoặc Project đã được lưu trữ. Hãy đóng và xem lại danh sách.",
+      "unconfirmed": "Hãy kiểm tra bản ghi trước khi thử lại."
+    },
+    "removeFailure": {
+      "refused": "Bạn không được phép xoá, hoặc Project đã được lưu trữ.",
+      "unavailable": "Người hoặc bản ghi này không còn nữa.",
+      "started": "Bản ghi đại diện đã bắt đầu, hoặc Project đã được lưu trữ, nên không xoá được.",
+      "unconfirmed": "Hãy kiểm tra bản ghi trước khi thử lại."
+    },
+    "chooseOrganization": "Chọn Organization",
+    "afterMembershipEnd": "Tư cách thành viên kết thúc ngày {date}. Hãy chọn ngày kết thúc không muộn hơn ngày đó.",
+    "otherMembership": "Các ngày của bản ghi đại diện này phải nằm trong thời gian làm thành viên của chính nó. Hãy xoá hoặc kết thúc nó, rồi thêm bản ghi khác."
   }
 }

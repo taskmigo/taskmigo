@@ -60,8 +60,8 @@ function createServer(memberships: ProjectMembership[] = [record()]) {
   let records = memberships;
 
   return {
-    list: vi.fn(async () => ok([{ ...ada, membership: "CURRENT" }])),
-    get: vi.fn(async () => ok({ ...ada, memberships: records })),
+    list: vi.fn(async () => ok([{ ...ada, membership: "CURRENT", represents: [] }])),
+    get: vi.fn(async () => ok({ ...ada, memberships: records, representations: [], organizations: [] })),
     lookup: vi.fn(async (_input: { username: string }) => ok(ada)),
     addMembership: vi.fn(async ({ startDate }: { startDate: string }): Promise<object> => {
       records = [...records, record({ id: "added", startDate, state: "UPCOMING" })];

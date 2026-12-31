@@ -3,6 +3,7 @@ package io.taskmigo.identity.user.persistence;
 import io.taskmigo.identity.user.UserStatus;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,6 +27,9 @@ public interface JpaUserRepository extends JpaRepository<UserEntity, UUID>, JpaS
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<UserEntity> findFirstById(UUID id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    List<UserEntity> findAllByIdInOrderById(Collection<UUID> ids);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<UserEntity> findFirstByUsername(String username);

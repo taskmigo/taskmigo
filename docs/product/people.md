@@ -26,13 +26,25 @@ Users retain stable identity through their lifecycle. Groups can contain child G
 
 An Organization keeps two kinds of record about a person. A **membership** says that the person belongs to the Organization. An **engagement** says how the person works with it, and is one of **Employee**, which is internal, or **Contractor**, **Partner** or **Guest**, which are external. A person can have either record without the other, and any number of Organizations can hold records about the same person.
 
-A Project keeps memberships only, apart from those of its Organization: neither is inferred from the other. Neither record gives a permission, and neither is inferred: not from the other one, not from the hierarchy of Organizations, not from access and not from a Project. Recording, changing or ending one changes no Group, Role or Statement of anybody.
+A Project keeps memberships only, apart from those of its Organization, and says with [representations](#user-br-0008--represent-participating-organizations) on whose behalf a member works there: neither membership is inferred from the other. Neither record gives a permission, and neither is inferred: not from the other one, not from the hierarchy of Organizations, not from access and not from a Project. Recording, changing or ending one changes no Group, Role or Statement of anybody.
 
 ### USER-BR-0007 — Date and preserve records
 
 Every record has a start date and an optional end date, which is its last day and is never before the start date; both lie from 1900-01-01 through 9999-12-31. By the date in UTC it is **Upcoming** before its start date, **Current** from its start date through its end date, and **Ended** after that.
 
 Two memberships of one person in one Organization or in one Project never share a day, and neither do two engagements of the same type. Engagements of different types may. Somebody who comes back gets a new record. A record that has started is never removed; an Upcoming one can be. A started record stays started: its start date can be corrected but never moved after today. An Ended record stays ended: its dates can be corrected, but its end date stays before today. A record entered by mistake that has started cannot be removed; end it on its start date. Deleting a User ([Deletion and privacy](#deletion-and-privacy)) ends their Current records on that day and removes their Upcoming ones in every Organization, also an archived one, together with the rest of their access. Ended records stay with the stable identity.
+
+### USER-BR-0008 — Represent participating Organizations
+
+A member of a Project explicitly represents none, one or several of the Organizations that [take part in the Project](workspace.md#workspace-br-0005--share-a-project-between-organizations), as owners or contributors. A **representation** says on whose behalf the person works in the Project. Nothing creates one by itself: not a membership or an engagement in an Organization, not access, and not the Organization in which the Project was created. It says nothing about employment or membership, and it gives no permission.
+
+A representation belongs to one membership of the person in the Project and covers only days of that membership. It is dated and preserved as [USER-BR-0007](#user-br-0007--date-and-preserve-records) says for records. Two representations of one Organization by one person in one Project never share a day; representations of different Organizations may.
+
+A representation follows what it depends on:
+
+- When the days of a membership change, its representations are cut to the new days. A membership that is made longer lengthens none of them. An Upcoming one with no day left is removed. A change that would leave a started one without any day is refused. Removing an Upcoming membership removes its representations.
+- When an Organization [stops taking part](workspace.md#workspace-fr-0007--invite-organizations-to-a-project-and-end-their-participation), its Current representations in the Project end that day and its Upcoming ones are removed. Ended ones stay. Until that day is over, a representation that ended this way still reads as Current. Taking part again restores none.
+- Deleting a User treats representations like memberships ([USER-BR-0007](#user-br-0007--date-and-preserve-records)).
 
 ## Lifecycle
 
@@ -110,6 +122,16 @@ A manager authorized to view the members of a Project lists every ACTIVE User wh
 
 A manager who may not list People can still add someone to an Organization by entering their exact username; spaces around it are ignored and letter case matters. It finds one ACTIVE User whom the access rules let the manager see, also the manager themselves. An unknown, inactive, hidden or protected account gets one and the same answer. This permission is separate from listing People, and it lets its holder learn whether an exact username exists. It creates no account and sends nothing. The Organization Administrator has it, as part of every operation in their Organization. In the same way, a manager of a Project finds someone to add as its member, which the Project Administrator may do in their Project, and an Organization administrator finds someone to name as an administrator of a new Project.
 
+### USER-FR-0013 — Record representations
+
+**Actor:** A manager authorized in the Project to change representations. This permission is separate from changing memberships. Who may view the members of the Project sees their representations.
+
+**Preconditions:** As in [USER-FR-0010](#user-fr-0010--record-memberships-and-engagements), and the Project accepts changes.
+
+**Business rules (USER-FR-0013):** The manager adds a representation with an Organization that takes part in the Project and is not archived, a start date and optionally an end date. All of its days lie within one membership of the person ([USER-BR-0008](#user-br-0008--represent-participating-organizations)); they may lie before the Organization began to take part. A refusal does not tell whether an Organization that takes no part exists. The manager later changes the dates and removes a representation that has not started. The Organization of a representation never changes, and new dates stay within the membership that it belongs to. A change that adds a day needs the Organization to take part and not to be archived; a change that only takes days away does not. A change that breaks a rule is refused and nothing changes, also when two managers act at once, and also when the Organization leaves at the same moment. A change of a representation that somebody else changed since it was read is refused. Each added, changed or removed representation and its audit succeed or fail together, also when a change of a membership, of participation or a deletion causes it; the audit belongs to the person and names the Project and the Organization.
+
+Whoever may view the members of a Project sees the names and keys of the Organizations that take part in it or are named in a representation, also of those that they cannot open.
+
 ### GROUP-FR-0002 — Create and list Groups
 
 - **GROUP-FR-0002, GROUP-FR-0001, GROUP-BR-0001:** An authorized manager creates a Group with stable identity, unique nonblank code, nonblank display name, optional description and optional child Groups and Roles. Parent-to-child relationships are directed and acyclic. Unknown references, duplicate code or invalid hierarchy prevent creation and partial assignments. Authorized lists expose the hierarchy.
@@ -182,7 +204,11 @@ The **People** entry of an Organization lists its people ([USER-FR-0011](#user-f
 
 The person's page shows a **Membership** card and an **Engagements** card to somebody who may view the people, and the **Access** list of [AUTHORIZATION-UI-0006](access.md#authorization-ui-0006--access-of-an-organization) to somebody who may view it. Each action appears only to somebody who may use it. A card lists the records with their type, dates and state. A manager adds a record, changes its dates, ends it and removes an Upcoming one, each in a dialog that keeps the entered values and says why when it is refused. Ending the membership of somebody who has Groups or Roles there says that they keep that access until it is removed. In an archived Organization nothing can be changed.
 
-The **Members** entry of a Project lists its members with their membership, and works as the People entry does: **Add person** and the person's page with a **Membership** card. In an archived Project nothing can be changed.
+The **Members** entry of a Project lists its members with their membership and the Organizations that they represent today, and works as the People entry does: **Add person** and the person's page with a **Membership** card and a **Representation** card. In an archived Project nothing can be changed.
+
+### USER-UI-0009 — Representation of a member
+
+The **Representation** card of a member's page lists the person's representations in the Project with Organization, dates and state, the newest start first; without one it says that the person takes part independently. A manager who may change representations adds one, changes its dates, ends it and removes an Upcoming one, each in a dialog that keeps the entered values and says why when it is refused. **Add representation** offers the Organizations that take part in the Project and are not archived. It suggests today as the start date, or the first day of the newest membership when no membership covers today, and the last day of that membership as the end date. Somebody without a membership is told to add one first. A member who represents nobody today has an empty **Represents** column. The dialogs of a membership say when the new days end, shorten or remove a representation in it, and do not save days that would leave a started one without any. The confirmation that removes a membership says that its representations are removed too, and the confirmations that end the participation of an Organization say that its members stop representing it ([WORKSPACE-UI-0012](workspace.md#workspace-ui-0012--shared-projects)).
 
 ### USER-RETENTION-UI-0001 — Configuration
 
@@ -245,6 +271,18 @@ USER-AC-0002, USER-AC-0003, USER-AC-0004, USER-AC-0005, USER-AC-0006, USER-AC-00
 ### USER-AC-0019 — Delete a person with records
 
 **Given** a person with a Current and an Upcoming membership, **when** they are deleted, **then** the Current one ends that day, the Upcoming one is gone, and the history of their Ended records stays.
+
+### USER-AC-0020 — Represent without belonging
+
+**Given** a contractor engaged by Organization A without a membership there, and a Project in which A and B take part, **when** a manager adds them as a member who represents A and B, **then** both representations are Current, the person has no membership in A or B, and they can still not open anything that was refused before. **Given** an employee of A who is a member of the Project, **when** a manager records that they represent B only, **then** nothing says that they represent A.
+
+### USER-AC-0021 — End a representation with its membership
+
+**Given** a member who represents an Organization, **when** a manager ends the membership, **then** the representation ends on the same day and both stay in the history.
+
+### USER-AC-0022 — End a representation with the participation
+
+**Given** members who represent a contributing Organization now or later, **when** the Organization stops taking part, **then** the Current representations end that day, the Upcoming ones are removed, the memberships and access stay, and the Organization is offered no more for a representation.
 
 ### USER-AC-0008 — Open details from the list
 

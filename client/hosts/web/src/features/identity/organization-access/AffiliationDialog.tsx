@@ -15,7 +15,7 @@ import { useId } from "react";
 import { Form } from "#/internal/shared/Form.tsx";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
-import { engagementTypes, periodProblem, todayInUtc } from "./affiliation-model.ts";
+import { type Days, effectOnRepresentations, engagementTypes, periodProblem, todayInUtc } from "./affiliation-model.ts";
 import type { AffiliationStore, AffiliationValues } from "./affiliation-store.ts";
 
 export type AffiliationKind = "membership" | "engagement";
@@ -34,6 +34,7 @@ export function AffiliationDialog({
   store,
   record,
   keepsAccess,
+  representations = [],
   dialog,
 }: {
   action: "add" | "edit" | "end";
@@ -46,6 +47,8 @@ export function AffiliationDialog({
    * false for an engagement.
    */
   keepsAccess: boolean | undefined;
+  /** The representations of a member of a Project, which follow the days of their membership. */
+  representations?: readonly (Days & { membershipId: string })[];
   dialog: DialogControl;
 }) {
   const t = useTranslations("affiliations");
@@ -84,6 +87,13 @@ export function AffiliationDialog({
     periodProblem(state.values.startDate, state.values.endDate, record),
   );
 
+  const values = useSelector(form.store, (state) => state.values);
+  const days = { startDate: values.startDate, ...(values.endDate && { endDate: values.endDate }) };
+
+  // What was just saved is read again while the dialog is still open.
+  const effect =
+    record && !problem && !dialog.pending ? effectOnRepresentations(record, days, representations) : undefined;
+
   const types = engagementTypes.map((value) => ({ value, label: t(`types.${value}`) }));
   const status = dialog.error instanceof SdkRequestError ? dialog.error.status : undefined;
   // Without an answer, or with a server error, the record may have been saved.
@@ -115,6 +125,21 @@ export function AffiliationDialog({
             <Alert>
               <AlertTitle>{t(keepsAccess ? "keepsAccess" : "mayKeepAccess")}</AlertTitle>
             </Alert>
+          )}
+          {effect?.cut && !effect.stranded && (
+            <Alert>
+              <AlertTitle>{t(action === "end" ? "endsRepresentation" : "cutsRepresentation")}</AlertTitle>
+            </Alert>
+          )}
+          {effect?.removed && !effect.stranded && (
+            <Alert>
+              <AlertTitle>{t("removesUpcomingRepresentation")}</AlertTitle>
+            </Alert>
+          )}
+          {effect?.stranded && (
+            <p role="alert" className="text-sm text-destructive">
+              {t("strandsRepresentation")}
+            </p>
           )}
           {kind === "engagement" && action === "add" && (
             <form.Field name="type">
@@ -194,7 +219,7 @@ export function AffiliationDialog({
             <Button type="button" variant="outline" disabled={dialog.pending} onClick={() => dialog.close()}>
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={!canSubmit || dialog.pending}>
+            <Button type="submit" disabled={!canSubmit || dialog.pending || effect?.stranded}>
               {t(dialog.pending ? "saving" : submitLabel[action])}
             </Button>
           </DialogFooter>

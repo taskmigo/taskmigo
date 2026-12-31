@@ -40,6 +40,10 @@ public interface OrganizationPeopleDirectory {
     /// Resolves and locks a person whose records change.
     Optional<UserInfo> findForChange(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
 
+    /// Locks these Users, whoever they are, until the transaction ends. They are locked in the order of their ids, which
+    /// every change of several Users keeps.
+    void lockAll(Collection<UUID> ids);
+
     /// Resolves the person with exactly this username.
     Optional<UserInfo> findByUsername(String username, ObjectAuthorizationPredicate<UserInfo> authorization);
 }

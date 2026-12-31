@@ -53,3 +53,36 @@ export function periodProblem(
 
   return ended && (!endDate || endDate >= today) ? "endedStaysEnded" : undefined;
 }
+
+export interface Days {
+  startDate: string;
+  endDate?: string | null | undefined;
+}
+
+/** Every day of the inner days is one of the outer ones. */
+export const contains = (outer: Days, inner: Days) =>
+  inner.startDate >= outer.startDate && (!outer.endDate || (!!inner.endDate && inner.endDate <= outer.endDate));
+
+/** Both have a day in common. */
+export const overlaps = (one: Days, other: Days) =>
+  (!other.endDate || one.startDate <= other.endDate) && (!one.endDate || other.startDate <= one.endDate);
+
+/**
+ * What new days of a membership do to the representations in it: the server cuts them to the new days, removes an
+ * upcoming one that keeps none, and refuses when one that has started would keep none.
+ */
+export function effectOnRepresentations(
+  membership: { id: string },
+  days: Days,
+  representations: readonly (Days & { membershipId: string })[],
+  today: string = todayInUtc(),
+) {
+  const affected = representations.filter((one) => one.membershipId === membership.id && !contains(days, one));
+  const emptied = affected.filter((one) => !overlaps(one, days));
+
+  return {
+    stranded: emptied.some((one) => one.startDate <= today),
+    cut: affected.length > emptied.length,
+    removed: emptied.some((one) => one.startDate > today),
+  };
+}

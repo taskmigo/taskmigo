@@ -273,12 +273,22 @@ export const projectMembers: ProjectMemberSummary[] = organizationPeople.map(
     username: username!,
     displayName: displayName!,
     membership: membership!,
+    // Two on one person, with long names, so that the column shows how it wraps.
+    represents: userId === alan!.userId ? [logistics, research()] : [],
   }),
 );
+
+/** The Organization with the longest possible name, so that the screens show how it wraps. */
+function research() {
+  const { id: organizationId, key, name } = organizations.find((item) => item.id === id(906))!;
+
+  return { id: organizationId!, key: key!, name: name! };
+}
 
 /** One record of each state, so that every part of the card is shown. */
 export function projectMember(userId: string): ProjectMember {
   const { username, displayName, memberships } = organizationPerson(userId);
+  const current = memberships![0]!.id!;
 
   return {
     userId,
@@ -287,6 +297,53 @@ export function projectMember(userId: string): ProjectMember {
     memberships: [
       { id: id(984), startDate: "2099-01-01", state: "UPCOMING", version: 0 },
       ...memberships!.map((record) => ({ ...record })),
+    ],
+    representations: [
+      {
+        id: id(985),
+        membershipId: id(984),
+        organizationId: id(908),
+        startDate: "2099-01-01",
+        state: "UPCOMING",
+        version: 0,
+      },
+      {
+        id: id(986),
+        membershipId: current,
+        organizationId: id(902),
+        startDate: "2026-03-01",
+        state: "CURRENT",
+        version: 0,
+      },
+      {
+        id: id(988),
+        membershipId: current,
+        organizationId: id(906),
+        startDate: "2026-02-01",
+        state: "CURRENT",
+        version: 0,
+      },
+      {
+        id: id(987),
+        membershipId: current,
+        organizationId: id(905),
+        startDate: "2024-01-01",
+        endDate: "2025-06-30",
+        state: "ENDED",
+        version: 1,
+      },
+    ],
+    organizations: [
+      {
+        id: id(905),
+        key: "can-tho-warehouse",
+        name: "Warehouse and Cold Storage",
+        participating: false,
+        archived: false,
+      },
+      { ...logistics, participating: true, archived: false },
+      { ...research(), participating: true, archived: false },
+      { id: id(908), key: "robin-studio", name: "Robin Studio", participating: true, archived: false },
     ],
   };
 }

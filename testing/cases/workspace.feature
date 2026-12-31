@@ -1117,6 +1117,9 @@ Feature: Workspace, authentication and installation
     @feature/organizations @WORKSPACE-UI-0012 @browser @medium @automated
     Scenario: WORKSPACE-TC-0336: Leave and Remove ask first and say that members and their access in the Project stay, and cancelling changes nothing.
 
+    @feature/organizations @feature/people @WORKSPACE-UI-0012 @USER-UI-0009 @browser @medium @automated
+    Scenario: WORKSPACE-TC-0347: Leave and Remove say before they are confirmed that members stop representing the Organization, also to somebody who may not view the members of the Project and without telling whether there are any.
+
     @feature/organizations @WORKSPACE-UI-0012 @browser @medium @automated
     Scenario: WORKSPACE-TC-0337: An owner that may not leave is told that another owner is needed first.
 

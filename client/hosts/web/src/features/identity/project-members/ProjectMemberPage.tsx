@@ -8,15 +8,17 @@ import { Skeleton } from "@taskmigo/ui/Skeleton";
 import { useTranslations } from "next-intl";
 import { changeActions } from "#/features/shared/ui-access/actions.ts";
 import { useShown } from "#/internal/shared/ui-access/ui-access-context.ts";
-import { isRefused, SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
+import { isRefused, SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import type { RenderTitle } from "../access-resource/AccessResourceParts.tsx";
 import { AffiliationCard } from "../organization-access/AffiliationCard.tsx";
 import { projectAffiliations } from "../organization-access/affiliation-store.ts";
 import { PersonAvatar } from "../PersonParts.tsx";
+import { projectMemberQuery } from "./member-query.ts";
 import { useProjectPlace } from "./project-place.ts";
+import { RepresentationCard } from "./RepresentationCard.tsx";
 
-/** One person of a Project with their memberships. */
+/** One person of a Project with their memberships and representations. */
 export function ProjectMemberPage({ id, renderTitle }: { id: string; renderTitle: RenderTitle }) {
   const t = useTranslations("projectMembers");
   const sdk = useSDK();
@@ -24,14 +26,9 @@ export function ProjectMemberPage({ id, renderTitle }: { id: string; renderTitle
   const { organizationId, projectId, readOnly } = useProjectPlace();
   const accessScope = { organizationId, projectId };
   const mayChange = useShown(changeActions.changeProjectMembers);
+  const mayRepresent = useShown(changeActions.changeProjectRepresentations);
 
-  const query = useQuery({
-    queryKey: ["project-members", id, projectId],
-    gcTime: 0,
-    retry: false,
-    queryFn: async ({ signal }) =>
-      unwrapSdkResult(await sdk.projectMembers.get({ userId: id, accessScope }, { signal })).data,
-  });
+  const query = useQuery(projectMemberQuery(sdk, accessScope, id));
 
   const person = query.data;
   const missing = query.error instanceof SdkRequestError && query.error.status === 404;
@@ -70,7 +67,9 @@ export function ProjectMemberPage({ id, renderTitle }: { id: string; renderTitle
             records={person.memberships}
             // There are no access pages of a Project yet, so whether the person has access is not known here.
             hasAccess={undefined}
+            representations={person.representations}
           />
+          <RepresentationCard member={person} editable={mayRepresent && !readOnly} />
         </>
       )}
     </div>

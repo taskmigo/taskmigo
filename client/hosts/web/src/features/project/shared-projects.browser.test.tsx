@@ -1,5 +1,6 @@
 // @module-tag feature/access
 // @module-tag feature/organizations
+// @module-tag feature/people
 
 import type {
   Project,
@@ -237,6 +238,36 @@ test(
     await expect.element(key).toHaveFocus();
     await userEvent.click(dialog.getByRole("button", { name: "Withdraw the invitation for Initech" }));
     await expect.element(dialog).not.toMatchTextContent("Invited: Owner");
+  },
+);
+
+test(
+  "removing and leaving say that members stop representing the organization, also without sight of the members",
+  {
+    meta: {
+      requirement: ["WORKSPACE-UI-0012", "USER-UI-0009"],
+      testcase: ["WORKSPACE-TC-0347:El4GWF7n"],
+    },
+  },
+  async () => {
+    // The members of the Project are neither read nor counted, so the text says the same whether there are any.
+    open({
+      server: createServer({ organizations: [organization(acme, "Acme"), organization(globex, "Globex")] }),
+      denied: ["project-members.page"],
+    });
+
+    await openOrganizations();
+    const question = page.getByRole("alertdialog");
+
+    await userEvent.click(dialog.getByRole("button", { name: "Leave" }));
+    await expect.element(question).toMatchTextContent("Members stop representing the organization.");
+    await userEvent.click(question.getByRole("button", { name: "Cancel" }));
+    cleanup();
+
+    open();
+    await openOrganizations();
+    await userEvent.click(dialog.getByRole("button", { name: "Remove Globex" }));
+    await expect.element(question).toMatchTextContent("Members stop representing the organization.");
   },
 );
 

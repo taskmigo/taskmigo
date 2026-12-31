@@ -14,12 +14,14 @@ import io.taskmigo.organization.application.api.OrganizationManagementService;
 import io.taskmigo.organization.application.api.OrganizationService;
 import io.taskmigo.organization.application.api.ProjectAccessSetup;
 import io.taskmigo.organization.application.api.ProjectManagementService;
+import io.taskmigo.organization.application.api.ProjectParticipationListener;
 import io.taskmigo.organization.application.api.ProjectParticipationService;
 import io.taskmigo.organization.application.api.ProjectService;
 import io.taskmigo.organization.application.api.WorkOwnershipService;
 import io.taskmigo.organization.provisioning.application.DefaultOrganizationProvisioningService;
 import io.taskmigo.organization.provisioning.application.api.OrganizationProvisioningService;
 import java.time.Clock;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -65,9 +67,17 @@ class OrganizationApplicationConfiguration {
         ProjectStore projects,
         OrganizationStore organizations,
         WorkOwnershipService ownership,
-        AuditRecorder audits
+        AuditRecorder audits,
+        List<ProjectParticipationListener> listeners
     ) {
-        return new DefaultProjectParticipationService(projects, organizations, ownership, audits, Clock.systemUTC());
+        return new DefaultProjectParticipationService(
+            projects,
+            organizations,
+            ownership,
+            audits,
+            listeners,
+            Clock.systemUTC()
+        );
     }
 
     @Bean

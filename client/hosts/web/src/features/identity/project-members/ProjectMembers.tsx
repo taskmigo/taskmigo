@@ -9,7 +9,7 @@ import { DataTable, type DataTableFeatures } from "@taskmigo/ui/DataTable";
 import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { SearchInput } from "@taskmigo/ui/Form";
 import { Plus, UsersRound } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -38,6 +38,22 @@ function Membership({ person }: { person: ProjectMemberSummary }) {
     <Badge variant={person.membership === "CURRENT" ? "default" : "secondary"}>
       {t(`membershipStates.${membershipLabels[person.membership]}`)}
     </Badge>
+  ) : (
+    "—"
+  );
+}
+
+/** The Organizations that the person represents today. */
+function Represents({ person }: { person: ProjectMemberSummary }) {
+  const format = useFormatter();
+
+  return person.represents.length > 0 ? (
+    <span className="block max-w-sm wrap-anywhere whitespace-normal">
+      {format.list(
+        person.represents.map((organization) => organization.name),
+        { type: "unit" },
+      )}
+    </span>
   ) : (
     "—"
   );
@@ -113,6 +129,11 @@ export function ProjectMembers({ mayFindPeople }: { mayFindPeople: boolean }) {
           header: t("membership"),
           enableSorting: false,
           cell: ({ row }) => <Membership person={row.original} />,
+        }),
+        columnHelper.accessor("represents", {
+          header: t("represents"),
+          enableSorting: false,
+          cell: ({ row }) => <Represents person={row.original} />,
         }),
       ]),
     [t],
@@ -196,6 +217,11 @@ export function ProjectMembers({ mayFindPeople }: { mayFindPeople: boolean }) {
             <div className="space-y-2 px-4 py-3">
               <PersonCell person={original} />
               {original.membership && <Membership person={original} />}
+              {original.represents.length > 0 && (
+                <p className="text-sm wrap-anywhere">
+                  {t("represents")}: <Represents person={original} />
+                </p>
+              )}
             </div>
           )}
         />

@@ -114,6 +114,24 @@ record ScopeAdministratorTemplate(AccessScope.Type type, String code, String dis
                 "DELETE",
                 "/api/v0/project-members/[^/]+/memberships/[^/]+",
                 "Allows removing memberships here."
+            ),
+            this.change(
+                "representation_add",
+                "POST",
+                "/api/v0/project-members/[^/]+/representations",
+                "Allows adding representations here."
+            ),
+            this.change(
+                "representation_update",
+                "PATCH",
+                "/api/v0/project-members/[^/]+/representations/[^/]+",
+                "Allows changing representations here."
+            ),
+            this.change(
+                "representation_delete",
+                "DELETE",
+                "/api/v0/project-members/[^/]+/representations/[^/]+",
+                "Allows removing representations here."
             )
         );
     }

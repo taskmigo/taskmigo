@@ -182,6 +182,8 @@ CREATE TABLE organization_affiliations (
         affiliation_type IN ('MEMBERSHIP', 'EMPLOYEE', 'CONTRACTOR', 'PARTNER', 'GUEST')
     ),
     CONSTRAINT ck_organization_affiliations_period CHECK (end_date IS NULL OR end_date >= start_date),
+    -- Lets a representation prove that its membership is one of the same Project and User.
+    CONSTRAINT uq_organization_affiliations_project_member UNIQUE (id, project_id, user_id),
     CONSTRAINT fk_organization_affiliations_project FOREIGN KEY (project_id, organization_id)
         REFERENCES projects(id, organization_id),
     CONSTRAINT ck_organization_affiliations_project CHECK (project_id IS NULL OR affiliation_type = 'MEMBERSHIP')
@@ -191,6 +193,28 @@ CREATE INDEX ix_organization_affiliations_organization_user
 CREATE INDEX ix_organization_affiliations_user_id ON organization_affiliations(user_id);
 CREATE INDEX ix_organization_affiliations_project_user
     ON organization_affiliations(project_id, user_id) WHERE project_id IS NOT NULL;
+
+-- On whose behalf a member works in a Project. It belongs to one membership of that Project and covers only days of it.
+-- The represented Organization can have left the Project since.
+CREATE TABLE project_representations (
+    id UUID PRIMARY KEY,
+    membership_id UUID NOT NULL,
+    project_id UUID NOT NULL REFERENCES projects(id),
+    user_id UUID NOT NULL REFERENCES users(id),
+    organization_id UUID NOT NULL REFERENCES organizations(id),
+    start_date date NOT NULL,
+    end_date date,
+    created_at timestamptz(3) NOT NULL,
+    version BIGINT NOT NULL,
+    CONSTRAINT ck_project_representations_period CHECK (end_date IS NULL OR end_date >= start_date),
+    CONSTRAINT fk_project_representations_membership FOREIGN KEY (membership_id, project_id, user_id)
+        REFERENCES organization_affiliations(id, project_id, user_id)
+);
+CREATE INDEX ix_project_representations_membership_id ON project_representations(membership_id);
+CREATE INDEX ix_project_representations_project_user ON project_representations(project_id, user_id);
+CREATE INDEX ix_project_representations_user_id ON project_representations(user_id);
+CREATE INDEX ix_project_representations_project_organization
+    ON project_representations(project_id, organization_id);
 
 CREATE TABLE groups (
     id UUID PRIMARY KEY,

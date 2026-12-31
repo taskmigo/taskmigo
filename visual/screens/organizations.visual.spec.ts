@@ -153,7 +153,10 @@ test(
 
 test(
   "Projects of an Organization",
-  { tag: ["@feature/organizations", "@feature/people"] },
+  {
+    tag: ["@feature/organizations", "@feature/people"],
+    annotation: [{ type: "testcase", description: "PEOPLE-TC-0212:5ZW0h0oG" }],
+  },
   async ({ page }, testInfo) => {
     await selectScenario(page, "organizations-projects");
     const organization = "/org/nam-phong-logistics";
@@ -194,9 +197,20 @@ test(
 
     await page.getByRole("link", { name: "Alan Turing" }).locator("visible=true").click();
     await expect(page.getByRole("heading", { name: "Alan Turing" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Representation" })).toContainText("Warehouse and Cold Storage");
     await expectFitsViewport(page);
     await captureThemes(page, testInfo, "project-person");
     await useLightTheme(page);
+
+    // On a phone the card starts below the first screen, so the longest Organization name is captured in view.
+    await page
+      .getByRole("region", { name: "Representation" })
+      .getByRole("listitem")
+      .filter({ hasText: "Sustainable Packaging" })
+      .evaluate((element) => element.scrollIntoView({ block: "center" }));
+    await captureThemes(page, testInfo, "project-person-representations");
+    await useLightTheme(page);
+    await scrollToTop(page);
 
     const navigation = page.getByRole("button", { name: "Open navigation" });
     if (await navigation.isVisible()) {
