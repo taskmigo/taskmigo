@@ -32,6 +32,8 @@ const project = (name: string, id: string, change: Partial<Project> = {}): Proje
   key: name.toLowerCase(),
   name,
   status: "ACTIVE",
+  role: "OWNER",
+  organizations: [{ id: acme, key: "acme", name: "Acme", role: "OWNER", archived: false }],
   ...change,
 });
 
@@ -51,6 +53,7 @@ function createServer() {
 
   return {
     list: vi.fn(async () => ok(all)),
+    invitations: vi.fn(async () => ok([])),
     // Only the website can be opened; managing the other one gives no access in it.
     available: vi.fn(async () =>
       ok([
@@ -210,7 +213,11 @@ test(
     await choose("Mobile", "Rename");
     await userEvent.fill(name, "Apps");
     await userEvent.click(dialog.getByRole("button", { name: "Save name" }));
-    await expect.element(dialog.getByRole("alert")).toMatchTextContent("The project or its organization is archived.");
+
+    await expect
+      .element(dialog.getByRole("alert"))
+      .toMatchTextContent("The project is archived, or your organization no longer owns it.");
+
     await expect.element(name).toHaveValue("Apps");
   },
 );

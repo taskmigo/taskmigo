@@ -173,10 +173,22 @@ test(
     await useLightTheme(page);
     await create.getByRole("button", { name: "Cancel" }).click();
 
+    await page.getByRole("button", { name: "Actions for Customer website" }).click();
+    await page.getByRole("button", { name: "Organizations", exact: true }).click();
+    const sharing = page.getByRole("dialog", { name: "Organizations of Customer website" });
+    await expect(sharing.getByText("Robin Studio")).toBeVisible();
+    await expect(sharing.getByRole("button", { name: "Invite organization" })).toBeVisible();
+    await page.mouse.move(0, 0);
+    await captureThemes(page, testInfo, "project-organizations");
+    await useLightTheme(page);
+    await sharing.getByRole("button", { name: "Close", exact: true }).last().click();
+    await expect(sharing).toBeHidden();
+
     await page.getByRole("link", { name: "Customer website" }).click();
     await expect(page.getByRole("heading", { name: "Members", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: "Alan Turing" }).locator("visible=true")).toBeVisible();
     await expectFitsViewport(page);
+    await page.mouse.move(0, 0);
     await captureThemes(page, testInfo, "project-members");
     await useLightTheme(page);
 

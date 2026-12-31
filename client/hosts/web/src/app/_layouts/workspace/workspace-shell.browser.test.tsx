@@ -65,7 +65,10 @@ const sdk = vi.hoisted(() => ({
   organizations: {
     available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] as Organization[] } })),
   },
-  projects: { available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] } })) },
+  projects: {
+    available: vi.fn(async () => ({ ok: true, value: { success: true, data: [] } })),
+    availableAt: vi.fn(async () => ({ ok: true, value: { success: true, data: [] } })),
+  },
 }));
 
 // The notice has its own tests; here it would only add requests.

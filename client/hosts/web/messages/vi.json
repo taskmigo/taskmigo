@@ -1906,7 +1906,8 @@
       "rename": "Đổi tên",
       "history": "Xem lịch sử",
       "archive": "Lưu trữ",
-      "restore": "Khôi phục"
+      "restore": "Khôi phục",
+      "organizations": "Organization"
     },
     "form": {
       "name": "Tên",
@@ -1949,6 +1950,7 @@
     "failure": {
       "keyTaken": "Một Project khác của Organization đã dùng khoá này.",
       "archived": "Project hoặc Organization của nó đã được lưu trữ.",
+      "unchangeable": "Project đã được lưu trữ, hoặc Organization của bạn không còn sở hữu nó. Hãy xem lại danh sách và thử lại.",
       "forbidden": "Bạn không được phép thực hiện thay đổi này, hoặc Organization đã được lưu trữ.",
       "rejected": "Máy chủ đã từ chối các giá trị đã gửi. Hãy xem lại và thử lại.",
       "missing": "Project này không còn tồn tại hoặc không khả dụng.",
@@ -1956,7 +1958,7 @@
     },
     "history": {
       "title": "Lịch sử của {name}",
-      "description": "Các thay đổi về tên và trạng thái, mới nhất trước.",
+      "description": "Các thay đổi về tên, trạng thái và Organization, mới nhất trước.",
       "loading": "Đang tải lịch sử…",
       "failed": "Không thể tải lịch sử",
       "empty": "Chưa có thay đổi nào được ghi nhận.",
@@ -1964,11 +1966,94 @@
       "fields": {
         "key": "Khoá",
         "name": "Tên",
-        "status": "Trạng thái"
+        "status": "Trạng thái",
+        "organization": "Organization",
+        "participation": "Sự tham gia",
+        "role": "Vai trò"
       },
       "none": "Không có",
-      "changedTo": "đổi thành"
+      "changedTo": "đổi thành",
+      "participation": {
+        "INVITED": "Đã mời",
+        "ACCEPTED": "Đã chấp nhận lời mời",
+        "DECLINED": "Đã từ chối lời mời",
+        "WITHDRAWN": "Đã thu hồi lời mời",
+        "ADDED": "Đã thêm",
+        "ROLE_CHANGED": "Đổi vai trò",
+        "LEFT": "Đã rời",
+        "REMOVED": "Đã gỡ"
+      }
     },
-    "noAccess": "Bạn không có quyền truy cập trong Project này."
+    "noAccess": "Bạn không có quyền truy cập trong Project này.",
+    "sharedWith": "Dùng chung với {names}",
+    "role": {
+      "OWNER": "Chủ sở hữu",
+      "CONTRIBUTOR": "Bên đóng góp"
+    },
+    "invitations": {
+      "title": "Lời mời",
+      "offer": "Vai trò được mời: {role}. Chủ sở hữu: {owners}.",
+      "accept": "Chấp nhận",
+      "acceptNamed": "Chấp nhận lời mời vào {name}",
+      "decline": "Từ chối",
+      "declineNamed": "Từ chối lời mời vào {name}",
+      "acceptFailed": "Chưa chấp nhận được lời mời vào {name}",
+      "declineFailed": "Chưa từ chối được lời mời vào {name}",
+      "failure": "Lời mời có thể không còn hiệu lực, Project có thể đang chỉ đọc, hoặc Organization của bạn đã có Project dùng khoá này.",
+      "unavailable": "Không tải được lời mời",
+      "accepted": "Bạn đã chấp nhận lời mời vào {name}.",
+      "declined": "Bạn đã từ chối lời mời vào {name}.",
+      "readOnly": "Organization của bạn đã được lưu trữ nên không thể trả lời lời mời.",
+      "declineFailure": "Lời mời có thể không còn hiệu lực."
+    },
+    "organizations": {
+      "title": "Organization của {name}",
+      "description": "Tham gia không cấp cho ai quyền truy cập vào Project.",
+      "loading": "Đang tải Organization…",
+      "unavailable": "Không tải được các Organization",
+      "invited": "Đã mời: {role}",
+      "withdraw": "Thu hồi",
+      "withdrawNamed": "Thu hồi lời mời gửi {name}",
+      "makeContributor": "Chuyển thành bên đóng góp",
+      "ownerNeeded": "Cần có một chủ sở hữu khác chưa bị lưu trữ trước khi Organization của bạn rời đi hoặc chuyển thành bên đóng góp.",
+      "key": "Khoá Organization",
+      "role": "Vai trò",
+      "invite": "Mời Organization",
+      "inviting": "Đang mời…",
+      "inviteFailed": "Chưa mời được Organization",
+      "inviteFailure": "Hãy kiểm tra khoá. Organization có thể đã tham gia hoặc đã được mời, hoặc Project đang chỉ đọc.",
+      "changeFailed": "Chưa thực hiện được thay đổi",
+      "failure": "Các Organization của Project có thể vừa thay đổi. Hãy xem lại danh sách và thử lại.",
+      "leave": {
+        "action": "Rời đi",
+        "title": "Rời {project}?",
+        "description": "Thành viên và quyền của họ trong Project vẫn giữ nguyên cho tới khi quản trị viên Project thay đổi.",
+        "submit": "Rời Project",
+        "pending": "Đang rời…",
+        "failed": "Organization của bạn chưa rời được"
+      },
+      "remove": {
+        "action": "Gỡ",
+        "actionNamed": "Gỡ {name}",
+        "title": "Gỡ {name} khỏi {project}?",
+        "description": "Thành viên và quyền của họ trong Project vẫn giữ nguyên cho tới khi quản trị viên Project thay đổi.",
+        "submit": "Gỡ Organization",
+        "pending": "Đang gỡ…",
+        "failed": "Chưa gỡ được Organization"
+      },
+      "roleHelp": "Chủ sở hữu được đổi tên, lưu trữ và mời, và không chủ sở hữu nào khác gỡ được. Bên đóng góp chỉ tham gia.",
+      "archived": "Project đã được lưu trữ. Các Organization có thể rời đi, và lời mời đang chờ có thể được thu hồi.",
+      "organizationArchived": "Organization của bạn đã được lưu trữ nên không thể thay đổi gì ở đây.",
+      "contributor": {
+        "title": "Chuyển Organization của bạn thành bên đóng góp của {project}?",
+        "description": "Organization sẽ không còn được đổi tên, lưu trữ hay mời, và các lời mời đã gửi sẽ hết hiệu lực. Chỉ một chủ sở hữu khác mới mời làm chủ sở hữu trở lại được.",
+        "submit": "Chuyển thành bên đóng góp",
+        "pending": "Đang chuyển…",
+        "failed": "Organization của bạn vẫn là chủ sở hữu"
+      },
+      "left": "Organization của bạn đã rời {name}.",
+      "sent": "Đã mời {key}. Organization đó tham gia sau khi chấp nhận.",
+      "joined": "{key} đã tham gia, vì bạn cũng quản lý các Project của Organization đó."
+    }
   }
 }

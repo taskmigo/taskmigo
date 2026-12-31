@@ -4,7 +4,10 @@ import java.time.Instant;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/// Exposes a Project identity, its owning Organization, and its archive state.
+/// Exposes a Project identity and its archive state.
+///
+/// `organizationId` is the Organization in which the Project was created. It never changes and says where the work of
+/// the Project is stored, not who owns it now.
 public record ProjectInfo(
     UUID id,
     UUID organizationId,

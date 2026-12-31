@@ -7,12 +7,31 @@ import { affiliationState } from "#/contracts/organization-people.ts";
 
 const status = z.enum(["ACTIVE", "ARCHIVED"]);
 
+const role = z.enum(["OWNER", "CONTRIBUTOR"]);
+
+export type ProjectRole = z.infer<typeof role>;
+
+const participant = z.object({
+  id: z.uuid(),
+  key: z.string(),
+  name: z.string(),
+  role,
+  archived: z.boolean(),
+});
+
+export type ProjectOrganization = z.infer<typeof participant>;
+
 const project = z.object({
   id: z.uuid(),
+  /** The Organization that was asked. */
   organizationId: z.uuid(),
   key: z.string(),
   name: z.string(),
   status,
+  /** How that Organization takes part. */
+  role,
+  /** Every Organization that takes part. */
+  organizations: z.array(participant),
 });
 
 export type Project = z.infer<typeof project>;
@@ -21,7 +40,7 @@ const availableProject = z.object({
   id: z.uuid(),
   key: z.string(),
   name: z.string(),
-  /** Archived when the Project or its Organization is. */
+  /** Archived when the Project or every Organization that owns it is. */
   status,
   /** Named so that the address can be shown to somebody who cannot open the Organization. */
   organization: z.object({ id: z.uuid(), key: z.string(), name: z.string() }),
@@ -29,6 +48,29 @@ const availableProject = z.object({
 
 export type AvailableProject = z.infer<typeof availableProject>;
 
+const sentInvitation = z.object({
+  id: z.uuid(),
+  organizationId: z.uuid(),
+  organizationKey: z.string(),
+  organizationName: z.string(),
+  role,
+});
+
+export type SentProjectInvitation = z.infer<typeof sentInvitation>;
+
+const receivedInvitation = z.object({
+  id: z.uuid(),
+  role,
+  project: z.object({ id: z.uuid(), key: z.string(), name: z.string() }),
+  owners: z.array(participant),
+});
+
+export type ReceivedProjectInvitation = z.infer<typeof receivedInvitation>;
+
+export const projectOrganizationsEnvelope = resourceEnvelope(
+  z.object({ organizations: z.array(participant), invitations: z.array(sentInvitation) }),
+);
+export const projectInvitationListEnvelope = resourceEnvelope(z.array(receivedInvitation));
 export const projectListEnvelope = resourceEnvelope(z.array(project));
 export const projectEnvelope = resourceEnvelope(project);
 export const availableProjectListEnvelope = resourceEnvelope(z.array(availableProject));
@@ -37,12 +79,23 @@ export const availableProjectListEnvelope = resourceEnvelope(z.array(availablePr
 const inOrganization = z.strictObject({ accessScope });
 const projectInput = inOrganization.extend({ id: z.uuid() });
 const changed = httpResult(projectEnvelope);
+const participation = httpResult(projectOrganizationsEnvelope);
+const invitationInput = inOrganization.extend({ invitationId: z.uuid() });
+const done = httpResult(accessMutationEnvelope);
 
 export const projectsContract = defineService({
   /** All Projects of the Organization, for a User who manages them. */
   list: { input: inOrganization, output: httpResult(projectListEnvelope) },
   /** The Projects in which the signed-in User has access, in every Organization. */
   available: { output: httpResult(availableProjectListEnvelope) },
+  /**
+   * The Project at one address, if the signed-in User has access in it. A shared Project is listed once per Organization
+   * that the User can open, and its address also works below its other Organizations.
+   */
+  availableAt: {
+    input: z.strictObject({ organizationKey: z.string().min(1), projectKey: z.string().min(1) }),
+    output: httpResult(availableProjectListEnvelope),
+  },
   create: {
     input: inOrganization.extend({
       key: z.string().min(1),
@@ -56,6 +109,17 @@ export const projectsContract = defineService({
   archive: { input: projectInput, output: changed },
   restore: { input: projectInput, output: changed },
   history: { input: offsetPage.extend(projectInput.shape), output: httpResult(historyEnvelope) },
+  /** The Organizations that take part and, for an owner, the open invitations. */
+  organizations: { input: projectInput, output: participation },
+  invite: { input: projectInput.extend({ organizationKey: z.string().min(1), role }), output: participation },
+  withdrawInvitation: { input: projectInput.extend({ invitationId: z.uuid() }), output: participation },
+  becomeContributor: { input: projectInput, output: participation },
+  /** Ends the participation of the asked Organization, or of a contributor. */
+  endParticipation: { input: projectInput.extend({ endedOrganizationId: z.uuid() }), output: done },
+  /** The open invitations of the Organization. */
+  invitations: { input: inOrganization, output: httpResult(projectInvitationListEnvelope) },
+  acceptInvitation: { input: invitationInput, output: done },
+  declineInvitation: { input: invitationInput, output: done },
 });
 
 const membership = z.object({

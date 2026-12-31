@@ -1906,7 +1906,8 @@
       "rename": "名前を変更",
       "history": "履歴を表示",
       "archive": "アーカイブ",
-      "restore": "復元"
+      "restore": "復元",
+      "organizations": "組織"
     },
     "form": {
       "name": "名前",
@@ -1949,6 +1950,7 @@
     "failure": {
       "keyTaken": "このキーは組織内の別のプロジェクトで使用されています。",
       "archived": "プロジェクトまたはその組織はアーカイブ済みです。",
+      "unchangeable": "プロジェクトがアーカイブ済みか、組織がそのオーナーではなくなりました。一覧を確認してもう一度お試しください。",
       "forbidden": "この変更を行う権限がないか、組織がアーカイブ済みです。",
       "rejected": "サーバーが送信された値を拒否しました。確認してもう一度お試しください。",
       "missing": "このプロジェクトは存在しないか、利用できません。",
@@ -1956,7 +1958,7 @@
     },
     "history": {
       "title": "{name} の履歴",
-      "description": "名前とステータスの変更を新しい順に表示します。",
+      "description": "名前、ステータス、組織の変更。新しい順です。",
       "loading": "履歴を読み込み中…",
       "failed": "履歴を読み込めません",
       "empty": "記録された変更はありません。",
@@ -1964,11 +1966,94 @@
       "fields": {
         "key": "キー",
         "name": "名前",
-        "status": "ステータス"
+        "status": "ステータス",
+        "organization": "組織",
+        "participation": "参加",
+        "role": "役割"
       },
       "none": "なし",
-      "changedTo": "変更後"
+      "changedTo": "変更後",
+      "participation": {
+        "INVITED": "招待",
+        "ACCEPTED": "招待を承諾",
+        "DECLINED": "招待を辞退",
+        "WITHDRAWN": "招待を取り消し",
+        "ADDED": "追加",
+        "ROLE_CHANGED": "役割を変更",
+        "LEFT": "脱退",
+        "REMOVED": "削除"
+      }
     },
-    "noAccess": "このプロジェクトへのアクセス権がありません。"
+    "noAccess": "このプロジェクトへのアクセス権がありません。",
+    "sharedWith": "{names} と共有",
+    "role": {
+      "OWNER": "オーナー",
+      "CONTRIBUTOR": "協力者"
+    },
+    "invitations": {
+      "title": "招待",
+      "offer": "招待された役割: {role}。オーナー: {owners}。",
+      "accept": "承諾",
+      "acceptNamed": "{name} への招待を承諾",
+      "decline": "辞退",
+      "declineNamed": "{name} への招待を辞退",
+      "acceptFailed": "{name} への招待を承諾できませんでした",
+      "declineFailed": "{name} への招待を辞退できませんでした",
+      "failure": "招待がすでに無効か、プロジェクトが読み取り専用か、組織に同じキーのプロジェクトがすでにある可能性があります。",
+      "unavailable": "招待を読み込めません",
+      "accepted": "{name} への招待を承諾しました。",
+      "declined": "{name} への招待を辞退しました。",
+      "readOnly": "組織がアーカイブ済みのため、招待に回答できません。",
+      "declineFailure": "招待がすでに無効の可能性があります。"
+    },
+    "organizations": {
+      "title": "{name} の組織",
+      "description": "参加しても、誰にもプロジェクトへのアクセス権は付きません。",
+      "loading": "組織を読み込んでいます…",
+      "unavailable": "組織を読み込めません",
+      "invited": "招待中: {role}",
+      "withdraw": "取り消す",
+      "withdrawNamed": "{name} への招待を取り消す",
+      "makeContributor": "協力者にする",
+      "ownerNeeded": "脱退するか協力者になるには、アーカイブされていない別のオーナーが先に必要です。",
+      "key": "組織キー",
+      "role": "役割",
+      "invite": "組織を招待",
+      "inviting": "招待しています…",
+      "inviteFailed": "組織を招待できませんでした",
+      "inviteFailure": "キーを確認してください。組織がすでに参加または招待されているか、プロジェクトが読み取り専用の可能性があります。",
+      "changeFailed": "変更できませんでした",
+      "failure": "その間にプロジェクトの組織が変わった可能性があります。一覧を確認してもう一度お試しください。",
+      "leave": {
+        "action": "脱退",
+        "title": "{project} から脱退しますか?",
+        "description": "プロジェクト管理者が変更するまで、メンバーとそのアクセス権は残ります。",
+        "submit": "プロジェクトから脱退",
+        "pending": "脱退しています…",
+        "failed": "脱退できませんでした"
+      },
+      "remove": {
+        "action": "削除",
+        "actionNamed": "{name} を削除",
+        "title": "{project} から {name} を削除しますか?",
+        "description": "プロジェクト管理者が変更するまで、メンバーとそのアクセス権は残ります。",
+        "submit": "組織を削除",
+        "pending": "削除しています…",
+        "failed": "組織を削除できませんでした"
+      },
+      "roleHelp": "オーナーは名前の変更、アーカイブ、招待ができ、他のオーナーから削除されません。協力者は参加するだけです。",
+      "archived": "プロジェクトはアーカイブ済みです。組織の脱退と、未回答の招待の取り消しだけができます。",
+      "organizationArchived": "組織がアーカイブ済みのため、ここでは何も変更できません。",
+      "contributor": {
+        "title": "組織を {project} の協力者にしますか?",
+        "description": "名前の変更、アーカイブ、招待ができなくなり、送った招待は終了します。再びオーナーになるには、別のオーナーからの招待が必要です。",
+        "submit": "協力者にする",
+        "pending": "変更しています…",
+        "failed": "組織はオーナーのままです"
+      },
+      "left": "組織は {name} から脱退しました。",
+      "sent": "{key} を招待しました。承諾すると参加します。",
+      "joined": "あなたはその組織のプロジェクトも管理しているため、{key} はすぐに参加しました。"
+    }
   }
 }

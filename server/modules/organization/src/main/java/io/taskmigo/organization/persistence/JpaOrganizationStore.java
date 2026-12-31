@@ -9,6 +9,7 @@ import io.taskmigo.organization.domain.OrganizationKey;
 import io.taskmigo.organization.model.DefaultOrganization;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -41,8 +42,18 @@ public class JpaOrganizationStore implements OrganizationStore {
     }
 
     @Override
+    public Optional<UUID> idOf(OrganizationKey key) {
+        return this.organizations.findIdentityByKey(key.value()).map(JpaOrganizationRepository.Identity::getId);
+    }
+
+    @Override
     public List<Organization> findAll() {
         return this.organizations.findAllByOrderByKey().stream().map(OrganizationEntity::toDomain).toList();
+    }
+
+    @Override
+    public List<Organization> findAmong(Collection<UUID> ids) {
+        return this.organizations.findAllById(ids).stream().map(OrganizationEntity::toDomain).toList();
     }
 
     /// The row of the default Organization, which always exists, stands for the whole hierarchy. Work in it takes no

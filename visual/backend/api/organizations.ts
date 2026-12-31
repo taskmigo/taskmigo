@@ -7,7 +7,9 @@ import type {
   OrganizationPersonSummary,
   ProjectInfo,
   ProjectMember,
+  ProjectInvitationReceived,
   ProjectMemberSummary,
+  ProjectOrganization,
   RoleInfo,
   ScopedGrantHolder,
   ScopedUserGrants,
@@ -201,19 +203,42 @@ export function organizationPerson(userId: string): OrganizationPerson {
   };
 }
 
-const project = (value: number, key: string, name: string, archivedAt?: string): ProjectInfo => ({
+const logistics = { id: id(902), key: "nam-phong-logistics", name: "Nam Phong Logistics" };
+
+const participant = (value: number, key: string, name: string, role: NonNullable<ProjectOrganization["role"]>) => ({
   id: id(value),
-  organizationId: id(902),
+  key,
+  name,
+  role,
+  archived: false,
+});
+
+const project = (
+  value: number,
+  key: string,
+  name: string,
+  archivedAt?: string,
+  others: ProjectOrganization[] = [],
+): ProjectInfo => ({
+  id: id(value),
+  organizationId: logistics.id,
   key,
   name,
   status: archivedAt ? "ARCHIVED" : "ACTIVE",
   createdAt: "2026-10-05T09:00:00Z",
   ...(archivedAt && { archivedAt }),
+  role: "OWNER",
+  organizations: [participant(902, logistics.key, logistics.name, "OWNER"), ...others],
 });
 
-/** One the account works in, one it only manages, and an archived one with a name that does not fit one line. */
+/**
+ * One the account works in, which two Organizations share, one it only manages, and an archived one with a name that
+ * does not fit one line.
+ */
 export const projects: ProjectInfo[] = [
-  project(981, "customer-website", "Customer website"),
+  project(981, "customer-website", "Customer website", undefined, [
+    participant(908, "robin-studio", "Robin Studio", "CONTRIBUTOR"),
+  ]),
   project(982, "driver-app", "Driver application"),
   project(
     983,
@@ -223,7 +248,16 @@ export const projects: ProjectInfo[] = [
   ),
 ];
 
-const logistics = { id: id(902), key: "nam-phong-logistics", name: "Nam Phong Logistics" };
+/** An invitation that waits for an answer of the logistics company. */
+export const projectInvitations: ProjectInvitationReceived[] = [
+  {
+    id: id(991),
+    role: "OWNER",
+    project: { id: id(984), key: "delta-cold-chain", name: "Delta cold chain" },
+    owners: [participant(901, "nam-phong-group", "Nam Phong Group", "OWNER")],
+    createdAt: "2026-11-21T04:00:00Z",
+  },
+];
 
 export const availableProjects: AvailableProject[] = [projects[0]!, projects[2]!].map((item) => ({
   id: item.id!,

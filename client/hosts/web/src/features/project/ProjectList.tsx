@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import type { Project } from "@taskmigo/protocol";
 import { useSDK } from "@taskmigo/sdk-react";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Button } from "@taskmigo/ui/Button";
@@ -8,8 +9,8 @@ import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { TableCell, TableRow } from "@taskmigo/ui/Table";
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { use } from "react";
+import { useFormatter, useTranslations } from "next-intl";
+import { use, useEffect, useRef, useState } from "react";
 import { useAccessPlace } from "#/features/identity/access-resource/access-place.ts";
 import { suggestedAdministrator, type Viewer } from "#/features/organization/suggested-administrator.ts";
 import { NamedScopeTable } from "#/features/shared/list/NamedScopeTable.tsx";
@@ -25,11 +26,13 @@ import { routes } from "#/routes.ts";
 import { CreateProject } from "./CreateProject.tsx";
 import { availableProjectsQuery, useProjects } from "./project-queries.ts";
 import { ProjectActions } from "./ProjectActions.tsx";
+import { ProjectInvitations } from "./ProjectInvitations.tsx";
 
 /** Every Project of the selected Organization. */
 export function ProjectList({ viewer, mayListPeople }: { viewer: Viewer; mayListPeople: boolean }) {
   const t = useTranslations("projects");
   const errorText = useErrorText();
+  const format = useFormatter();
   const { open } = useDialogs();
   const { organizationId = "", readOnly = false } = useAccessPlace();
   const { key } = use(WorkOrganizationContext);
@@ -39,12 +42,24 @@ export function ProjectList({ viewer, mayListPeople }: { viewer: Viewer; mayList
   const openable = useQuery(availableProjectsQuery(sdk), use(SharedQueryClientContext));
   const { data: available } = openable;
   const canCreate = useShown(changeActions.createProject);
+  // The Project that the Organization left is gone with everything that could be pressed for it.
+  const [left, setLeft] = useState<string>();
+  const leftNotice = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => leftNotice.current?.focus(), [left]);
 
   const addressOf = (id: string) => {
-    const open = available?.find((project) => project.id === id);
+    // The entry below this Organization, so that a shared Project opens here.
+    const open = available?.find((project) => project.id === id && project.organization.id === organizationId);
 
     return open && workPath(routes.projectMembers, key, open.key.toLowerCase());
   };
+
+  const namesBeside = (project: Project) =>
+    format.list(
+      project.organizations.filter(({ id }) => id !== project.organizationId).map(({ name }) => name),
+      { type: "conjunction" },
+    );
 
   return (
     <section className="space-y-6">
@@ -86,6 +101,12 @@ export function ProjectList({ viewer, mayListPeople }: { viewer: Viewer; mayList
           </AlertDescription>
         </Alert>
       )}
+      {left !== undefined && (
+        <p ref={leftNotice} role="status" tabIndex={-1} className="text-sm wrap-anywhere text-muted-foreground">
+          {t("organizations.left", { name: left })}
+        </p>
+      )}
+      <ProjectInvitations organizationId={organizationId} readOnly={readOnly} />
       {query.data?.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">{t("empty")}</p>}
       {query.data && query.data.length > 0 && (
         <NamedScopeTable
@@ -110,6 +131,10 @@ export function ProjectList({ viewer, mayListPeople }: { viewer: Viewer; mayList
                     ) : (
                       <span className="block font-medium wrap-anywhere">{project.name}</span>
                     )}
+                    <span className="block text-xs wrap-anywhere text-muted-foreground">
+                      {t(`role.${project.role}`)}
+                      {project.organizations.length > 1 && ` · ${t("sharedWith", { names: namesBeside(project) })}`}
+                    </span>
                     {!address && available && (
                       <span className="block text-xs text-muted-foreground">{t("noAccess")}</span>
                     )}
@@ -123,7 +148,7 @@ export function ProjectList({ viewer, mayListPeople }: { viewer: Viewer; mayList
                   <LifecycleBadge status={project.status} label={t(`status.${project.status}`)} />
                 </TableCell>
                 <TableCell className="text-right">
-                  <ProjectActions project={project} address={address} readOnly={readOnly} />
+                  <ProjectActions project={project} address={address} readOnly={readOnly} onLeft={setLeft} />
                 </TableCell>
               </TableRow>
             );

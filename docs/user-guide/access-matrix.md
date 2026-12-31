@@ -77,30 +77,31 @@ OA and PA add nothing here: they have the BU column.
 
 This table covers the work that the Organization itself owns; without a selection it is the default Organization. The work of a Project is decided in the Project, as [Inside a Project](#inside-a-project) shows. AD and PA have the BU column here.
 
-| Area                | Operation                                       | BU  | SO    | OA    |
-| ------------------- | ----------------------------------------------- | --- | ----- | ----- |
-| Tickets             | List, view, create, edit                        | ❌  | ✅    | ✅    |
-|                     | History of a Ticket you created                 | ⁸   | ✅    | ✅    |
-|                     | History of a Ticket somebody else created       | ❌  | ✅    | ❌    |
-| Discussions         | List, view, start                               | ❌  | ✅    | ✅    |
-| Comments            | List, write, read revisions                     | ❌  | ✅    | ✅    |
-|                     | Edit, delete, restore your own                  | ❌  | ✅    | ✅    |
-|                     | Edit, delete, restore somebody else's           | ❌  | ✅ ⁹  | ❌    |
-| Ticket Types        | List, view, create, edit, add Template versions | ❌  | ✅    | ✅    |
-| Ticket Fields       | List, view, create, edit, archive               | ❌  | ✅    | ✅    |
-| People              | List, view                                      | ❌  | ✅    | ✅    |
-|                     | Change somebody's Roles and Groups              | ❌  | ✅ ¹⁰ | ✅ ¹⁰ |
-|                     | Add, change, end memberships                    | ❌  | ✅    | ✅    |
-|                     | Add, change, end engagements                    | ❌  | ✅    | ✅    |
-|                     | Find an account by exact username               | ❌  | ✅    | ✅    |
-| Organization Groups | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
-| Organization Roles  | List, view, create, edit, delete                | ❌  | ✅ ⁷  | ✅ ⁷  |
-| Access rules        | List, create, delete Statements                 | ❌  | ✅    | ✅ ³  |
-| Projects            | List, create, rename, archive, restore, history | ❌  | ✅    | ✅    |
+| Area                | Operation                                                 | BU  | SO    | OA    |
+| ------------------- | --------------------------------------------------------- | --- | ----- | ----- |
+| Tickets             | List, view, create, edit                                  | ❌  | ✅    | ✅    |
+|                     | History of a Ticket you created                           | ⁸   | ✅    | ✅    |
+|                     | History of a Ticket somebody else created                 | ❌  | ✅    | ❌    |
+| Discussions         | List, view, start                                         | ❌  | ✅    | ✅    |
+| Comments            | List, write, read revisions                               | ❌  | ✅    | ✅    |
+|                     | Edit, delete, restore your own                            | ❌  | ✅    | ✅    |
+|                     | Edit, delete, restore somebody else's                     | ❌  | ✅ ⁹  | ❌    |
+| Ticket Types        | List, view, create, edit, add Template versions           | ❌  | ✅    | ✅    |
+| Ticket Fields       | List, view, create, edit, archive                         | ❌  | ✅    | ✅    |
+| People              | List, view                                                | ❌  | ✅    | ✅    |
+|                     | Change somebody's Roles and Groups                        | ❌  | ✅ ¹⁰ | ✅ ¹⁰ |
+|                     | Add, change, end memberships                              | ❌  | ✅    | ✅    |
+|                     | Add, change, end engagements                              | ❌  | ✅    | ✅    |
+|                     | Find an account by exact username                         | ❌  | ✅    | ✅    |
+| Organization Groups | List, view, create, edit, delete                          | ❌  | ✅ ⁷  | ✅ ⁷  |
+| Organization Roles  | List, view, create, edit, delete                          | ❌  | ✅ ⁷  | ✅ ⁷  |
+| Access rules        | List, create, delete Statements                           | ❌  | ✅    | ✅ ³  |
+| Projects            | List, create, rename, archive, restore, history, share ¹¹ | ❌  | ✅    | ✅    |
 
 - ⁸ BU allows the history of a Ticket you created, but it also needs read access to that Ticket, which BU alone does not give.
 - ⁹ This is what the product does. [Editing a comment](../product/access.md#installed-access-defaults) says that no installed Role can, and the same section says SO's Object Allow covers every action here; the two statements disagree.
 - ¹⁰ Never your own. Only active Users other than `system` receive grants. OA also has the limits of ³.
+- ¹¹ Rename, archive, restore, history and inviting need an Organization that owns the Project. An Organization that only contributes can leave it. Accepting or declining is done in the invited Organization. Sharing gives nobody access in the Project.
 
 ## Inside a Project
 

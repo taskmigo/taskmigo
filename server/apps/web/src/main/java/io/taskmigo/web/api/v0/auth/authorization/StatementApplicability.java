@@ -7,7 +7,9 @@ import io.taskmigo.authorization.statement.Applicability;
 import io.taskmigo.authorization.statement.StatementInfo;
 import io.taskmigo.organization.application.api.OrganizationService;
 import io.taskmigo.organization.application.api.ProjectService;
+import io.taskmigo.organization.model.ProjectOrganizations;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -58,7 +60,16 @@ class StatementApplicability {
             .filter(scope -> scope.type() == AccessScope.Type.PROJECT)
             .map(AccessScope::id)
             .collect(Collectors.toSet());
-        return this.scopes.organizationIds(projectIds);
+        Map<UUID, ProjectOrganizations> taking = this.projects.organizations(projectIds);
+        Map<UUID, UUID> found = new HashMap<>(this.scopes.organizationIds(projectIds));
+        // A Project is addressed under an Organization that takes part, and its first owner may have left.
+        found.replaceAll((projectId, origin) -> {
+            ProjectOrganizations participation = taking.get(projectId);
+            return participation == null || participation.role(origin).isPresent()
+                ? origin
+                : participation.owners().stream().sorted().findFirst().orElse(origin);
+        });
+        return found;
     }
 
     private Applicability organization(AppliesToRequest request, AccessScope owner) {

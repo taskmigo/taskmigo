@@ -12,6 +12,7 @@ import io.taskmigo.organization.application.api.OrganizationException;
 import io.taskmigo.organization.application.api.ProjectManagementService;
 import io.taskmigo.organization.application.api.ProjectService;
 import io.taskmigo.organization.model.ProjectInfo;
+import io.taskmigo.organization.model.ProjectRole;
 import io.taskmigo.web.api.v0.support.audit.HistoryEvent;
 import io.taskmigo.web.api.v0.support.audit.RequestAuditContexts;
 import io.taskmigo.web.api.v0.support.pagination.OffsetPageRequest;
@@ -49,7 +50,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /// Manages the Projects of the selected Organization.
 ///
-/// Statements of that Organization decide who may call each route. Managing a Project here gives no access to it.
+/// Statements of that Organization decide who may call each route. Managing a Project here gives no access to it. The
+/// Organization takes part in every Project that it sees here, and changes only those that it owns.
 @RestController
 @RequestMapping(version = "0", produces = MediaType.APPLICATION_JSON_VALUE)
 @OpenApiCommonErrors
@@ -58,29 +60,36 @@ class ProjectController {
 
     private final ProjectService projects;
     private final ProjectManagementService management;
+    private final ProjectViews views;
     private final AuditQueryService audits;
     private final ApiResponseFactory responses;
 
     ProjectController(
         ProjectService projects,
         ProjectManagementService management,
+        ProjectViews views,
         AuditQueryService audits,
         ApiResponseFactory responses
     ) {
         this.projects = projects;
         this.management = management;
+        this.views = views;
         this.audits = audits;
         this.responses = responses;
     }
 
     @GetMapping("/projects")
-    @Operation(summary = "List the Projects of an Organization, including archived ones", operationId = "listProjects")
+    @Operation(
+        summary = "List the Projects in which an Organization takes part, including archived ones",
+        operationId = "listProjects"
+    )
     @ResponseStatus(HttpStatus.OK)
     ResponseEntity<ApiResponse<List<Response>, ApiResponse.BasicMeta>> list(
         @SelectedAccessScope(required = true) AccessScope accessScope
     ) {
+        UUID organizationId = organizationId(accessScope);
         return this.responses.ok(
-            this.projects.list(organizationId(accessScope)).stream().map(Response::from).toList(),
+            this.views.responses(organizationId, this.projects.list(organizationId)),
             "resource.project.listed",
             "Projects listed"
         );
@@ -107,7 +116,7 @@ class ProjectController {
         );
         return this.responses.created(
             URI.create("/api/v0/projects/" + created.id() + "?organizationId=" + organizationId),
-            Response.from(created),
+            this.views.response(organizationId, created),
             "resource.project.created",
             "Project created"
         );
@@ -121,8 +130,9 @@ class ProjectController {
         @PathVariable UUID projectId,
         @SelectedAccessScope(required = true) AccessScope accessScope
     ) {
+        UUID organizationId = organizationId(accessScope);
         return this.responses.ok(
-            Response.from(this.require(organizationId(accessScope), projectId)),
+            this.views.response(organizationId, this.require(organizationId, projectId)),
             "resource.project.read",
             "Project read"
         );
@@ -142,7 +152,7 @@ class ProjectController {
         @SelectedAccessScope(required = true) AccessScope accessScope
     ) {
         UUID organizationId = organizationId(accessScope);
-        return this.changed(authentication, request, () ->
+        return this.changed(organizationId, authentication, request, () ->
             this.management.rename(organizationId, projectId, input.name())
         );
     }
@@ -163,7 +173,9 @@ class ProjectController {
         @SelectedAccessScope(required = true) AccessScope accessScope
     ) {
         UUID organizationId = organizationId(accessScope);
-        return this.changed(authentication, request, () -> this.management.archive(organizationId, projectId));
+        return this.changed(organizationId, authentication, request, () ->
+            this.management.archive(organizationId, projectId)
+        );
     }
 
     @PostMapping("/projects/{projectId}/restore")
@@ -178,7 +190,9 @@ class ProjectController {
         @SelectedAccessScope(required = true) AccessScope accessScope
     ) {
         UUID organizationId = organizationId(accessScope);
-        return this.changed(authentication, request, () -> this.management.restore(organizationId, projectId));
+        return this.changed(organizationId, authentication, request, () ->
+            this.management.restore(organizationId, projectId)
+        );
     }
 
     @GetMapping("/projects/{projectId}/history")
@@ -190,7 +204,9 @@ class ProjectController {
         @ParameterObject @Valid OffsetPageRequest pagination,
         @SelectedAccessScope(required = true) AccessScope accessScope
     ) {
-        this.require(organizationId(accessScope), projectId);
+        UUID organizationId = organizationId(accessScope);
+        this.require(organizationId, projectId);
+        this.views.requireOwner(organizationId, projectId);
         OffsetPage<AuditLog> page = this.audits.listForEntity(
             ProjectManagementService.AUDIT_ENTITY_TYPE,
             projectId.toString(),
@@ -210,17 +226,22 @@ class ProjectController {
     }
 
     private ResponseEntity<ApiResponse<Response, ApiResponse.BasicMeta>> changed(
+        UUID organizationId,
         JwtAuthenticationToken authentication,
         HttpServletRequest request,
         Supplier<ProjectInfo> change
     ) {
         ProjectInfo changed = AuditContexts.call(RequestAuditContexts.of(authentication, request), change);
-        return this.responses.ok(Response.from(changed), "resource.project.updated", "Project updated");
+        return this.responses.ok(
+            this.views.response(organizationId, changed),
+            "resource.project.updated",
+            "Project updated"
+        );
     }
 
     /// Projects are managed in their Organization, so selecting a Project reads like missing permission. Otherwise the
     /// administrator of one Project could manage every Project of the Organization.
-    private static UUID organizationId(AccessScope accessScope) {
+    static UUID organizationId(AccessScope accessScope) {
         if (accessScope.type() != AccessScope.Type.ORGANIZATION) {
             throw new AccessDeniedException("Access denied");
         }
@@ -236,25 +257,16 @@ class ProjectController {
     @Schema(name = "ProjectInfo")
     record Response(
         UUID id,
-        UUID organizationId,
+        @Schema(description = "The Organization that was asked") UUID organizationId,
         String key,
         String name,
         Status status,
         Instant createdAt,
-        @Nullable Instant archivedAt
-    ) {
-        static Response from(ProjectInfo project) {
-            return new Response(
-                project.id(),
-                project.organizationId(),
-                project.key(),
-                project.name(),
-                project.active() ? Status.ACTIVE : Status.ARCHIVED,
-                project.createdAt(),
-                project.archivedAt()
-            );
-        }
-    }
+        @Nullable Instant archivedAt,
+        @Schema(description = "How the asked Organization takes part") ProjectRole role,
+        @Schema(description = "Every Organization that takes part, ordered by key")
+        List<ProjectViews.Participant> organizations
+    ) {}
 
     @Schema(name = "CreateProjectRequest")
     record CreateRequest(

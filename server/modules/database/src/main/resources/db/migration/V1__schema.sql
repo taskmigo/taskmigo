@@ -30,14 +30,16 @@ CREATE INDEX ix_organizations_parent_id ON organizations(parent_id);
 
 CREATE TABLE projects (
     id UUID PRIMARY KEY,
+    -- The Organization in which the Project was created. It never changes and only partitions what the Project stores.
+    -- Which Organizations own it is in project_organizations.
     organization_id UUID NOT NULL REFERENCES organizations(id),
     project_key VARCHAR(100) NOT NULL,
     -- The limit of 200 counts user-perceived characters, which the application checks.
     name TEXT NOT NULL,
     created_at timestamptz(3) NOT NULL,
     archived_at timestamptz(3),
-    CONSTRAINT uk_projects_organization_key UNIQUE (organization_id, project_key),
     CONSTRAINT uk_projects_id_organization_id UNIQUE (id, organization_id),
+    CONSTRAINT uk_projects_id_key UNIQUE (id, project_key),
     CONSTRAINT ck_projects_key CHECK (
         project_key = lower(btrim(project_key))
         AND project_key ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
@@ -45,6 +47,33 @@ CREATE TABLE projects (
     CONSTRAINT ck_projects_name CHECK (btrim(name) <> ''),
     CONSTRAINT ck_projects_archive_time CHECK (archived_at IS NULL OR archived_at >= created_at)
 );
+
+-- The Organizations that take part in a Project. The key is repeated here, so that the database keeps it unique among
+-- the Projects of each Organization.
+CREATE TABLE project_organizations (
+    project_id UUID NOT NULL,
+    organization_id UUID NOT NULL REFERENCES organizations(id),
+    participation_role VARCHAR(16) NOT NULL,
+    project_key VARCHAR(100) NOT NULL,
+    PRIMARY KEY (project_id, organization_id),
+    CONSTRAINT fk_project_organizations_project FOREIGN KEY (project_id, project_key)
+        REFERENCES projects(id, project_key),
+    CONSTRAINT uk_project_organizations_key UNIQUE (organization_id, project_key),
+    CONSTRAINT ck_project_organizations_role CHECK (participation_role IN ('OWNER', 'CONTRIBUTOR'))
+);
+
+-- Open invitations only. An answered or withdrawn one is removed; the history of the Project keeps what happened.
+CREATE TABLE project_invitations (
+    id UUID PRIMARY KEY,
+    project_id UUID NOT NULL REFERENCES projects(id),
+    organization_id UUID NOT NULL REFERENCES organizations(id),
+    participation_role VARCHAR(16) NOT NULL,
+    invited_by_organization_id UUID NOT NULL REFERENCES organizations(id),
+    created_at timestamptz(3) NOT NULL,
+    CONSTRAINT uk_project_invitations_organization UNIQUE (project_id, organization_id),
+    CONSTRAINT ck_project_invitations_role CHECK (participation_role IN ('OWNER', 'CONTRIBUTOR'))
+);
+CREATE INDEX ix_project_invitations_organization_id ON project_invitations(organization_id);
 
 -- An access scope owns Groups, Roles, Statements and grants. It has the identity of the Organization or Project that it
 -- belongs to; the Instance has a fixed one.

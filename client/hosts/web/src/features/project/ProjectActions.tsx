@@ -15,6 +15,7 @@ import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { projectFailure } from "./project-failure.ts";
 import { useChangeProject } from "./project-queries.ts";
 import { ProjectHistory } from "./ProjectHistory.tsx";
+import { ProjectOrganizations } from "./ProjectOrganizations.tsx";
 import { RenameProject } from "./RenameProject.tsx";
 
 /** Everything a manager can do with one Project. */
@@ -22,12 +23,15 @@ export function ProjectActions({
   project,
   address,
   readOnly,
+  onLeft,
 }: {
   project: Project;
   /** Where its pages are; missing for a User without access in it, because managing a Project gives none. */
   address: string | undefined;
   /** The Organization is archived, so its Projects cannot be changed. */
   readOnly: boolean;
+  /** Told the name of the Project after the Organization left it. */
+  onLeft: (name: string) => void;
 }) {
   const t = useTranslations("projects");
   const [menu, setMenu] = useState(false);
@@ -37,8 +41,12 @@ export function ProjectActions({
   const canRenameAny = useShown(changeActions.renameProject);
   const canArchive = useShown(changeActions.archiveProject);
   const canRestore = useShown(changeActions.restoreProject);
-  const showHistory = useShown(changeActions.projectHistory);
+  const canSeeHistory = useShown(changeActions.projectHistory);
+  const showOrganizations = useShown(changeActions.projectOrganizations);
   const { id, name, organizationId } = project;
+  // A contributor manages none of the Project.
+  const owner = project.role === "OWNER";
+  const showHistory = owner && canSeeHistory;
   const active = project.status === "ACTIVE";
   const target = { id, accessScope: { organizationId } };
 
@@ -67,11 +75,11 @@ export function ProjectActions({
     });
 
   const item = "w-full justify-start";
-  const canRename = canRenameAny && active && !readOnly;
-  const canChangeState = !readOnly && (active ? canArchive : canRestore);
+  const canRename = owner && canRenameAny && active && !readOnly;
+  const canChangeState = owner && !readOnly && (active ? canArchive : canRestore);
 
   // A menu without entries is not offered.
-  if (!address && !canRename && !showHistory && !canChangeState) {
+  if (!address && !canRename && !showOrganizations && !showHistory && !canChangeState) {
     return;
   }
 
@@ -93,6 +101,15 @@ export function ProjectActions({
         {canRename && (
           <Button variant="ghost" className={item} onClick={start(async () => open(RenameProject, { project }))}>
             {t("actions.rename")}
+          </Button>
+        )}
+        {showOrganizations && (
+          <Button
+            variant="ghost"
+            className={item}
+            onClick={start(async () => open(ProjectOrganizations, { project, readOnly, onLeft }))}
+          >
+            {t("actions.organizations")}
           </Button>
         )}
         {showHistory && (

@@ -4,6 +4,7 @@ import io.taskmigo.audit.application.record.AuditRecorder;
 import io.taskmigo.organization.application.DefaultOrganizationManagementService;
 import io.taskmigo.organization.application.DefaultOrganizationService;
 import io.taskmigo.organization.application.DefaultProjectManagementService;
+import io.taskmigo.organization.application.DefaultProjectParticipationService;
 import io.taskmigo.organization.application.DefaultProjectService;
 import io.taskmigo.organization.application.DefaultWorkOwnershipService;
 import io.taskmigo.organization.application.OrganizationStore;
@@ -13,6 +14,7 @@ import io.taskmigo.organization.application.api.OrganizationManagementService;
 import io.taskmigo.organization.application.api.OrganizationService;
 import io.taskmigo.organization.application.api.ProjectAccessSetup;
 import io.taskmigo.organization.application.api.ProjectManagementService;
+import io.taskmigo.organization.application.api.ProjectParticipationService;
 import io.taskmigo.organization.application.api.ProjectService;
 import io.taskmigo.organization.application.api.WorkOwnershipService;
 import io.taskmigo.organization.provisioning.application.DefaultOrganizationProvisioningService;
@@ -56,6 +58,16 @@ class OrganizationApplicationConfiguration {
         AuditRecorder audits
     ) {
         return new DefaultProjectManagementService(projects, ownership, access, audits, Clock.systemUTC());
+    }
+
+    @Bean
+    ProjectParticipationService defaultProjectParticipationService(
+        ProjectStore projects,
+        OrganizationStore organizations,
+        WorkOwnershipService ownership,
+        AuditRecorder audits
+    ) {
+        return new DefaultProjectParticipationService(projects, organizations, ownership, audits, Clock.systemUTC());
     }
 
     @Bean

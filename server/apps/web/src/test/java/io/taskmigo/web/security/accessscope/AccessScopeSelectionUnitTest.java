@@ -9,8 +9,10 @@ import io.taskmigo.authorization.accessscope.application.api.AccessScopes;
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.organization.application.api.OrganizationService;
 import io.taskmigo.organization.application.api.ProjectService;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
 import io.taskmigo.organization.model.DefaultOrganization;
 import io.taskmigo.organization.model.OrganizationInfo;
+import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.organization.model.ProjectInfo;
 import java.time.Instant;
 import java.util.Optional;
@@ -37,10 +39,12 @@ class AccessScopeSelectionUnitTest {
     private final OrganizationService organizations = mock(OrganizationService.class);
     private final ProjectService projects = mock(ProjectService.class);
     private final AccessScopes scopes = mock(AccessScopes.class);
+    private final WorkOwnershipService ownership = mock(WorkOwnershipService.class);
     private final AccessScopeSelection selection = new AccessScopeSelection(
         this.organizations,
         this.projects,
-        this.scopes
+        this.scopes,
+        this.ownership
     );
 
     @BeforeEach
@@ -172,6 +176,7 @@ class AccessScopeSelectionUnitTest {
     }
 
     private void storeProject(@Nullable Instant archivedAt) {
+        when(this.ownership.isWritable(OwnershipContext.project(ORGANIZATION, PROJECT))).thenReturn(archivedAt == null);
         when(this.projects.find(ORGANIZATION, PROJECT)).thenReturn(
             Optional.of(new ProjectInfo(PROJECT, ORGANIZATION, "one", "One", Instant.EPOCH, archivedAt))
         );

@@ -1,5 +1,5 @@
 {
-  "version": "0a2c818cbed53d7d8bc3052109b57b01b194c7194e6bc8bbc82c3ea5cab929a6",
+  "version": "c6be5724621f7d63bbcb12d4201c099b5587d5e9a10e8f220be2f0b609d78103",
   "resources": [
     {
       "id": "access-rules.page",
@@ -380,6 +380,24 @@
       "replaces": []
     },
     {
+      "id": "projects.actions.invitations",
+      "label": "Answer invitations to projects",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "projects.actions.invite",
+      "label": "Invite organizations to a project",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "projects.actions.participation",
+      "label": "Change or end participation in a project",
+      "context": "organization",
+      "replaces": []
+    },
+    {
       "id": "projects.actions.rename",
       "label": "Rename a project",
       "context": "organization",
@@ -394,6 +412,12 @@
     {
       "id": "projects.detail.history",
       "label": "History of a project",
+      "context": "organization",
+      "replaces": []
+    },
+    {
+      "id": "projects.detail.organizations",
+      "label": "Organizations of a project",
       "context": "organization",
       "replaces": []
     },

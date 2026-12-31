@@ -22,7 +22,7 @@ Unauthenticated visitors may reach Home and sign-in. Authenticated active Users 
 
 ### WORKSPACE-BR-0001 — Own work at an Organization or Project
 
-One Taskmigo Instance is one application deployment, not a tenant. An Organization is a business owner of work: a startup, a company, a subsidiary or a group of companies all use the same Organization. An Instance has any number of Organizations, arranged as described in [WORKSPACE-BR-0003](#workspace-br-0003--arrange-organizations-in-a-hierarchy). A Project belongs to exactly one Organization. Organization and Project keys are stable machine identities of one to 100 lowercase ASCII letters or digits separated by single hyphens; input is trimmed and lowercased before validation. Organization keys are unique in the Instance, also across archived Organizations. Project keys are unique within one Organization and may be reused in another Organization. Names are display values and may be changed independently of keys.
+One Taskmigo Instance is one application deployment, not a tenant. An Organization is a business owner of work: a startup, a company, a subsidiary or a group of companies all use the same Organization. An Instance has any number of Organizations, arranged as described in [WORKSPACE-BR-0003](#workspace-br-0003--arrange-organizations-in-a-hierarchy). A Project has one or more owning Organizations and any number of contributing ones ([WORKSPACE-BR-0005](#workspace-br-0005--share-a-project-between-organizations)). Organization and Project keys are stable machine identities of one to 100 lowercase ASCII letters or digits separated by single hyphens; input is trimmed and lowercased before validation. Organization keys are unique in the Instance, also across archived Organizations. A Project key is unique among the Projects in which an Organization takes part, so it may be reused only where no Organization would see it twice. Names are display values and may be changed independently of keys.
 
 ### WORKSPACE-BR-0002 — Keep Organization and Project permissions separate
 
@@ -30,7 +30,17 @@ This is the approved model; [memberships of an Organization and of a Project](pe
 
 [Access control](access.md#access-scopes) defines how access rules of the Instance and of a scope work together.
 
-An authorized Organization administrator may create and archive or restore Projects and provision their initial Project administrators. That authority does not grant access to Project work. A Project administrator acts only within that Project. The creator of a Project receives a Project administrator grant when they are named as one of its first administrators and may be; no Organization membership, other Project grant, resource or setting is copied into the new Project. Any capability-specific Project defaults are provisioned inside that Project.
+An authorized Organization administrator may create Projects and provision their initial Project administrators, and archive or restore those that the Organization owns. That authority does not grant access to Project work. A Project administrator acts only within that Project. The creator of a Project receives a Project administrator grant when they are named as one of its first administrators and may be; no Organization membership, other Project grant, resource or setting is copied into the new Project. Any capability-specific Project defaults are provisioned inside that Project.
+
+### WORKSPACE-BR-0005 — Share a Project between Organizations
+
+A Project is one work scope, whatever the number of its Organizations: one identity and key, one set of Tickets, Ticket Fields, Types and Templates, one set of members, access rules and configuration, and one history. Sharing never copies, moves or divides them. Each participating Organization takes part once, as **Owner** or **Contributor**. The Organization in which a Project is created is its first owner. Owners may be anywhere in the hierarchy, also under unrelated roots.
+
+A Project always has at least one owner. Owners are equal: they manage its name, its status and which Organizations take part. A contributor only takes part; it lists the Project and manages none of it. No owner ends the participation of another owner.
+
+Taking part gives no membership, Role, grant or access, neither inside the Project nor in an Organization. Ending it therefore removes none: people keep what they have in the Project until a Project administrator changes it.
+
+A Project is read-only while it is archived, and while every one of its owners is an archived Organization. An archived contributor, or an archived owner beside an active one, changes nothing for the Project: whether it accepts changes does not depend on the Organization in its address. An archived Organization manages none of its Projects and invites, accepts and leaves nothing until it is restored.
 
 ### WORKSPACE-BR-0003 — Arrange Organizations in a hierarchy
 
@@ -40,9 +50,9 @@ The hierarchy describes how companies relate. It passes on nothing: an Organizat
 
 ### WORKSPACE-BR-0004 — Keep the work of each Organization apart
 
-Every Ticket, Ticket Field, Ticket Type and Template belongs to exactly one Organization and stays there. Discussions, comments, values and history follow their Ticket. Field and Type keys are unique within one Organization, so two Organizations may use the same key for unrelated definitions. A Ticket uses a Type of its own Organization, and a Template uses Fields of its own Organization. A new Organization starts without Fields, Types and Tickets.
+Every Ticket, Ticket Field, Ticket Type and Template of an Organization belongs to exactly one Organization and stays there. Discussions, comments, values and history follow their Ticket. Field and Type keys are unique within one Organization, so two Organizations may use the same key for unrelated definitions. A Ticket uses a Type of its own Organization, and a Template uses Fields of its own Organization. A new Organization starts without Fields, Types and Tickets.
 
-A Project owns work of its own in the same way. Every Ticket, Field, Type and Template belongs to an Organization itself or to one of its Projects, keys are unique within that owner, and a Ticket or Template never uses a definition of another owner, also not between a Project and its Organization. A new Project starts without them. Work of an Organization needs no Project.
+A Project owns work of its own in the same way, and it is not the work of any of its Organizations. Every Ticket, Field, Type and Template belongs to an Organization itself or to one Project, keys are unique within that owner, and a Ticket or Template never uses a definition of another owner, also not between a Project and its Organization. A new Project starts without them. Work of an Organization needs no Project.
 
 Every Organization also has its own Groups, Roles, access rules and grants, and access to its work is decided there ([AUTHORIZATION-BR-0034](access.md#access-scopes)). A role in a parent, in another Organization or in the Instance gives none by itself. User accounts, credentials, sessions, account settings, People, the ACL log and system configuration stay shared by the Instance. Work that existed before Organizations could be managed belongs to the default Organization.
 
@@ -50,7 +60,7 @@ Every Organization also has its own Groups, Roles, access rules and grants, and 
 
 ### WORKSPACE-FR-0001 — Select and validate a work scope
 
-After sign-in, a User selects an accessible Organization and, when needed, one of its Projects in the workspace. Sign-in remains instance-wide and does not select an Organization. Existing unscoped workspace flows continue to operate in the deterministic default Organization. A scoped link or operation names its Organization and optional Project explicitly, and navigation keeps that selection. A selected scope never grants permission by itself. Before each operation, the system checks that the Organization and Project exist, that the Project belongs to that Organization, and that the User currently has permission in the exact selected scope. Revoked permission stops later reads and changes, including from an already open page. Missing required scope, unknown scope, mismatched parent and denied access are refused; none falls back to the default Organization or another Project, and the user-facing result does not reveal whether an inaccessible scope exists.
+After sign-in, a User selects an accessible Organization and, when needed, one of its Projects in the workspace. Sign-in remains instance-wide and does not select an Organization. Existing unscoped workspace flows continue to operate in the deterministic default Organization. A scoped link or operation names its Organization and optional Project explicitly, and navigation keeps that selection. A selected scope never grants permission by itself. Before each operation, the system checks that the Organization and Project exist, that the Organization takes part in the Project, and that the User currently has permission in the exact selected scope. Revoked permission stops later reads and changes, including from an already open page. Missing required scope, unknown scope, mismatched parent and denied access are refused; none falls back to the default Organization or another Project, and the user-facing result does not reveal whether an inaccessible scope exists.
 
 ### WORKSPACE-FR-0003 — Create, rename and move Organizations
 
@@ -76,11 +86,27 @@ A User sees which Organizations they can open: those in which they may list Tick
 
 Organizations are a core capability and no optional feature. Every installation has the default Organization. An authorized User creates more of them without changing a setting or restarting, and a workspace with a single Organization offers no choice to somebody without Instance administration ([WORKSPACE-UI-0010](#workspace-ui-0010--switch-the-organization)). No setting, page or deployment option turns Organizations off; access rules alone decide who may use what.
 
+### WORKSPACE-FR-0007 — Invite Organizations to a Project and end their participation
+
+**Actor:** A person authorized to manage the Projects of an Organization. It is a permission of that Organization, given by its Organization Administrator Role, and it gives no access in any Project.
+
+**Invite.** For a Project that their Organization owns, the actor invites another active Organization by its exact key, as Owner or Contributor. An unknown and an archived Organization get one and the same answer; no list of Organizations is offered. A Project has at most one open invitation for an Organization. Nobody is invited in a role that they already have, and an owner is not invited at all: only it can become a contributor. An owner withdraws an open invitation. An open invitation also ends when the Organization that sent it stops being an owner, or when an invited contributor leaves. An invitation does not tell whether the invited Organization has a Project with the same key.
+
+**Accept or decline.** A person authorized to manage the Projects of the invited Organization sees the name and key of the Project, the offered role and the owning Organizations, and accepts or declines. Accepting is refused, and nothing changes, when the Organization takes part in another Project with the same key, when it is archived or when the Project is read-only. A person who may manage the Projects of both Organizations adds the other one at once, without an open invitation.
+
+**Change the role.** A contributor becomes an owner by an invitation as above. An owner becomes a contributor only by its own decision.
+
+**End participation.** An Organization ends its own participation. An owner also ends that of a contributor. To hand a Project over, an owner invites the new owner and, after it accepted, ends its own participation.
+
+**Business rules (WORKSPACE-FR-0007):** The last owner neither leaves nor becomes a contributor, and neither does the last owner that is not archived while another owner is archived. Changes of participation made at the same time never leave a Project without such an owner; archiving an Organization is not limited by this rule and may leave a Project read-only. A read-only Project accepts no change of participation, except that an invitation is declined or withdrawn and that an Organization ends its own participation; the owner rule above does not keep a contributor from leaving. A refused change changes nothing. The history of the Project says who invited, accepted, declined, withdrew, changed a role or ended a participation, when, and for which Organization. Only owners read it; the history of an Organization does not repeat it.
+
+Taking part is visible to the others: whoever manages the Projects of a participating or invited Organization sees the names and keys of the owners and of the other participating Organizations, and whether they are archived, also of those that they cannot open. A key is part of the address of a shared Project. An invitation by exact key tells the inviter that the Organization exists.
+
 ### WORKSPACE-FR-0002 — Provision and archive Projects
 
-Every new Project starts active with an explicit administrator grant for at least one named User, who may be its creator. Nobody receives an automatic membership or grant, and Organization resources, roles, access rules and settings are not copied into it. Authorized Organization administrators can create a Project, provision its initial Project administrators, and archive or restore it. An archived Project retains its identity, resources, membership, access rules and history. Users who still have read permission can read archived data; resource, membership, access-rule and configuration changes are refused while the Project is archived. Project administration lists show its archived state to authorized Organization administrators. V1 does not delete Projects or transfer resources between scopes.
+Every new Project starts active with an explicit administrator grant for at least one named User, who may be its creator. Nobody receives an automatic membership or grant, and Organization resources, roles, access rules and settings are not copied into it. Authorized Organization administrators can create a Project and provision its initial Project administrators. Those of an owning Organization can rename it and archive or restore it. An archived Project retains its identity, resources, membership, access rules and history. Users who still have read permission can read archived data; resource, membership, access-rule and configuration changes are refused while the Project is archived. Project administration lists show its archived state to authorized Organization administrators. V1 does not delete Projects or transfer resources between scopes; a change of owners ([WORKSPACE-FR-0007](#workspace-fr-0007--invite-organizations-to-a-project-and-end-their-participation)) moves no resource.
 
-A Project has a name of 1 to 200 characters that follows the same rules as the name of an Organization ([WORKSPACE-FR-0003](#workspace-fr-0003--create-rename-and-move-organizations)), and a key that is unique in its Organization and never changes. An authorized Organization administrator lists every Project of the Organization, renames it and reads who changed its name and status, when and how. Managing a Project gives no access in it. An archived Organization shows its Projects and refuses every change to them, their members and their access rules until it is restored.
+A Project has a name of 1 to 200 characters that follows the same rules as the name of an Organization ([WORKSPACE-FR-0003](#workspace-fr-0003--create-rename-and-move-organizations)), and a key that never changes ([WORKSPACE-BR-0001](#workspace-br-0001--own-work-at-an-organization-or-project)). An authorized Organization administrator lists every Project in which the Organization takes part, and for those that it owns renames them and reads who changed their name, status and participating Organizations, when and how. Managing a Project gives no access in it. An archived Organization shows its Projects and manages none of them; a Project of which it is the only owner is read-only ([WORKSPACE-BR-0005](#workspace-br-0005--share-a-project-between-organizations)).
 
 The **Projects** page of an Organization lists its Projects with name, key and status. **New project** opens a dialog with name, key and administrators, which suggests the key and the creator as the dialog for an Organization does ([WORKSPACE-UI-0011](#workspace-ui-0011--organizations)). Somebody who may not list People names an administrator by their exact username ([USER-FR-0012](people.md#user-fr-0012--find-a-person-by-username)). Each Project has the actions Open members for Users who can open it, Rename, View history and Archive or Restore. Archive asks for confirmation and says that the Project becomes read-only. When an action is refused, the dialog stays open with the reason and the entered values.
 
@@ -175,6 +201,14 @@ Choosing an Organization opens its Tickets, and choosing Instance administration
 In an archived Organization or Project, the work pages say above their content that it is archived and read-only, and offer no action that creates or changes work. An address with an unknown Organization shows the same message as a page that the User may not see.
 
 Open switcher: [Desktop](../design/screens/organization-switcher/desktop-light.webp), [mobile](../design/screens/organization-switcher/mobile-light.webp). Archived Organization: [Desktop](../design/screens/organization-archived/desktop-light.webp), [mobile](../design/screens/organization-archived/mobile-light.webp).
+
+### WORKSPACE-UI-0012 — Shared Projects
+
+The **Projects** page of an Organization lists every Project in which it takes part and says whether the Organization is its **Owner** or a **Contributor**. A shared Project also names its other Organizations, also those that the User cannot open. Open invitations for the Organization stand above the list, each with the Project, the offered role, the owners and **Accept** and **Decline**. A refused answer keeps the invitation with the reason; when the invitation is gone by then, the page still says that the answer was refused. An accepted or declined invitation is confirmed.
+
+**Organizations** is an action of a Project. It lists the participating Organizations with their role and the open invitations, and offers what the actor may do: **Invite organization** with the exact key and the role, **Withdraw**, **Make contributor** and **Leave** for their own Organization, and **Remove** for a contributor. Leave and Remove ask for confirmation and say that members and their access in the Project stay. **Make contributor** asks for confirmation and says what the Organization can no longer do. An owner that may not leave is told that another owner is needed first. An invitation says whether the Organization was invited or takes part at once, and leaving is confirmed on the page. A contributor sees the Organizations and can only **Leave**.
+
+A shared Project opens under each participating Organization, at `/org/` with the key of that Organization and `/project/` with the key of the Project. That address also works for a User with access in the Project who cannot open that Organization, so an address that somebody kept goes on working when others join. The switcher lists it once below each of them that the User can open. A User who can open none of them finds it once, below the name of one owner. At the address of an Organization that it is not listed below, the switcher marks one of these entries.
 
 ### WORKSPACE-UI-0011 — Organizations
 
@@ -297,3 +331,19 @@ AUTHENTICATION-AC-0002, AUTHENTICATION-AC-0003, AUTHENTICATION-AC-0004, AUTHENTI
 **When** a User lists, searches, counts, reads, changes or discusses work in one of them, also with the identity of a Ticket, Type, Template or Field of another,
 
 **Then** only resources of the selected Organization are returned or changed, and the foreign identity gives the same result as an unknown one.
+
+### WORKSPACE-AC-0010 — Own one Project together
+
+**Given** two Organizations under unrelated roots and a Project of the first with Tickets, **when** the first invites the second as owner and a manager of the second accepts, **then** both list one and the same Project with the same identity, Tickets and history, and nothing is copied.
+
+### WORKSPACE-AC-0011 — Join only with consent
+
+**Given** an invitation, **when** nobody of the invited Organization accepted it, **then** the Organization does not take part. **Given** the invited Organization already has a Project with that key, **when** its manager accepts, **then** the acceptance is refused and both Projects stay as they were.
+
+### WORKSPACE-AC-0012 — Keep an owner
+
+**Given** a Project with two owners, **when** each of them leaves at the same time, **then** one of them stays. **When** the only owner tries to leave or to become a contributor, **then** this is refused.
+
+### WORKSPACE-AC-0013 — Gain no access by taking part
+
+**Given** an Organization that accepts an invitation, **when** its members and administrators without a grant in the Project open, list, search or count its work, **then** nothing is returned. **When** an Organization leaves, **then** grants in the Project stay and the Project can no longer be opened under that Organization.

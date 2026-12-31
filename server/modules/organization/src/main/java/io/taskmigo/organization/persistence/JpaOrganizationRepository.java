@@ -12,6 +12,13 @@ interface JpaOrganizationRepository extends JpaRepository<OrganizationEntity, UU
 
     List<OrganizationEntity> findAllByOrderByKey();
 
+    /// Reads the identity alone, so that no Organization is kept in memory before it is locked.
+    Optional<Identity> findIdentityByKey(String key);
+
+    interface Identity {
+        UUID getId();
+    }
+
     @Lock(LockModeType.PESSIMISTIC_READ)
     Optional<OrganizationEntity> findFirstById(UUID id);
 }

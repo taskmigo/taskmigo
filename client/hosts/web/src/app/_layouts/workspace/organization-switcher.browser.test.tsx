@@ -128,7 +128,7 @@ const sdk = {
     ),
   },
   organizations: { available: vi.fn(async () => ok([vietnam, old, standard, acme])) },
-  projects: { available: vi.fn(async () => ok([])) },
+  projects: { available: vi.fn(async () => ok([])), availableAt: vi.fn(async (_input: object) => ok([])) },
   projectMembers: { list: vi.fn(async (_input: object) => ok([])) },
   uiAccess: { get: vi.fn<(input: { organizationId?: string; projectId?: string }) => Promise<unknown>>() },
 };
@@ -167,6 +167,7 @@ beforeEach(() => {
     .mockImplementation(async ({ organizationId, projectId }) => decisions(partsOf(organizationId, projectId)));
 
   sdk.projects.available.mockReset().mockImplementation(async () => ok([]));
+  sdk.projects.availableAt.mockReset().mockImplementation(async () => ok([]));
   sdk.ticketFields.create.mockReset().mockImplementation(async () => ok([]));
 
   sdk.ticketFields.list.mockImplementation(async ({ organizationId, projectId }) =>
@@ -839,6 +840,79 @@ test(
     expect(sdk.uiAccess.get.mock.lastCall?.[0]).toEqual({ organizationId: acme.id, projectId: website.id });
     // There is nothing else to switch to.
     await expect.element(page.getByRole("button", { name: "Project: Website" })).not.toBeInTheDocument();
+  },
+);
+
+test(
+  "the address of a shared project also opens below an organization that the list does not name",
+  { meta: { requirement: ["WORKSPACE-UI-0012", "WORKSPACE-FR-0001"] } },
+  async () => {
+    withoutInstancePages();
+    sdk.organizations.available.mockImplementation(async () => ok([]));
+    sdk.projects.available.mockImplementation(async () => ok([website]));
+    const elsewhere = { id: vietnam.id, key: vietnam.key, name: vietnam.name };
+    sdk.projects.availableAt.mockImplementation(async () => ok([{ ...website, organization: elsewhere }]));
+    address.go(`/org/${vietnam.key.toLowerCase()}/project/website/members`);
+    open(projectPages);
+
+    await expect.element(page.getByText("Members of the project")).toBeVisible();
+
+    await expect
+      .poll(() => sdk.projectMembers.list.mock.lastCall?.[0])
+      .toMatchObject({ accessScope: { organizationId: vietnam.id, projectId: website.id } });
+
+    expect(sdk.projects.availableAt.mock.lastCall?.[0]).toEqual({
+      organizationKey: vietnam.key.toLowerCase(),
+      projectKey: "website",
+    });
+  },
+);
+
+/** The entries of the Website project that the open switcher marks as the current one. */
+const markedWebsite = () =>
+  choices
+    .getByRole("link", { name: /^Website/ })
+    .elements()
+    .filter((link) => link.getAttribute("aria-current") === "true");
+
+test.each(["ACTIVE", "ARCHIVED"] as const)(
+  "the switcher marks a %s shared project once at an address that it does not list",
+  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  async (status) => {
+    const listed = { ...website, status };
+    const inDefault = { ...listed, organization: { id: standard.id, key: "default", name: "Default" } };
+    const elsewhere = { ...listed, organization: { id: vietnam.id, key: vietnam.key, name: vietnam.name } };
+
+    withoutInstancePages();
+    sdk.organizations.available.mockImplementation(async () => ok([standard, acme]));
+    sdk.projects.available.mockImplementation(async () => ok([listed, inDefault]));
+    sdk.projects.availableAt.mockImplementation(async () => ok([elsewhere]));
+    address.go(`/org/${vietnam.key.toLowerCase()}/project/website/members`);
+    open(projectPages);
+
+    await userEvent.click(page.getByRole("button", { name: "Project: Website" }));
+
+    await expect.poll(markedWebsite).toHaveLength(1);
+  },
+);
+
+test(
+  "an active project below an archived organization is not shown as read-only",
+  { meta: { requirement: ["WORKSPACE-BR-0005"] } },
+  async () => {
+    withoutInstancePages();
+    sdk.organizations.available.mockImplementation(async () => ok([old]));
+
+    sdk.projects.available.mockImplementation(async () =>
+      ok([{ ...website, organization: { id: old.id, key: "old", name: "Old" } }]),
+    );
+
+    address.go("/org/old/project/website/members");
+
+    open(projectPages);
+
+    await expect.element(page.getByText("Members of the project")).toBeVisible();
+    await expect.element(page.getByText("This organization is archived.")).not.toBeInTheDocument();
   },
 );
 

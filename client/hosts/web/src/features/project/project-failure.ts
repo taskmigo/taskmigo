@@ -10,6 +10,11 @@ const failures = new Map([
   [404, "missing"],
 ] as const);
 
+/** Whether the server refused a change for what it asked, so that a text about the change explains more than a status. */
+export function explainsRefusal(error: unknown) {
+  return error instanceof SdkRequestError && (error.status === 404 || error.status === 409);
+}
+
 /**
  * Why a change was not made. The server reports a conflict without its cause, so the current Projects tell it.
  *
@@ -31,5 +36,6 @@ export function projectFailure(
     return "keyTaken";
   }
 
-  return "archived";
+  // Only an owner changes a Project, so one that stopped owning it is refused like an archived one.
+  return action === "create" ? "archived" : "unchangeable";
 }

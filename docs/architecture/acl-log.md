@@ -46,6 +46,7 @@ flowchart LR
 ## Limits
 
 - Permission probes of the navigation and reads of the log are recorded like any other request.
+- An invitation to a Project adds the invited Organization at once when the User may also answer for it. That second decision, made in the invited Organization, is not recorded; the entry of the request names the Organization that invites. The history of the Project says who added it.
 
 - Roles and Groups are read right after the request, normally within a second. A grant that is removed in that moment appears without its source.
 - Entries that wait in memory are lost when the process is killed. A normal shutdown writes them first.

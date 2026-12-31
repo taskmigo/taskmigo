@@ -1,6 +1,7 @@
 package io.taskmigo.organization.application.api;
 
 import io.taskmigo.organization.model.OrganizationInfo;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,4 +14,7 @@ public interface OrganizationService {
 
     /// Returns all Organizations of the Instance, archived ones included, ordered by key.
     List<OrganizationInfo> list();
+
+    /// Returns those Organizations that exist among these identities, in no particular order.
+    List<OrganizationInfo> listAmong(Collection<UUID> ids);
 }

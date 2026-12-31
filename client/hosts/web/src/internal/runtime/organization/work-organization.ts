@@ -123,5 +123,6 @@ export function useWorkPath() {
 export function useReadOnlyWork() {
   const { readOnly, project } = use(WorkOrganizationContext);
 
-  return readOnly || !!project?.readOnly;
+  // Whether a Project can be changed does not depend on the Organization in the address, which may be archived.
+  return project ? project.readOnly : readOnly;
 }
