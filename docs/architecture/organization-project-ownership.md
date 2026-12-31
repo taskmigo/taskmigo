@@ -50,6 +50,8 @@ The participation row repeats the Project key, held equal by a foreign key to (i
 
 A change of participation locks the Project row exclusively, and a change of work, members or access rules locks it shared. A Project accepts changes while it is active and one of its owners is; such a change locks the row of one active owner, so that archiving waits for it. The Organization in the address of a request does not decide this.
 
+Representations are rows of `project_representations`, each a child of one membership of the Project, so that they can never outlast it. The identity module owns them. Because identity depends on the organization module and not the other way round, the end of a participation reaches them through the `ProjectParticipationListener` port, which runs in the same transaction while the Project row is locked. A change of a representation takes the same shared Project lock as a change of a membership, so that it cannot pass an Organization that is leaving.
+
 ## Resource ownership inventory
 
 | Owner                   | Resources                                                                                                                                                                                                                       |

@@ -1,5 +1,5 @@
 {
-  "version": "c6be5724621f7d63bbcb12d4201c099b5587d5e9a10e8f220be2f0b609d78103",
+  "version": "fa94b2a38170b010fbe1c0693514639abf432075cf794730b80bc843320ca95a",
   "resources": [
     {
       "id": "access-rules.page",
@@ -358,6 +358,12 @@
     {
       "id": "project-members.actions.manage-memberships",
       "label": "Add, change and end project memberships",
+      "context": "project",
+      "replaces": []
+    },
+    {
+      "id": "project-members.actions.manage-representations",
+      "label": "Add, change and end representations",
       "context": "project",
       "replaces": []
     },

@@ -21,7 +21,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -30,6 +33,8 @@ import org.springframework.stereotype.Repository;
 /// Finds the people of Organizations among the Users.
 @Repository
 class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(JpaOrganizationPeopleDirectory.class);
 
     private final JpaUserRepository users;
     private final ListOrganizationPeopleQuerySchema listSchema;
@@ -122,6 +127,30 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
     @Override
     public Optional<UserInfo> findForChange(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
         return this.one(eligible(List.of(id)), this.changeAuthorizationBinder, authorization);
+    }
+
+    @Override
+    public void lockAll(Collection<UUID> ids) {
+        // Reading the rows is what locks them.
+        int locked = lockOrder(ids)
+            .stream()
+            .mapToInt(batch -> this.users.findAllByIdInOrderById(batch).size())
+            .sum();
+        LOGGER.debug("Locked {} of {} Users", locked, ids.size());
+    }
+
+    /// Splits the ids so that the statements lock them in the order of `UUID.compareTo`. PostgreSQL compares ids without
+    /// a sign, so those that Java reads as negative come first, in a statement of their own.
+    static List<List<UUID>> lockOrder(Collection<UUID> ids) {
+        return Stream.of(true, false)
+            .map(negative ->
+                ids
+                    .stream()
+                    .filter(id -> id.getMostSignificantBits() < 0 == negative)
+                    .toList()
+            )
+            .filter(batch -> !batch.isEmpty())
+            .toList();
     }
 
     @Override

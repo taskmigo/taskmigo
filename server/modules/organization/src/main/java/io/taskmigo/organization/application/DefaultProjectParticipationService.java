@@ -6,6 +6,7 @@ import io.taskmigo.audit.model.AuditOperation;
 import io.taskmigo.foundation.DomainFailureType;
 import io.taskmigo.organization.application.api.OrganizationException;
 import io.taskmigo.organization.application.api.ProjectManagementService;
+import io.taskmigo.organization.application.api.ProjectParticipationListener;
 import io.taskmigo.organization.application.api.ProjectParticipationService;
 import io.taskmigo.organization.application.api.WorkOwnershipService;
 import io.taskmigo.organization.domain.Organization;
@@ -36,6 +37,7 @@ public class DefaultProjectParticipationService implements ProjectParticipationS
     private final OrganizationStore organizations;
     private final WorkOwnershipService ownership;
     private final AuditRecorder audits;
+    private final List<ProjectParticipationListener> listeners;
     private final Clock clock;
 
     public DefaultProjectParticipationService(
@@ -43,12 +45,14 @@ public class DefaultProjectParticipationService implements ProjectParticipationS
         OrganizationStore organizations,
         WorkOwnershipService ownership,
         AuditRecorder audits,
+        List<ProjectParticipationListener> listeners,
         Clock clock
     ) {
         this.projects = projects;
         this.organizations = organizations;
         this.ownership = ownership;
         this.audits = audits;
+        this.listeners = listeners;
         this.clock = clock;
     }
 
@@ -214,6 +218,7 @@ public class DefaultProjectParticipationService implements ProjectParticipationS
             .stream()
             .filter(invitation -> invitation.organizationId().equals(endedOrganizationId))
             .forEach(this.projects::deleteInvitation);
+        this.listeners.forEach(listener -> listener.participationEnded(projectId, endedOrganizationId));
         this.record(projectId, endedOrganizationId, leaves ? "LEFT" : "REMOVED", ended, null);
     }
 

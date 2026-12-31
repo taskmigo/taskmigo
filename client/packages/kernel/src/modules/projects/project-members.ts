@@ -4,6 +4,7 @@ import {
   projectMemberEnvelope,
   projectMemberListEnvelope,
   projectMembershipEnvelope,
+  projectRepresentationEnvelope,
   type HandlerInput,
   type projectMembersContract,
 } from "@taskmigo/protocol";
@@ -21,6 +22,9 @@ const member = (userId: string): `/${string}` => `/project-members/${encodeURICo
 
 const membership = (userId: string, recordId: string): `/${string}` =>
   `${member(userId)}/memberships/${encodeURIComponent(recordId)}`;
+
+const representation = (userId: string, recordId: string): `/${string}` =>
+  `${member(userId)}/representations/${encodeURIComponent(recordId)}`;
 
 /** The members of a Project. A membership gives no access. */
 export class ProjectMembers implements ContractHandler<Contract> {
@@ -54,6 +58,27 @@ export class ProjectMembers implements ContractHandler<Contract> {
 
   removeMembership({ userId, recordId, accessScope }: Input<"removeMembership">, { signal }: HandlerContext) {
     const path = inAccessScope(membership(userId, recordId), accessScope);
+
+    return http.delete(path, { signal, schema: accessMutationEnvelope });
+  }
+
+  addRepresentation({ userId, accessScope, ...body }: Input<"addRepresentation">, { signal }: HandlerContext) {
+    const path = inAccessScope(`${member(userId)}/representations`, accessScope);
+
+    return http.post(path, { signal, schema: projectRepresentationEnvelope, body });
+  }
+
+  updateRepresentation(
+    { userId, recordId, accessScope, ...body }: Input<"updateRepresentation">,
+    { signal }: HandlerContext,
+  ) {
+    const path = inAccessScope(representation(userId, recordId), accessScope);
+
+    return http.patch(path, { signal, schema: projectRepresentationEnvelope, body });
+  }
+
+  removeRepresentation({ userId, recordId, accessScope }: Input<"removeRepresentation">, { signal }: HandlerContext) {
+    const path = inAccessScope(representation(userId, recordId), accessScope);
 
     return http.delete(path, { signal, schema: accessMutationEnvelope });
   }

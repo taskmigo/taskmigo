@@ -1861,7 +1861,12 @@
       "unconfirmed": "Check the records before you try again."
     },
     "projectRefused": "You are not allowed to make this change, or the project is archived.",
-    "projectConflict": "These days overlap another record, the record was changed meanwhile, or the project is archived. Close and check the list."
+    "projectConflict": "These days overlap another record, the record was changed meanwhile, or the project is archived. Close and check the list.",
+    "endsRepresentation": "The representation of this person ends with the membership.",
+    "cutsRepresentation": "The representation of this person is shortened to the new dates.",
+    "strandsRepresentation": "A representation that has started would have no day left. Change its dates first, so that they share a day with the membership.",
+    "removesRepresentation": "Its representations are removed too.",
+    "removesUpcomingRepresentation": "A representation that has not started is removed."
   },
   "projectMembers": {
     "title": "Members",
@@ -1877,7 +1882,8 @@
     "pick": "Choose a person. You record their membership next.",
     "unavailable": "This person does not exist or you do not have access to this information.",
     "loadFailed": "Unable to load this person",
-    "retry": "Try again"
+    "retry": "Try again",
+    "represents": "Represents"
   },
   "projects": {
     "title": "Projects",
@@ -2027,7 +2033,7 @@
       "leave": {
         "action": "Leave",
         "title": "Leave {project}?",
-        "description": "Members and their access in the project stay until a project administrator changes them.",
+        "description": "Members and their access in the project stay until a project administrator changes them. Members stop representing the organization.",
         "submit": "Leave project",
         "pending": "Leaving…",
         "failed": "Your organization did not leave"
@@ -2036,7 +2042,7 @@
         "action": "Remove",
         "actionNamed": "Remove {name}",
         "title": "Remove {name} from {project}?",
-        "description": "Members and their access in the project stay until a project administrator changes them.",
+        "description": "Members and their access in the project stay until a project administrator changes them. Members stop representing the organization.",
         "submit": "Remove organization",
         "pending": "Removing…",
         "failed": "The organization was not removed"
@@ -2055,5 +2061,37 @@
       "sent": "Invited {key}. It takes part once it accepts.",
       "joined": "{key} takes part now, because you also manage its projects."
     }
+  },
+  "representations": {
+    "title": "Representation",
+    "empty": "No representation is recorded. This person takes part independently.",
+    "add": "Add representation",
+    "addTitle": "Add representation",
+    "editTitle": "Change representation dates",
+    "endTitle": "End representation",
+    "removeTitle": "Remove this representation?",
+    "organization": "Organization",
+    "membershipFirst": "Add a membership first.",
+    "outsideMembership": "One membership has to cover all these days.",
+    "overlaps": "Another representation of this organization already covers some of these days.",
+    "organizationGone": "{name} no longer takes part in the project or is archived.",
+    "changedMeanwhile": "The representation was changed meanwhile. Close and check the list.",
+    "removeFailed": "The representation was not removed",
+    "failure": {
+      "invalid": "Check the dates.",
+      "refused": "You are not allowed to make this change, or the project is archived.",
+      "unavailable": "This person or representation is no longer available.",
+      "conflict": "The project or its records changed meanwhile, or the project is archived. Close and check the list.",
+      "unconfirmed": "Check the records before you try again."
+    },
+    "removeFailure": {
+      "refused": "You are not allowed to remove it, or the project is archived.",
+      "unavailable": "This person or representation is no longer available.",
+      "started": "This representation has started, or the project is archived, so it cannot be removed.",
+      "unconfirmed": "Check the records before you try again."
+    },
+    "chooseOrganization": "Choose an organization",
+    "afterMembershipEnd": "The membership ends on {date}. Choose an end date on or before it.",
+    "otherMembership": "The days of this representation stay within its own membership. Remove or end it, then add another one."
   }
 }

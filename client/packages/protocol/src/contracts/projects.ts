@@ -138,15 +138,44 @@ const memberSummary = z.object({
   username: z.string(),
   displayName: z.string(),
   membership: affiliationState.nullish(),
+  /** The Organizations that the member represents today. */
+  represents: z.array(z.object({ id: z.string(), key: z.string(), name: z.string() })),
 });
 
 export type ProjectMemberSummary = z.infer<typeof memberSummary>;
+
+/** On whose behalf a member works, for some days. The end date is the last day. */
+const representation = z.object({
+  id: z.string(),
+  /** The membership that it belongs to; its days stay within that membership. */
+  membershipId: z.string(),
+  organizationId: z.string(),
+  startDate: z.iso.date(),
+  endDate: z.iso.date().nullish(),
+  state: affiliationState,
+  version: z.number().int(),
+});
+
+export type ProjectRepresentation = z.infer<typeof representation>;
+
+const memberOrganization = z.object({
+  id: z.string(),
+  key: z.string(),
+  name: z.string(),
+  participating: z.boolean(),
+  archived: z.boolean(),
+});
+
+export type ProjectMemberOrganization = z.infer<typeof memberOrganization>;
 
 const member = z.object({
   userId: z.string(),
   username: z.string(),
   displayName: z.string(),
   memberships: z.array(membership),
+  representations: z.array(representation),
+  /** The Organizations of the Project, and those that a representation names. */
+  organizations: z.array(memberOrganization),
 });
 
 export type ProjectMember = z.infer<typeof member>;
@@ -157,6 +186,7 @@ export const foundProjectMemberEnvelope = resourceEnvelope(
   z.object({ userId: z.string(), username: z.string(), displayName: z.string() }),
 );
 export const projectMembershipEnvelope = resourceEnvelope(membership);
+export const projectRepresentationEnvelope = resourceEnvelope(representation);
 
 const of = z.strictObject({ userId: resourceId, accessScope });
 const days = { startDate: z.iso.date(), endDate: z.iso.date().optional() };
@@ -180,4 +210,15 @@ export const projectMembersContract = defineService({
   },
   /** Only a membership that has not started can be removed. */
   removeMembership: { input: record, output: httpResult(accessMutationEnvelope) },
+  /** Only an Organization that takes part in the Project and is not archived can be represented. */
+  addRepresentation: {
+    input: of.extend({ ...days, organizationId: resourceId }),
+    output: httpResult(projectRepresentationEnvelope),
+  },
+  updateRepresentation: {
+    input: record.extend({ ...days, version: z.number().int().nonnegative() }),
+    output: httpResult(projectRepresentationEnvelope),
+  },
+  /** Only a representation that has not started can be removed. */
+  removeRepresentation: { input: record, output: httpResult(accessMutationEnvelope) },
 });

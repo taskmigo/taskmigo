@@ -144,6 +144,11 @@ export const changeActions = {
     label: "Add, change and end project memberships",
     context: "project",
   }),
+  changeProjectRepresentations: defineUIResource({
+    id: "project-members.actions.manage-representations",
+    label: "Add, change and end representations",
+    context: "project",
+  }),
   changeCommentRetention: defineUIResource({
     id: "configuration.actions.change-comment-retention",
     label: "Change the comment retention time",

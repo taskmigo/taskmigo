@@ -36,7 +36,7 @@ final class AffiliationAudit {
             : AccessScope.project(projectId);
     }
 
-    private static @Nullable String days(@Nullable AffiliationPeriod period) {
+    static @Nullable String days(@Nullable AffiliationPeriod period) {
         if (period == null) {
             return null;
         }

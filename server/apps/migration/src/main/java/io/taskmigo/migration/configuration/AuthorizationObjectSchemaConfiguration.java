@@ -59,7 +59,8 @@ class AuthorizationObjectSchemaConfiguration {
             case "identity.users.people.change" -> Stream.of(
                 "/api/v0/organization-people/{userId}/memberships",
                 "/api/v0/organization-people/{userId}/engagements",
-                "/api/v0/project-members/{userId}/memberships"
+                "/api/v0/project-members/{userId}/memberships",
+                "/api/v0/project-members/{userId}/representations"
             )
                 .flatMap(records ->
                     Stream.of(
