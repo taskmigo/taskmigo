@@ -3,10 +3,19 @@
 
 import { readFileSync } from "node:fs";
 
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { countCharacters } from "./text";
 
 const conformanceFile = new URL("../../../../testing/unicode/GraphemeBreakTest.txt", import.meta.url);
+
+it("counts generated printable ASCII characters", () => {
+  fc.assert(
+    fc.property(fc.array(fc.integer({ min: 0x20, max: 0x7e })), (characters) => {
+      expect(countCharacters(String.fromCharCode(...characters))).toBe(characters.length);
+    }),
+  );
+});
 
 // Official Unicode conformance data in the repository-level `testing/unicode`, shared with the server tests.
 // Each data line is its own test, named by its line number in the file and its ÷/× code point sequence.
