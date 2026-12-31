@@ -137,7 +137,13 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         UUID below = this.person();
         ok(this.member(this.organization, "organization-people", above));
         ok(this.member(this.child, "organization-people", below));
+        Place project = this.project(this.child, "unreachable");
+        UUID inProject = this.person();
+        ok(this.member(project, "project-members", inProject));
         String every = "&includeDescendants=true";
+        String members = every + "&relationship=PROJECT_MEMBER";
+        assertThat(ids(this.people(members).data())).doesNotContain(inProject);
+        assertThat(total(this.people(members))).isZero();
 
         Answer searched = this.people(every + "&search=" + this.username(below));
         Answer narrowed = this.people(every + "&sourceOrganizationId=" + this.child.id());
@@ -154,7 +160,7 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
             .isEqualTo(total(this.people(every)));
         assertThat(ids(this.people(every + "&pageSize=100").data()))
             .contains(above)
-            .doesNotContain(below);
+            .doesNotContain(below, inProject);
     }
 
     @Test
@@ -437,6 +443,23 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
                 Map.of("organizationId", this.organization.id(), "startDate", TODAY.plusDays(1).toString())
             )
         );
+        UUID representsUntilToday = this.person();
+        this.record(project, "project-members", representsUntilToday, TODAY.minusDays(3), TODAY);
+        ok(
+            this.call(
+                project.administrator(),
+                "POST",
+                project.at("project-members/" + representsUntilToday + "/representations"),
+                Map.of(
+                    "organizationId",
+                    this.organization.id(),
+                    "startDate",
+                    TODAY.toString(),
+                    "endDate",
+                    TODAY.toString()
+                )
+            )
+        );
         // Whatever the time of the run, one of these zones has another date than UTC.
         String zone = LocalTime.now(ZoneOffset.UTC).getHour() >= 12 ? "Pacific/Kiritimati" : "Etc/GMT+12";
         this.jdbc.update(
@@ -456,6 +479,9 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
             .contains(startsToday, endsToday)
             .doesNotContain(ended, upcoming, formerMember, joinsTomorrow);
         assertThat(listed).contains(joinsToday, leavesToday);
+        assertThat(
+            entry(people, representsUntilToday).path("relationships").get(0).path("represents").size()
+        ).isEqualTo(1);
         assertThat(entry(people, representsTomorrow).path("relationships").get(0).path("represents")).isEmpty();
         assertThat(entry(people, joinsToday).path("relationships").get(0).path("represents").size()).isEqualTo(1);
         assertThat(entry(people, leavesToday).path("relationships").get(0).path("represents")).isEmpty();
@@ -648,6 +674,9 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
         ok(this.member(this.child, "organization-people", hidden));
         ok(this.member(project, "project-members", inProject));
         ok(this.member(this.grandchild, "organization-people", shown));
+        UUID twice = this.person();
+        ok(this.member(this.organization, "organization-people", twice));
+        ok(this.member(this.child, "organization-people", twice));
         this.administer(this.child);
         this.administer(this.grandchild);
         this.administer(project);
@@ -660,6 +689,19 @@ class OrganizationDirectoryApiIntegrationTest extends ProjectSharingApiTestSuppo
                 object("hide_person", "deny", "GET", "/api/v0/organization-people", "object.id == \"" + hidden + "\"")
             )
         );
+        JsonNode before = entry(this.people("&includeDescendants=true&pageSize=100").data(), twice);
+        assertThat(before.path("direct").asBoolean()).isTrue();
+        assertThat(before.path("relationships").size()).isEqualTo(2);
+        this.permit(
+            this.organization,
+            this.viewer,
+            List.of(
+                object("hide_twice", "deny", "GET", "/api/v0/organization-people", "object.id == \"" + twice + "\"")
+            )
+        );
+        JsonNode covered = entry(this.people("&includeDescendants=true&pageSize=100").data(), twice);
+        assertThat(covered.path("direct").asBoolean()).isFalse();
+        assertThat(covered.path("relationships").size()).isEqualTo(1);
         this.permit(project, this.viewer, List.of(request("hide_members", "deny", "GET", "/api/v0/project-members")));
         Answer after = this.people("&includeDescendants=true&pageSize=1");
 

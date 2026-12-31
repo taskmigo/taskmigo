@@ -209,7 +209,7 @@ test(
   {
     meta: {
       requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-BR-0039", "WORKSPACE-UI-0002"],
-      testcase: ["ACCESS-TC-0203:Kvyzbrmm", "WORKSPACE-TC-0047:VlxH1S-p"],
+      testcase: ["ACCESS-TC-0203:Kvyzbrmm", "WORKSPACE-TC-0047:VlxH1S-p", "WORKSPACE-TC-0354:RtJI7gtR"],
     },
   },
   async () => {

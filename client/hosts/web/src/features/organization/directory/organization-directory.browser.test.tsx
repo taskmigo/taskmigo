@@ -182,8 +182,27 @@ test(
       )
       .toEqual([]);
 
-    open(directory({ people: never, sources: never }), acme, queries);
+    const signedInAgain = open(directory({ people: never, sources: never }), acme, queries);
     await expect.element(page.getByRole("heading", { name: "Directory" })).toBeVisible();
+    await expect.element(page.getByText("Ada Lovelace")).not.toBeInTheDocument();
+    signedInAgain.unmount();
+
+    // The hierarchy changes while no page shows the directory. Opening it again never shows what it held before.
+    open(directory({ people: async () => ok([ada]) }), acme, queries).unmount();
+    await expect
+      .poll(() =>
+        queries
+          .getQueryCache()
+          .getAll()
+          .filter((query) => query.state.data),
+      )
+      .toEqual([]);
+    const moved = Promise.withResolvers<unknown>();
+    open(directory({ people: () => moved.promise }), acme, queries);
+    await expect.element(page.getByRole("heading", { name: "Directory" })).toBeVisible();
+    await expect.element(page.getByText("Ada Lovelace")).not.toBeInTheDocument();
+    moved.resolve(ok([grace]));
+    await expect.element(text("Grace Hopper")).toBeVisible();
     await expect.element(page.getByText("Ada Lovelace")).not.toBeInTheDocument();
   },
 );
