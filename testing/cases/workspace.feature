@@ -1535,16 +1535,16 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @high
     Scenario: WORKSPACE-TC-0355: The directory never shows results of another Organization, User, view, switch setting or hierarchy, also while loading, when an old answer arrives late and after signing in as somebody else in the same tab.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
     Scenario: WORKSPACE-TC-0356: The switch is off at first, and changing it, the search, the source, the kind of relationship or the view updates the number of results and starts again on the first page.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
     Scenario: WORKSPACE-TC-0357: The directory shows Direct or Indirect, every relationship with its Organization or Project, the participating Organizations with their roles and a mark on archived ones.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
     Scenario: WORKSPACE-TC-0358: The directory tells loading, no result and failure with a retry apart, and a failure never appears as a shorter list with a smaller number.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @WORKSPACE-FR-0006 @e2e @high
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @WORKSPACE-FR-0006 @e2e @high @automated
     Scenario: WORKSPACE-TC-0359: A manager opens the directory of a parent Organization, includes those below, finds a contractor of a child's Project once as Indirect with its source, and the same after a reload.
 
     @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0013 @browser @medium

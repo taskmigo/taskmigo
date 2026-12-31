@@ -983,7 +983,7 @@ Feature: People, groups and retention
       Then without them only people of the Organization and of its Projects are listed
       And with them also those of all four levels and their Projects, and nobody from elsewhere
 
-    @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @WORKSPACE-AC-0014 @integration @high
+    @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @WORKSPACE-AC-0014 @integration @high @automated
     Scenario: PEOPLE-TC-0216: The directory lists a person with several relationships once, with each relationship that the User may see and its source, and the total and pages count the person once.
       Given a person with a membership of two sources, two engagement types of a third, a membership of a Project in which two sources take part and representations of one of them
       When a User who may read all of these pages through the directory with two people per page
@@ -999,7 +999,7 @@ Feature: People, groups and retention
       When the directory is read while the account's time zone has another date than UTC
       Then only what starts or ends today in UTC, or spans it, is listed and counted
 
-    @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @integration @high
+    @feature/people @feature/organizations @feature/access @WORKSPACE-FR-0008 @integration @high @automated
     Scenario: PEOPLE-TC-0219: Suspended, disabled, retained and erased people and the System User are in no directory and no total, and somebody who has only Groups or Roles is not listed.
 
     @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @USER-BR-0006 @WORKSPACE-AC-0014 @integration @high
@@ -1023,7 +1023,7 @@ Feature: People, groups and retention
     @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high
     Scenario: PEOPLE-TC-0223: Members of a Project appear only to a User who may list Projects in a participating source and view the members of that Project, and either permission alone shows none of them.
 
-    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @integration @high
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @integration @high @automated
     Scenario: PEOPLE-TC-0224: A directory names no Organization that the User cannot read, not as a participant of a member's Project and not as one that the member represents.
 
     @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @AUTHORIZATION-BR-0034 @integration @high
@@ -1036,7 +1036,7 @@ Feature: People, groups and retention
     @feature/people @feature/organizations @feature/access @feature/search @WORKSPACE-FR-0008 @WORKSPACE-BR-0006 @integration @medium
     Scenario: PEOPLE-TC-0226: People are searched by name and username and ordered by name across all sources, wildcard characters are found as text, and pages hold every match once, also with equal names.
 
-    @feature/people @feature/organizations @feature/access @feature/search @WORKSPACE-FR-0008 @integration @medium
+    @feature/people @feature/organizations @feature/access @feature/search @WORKSPACE-FR-0008 @integration @medium @automated
     Scenario: PEOPLE-TC-0227: Narrowing to a source or to a kind of relationship keeps the people who have such a relationship, still shows all of theirs, and counts only those people.
 
     @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0016 @integration @high

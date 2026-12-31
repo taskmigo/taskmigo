@@ -1,5 +1,6 @@
 // @module-tag feature/access
 // @module-tag feature/organizations
+// @module-tag feature/people
 
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";

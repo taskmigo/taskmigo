@@ -1,5 +1,6 @@
 // @module-tag feature/access
 // @module-tag feature/organizations
+// @module-tag feature/people
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
