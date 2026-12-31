@@ -1548,7 +1548,7 @@ Feature: Workspace, authentication and installation
     Scenario: WORKSPACE-TC-0359: A manager opens the directory of a parent Organization, includes those below, finds a contractor of a child's Project once as Indirect with its source, and the same after a reload.
 
     @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0013 @browser @medium
-    Scenario: WORKSPACE-TC-0360: A workspace with only the default Organization shows its people and Projects in the directory without a setting or restart, and its People and Projects pages work as before.
+    Scenario: WORKSPACE-TC-0360: In a workspace with only the default Organization, its directory lists its people and its Projects with that Organization as their source.
 
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @visual @low @automated
     Scenario: WORKSPACE-TC-0361: The directory with several long sources per row looks as approved on desktop and mobile, in both themes.
