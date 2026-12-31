@@ -975,7 +975,7 @@ Feature: People, groups and retention
 
   Rule: Consolidated People of an Organization and its descendants
 
-    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-FR-0008 @WORKSPACE-AC-0014 @integration @high
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-FR-0008 @WORKSPACE-AC-0014 @integration @high @automated
     Scenario: PEOPLE-TC-0215: The people of an Organization directory come from the Organization alone until those below are included, and then from every level below, never from a parent, a sibling or an unrelated root.
       Given an Organization with four levels below it, one of them archived, with Projects that some of them own or only contribute to
       And people with a membership, only an engagement or only a membership in such a Project, and others only in the parent, a sibling and an unrelated root
@@ -1020,7 +1020,7 @@ Feature: People, groups and retention
       Then the first person is listed with A and C only, and the second is neither listed, counted nor found
       And B is not named, offered as a source or given as the parent of C
 
-    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high
+    @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high @automated
     Scenario: PEOPLE-TC-0223: Members of a Project appear only to a User who may list Projects in a participating source and view the members of that Project, and either permission alone shows none of them.
 
     @feature/people @feature/organizations @feature/access @WORKSPACE-BR-0006 @integration @high @automated
@@ -1033,7 +1033,7 @@ Feature: People, groups and retention
       Then items, relationships, Direct or Indirect, total and pages are those of what remains
       And every page before the last one is full
 
-    @feature/people @feature/organizations @feature/access @feature/search @WORKSPACE-FR-0008 @WORKSPACE-BR-0006 @integration @medium
+    @feature/people @feature/organizations @feature/access @feature/search @WORKSPACE-FR-0008 @WORKSPACE-BR-0006 @integration @medium @automated
     Scenario: PEOPLE-TC-0226: People are searched by name and username and ordered by name across all sources, wildcard characters are found as text, and pages hold every match once, also with equal names.
 
     @feature/people @feature/organizations @feature/access @feature/search @WORKSPACE-FR-0008 @integration @medium @automated

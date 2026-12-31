@@ -1509,10 +1509,10 @@ Feature: Workspace, authentication and installation
       Then the shared Project appears once with all three and their roles
       And the two other Projects appear separately, each with its Organization
 
-    @feature/organizations @feature/access @WORKSPACE-FR-0009 @integration @medium
+    @feature/organizations @feature/access @WORKSPACE-FR-0009 @integration @medium @automated
     Scenario: WORKSPACE-TC-0349: Project directory sources start with the Organization itself, include all below only when asked, also archived Projects, and are searched by name and key, narrowed to one source and ordered by name, with totals to match.
 
-    @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high
+    @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0015 @integration @high @automated
     Scenario: WORKSPACE-TC-0350: A Project is listed only through a source in which the User may list Projects, and names only those sources, not another owner or contributor, also when narrowed, searched or counted.
       Given a Project that a readable child, an unreadable child and an unrelated root take part in
       And a Project of the unreadable child alone
@@ -1523,7 +1523,7 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/access @feature/tickets @WORKSPACE-BR-0006 @WORKSPACE-AC-0013 @integration @high @automated
     Scenario: WORKSPACE-TC-0351: Being able to see a Project in a directory gives no access to open, list, search or count its work or members, or to rename, archive or change its participation.
 
-    @feature/organizations @feature/access @feature/tickets @WORKSPACE-BR-0006 @WORKSPACE-BR-0004 @integration @high
+    @feature/organizations @feature/access @feature/tickets @WORKSPACE-BR-0006 @WORKSPACE-BR-0004 @integration @high @automated
     Scenario: WORKSPACE-TC-0352: Tickets, their filters and counts, Ticket Types and Fields of an Organization contain nothing of the Organizations and Projects below it, also for a User with every permission there.
 
     @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0016 @WORKSPACE-AC-0017 @integration @medium @automated
@@ -1535,7 +1535,7 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @high
     Scenario: WORKSPACE-TC-0355: The directory never shows results of another Organization, User, view, switch setting or hierarchy, also while loading, when an old answer arrives late and after signing in as somebody else in the same tab.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
     Scenario: WORKSPACE-TC-0356: The switch is off at first, and changing it, the search, the source or the kind of relationship updates the number of results and starts again on the first page.
 
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
