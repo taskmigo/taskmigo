@@ -19,7 +19,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -130,14 +129,15 @@ public class DefaultOrganizationDirectoryService implements OrganizationDirector
             userIds,
             today
         );
-        Map<UUID, List<Affiliation>> ofOrganization = records
-            .stream()
-            .filter(record -> record.projectId() == null)
-            .collect(Collectors.groupingBy(Affiliation::organizationId));
-        Map<UUID, List<Affiliation>> ofProject = records
-            .stream()
-            .filter(record -> record.projectId() != null)
-            .collect(Collectors.groupingBy(record -> Objects.requireNonNull(record.projectId())));
+        Map<UUID, List<Affiliation>> ofOrganization = new HashMap<>();
+        Map<UUID, List<Affiliation>> ofProject = new HashMap<>();
+        for (Affiliation record : records) {
+            UUID projectId = record.projectId();
+            Map<UUID, List<Affiliation>> owned = projectId == null ? ofOrganization : ofProject;
+            owned
+                .computeIfAbsent(projectId == null ? record.organizationId() : projectId, _ -> new ArrayList<>())
+                .add(record);
+        }
         Map<UUID, List<Representation>> represented = this.representations
             .among(ofProject.keySet(), userIds)
             .stream()
@@ -179,8 +179,8 @@ public class DefaultOrganizationDirectoryService implements OrganizationDirector
                             .stream()
                             .filter(representation -> representation.projectId().equals(projectId))
                             // Organizations outside the sources are not part of the directory.
-                            .filter(representation -> source.through().contains(representation.organizationId()))
                             .map(Representation::organizationId)
+                            .filter(source.through()::contains)
                             .distinct()
                             .sorted()
                             .toList()
