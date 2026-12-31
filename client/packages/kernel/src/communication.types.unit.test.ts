@@ -33,6 +33,7 @@ test("public SDK signatures are inferred without widening", () => {
     | "users"
     | "groups"
     | "organizationPeople"
+    | "organizationDirectory"
     | "grants"
     | "roles"
     | "statements"

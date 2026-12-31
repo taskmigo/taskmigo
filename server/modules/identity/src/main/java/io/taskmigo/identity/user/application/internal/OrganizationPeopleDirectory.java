@@ -25,6 +25,12 @@ public interface OrganizationPeopleDirectory {
         ObjectAuthorizationPredicate<UserInfo> authorization
     );
 
+    /// Returns which of these Users the list of people of one source shows the caller.
+    Set<UUID> listed(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> authorization);
+
+    /// Returns a page of these Users by name, narrowed to those whose name or username contains the search text.
+    OffsetPage<UserInfo> search(Collection<UUID> ids, @Nullable String search, int page, int perPage);
+
     /// Returns which of these Users the caller may see the access of.
     Set<UUID> visible(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> access);
 

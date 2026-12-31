@@ -5,10 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.authorization.core.AccessScope;
-import io.taskmigo.authorization.request.AuthorizationPrincipal;
-import io.taskmigo.authorization.request.AuthorizationRequest;
-import io.taskmigo.authorization.request.RequestAuthorizationResult;
-import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.affiliation.AffiliationInfo;
 import io.taskmigo.identity.affiliation.AffiliationKind;
@@ -22,6 +18,7 @@ import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryOperation;
 import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationResolver;
 import io.taskmigo.web.api.support.objectauthorization.ResolvedObjectAuthorization;
+import io.taskmigo.web.api.support.objectauthorization.ScopedVisibility;
 import io.taskmigo.web.api.support.query.ListQueryOptions;
 import io.taskmigo.web.api.support.query.ListQueryResolver;
 import io.taskmigo.web.api.v0.support.access.AccessAssembler;
@@ -82,7 +79,7 @@ class OrganizationPeopleController {
     private final AccessAssembler access;
     private final ListQueryResolver queryResolver;
     private final ObjectAuthorizationResolver objectAuthorization;
-    private final RequestAuthorization authorization;
+    private final ScopedVisibility scoped;
     private final ApiResponseFactory responses;
 
     OrganizationPeopleController(
@@ -90,14 +87,14 @@ class OrganizationPeopleController {
         AccessAssembler access,
         ListQueryResolver queryResolver,
         ObjectAuthorizationResolver objectAuthorization,
-        RequestAuthorization authorization,
+        ScopedVisibility scoped,
         ApiResponseFactory responses
     ) {
         this.people = people;
         this.access = access;
         this.queryResolver = queryResolver;
         this.objectAuthorization = objectAuthorization;
-        this.authorization = authorization;
+        this.scoped = scoped;
         this.responses = responses;
     }
 
@@ -152,13 +149,13 @@ class OrganizationPeopleController {
     ) {
         requireOrganization(accessScope);
         ResolvedObjectAuthorization<UserInfo> grants = this.grantsVisibility(authentication, accessScope);
-        ResolvedObjectAuthorization<UserInfo> listing = this.visibility(
+        ResolvedObjectAuthorization<UserInfo> listing = this.scoped.of(
             authentication,
             AccessScope.INSTANCE,
             USERS_PATH,
             "identity.users.list"
         );
-        ResolvedObjectAuthorization<UserInfo> finding = this.visibility(
+        ResolvedObjectAuthorization<UserInfo> finding = this.scoped.of(
             authentication,
             accessScope,
             LOOKUP_PATH,
@@ -417,37 +414,7 @@ class OrganizationPeopleController {
         JwtAuthenticationToken authentication,
         AccessScope accessScope
     ) {
-        return this.visibility(authentication, accessScope, GRANTS_PATH, "identity.users.grants.list");
-    }
-
-    /// Returns which Users another operation shows the caller, or null when they may not call it.
-    private @Nullable ResolvedObjectAuthorization<UserInfo> visibility(
-        JwtAuthenticationToken authentication,
-        AccessScope accessScope,
-        String path,
-        String operation
-    ) {
-        var decision = this.decide(authentication, accessScope, path);
-        return decision == null ? null : this.objectAuthorization.resolve(decision.context(), operation);
-    }
-
-    private @Nullable RequestAuthorizationResult decide(
-        JwtAuthenticationToken authentication,
-        AccessScope accessScope,
-        String path
-    ) {
-        String userId = authentication.getToken().getClaimAsString("user_id");
-        if (userId == null) {
-            return null;
-        }
-        var decision = this.authorization.authorize(
-            new AuthorizationPrincipal(
-                UUID.fromString(userId),
-                Objects.requireNonNull(authentication.getToken().getClaimAsString("principal_username"))
-            ),
-            new AuthorizationRequest("GET", path, Map.of()).in(accessScope)
-        );
-        return decision.granted() ? decision : null;
+        return this.scoped.of(authentication, accessScope, GRANTS_PATH, "identity.users.grants.list");
     }
 
     /// Projects record no memberships or engagements, so selecting one reads like missing permission.

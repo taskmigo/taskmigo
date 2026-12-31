@@ -46,6 +46,7 @@ export function withOrganization(sdk: SdkClient, organizationId: string, onRefus
     statements: ruled(sdk.statements),
     grants: ruled(sdk.grants),
     organizationPeople: ruled(sdk.organizationPeople),
+    organizationDirectory: ruled(sdk.organizationDirectory),
     // The Projects that the User can open are those of every Organization.
     projects: Object.freeze({ ...ruled(sdk.projects), available: sdk.projects.available }),
   });

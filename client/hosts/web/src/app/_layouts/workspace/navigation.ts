@@ -1,6 +1,7 @@
 import {
   Building2,
   ClipboardList,
+  Contact,
   FileText,
   FolderKanban,
   History,
@@ -37,6 +38,11 @@ export const pageResources = {
   organizationPeople: defineUIResource({
     id: "organization-people.page",
     label: "People page",
+    context: "organization",
+  }),
+  organizationDirectory: defineUIResource({
+    id: "organization-directory.page",
+    label: "Organization directory page",
     context: "organization",
   }),
   organizationGroups: defineUIResource({
@@ -157,6 +163,12 @@ const organizationDestinations = [
     icon: UserRoundCheck,
   },
   {
+    label: "organizationDirectory",
+    href: routes.organizationDirectory,
+    resource: pageResources.organizationDirectory,
+    icon: Contact,
+  },
+  {
     label: "organizationGroups",
     href: routes.organizationGroups,
     resource: pageResources.organizationGroups,
@@ -209,6 +221,7 @@ export const teamRoutes: ReadonlySet<string> = new Set([
   routes.groups,
   routes.roles,
   routes.organizationPeople,
+  routes.organizationDirectory,
   routes.organizationGroups,
   routes.organizationRoles,
   routes.projectMembers,

@@ -7749,6 +7749,304 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organization-directory/sources:
+    get:
+      tags:
+      - Organization directory
+      summary: List the Organizations that the caller sees something of in the directory
+      operationId: listDirectorySources
+      parameters:
+      - name: includeDescendants
+        in: query
+        description: "Include the Organizations below, on every level"
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListDirectorySourceBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organization-directory/projects:
+    get:
+      tags:
+      - Organization directory
+      summary: "List the Projects of an Organization and those below it, each once"
+      operationId: listDirectoryProjects
+      parameters:
+      - name: page
+        in: query
+        description: Page number to retrieve (1-based index)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number to retrieve (1-based index)
+          maximum: 21474837
+          minimum: 1
+      - name: pageSize
+        in: query
+        description: Number of items per page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          description: Number of items per page
+          maximum: 100
+          minimum: 1
+      - name: includeDescendants
+        in: query
+        description: "Include the Organizations below, on every level"
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: search
+        in: query
+        description: Part of a name or key
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          maxLength: 255
+          minLength: 0
+      - name: sourceOrganizationId
+        in: query
+        description: Keep what is seen through this Organization
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListDirectoryProjectOffsetMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/organization-directory/people:
+    get:
+      tags:
+      - Organization directory
+      summary: "List the people of an Organization and those below it, each once"
+      operationId: listDirectoryPeople
+      parameters:
+      - name: page
+        in: query
+        description: Page number to retrieve (1-based index)
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 1
+          description: Page number to retrieve (1-based index)
+          maximum: 21474837
+          minimum: 1
+      - name: pageSize
+        in: query
+        description: Number of items per page
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+          description: Number of items per page
+          maximum: 100
+          minimum: 1
+      - name: includeDescendants
+        in: query
+        description: "Include the Organizations below, on every level"
+        required: false
+        schema:
+          type: boolean
+          default: false
+      - name: search
+        in: query
+        description: Part of a name or username
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          maxLength: 255
+          minLength: 0
+      - name: sourceOrganizationId
+        in: query
+        description: Keep what is seen through this Organization
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          format: uuid
+      - name: relationship
+        in: query
+        description: Keep people with a relationship of this type
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+          enum:
+          - MEMBERSHIP
+          - EMPLOYEE
+          - CONTRACTOR
+          - PARTNER
+          - GUEST
+          - PROJECT_MEMBER
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListDirectoryPersonOffsetMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/me/settings/time-zones:
     get:
       tags:
@@ -12545,6 +12843,206 @@ components:
           type: string
         displayName:
           type: string
+    ApiResponseListDirectorySourceBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/DirectorySource"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    DirectorySource:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        archived:
+          type: boolean
+    ApiResponseListDirectoryProjectOffsetMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/OffsetMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/DirectoryProject"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    DirectoryParticipant:
+      type: object
+      properties:
+        organization:
+          $ref: "#/components/schemas/DirectorySource"
+        role:
+          type: string
+          enum:
+          - OWNER
+          - CONTRIBUTOR
+        direct:
+          type: boolean
+    DirectoryProject:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        archived:
+          type: boolean
+        organizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/DirectoryParticipant"
+    ApiResponseListDirectoryPersonOffsetMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/OffsetMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/DirectoryPerson"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    DirectoryPerson:
+      type: object
+      properties:
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        direct:
+          type: boolean
+          description: Whether they have a membership or an engagement of the Organization
+            itself
+        relationships:
+          type: array
+          items:
+            $ref: "#/components/schemas/DirectoryRelationship"
+    DirectoryProjectReference:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        archived:
+          type: boolean
+    DirectoryRelationship:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - MEMBERSHIP
+          - EMPLOYEE
+          - CONTRACTOR
+          - PARTNER
+          - GUEST
+          - PROJECT_MEMBER
+        project:
+          $ref: "#/components/schemas/DirectoryProjectReference"
+          description: The Project of a membership of a Project
+        organizations:
+          type: array
+          description: The Organizations through which it is seen
+          items:
+            $ref: "#/components/schemas/DirectorySource"
+        represents:
+          type: array
+          description: Those of them that the person represents in the Project today
+          items:
+            $ref: "#/components/schemas/DirectorySource"
+        direct:
+          type: boolean
+          description: Whether the Organization of the directory records it itself
     ApiResponseListTimeZoneOptionBasicMeta:
       type: object
       properties:

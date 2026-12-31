@@ -74,6 +74,18 @@ export {
   type OrganizationPersonSummary,
 } from "#/contracts/organization-people.ts";
 export {
+  directoryPersonListEnvelope,
+  directoryProjectListEnvelope,
+  directorySourceListEnvelope,
+  organizationDirectoryContract,
+  relationshipType,
+  type DirectoryPerson,
+  type DirectoryProject,
+  type DirectoryRelationship,
+  type DirectorySource,
+  type RelationshipType,
+} from "#/contracts/organization-directory.ts";
+export {
   availableProjectListEnvelope,
   foundProjectMemberEnvelope,
   projectEnvelope,

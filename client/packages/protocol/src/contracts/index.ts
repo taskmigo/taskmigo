@@ -4,6 +4,7 @@ import { languageContract } from "#/contracts/language.ts";
 import { ticketFieldsContract } from "#/contracts/ticket-fields.ts";
 import { grantsContract, groupsContract, usersContract } from "#/contracts/identity.ts";
 import { organizationPeopleContract } from "#/contracts/organization-people.ts";
+import { organizationDirectoryContract } from "#/contracts/organization-directory.ts";
 import {
   aclLogsContract,
   rolesContract,
@@ -34,6 +35,7 @@ export const contracts = Object.freeze({
   groups: groupsContract,
   grants: grantsContract,
   organizationPeople: organizationPeopleContract,
+  organizationDirectory: organizationDirectoryContract,
   roles: rolesContract,
   statements: statementsContract,
   statementPlayground: statementPlaygroundContract,

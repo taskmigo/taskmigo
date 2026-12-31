@@ -8,6 +8,7 @@ export const routes = {
   ticketTypes: "/org/ticket-types",
   ticketFields: "/org/ticket-fields",
   organizationPeople: "/org/members",
+  organizationDirectory: "/org/directory",
   organizationGroups: "/org/groups",
   newOrganizationGroup: "/org/groups/new",
   organizationRoles: "/org/roles",

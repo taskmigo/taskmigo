@@ -17,6 +17,7 @@ import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.query.ListQuerySpec;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -98,6 +99,38 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
     }
 
     @Override
+    public Set<UUID> listed(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        if (ids.isEmpty()) {
+            return Set.of();
+        }
+        return this.users
+            .findAll(eligible(ids).and(this.listAuthorizationBinder.bind(authorization)))
+            .stream()
+            .map(UserEntity::id)
+            .collect(Collectors.toSet());
+    }
+
+    @Override
+    public OffsetPage<UserInfo> search(Collection<UUID> ids, @Nullable String search, int page, int perPage) {
+        if (ids.isEmpty()) {
+            return new OffsetPage<>(List.of(), 0, 0);
+        }
+        Specification<UserEntity> specification = eligible(ids);
+        if (search != null && !search.isBlank()) {
+            specification = specification.and(named(search.strip()));
+        }
+        var result = this.users.findAll(
+            specification,
+            PageRequest.of(page - 1, perPage, Sort.by("firstName", "lastName", "username", "id"))
+        );
+        return new OffsetPage<>(
+            result.map(JpaUserQueryRepository::info).getContent(),
+            result.getTotalElements(),
+            result.getTotalPages()
+        );
+    }
+
+    @Override
     public Set<UUID> visible(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> access) {
         if (ids.isEmpty()) {
             return Set.of();
@@ -170,6 +203,21 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
         ObjectAuthorizationPredicate<UserInfo> authorization
     ) {
         return this.users.findOne(target.and(binder.bind(authorization))).map(JpaUserQueryRepository::info);
+    }
+
+    private static Specification<UserEntity> named(String search) {
+        return (root, query, builder) -> {
+            String pattern = "%" + search.toLowerCase(Locale.ROOT).replaceAll("([\\\\%_])", "\\\\$1") + "%";
+            // The display name is the first and the last name.
+            var displayName = builder.concat(
+                builder.concat(root.get(UserEntity_.firstName), " "),
+                root.get(UserEntity_.lastName)
+            );
+            return builder.or(
+                builder.like(builder.lower(displayName), pattern, '\\'),
+                builder.like(builder.lower(root.get(UserEntity_.username)), pattern, '\\')
+            );
+        };
     }
 
     private static Specification<UserEntity> eligible(Collection<UUID> ids) {

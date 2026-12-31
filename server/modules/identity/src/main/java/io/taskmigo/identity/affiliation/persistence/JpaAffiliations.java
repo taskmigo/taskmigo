@@ -21,6 +21,11 @@ class JpaAffiliations implements AffiliationRepository {
     }
 
     @Override
+    public List<Affiliation> of(OwnershipContext owner) {
+        return domain(this.records.findAllByOrganizationIdAndProjectId(owner.organizationId(), owner.projectId()));
+    }
+
+    @Override
     public List<Affiliation> of(OwnershipContext owner, Collection<UUID> userIds) {
         return userIds.isEmpty()
             ? List.of()

@@ -117,6 +117,7 @@ const sdk = {
   statements: {},
   grants: {},
   organizationPeople: {},
+  organizationDirectory: {},
   language: {},
   tickets: {},
   ticketTypes: {},

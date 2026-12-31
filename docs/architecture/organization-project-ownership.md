@@ -69,6 +69,10 @@ Scope ownership is a mandatory predicate in addition to the existing Request and
 
 An Organization administrator can create Projects with their initial administrators, and archive, restore and rename those that the Organization owns. That administrative authority does not grant permission to read or mutate Project work. Project administrators act only within their Project. No permission inheritance crosses Organization and Project boundaries in V1.
 
+### Reading across the hierarchy
+
+The [Organization directory](../product/workspace.md#workspace-br-0006--read-across-the-hierarchy-without-joining-it) is the one read that spans access scopes. The request itself is decided in the selected Organization. `DirectorySources` then asks, for each Organization below and each Project, the decision that the ordinary list of that scope would make (`ScopedVisibility`), and passes only the permitted sources and their Object conditions to the identity module, which merges, counts and pages what remains. Nothing is inherited from the parent and nothing is stored: the hierarchy, participations and permissions of the moment of the request decide. The cost grows with the number of Organizations below and of their Projects, because each is decided on its own.
+
 ### Addressing an Organization
 
 The Organization is addressed by the query parameter organizationId on the existing work routes. Without it, a request works in the default Organization, so existing clients keep working. A Project is addressed by projectId beside organizationId. A handler declares that it works on work with a parameter `@SelectedWorkOwner OwnershipContext`. Its access is then decided in the [access scope](access-scopes.md#selecting-a-scope) of the selected Organization or Project, before the handler runs, and the parameter holds exactly the owner of that decision. An unknown, malformed or repeated selection gives the same 403 as missing permission and never falls back to the default Organization.

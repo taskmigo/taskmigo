@@ -9,6 +9,9 @@ import java.util.UUID;
 
 /// Stores memberships and engagements. An owner without a Project selects the records of the Organization itself.
 public interface AffiliationRepository {
+    /// Returns all records of the owner.
+    List<Affiliation> of(OwnershipContext owner);
+
     List<Affiliation> of(OwnershipContext owner, Collection<UUID> userIds);
 
     List<Affiliation> of(OwnershipContext owner, UUID userId);

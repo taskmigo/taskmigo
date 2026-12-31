@@ -1,5 +1,8 @@
 import type {
   AvailableProject,
+  DirectoryPerson,
+  DirectoryProject,
+  DirectorySource,
   GroupInfo,
   HistoryEvent,
   OrganizationInfo,
@@ -347,3 +350,67 @@ export function projectMember(userId: string): ProjectMember {
     ],
   };
 }
+
+const source = (value: number): DirectorySource => {
+  const { key, name, status } = organizations.find((item) => item.id === id(value))!;
+
+  return { id: id(value), key: key!, name: name!, archived: status === "ARCHIVED" };
+};
+
+const through = (type: "MEMBERSHIP" | "EMPLOYEE" | "CONTRACTOR", value: number, direct = false) => ({
+  type,
+  organizations: [source(value)],
+  represents: [],
+  direct,
+});
+
+/** The Organizations of the directory of the group, the longest name and the archived company among them. */
+export const directorySources: DirectorySource[] = [901, 902, 906, 907].map(source);
+
+/** Somebody of the group itself, and somebody who is only below it with several long sources. */
+export const directoryPeople: DirectoryPerson[] = [
+  {
+    userId: id(601),
+    username: "ada.lovelace",
+    displayName: "Ada Lovelace",
+    direct: true,
+    relationships: [through("EMPLOYEE", 901, true), through("MEMBERSHIP", 901, true), through("MEMBERSHIP", 902)],
+  },
+  {
+    userId: id(602),
+    username: "grace.hopper",
+    displayName: "Grace Hopper",
+    direct: false,
+    relationships: [
+      through("CONTRACTOR", 906),
+      {
+        type: "PROJECT_MEMBER",
+        project: { id: id(983), key: projects[2]!.key!, name: projects[2]!.name!, archived: true },
+        organizations: [source(902), source(906), source(907)],
+        represents: [source(906)],
+        direct: false,
+      },
+    ],
+  },
+];
+
+export const directoryProjects: DirectoryProject[] = [
+  {
+    id: id(983),
+    key: projects[2]!.key!,
+    name: projects[2]!.name!,
+    archived: true,
+    organizations: [
+      { organization: source(902), role: "OWNER", direct: false },
+      { organization: source(906), role: "CONTRIBUTOR", direct: false },
+      { organization: source(907), role: "CONTRIBUTOR", direct: false },
+    ],
+  },
+  {
+    id: id(981),
+    key: "customer-website",
+    name: "Customer website",
+    archived: false,
+    organizations: [{ organization: source(901), role: "OWNER", direct: true }],
+  },
+];

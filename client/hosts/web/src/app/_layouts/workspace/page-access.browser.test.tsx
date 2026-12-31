@@ -101,6 +101,7 @@ const pages: Record<string, string[]> = {
   "org/groups": ["organization-groups.page"],
   "org/members/[personId]": ["organization-people.page"],
   "org/members": ["organization-people.page"],
+  "org/directory": ["organization-directory.page"],
   "org/project/[projectKey]/members/[personId]": ["project-members.page"],
   "org/project/[projectKey]/members": ["project-members.page"],
   "org/project/[projectKey]/ticket-fields/[fieldId]": ["ticket-fields.page"],
