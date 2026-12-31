@@ -154,7 +154,7 @@ const sdk = {
         { ...acme, id: "33333333-3333-4333-8333-333333333333", key: "old", name: "Old", status: "ARCHIVED" },
       ]),
   },
-  projects: { available: async () => ok([]) },
+  projects: { available: async () => ok([]), availableAt: async () => ok([]) },
   uiAccess: { get: decide },
 };
 

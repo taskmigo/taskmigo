@@ -28,14 +28,15 @@ class OrganizationProjectPersistenceIntegrationTest {
     }
 
     /**
-     * Verifies that Organization identity is global and Project ownership is tied to one existing parent.
+     * Verifies that Organization identity is global, a Project needs an existing first owner and its key is unique among
+     * the Projects of each Organization.
      *
      * Given: two Organizations, a repeated Organization key, a Project key already used by the first Organization, and
      * an unknown parent ID.
      * Expect: the repeated Organization key, unknown parent, and duplicate Project key in one Organization are
      * rejected, while the same Project key in the second Organization is stored successfully.
      */
-    @Tag("testcase:WORKSPACE-TC-0030:qpPmv85Z")
+    @Tag("testcase:WORKSPACE-TC-0030:rTTCm2AP")
     @Test
     @Tag("requirement:WORKSPACE-BR-0001")
     @Tag("requirement:WORKSPACE-AC-0002")
@@ -63,7 +64,7 @@ class OrganizationProjectPersistenceIntegrationTest {
 
         insertProject(secondOrganization, "delivery");
 
-        assertThat(this.jdbc.queryForObject("select count(*) from projects", Long.class)).isEqualTo(2L);
+        assertThat(this.jdbc.queryForObject("select count(*) from project_organizations", Long.class)).isEqualTo(2L);
     }
 
     private UUID insertOrganization(String key) {
@@ -78,14 +79,24 @@ class OrganizationProjectPersistenceIntegrationTest {
     }
 
     private void insertProject(UUID organizationId, String key) {
+        UUID id = UUID.randomUUID();
         this.jdbc.update(
             """
             insert into projects (id, organization_id, project_key, name, created_at)
             values (?, ?, ?, ?, current_timestamp)
             """,
-            UUID.randomUUID(),
+            id,
             organizationId,
             key,
+            key
+        );
+        this.jdbc.update(
+            """
+            insert into project_organizations (project_id, organization_id, participation_role, project_key)
+            values (?, ?, 'OWNER', ?)
+            """,
+            id,
+            organizationId,
             key
         );
     }

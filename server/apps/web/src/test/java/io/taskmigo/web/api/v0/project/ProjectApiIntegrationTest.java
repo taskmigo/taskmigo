@@ -178,9 +178,10 @@ class ProjectApiIntegrationTest extends AccessScopeTestSupport {
     @Test
     @Tag("requirement:WORKSPACE-FR-0001")
     @Tag("requirement:WORKSPACE-AC-0002")
-    @Tag("testcase:WORKSPACE-TC-0247:e-45Ql2B")
+    @Tag("testcase:WORKSPACE-TC-0247:n6PxVHoE")
     @DisplayName("treats a Project of another Organization as unknown")
     void shouldRefuseProjectUnderAnotherOrganization() {
+        // The operator manages both Organizations.
         for (String operation : List.of("archive", "restore")) {
             Answer answer = this.call(
                 this.operator,
@@ -188,7 +189,14 @@ class ProjectApiIntegrationTest extends AccessScopeTestSupport {
                 this.otherOrganization.at("projects/" + this.project.id() + "/" + operation),
                 null
             );
-            assertThat(answer.status()).isEqualTo(404);
+            Answer unknown = this.call(
+                this.operator,
+                "POST",
+                this.otherOrganization.at("projects/" + UUID.randomUUID() + "/" + operation),
+                null
+            );
+            assertThat(answer.status()).isEqualTo(404).isEqualTo(unknown.status());
+            assertThat(answer.json().path("error")).isEqualTo(unknown.json().path("error"));
         }
         assertThat(this.archivedAt(this.project.id())).isNull();
     }
@@ -196,7 +204,7 @@ class ProjectApiIntegrationTest extends AccessScopeTestSupport {
     @Test
     @Tag("requirement:WORKSPACE-FR-0001")
     @Tag("requirement:WORKSPACE-AC-0003")
-    @Tag("testcase:WORKSPACE-TC-0248:BiOD1462")
+    @Tag("testcase:WORKSPACE-TC-0248:9DfCo-MB")
     @DisplayName("lists only the Projects of the selected Organization")
     void shouldListOnlyProjectsOfOrganization() {
         Answer answer = this.get(this.organization.administrator(), this.organization.at("projects"));

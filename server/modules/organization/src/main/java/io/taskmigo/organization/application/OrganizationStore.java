@@ -3,6 +3,7 @@ package io.taskmigo.organization.application;
 import io.taskmigo.organization.domain.Organization;
 import io.taskmigo.organization.domain.OrganizationHierarchy;
 import io.taskmigo.organization.domain.OrganizationKey;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,8 +14,13 @@ public interface OrganizationStore {
 
     Optional<Organization> findByKey(OrganizationKey key);
 
+    /// Returns the identity of a key without reading the Organization, so that a lock taken next reads it anew.
+    Optional<UUID> idOf(OrganizationKey key);
+
     /// Returns all Organizations ordered by key.
     List<Organization> findAll();
+
+    List<Organization> findAmong(Collection<UUID> ids);
 
     /// Reads the hierarchy after waiting for every other change of it, which then waits for this transaction.
     OrganizationHierarchy lockHierarchy();

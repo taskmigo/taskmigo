@@ -6,7 +6,10 @@ import java.util.Objects;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/// Represents a Project owned by exactly one Organization.
+/// Represents a Project.
+///
+/// `organizationId` is the Organization in which it was created. Who owns it is in
+/// [io.taskmigo.organization.model.ProjectOrganizations].
 public record Project(
     UUID id,
     UUID organizationId,

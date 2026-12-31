@@ -77,7 +77,9 @@ export {
   availableProjectListEnvelope,
   foundProjectMemberEnvelope,
   projectEnvelope,
+  projectInvitationListEnvelope,
   projectListEnvelope,
+  projectOrganizationsEnvelope,
   projectMemberEnvelope,
   projectMemberListEnvelope,
   projectMembershipEnvelope,
@@ -88,6 +90,10 @@ export {
   type ProjectMember,
   type ProjectMembership,
   type ProjectMemberSummary,
+  type ProjectOrganization,
+  type ProjectRole,
+  type ReceivedProjectInvitation,
+  type SentProjectInvitation,
 } from "#/contracts/projects.ts";
 export {
   aclLogListEnvelope,

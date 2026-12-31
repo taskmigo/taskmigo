@@ -119,6 +119,26 @@ export const changeActions = {
     label: "History of a project",
     context: "organization",
   }),
+  projectOrganizations: defineUIResource({
+    id: "projects.detail.organizations",
+    label: "Organizations of a project",
+    context: "organization",
+  }),
+  inviteToProject: defineUIResource({
+    id: "projects.actions.invite",
+    label: "Invite organizations to a project",
+    context: "organization",
+  }),
+  changeProjectParticipation: defineUIResource({
+    id: "projects.actions.participation",
+    label: "Change or end participation in a project",
+    context: "organization",
+  }),
+  answerProjectInvitations: defineUIResource({
+    id: "projects.actions.invitations",
+    label: "Answer invitations to projects",
+    context: "organization",
+  }),
   changeProjectMembers: defineUIResource({
     id: "project-members.actions.manage-memberships",
     label: "Add, change and end project memberships",

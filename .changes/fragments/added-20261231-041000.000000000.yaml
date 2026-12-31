@@ -1,0 +1,4 @@
+---
+kind: added
+body: Share a Project between Organizations. An owner invites another Organization by its key as owner or contributor, the invited one accepts or declines, and each Organization can leave. The Projects page shows how the Organization takes part. A shared Project keeps one set of work, members and access rules, and taking part gives nobody access. The API of Projects now returns the role and the Organizations of each Project; development databases must be reset.
+time: 2026-12-31T04:10:00.000000000Z

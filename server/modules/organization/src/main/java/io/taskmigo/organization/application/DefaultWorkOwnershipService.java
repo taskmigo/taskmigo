@@ -7,13 +7,15 @@ import io.taskmigo.organization.domain.Organization;
 import io.taskmigo.organization.domain.Project;
 import io.taskmigo.organization.model.DefaultOrganization;
 import io.taskmigo.organization.model.OwnershipContext;
+import io.taskmigo.organization.model.ProjectOrganizations;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /// Checks owners of work against the stored Organizations.
 ///
-/// The default Organization always exists and is never archived, so work in it needs no query. Its Projects do.
+/// The default Organization always exists and is never archived, so work in it needs no query. A Project accepts
+/// changes while it is active and at least one Organization that owns it is.
 @Transactional(readOnly = true)
 public class DefaultWorkOwnershipService implements WorkOwnershipService {
 
@@ -27,15 +29,14 @@ public class DefaultWorkOwnershipService implements WorkOwnershipService {
 
     @Override
     public boolean isWritable(OwnershipContext owner) {
-        boolean organizationActive =
-            owner.organizationId().equals(DefaultOrganization.ID) ||
-            this.organizations.find(owner.organizationId()).filter(Organization::active).isPresent();
         UUID projectId = owner.projectId();
-        return (
-            organizationActive &&
-            (projectId == null ||
-                this.projects.find(owner.organizationId(), projectId).filter(Project::active).isPresent())
-        );
+        if (projectId == null) {
+            return this.isActive(owner.organizationId());
+        }
+        return this.projects
+            .findById(projectId)
+            .filter(project -> this.projects.organizations(projectId).acceptsChanges(project.active(), this::isActive))
+            .isPresent();
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -52,14 +53,35 @@ public class DefaultWorkOwnershipService implements WorkOwnershipService {
     @Transactional(propagation = Propagation.MANDATORY)
     @Override
     public void requireProjectChangeable(UUID organizationId, UUID projectId) {
-        // The Organization first, like archiving does, so that the two never wait for each other in a circle.
-        this.requireActiveOrganization(organizationId);
+        // The Project first, so that its owners stay the same. Archiving an Organization locks no Project, so the two
+        // never wait for each other in a circle.
         Project project = this.projects
             .lockForWork(organizationId, projectId)
             .orElseThrow(OrganizationException::unknownProject);
         if (!project.active()) {
             throw new OrganizationException(DomainFailureType.CONFLICT, "The Project is archived");
         }
+        ProjectOrganizations taking = this.projects.organizations(projectId);
+        if (taking.owners().contains(DefaultOrganization.ID)) {
+            return;
+        }
+        // One active owner is enough. Its lock keeps it from being archived until this transaction ends.
+        boolean accepts = taking.acceptsChanges(project.active(), owner ->
+            this.organizations.lockForWork(owner).filter(Organization::active).isPresent()
+        );
+        if (!accepts) {
+            throw new OrganizationException(
+                DomainFailureType.CONFLICT,
+                "Every Organization that owns the Project is archived"
+            );
+        }
+    }
+
+    private boolean isActive(UUID organizationId) {
+        return (
+            organizationId.equals(DefaultOrganization.ID) ||
+            this.organizations.find(organizationId).filter(Organization::active).isPresent()
+        );
     }
 
     private void requireActiveOrganization(UUID organizationId) {

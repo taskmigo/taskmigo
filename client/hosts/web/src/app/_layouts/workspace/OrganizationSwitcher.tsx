@@ -26,6 +26,10 @@ const ticketsOf = ({ key }: Organization) => workPath(routes.tickets, key.toLowe
 const ticketsOfProject = ({ key, organization }: AvailableProject) =>
   workPath(routes.tickets, organization.key.toLowerCase(), key.toLowerCase());
 
+/** A shared Project is listed below each of its Organizations, so both identities tell an entry apart. */
+const isSameEntry = ({ id, organization }: AvailableProject, other: AvailableProject | undefined) =>
+  id === other?.id && organization.id === other.organization.id;
+
 /**
  * Shows the scope that the workspace is in, the Instance, an Organization or a Project, and opens another one. It is
  * hidden as long as there is no other one to open, so a workspace with a single Organization stays simple.
@@ -41,14 +45,15 @@ export function OrganizationSwitcher({ close }: { close?: (() => void) | undefin
   const { project } = use(WorkOrganizationContext);
   const instance = scope === "instance";
   const inProject = scope === "project";
-
   // In an archived Organization or Project, or one that the User cannot open, it is the way back.
+
   const another =
     available?.some(({ id, status }) =>
       inProject
         ? id === selectedProject?.organization.id || status === "ACTIVE"
         : id !== selected?.id && status === "ACTIVE",
-    ) || projects?.some(({ id, status }) => !(inProject && id === selectedProject?.id) && status === "ACTIVE");
+    ) ||
+    projects?.some((project) => !(inProject && isSameEntry(project, selectedProject)) && project.status === "ACTIVE");
   // A list that cannot be read must not take the way to the Instance with it.
 
   if (!(available || listFailed) || !(another || hasInstance)) {
@@ -149,13 +154,20 @@ function Choices({
   const locale = useLocale();
   const tree = organizationTree(organizations, locale);
 
+  // A shared Project can be open at an address that it is not listed below. Then one of its entries stands for it.
+  const current = projects.some((project) => isSameEntry(project, selectedProject))
+    ? selectedProject
+    : projects.find((project) => project.id === selectedProject?.id);
+
+  const isCurrent = (project: AvailableProject) => isSameEntry(project, current);
+
   const searching = !!search.trim();
 
   const listed = projects
     .filter((project) =>
       searching
         ? matchesOrganization(project, search) || matchesOrganization(project.organization, search)
-        : project.status === "ACTIVE" || project.id === selectedProject?.id,
+        : project.status === "ACTIVE" || isCurrent(project),
     )
     .toSorted((left, right) => left.name.localeCompare(right.name, locale));
 
@@ -192,7 +204,7 @@ function Choices({
         <Link
           href={ticketsOfProject(project)}
           onClick={onLeave}
-          aria-current={project.id === selectedProject?.id ? "true" : undefined}
+          aria-current={isCurrent(project) ? "true" : undefined}
           className={linkButtonVariants("ghost", rowClass)}
           style={indent(level + 1)}
         >
@@ -202,7 +214,7 @@ function Choices({
             <span className="sr-only">{t("below", { name: organization.name })}</span>
           </span>
           {project.status === "ARCHIVED" && <LifecycleBadge status="ARCHIVED" label={t("status.ARCHIVED")} />}
-          {project.id === selectedProject?.id && <Check aria-hidden="true" />}
+          {isCurrent(project) && <Check aria-hidden="true" />}
         </Link>
       </li>
     ));

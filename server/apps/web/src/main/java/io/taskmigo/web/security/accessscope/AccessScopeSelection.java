@@ -4,7 +4,9 @@ import io.taskmigo.authorization.accessscope.application.api.AccessScopes;
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.organization.application.api.OrganizationService;
 import io.taskmigo.organization.application.api.ProjectService;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
 import io.taskmigo.organization.model.DefaultOrganization;
+import io.taskmigo.organization.model.OwnershipContext;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -31,11 +33,18 @@ public class AccessScopeSelection {
     private final OrganizationService organizations;
     private final ProjectService projects;
     private final AccessScopes scopes;
+    private final WorkOwnershipService ownership;
 
-    AccessScopeSelection(OrganizationService organizations, ProjectService projects, AccessScopes scopes) {
+    AccessScopeSelection(
+        OrganizationService organizations,
+        ProjectService projects,
+        AccessScopes scopes,
+        WorkOwnershipService ownership
+    ) {
         this.organizations = organizations;
         this.projects = projects;
         this.scopes = scopes;
+        this.ownership = ownership;
     }
 
     /// Reads the selection from the query of a request.
@@ -107,11 +116,16 @@ public class AccessScopeSelection {
     }
 
     private Optional<AccessScope> project(UUID organizationId, UUID projectId, boolean archivedToo) {
-        // A Project of an archived Organization is archived with it.
-        return this.organization(organizationId, archivedToo).flatMap(_ ->
+        // Any Organization that takes part names the Project, also an archived one. Whether the Project accepts changes
+        // depends on its own state and on its owners, not on the Organization in the address.
+        return this.organizations.find(organizationId).flatMap(_ ->
             this.projects
                 .find(organizationId, projectId)
-                .filter(project -> archivedToo || project.active())
+                .filter(
+                    project ->
+                        archivedToo ||
+                        this.ownership.isWritable(OwnershipContext.project(project.organizationId(), project.id()))
+                )
                 .map(project -> AccessScope.project(project.id()))
         );
     }

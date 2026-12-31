@@ -4,6 +4,7 @@ import io.taskmigo.organization.application.api.OrganizationService;
 import io.taskmigo.organization.domain.Organization;
 import io.taskmigo.organization.domain.OrganizationKey;
 import io.taskmigo.organization.model.OrganizationInfo;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,6 +33,11 @@ public class DefaultOrganizationService implements OrganizationService {
     @Override
     public List<OrganizationInfo> list() {
         return this.organizations.findAll().stream().map(DefaultOrganizationService::info).toList();
+    }
+
+    @Override
+    public List<OrganizationInfo> listAmong(Collection<UUID> ids) {
+        return this.organizations.findAmong(ids).stream().map(DefaultOrganizationService::info).toList();
     }
 
     static OrganizationInfo info(Organization organization) {

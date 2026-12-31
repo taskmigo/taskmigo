@@ -2067,7 +2067,8 @@ paths:
     get:
       tags:
       - Project
-      summary: "List the Projects of an Organization, including archived ones"
+      summary: "List the Projects in which an Organization takes part, including archived\
+        \ ones"
       operationId: listProjects
       parameters:
       - name: organizationId
@@ -2275,6 +2276,172 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/projects/{projectId}/invitations:
+    post:
+      tags:
+      - Project
+      summary: Invite an Organization to a Project
+      description: The Organization takes part at once when the User may also answer
+        for it.
+      operationId: inviteProjectOrganization
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteProjectOrganizationRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseProjectOrganizationsBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/projects/{projectId}/contributor:
+    post:
+      tags:
+      - Project
+      summary: Make the selected owner a contributor
+      operationId: becomeProjectContributor
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseProjectOrganizationsBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/projects/{projectId}/archive:
     post:
       tags:
@@ -2429,6 +2596,162 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "415":
           description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/project-invitations/{invitationId}/decline:
+    post:
+      tags:
+      - Project
+      summary: Decline an invitation to a Project
+      operationId: declineProjectInvitation
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/project-invitations/{invitationId}/accept:
+    post:
+      tags:
+      - Project
+      summary: Accept an invitation to a Project
+      operationId: acceptProjectInvitation
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "422":
           description: Unprocessable Content
           content:
@@ -6311,6 +6634,78 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/projects/{projectId}/organizations:
+    get:
+      tags:
+      - Project
+      summary: "List the Organizations of a Project and, for an owner, the open invitations"
+      operationId: listProjectOrganizations
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseProjectOrganizationsBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/projects/{projectId}/history:
     get:
       tags:
@@ -6661,6 +7056,66 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "404":
           description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/project-invitations:
+    get:
+      tags:
+      - Project
+      summary: List the open invitations of an Organization
+      operationId: listProjectInvitations
+      parameters:
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseListProjectInvitationReceivedBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
           content:
             application/json:
               schema:
@@ -7086,6 +7541,24 @@ paths:
       summary: "List the Projects that the signed-in user can open, including archived\
         \ ones"
       operationId: listAvailableProjects
+      parameters:
+      - name: organizationKey
+        in: query
+        description: "Answer only what opens below this Organization, also if the\
+          \ User cannot open it"
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
+      - name: projectKey
+        in: query
+        description: Answer only the Projects with this key
+        required: false
+        schema:
+          type:
+          - string
+          - "null"
       responses:
         "200":
           description: OK
@@ -7847,6 +8320,175 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/projects/{projectId}/organizations/{endedOrganizationId}:
+    delete:
+      tags:
+      - Project
+      summary: "End the participation of the selected Organization, or of a contributor"
+      description: Members and their access in the Project stay.
+      operationId: endProjectParticipation
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: endedOrganizationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/projects/{projectId}/invitations/{invitationId}:
+    delete:
+      tags:
+      - Project
+      summary: Withdraw an open invitation
+      operationId: withdrawProjectInvitation
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: organizationId
+        in: query
+        description: "Decides the request in this Organization, or in one of its Projects,\
+          \ instead of the Instance."
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: query
+        description: Decides the request in this Project of the Organization.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseProjectOrganizationsBasicMeta"
         "400":
           description: Bad Request
           content:
@@ -9011,6 +9653,7 @@ components:
         organizationId:
           type: string
           format: uuid
+          description: The Organization that was asked
         key:
           type: string
         name:
@@ -9026,6 +9669,111 @@ components:
         archivedAt:
           type: string
           format: date-time
+        role:
+          type: string
+          description: How the asked Organization takes part
+          enum:
+          - OWNER
+          - CONTRIBUTOR
+        organizations:
+          type: array
+          description: "Every Organization that takes part, ordered by key"
+          items:
+            $ref: "#/components/schemas/ProjectOrganization"
+    ProjectOrganization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum:
+          - OWNER
+          - CONTRIBUTOR
+        archived:
+          type: boolean
+    InviteProjectOrganizationRequest:
+      type: object
+      properties:
+        organizationKey:
+          type: string
+          description: The exact key of the Organization
+          example: acme
+        role:
+          type: string
+          enum:
+          - OWNER
+          - CONTRIBUTOR
+      required:
+      - role
+    ApiResponseProjectOrganizationsBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/ProjectOrganizations"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    ProjectInvitationSent:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        organizationId:
+          type: string
+          format: uuid
+        organizationKey:
+          type: string
+        organizationName:
+          type: string
+        role:
+          type: string
+          enum:
+          - OWNER
+          - CONTRIBUTOR
+        createdAt:
+          type: string
+          format: date-time
+    ProjectOrganizations:
+      type: object
+      properties:
+        organizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectOrganization"
+        invitations:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectInvitationSent"
     AddProjectMembershipRequest:
       type: object
       properties:
@@ -11144,6 +11892,70 @@ components:
           type: string
         displayName:
           type: string
+    ApiResponseListProjectInvitationReceivedBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type:
+          - array
+          - "null"
+          description: Response payload
+          items:
+            $ref: "#/components/schemas/ProjectInvitationReceived"
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    InvitedProject:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+    ProjectInvitationReceived:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum:
+          - OWNER
+          - CONTRIBUTOR
+        project:
+          $ref: "#/components/schemas/InvitedProject"
+        owners:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectOrganization"
+        createdAt:
+          type: string
+          format: date-time
     ApiResponseListOrganizationInfoBasicMeta:
       type: object
       properties:
@@ -11434,7 +12246,8 @@ components:
           type: string
         status:
           type: string
-          description: ARCHIVED when the Project or its Organization is archived
+          description: ARCHIVED when the Project or every Organization that owns it
+            is archived
           enum:
           - ACTIVE
           - ARCHIVED

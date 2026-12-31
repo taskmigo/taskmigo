@@ -1,8 +1,11 @@
 import {
   availableProjectListEnvelope,
   historyEnvelope,
+  accessMutationEnvelope,
   projectEnvelope,
+  projectInvitationListEnvelope,
   projectListEnvelope,
+  projectOrganizationsEnvelope,
   type HandlerInput,
   type projectsContract,
 } from "@taskmigo/protocol";
@@ -25,6 +28,12 @@ export class Projects implements ContractHandler<Contract> {
     return http.get("/me/projects", { signal, schema: availableProjectListEnvelope });
   }
 
+  availableAt({ organizationKey, projectKey }: Input<"availableAt">, { signal }: HandlerContext) {
+    const query = new URLSearchParams({ organizationKey, projectKey });
+
+    return http.get(`/me/projects?${query.toString()}`, { signal, schema: availableProjectListEnvelope });
+  }
+
   create({ accessScope, ...body }: Input<"create">, { signal }: HandlerContext) {
     return http.post(inAccessScope("/projects", accessScope), { signal, schema: projectEnvelope, body });
   }
@@ -45,5 +54,59 @@ export class Projects implements ContractHandler<Contract> {
     const path: `/${string}` = `${project(id)}/history?${pageQuery(page)}`;
 
     return http.get(inAccessScope(path, accessScope), { signal, schema: historyEnvelope });
+  }
+
+  organizations({ id, accessScope }: Input<"organizations">, { signal }: HandlerContext) {
+    return http.get(inAccessScope(`${project(id)}/organizations`, accessScope), {
+      signal,
+      schema: projectOrganizationsEnvelope,
+    });
+  }
+
+  invite({ id, accessScope, ...body }: Input<"invite">, { signal }: HandlerContext) {
+    return http.post(inAccessScope(`${project(id)}/invitations`, accessScope), {
+      signal,
+      schema: projectOrganizationsEnvelope,
+      body,
+    });
+  }
+
+  withdrawInvitation({ id, invitationId, accessScope }: Input<"withdrawInvitation">, { signal }: HandlerContext) {
+    return http.delete(inAccessScope(`${project(id)}/invitations/${encodeURIComponent(invitationId)}`, accessScope), {
+      signal,
+      schema: projectOrganizationsEnvelope,
+    });
+  }
+
+  becomeContributor({ id, accessScope }: Input<"becomeContributor">, { signal }: HandlerContext) {
+    return http.post(inAccessScope(`${project(id)}/contributor`, accessScope), {
+      signal,
+      schema: projectOrganizationsEnvelope,
+    });
+  }
+
+  endParticipation({ id, endedOrganizationId, accessScope }: Input<"endParticipation">, { signal }: HandlerContext) {
+    const path: `/${string}` = `${project(id)}/organizations/${encodeURIComponent(endedOrganizationId)}`;
+
+    return http.delete(inAccessScope(path, accessScope), { signal, schema: accessMutationEnvelope });
+  }
+
+  invitations({ accessScope }: Input<"invitations">, { signal }: HandlerContext) {
+    return http.get(inAccessScope("/project-invitations", accessScope), {
+      signal,
+      schema: projectInvitationListEnvelope,
+    });
+  }
+
+  acceptInvitation({ invitationId, accessScope }: Input<"acceptInvitation">, { signal }: HandlerContext) {
+    const path: `/${string}` = `/project-invitations/${encodeURIComponent(invitationId)}/accept`;
+
+    return http.post(inAccessScope(path, accessScope), { signal, schema: accessMutationEnvelope });
+  }
+
+  declineInvitation({ invitationId, accessScope }: Input<"declineInvitation">, { signal }: HandlerContext) {
+    const path: `/${string}` = `/project-invitations/${encodeURIComponent(invitationId)}/decline`;
+
+    return http.post(inAccessScope(path, accessScope), { signal, schema: accessMutationEnvelope });
   }
 }

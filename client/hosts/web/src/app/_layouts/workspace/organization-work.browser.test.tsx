@@ -127,7 +127,7 @@ const sdk = {
   statements: {},
   grants: {},
   organizationPeople: {},
-  projects: { available: vi.fn(async () => ok([])) },
+  projects: { available: vi.fn(async () => ok([])), availableAt: vi.fn(async () => ok([])) },
   accountSettings: { get: async () => ({ ok: false, status: 404 }) },
 };
 

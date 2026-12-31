@@ -5,7 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { createContext, use, useMemo, useState, type ReactNode } from "react";
 import { availableOrganizationsQuery, refreshOrganizations } from "#/features/organization/organization-queries.ts";
-import { availableProjectsQuery, refreshProjects } from "#/features/project/project-queries.ts";
+import { addressedProjectQuery, availableProjectsQuery, refreshProjects } from "#/features/project/project-queries.ts";
 import { useConnection } from "#/internal/runtime/connection/SdkConnectionProvider.tsx";
 import {
   defaultOrganizationKey,
@@ -103,27 +103,35 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
     () => projects?.filter((project) => project.organization.key.toLowerCase() === key),
     [projects, key],
   );
-  // Somebody with access in a Project only knows its Organization from the Project.
 
-  const known = found?.id ?? inOrganization?.[0]?.organization.id;
-  const isDefault = key === defaultOrganizationKey;
-  // A new Organization is missing from the list until it has been read again.
-  const pending = !isDefault && !known && (isPending || isFetching || projectsPending);
-  // Without the Projects, it stays unknown where somebody without an Organization starts.
-  const homeFailed = inAddress === undefined && last === undefined && available?.length === 0 && projectsFailed;
-  const failed = homeFailed || (!isDefault && !known && ((!available && isError) || projectsFailed));
-  const id = isDefault ? undefined : (known ?? (pending || failed ? undefined : unknownOrganizationId));
-  const selected = isDefault ? available?.find((organization) => organization.id === defaultOrganizationId) : found;
   const scope = scopeInAddress ?? lastScope ?? (home && "project");
-  const listFailed = !available && isError;
-  const readOnly = selected?.status === "ARCHIVED";
 
   const projectKey =
     scope === "project" ? (scopeInAddress ? projectInAddress : (lastProject ?? home?.key.toLowerCase())) : undefined;
 
-  const selectedProject = inOrganization?.find((project) => project.key.toLowerCase() === projectKey);
-  const projectPending = !!projectKey && !selectedProject && projectsPending;
-  const projectFailed = !!projectKey && !selectedProject && projectsFailed;
+  const listed = inOrganization?.find((project) => project.key.toLowerCase() === projectKey);
+  // A shared Project is listed below the Organizations that the User can open, and its address works below every one.
+  const address = projects && projectKey && !listed ? { organizationKey: key, projectKey } : undefined;
+  const addressed = useQuery(addressedProjectQuery(sdk, address));
+  const addressPending = !!address && (addressed.isPending || addressed.isFetching);
+  const addressFailed = !!address && addressed.isError;
+  const selectedProject = listed ?? addressed.data?.[0];
+
+  // Somebody with access in a Project only knows its Organization from the Project.
+  const known = found?.id ?? inOrganization?.[0]?.organization.id ?? selectedProject?.organization.id;
+  const isDefault = key === defaultOrganizationKey;
+  // A new Organization is missing from the list until it has been read again.
+  const pending = !isDefault && !known && (isPending || isFetching || projectsPending || addressPending);
+  // Without the Projects, it stays unknown where somebody without an Organization starts.
+  const homeFailed = inAddress === undefined && last === undefined && available?.length === 0 && projectsFailed;
+  const failed = homeFailed || (!isDefault && !known && ((!available && isError) || projectsFailed || addressFailed));
+  const id = isDefault ? undefined : (known ?? (pending || failed ? undefined : unknownOrganizationId));
+  const selected = isDefault ? available?.find((organization) => organization.id === defaultOrganizationId) : found;
+  const listFailed = !available && isError;
+  const readOnly = selected?.status === "ARCHIVED";
+
+  const projectPending = !!projectKey && !selectedProject && (projectsPending || addressPending);
+  const projectFailed = !!projectKey && !selectedProject && (projectsFailed || addressFailed);
   const projectId = selectedProject?.id ?? (projectPending || projectFailed ? undefined : unknownOrganizationId);
   const projectReadOnly = selectedProject?.status === "ARCHIVED";
 

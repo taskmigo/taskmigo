@@ -57,6 +57,7 @@ import {
   organizationHistory,
   organizationPeople,
   availableProjects,
+  projectInvitations,
   projectMember,
   projectMembers,
   projects,
@@ -622,6 +623,17 @@ export function createWorkspaceHandlers() {
     ),
     http.get("/api/v0/me/projects", ({ request }) => json(success(hasProjects(request) ? availableProjects : []))),
     http.get("/api/v0/projects", ({ request }) => inOrganizations(request, () => success(projects))),
+    http.get("/api/v0/project-invitations", ({ request }) =>
+      inOrganizations(request, () => success(hasProjects(request) ? projectInvitations : [])),
+    ),
+    http.get("/api/v0/projects/:id/organizations", ({ request, params }) =>
+      inOrganizations(request, () =>
+        success({
+          organizations: projects.find((project) => project.id === params["id"])?.organizations ?? [],
+          invitations: [],
+        }),
+      ),
+    ),
     http.get("/api/v0/project-members", ({ request }) =>
       inOrganizations(request, () => pageOf(projectMembers, new URL(request.url).searchParams)),
     ),

@@ -20,7 +20,9 @@ import { UIAccessRefresher } from "#/internal/shared/ui-access/UiAccessProvider.
 /** Shows work pages with the data of the selected Organization only. */
 export function OrganizationScope({ children }: { children: ReactNode }) {
   const t = useTranslations("organizations");
-  const { id, pending, failed, readOnly, refresh } = use(WorkOrganizationContext);
+  const { id, pending, failed, readOnly, project, refresh } = use(WorkOrganizationContext);
+  // In a Project, an archived Organization matters only while it makes the Project read-only.
+  const archived = readOnly && (!project || project.readOnly);
 
   // Without the identity of the Organization in the address, a page would read another one.
   if (failed) {
@@ -39,7 +41,7 @@ export function OrganizationScope({ children }: { children: ReactNode }) {
 
   const content = (
     <>
-      {readOnly && (
+      {archived && (
         <Alert className="mb-6">
           <AlertTitle>{t("readOnly")}</AlertTitle>
         </Alert>
@@ -83,7 +85,8 @@ export function ProjectScope({ children }: { children: ReactNode }) {
   const { id, project, readOnly: organizationReadOnly, refresh } = use(WorkOrganizationContext);
   const organizationId = id ?? defaultOrganizationId;
   const projectId = project?.id;
-  const readOnly = organizationReadOnly || !!project?.readOnly;
+  // Whether a Project can be changed does not depend on the Organization in the address, which may be archived.
+  const readOnly = !!project?.readOnly;
 
   const place = useMemo(
     () => ({ organizationId, projectId: projectId ?? "", readOnly }),

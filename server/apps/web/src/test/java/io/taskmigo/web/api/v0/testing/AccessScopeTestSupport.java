@@ -166,6 +166,12 @@ public abstract class AccessScopeTestSupport extends ApiIntegrationTestSupport {
             key,
             key
         );
+        this.jdbc.update(
+            "insert into project_organizations (project_id, organization_id, participation_role, project_key) values (?, ?, 'OWNER', ?)",
+            id,
+            organizationId,
+            key
+        );
         return id;
     }
 

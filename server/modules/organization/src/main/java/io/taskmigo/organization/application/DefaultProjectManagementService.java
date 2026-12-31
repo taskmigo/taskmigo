@@ -13,6 +13,7 @@ import io.taskmigo.organization.domain.Project;
 import io.taskmigo.organization.domain.ProjectKey;
 import io.taskmigo.organization.model.OwnershipContext;
 import io.taskmigo.organization.model.ProjectInfo;
+import io.taskmigo.organization.model.ProjectRole;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -24,7 +25,7 @@ import java.util.function.UnaryOperator;
 import org.jspecify.annotations.Nullable;
 import org.springframework.transaction.annotation.Transactional;
 
-/// Changes Projects. Every change first keeps the Organization from being archived, then locks the Project.
+/// Changes Projects. Every change first keeps the acting Organization from being archived, then locks the Project.
 @Transactional
 public class DefaultProjectManagementService implements ProjectManagementService {
 
@@ -95,9 +96,17 @@ public class DefaultProjectManagementService implements ProjectManagementService
     private ProjectInfo change(UUID organizationId, UUID projectId, UnaryOperator<Project> change) {
         return translated(() -> {
             this.ownership.requireWritable(OwnershipContext.organization(organizationId));
-            Project before = this.projects
-                .lockForChange(organizationId, projectId)
+            Project before = this.projects.lockForChange(projectId).orElseThrow(OrganizationException::unknownProject);
+            ProjectRole role = this.projects
+                .organizations(projectId)
+                .role(organizationId)
                 .orElseThrow(OrganizationException::unknownProject);
+            if (role != ProjectRole.OWNER) {
+                throw new OrganizationException(
+                    DomainFailureType.CONFLICT,
+                    "Only an Organization that owns the Project can change it"
+                );
+            }
             Project after = change.apply(before);
             if (!after.equals(before)) {
                 this.projects.update(after);

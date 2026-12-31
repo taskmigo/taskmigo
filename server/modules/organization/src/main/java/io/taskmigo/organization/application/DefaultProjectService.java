@@ -4,13 +4,15 @@ import io.taskmigo.organization.application.api.ProjectService;
 import io.taskmigo.organization.domain.Project;
 import io.taskmigo.organization.domain.ProjectKey;
 import io.taskmigo.organization.model.ProjectInfo;
+import io.taskmigo.organization.model.ProjectOrganizations;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
-/// Provides Project identity queries constrained by parent Organization.
+/// Provides Project identity queries constrained by the Organizations that take part.
 @Transactional(readOnly = true)
 public class DefaultProjectService implements ProjectService {
 
@@ -43,6 +45,11 @@ public class DefaultProjectService implements ProjectService {
     @Override
     public List<ProjectInfo> listAmong(Collection<UUID> projectIds) {
         return this.projects.listAmong(projectIds).stream().map(DefaultProjectService::info).toList();
+    }
+
+    @Override
+    public Map<UUID, ProjectOrganizations> organizations(Collection<UUID> projectIds) {
+        return this.projects.organizations(projectIds);
     }
 
     static ProjectInfo info(Project project) {

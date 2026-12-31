@@ -13,8 +13,8 @@ import org.jspecify.annotations.Nullable;
 
 /// Reads and records the members of a Project. Every operation takes a Project as its access scope.
 ///
-/// A membership gives no access, and access gives no membership. A change needs the Project and its Organization to be
-/// active.
+/// A membership gives no access, and access gives no membership. A change needs the Project and one Organization that
+/// owns it to be active.
 public interface ProjectMembershipService {
     /// Lists the people who have a membership record in the Project.
     OffsetPage<OrganizationPerson> list(

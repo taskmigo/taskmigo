@@ -1906,7 +1906,8 @@
       "rename": "Rename",
       "history": "View history",
       "archive": "Archive",
-      "restore": "Restore"
+      "restore": "Restore",
+      "organizations": "Organizations"
     },
     "form": {
       "name": "Name",
@@ -1949,6 +1950,7 @@
     "failure": {
       "keyTaken": "Another project of this organization already has this key.",
       "archived": "The project or its organization is archived.",
+      "unchangeable": "The project is archived, or your organization no longer owns it. Review the list and try again.",
       "forbidden": "You are not allowed to make this change, or the organization is archived.",
       "rejected": "The server rejected the submitted values. Review them and try again.",
       "missing": "This project no longer exists or is unavailable.",
@@ -1956,7 +1958,7 @@
     },
     "history": {
       "title": "History of {name}",
-      "description": "Changes to the name and the status, newest first.",
+      "description": "Changes to the name, the status and the organizations, newest first.",
       "loading": "Loading history…",
       "failed": "Unable to load history",
       "empty": "No changes were recorded.",
@@ -1964,11 +1966,94 @@
       "fields": {
         "key": "Key",
         "name": "Name",
-        "status": "Status"
+        "status": "Status",
+        "organization": "Organization",
+        "participation": "Participation",
+        "role": "Role"
       },
       "none": "None",
-      "changedTo": "changed to"
+      "changedTo": "changed to",
+      "participation": {
+        "INVITED": "Invited",
+        "ACCEPTED": "Accepted the invitation",
+        "DECLINED": "Declined the invitation",
+        "WITHDRAWN": "Invitation withdrawn",
+        "ADDED": "Added",
+        "ROLE_CHANGED": "Role changed",
+        "LEFT": "Left",
+        "REMOVED": "Removed"
+      }
     },
-    "noAccess": "You have no access in this project."
+    "noAccess": "You have no access in this project.",
+    "sharedWith": "Shared with {names}",
+    "role": {
+      "OWNER": "Owner",
+      "CONTRIBUTOR": "Contributor"
+    },
+    "invitations": {
+      "title": "Invitations",
+      "offer": "Offered role: {role}. Owned by {owners}.",
+      "accept": "Accept",
+      "acceptNamed": "Accept the invitation to {name}",
+      "decline": "Decline",
+      "declineNamed": "Decline the invitation to {name}",
+      "acceptFailed": "The invitation to {name} was not accepted",
+      "declineFailed": "The invitation to {name} was not declined",
+      "failure": "The invitation may no longer be open, the project may be read-only, or your organization may already have a project with this key.",
+      "unavailable": "Unable to load invitations",
+      "accepted": "You accepted the invitation to {name}.",
+      "declined": "You declined the invitation to {name}.",
+      "readOnly": "Your organization is archived, so it cannot answer invitations.",
+      "declineFailure": "The invitation may no longer be open."
+    },
+    "organizations": {
+      "title": "Organizations of {name}",
+      "description": "Taking part gives nobody access in the project.",
+      "loading": "Loading organizations…",
+      "unavailable": "Unable to load the organizations",
+      "invited": "Invited: {role}",
+      "withdraw": "Withdraw",
+      "withdrawNamed": "Withdraw the invitation for {name}",
+      "makeContributor": "Make contributor",
+      "ownerNeeded": "Another owner that is not archived is needed before your organization can leave or become a contributor.",
+      "key": "Organization key",
+      "role": "Role",
+      "invite": "Invite organization",
+      "inviting": "Inviting…",
+      "inviteFailed": "The organization was not invited",
+      "inviteFailure": "Check the key. The organization may already take part or be invited, or the project may be read-only.",
+      "changeFailed": "The change was not made",
+      "failure": "The organizations of the project may have changed meanwhile. Review the list and try again.",
+      "leave": {
+        "action": "Leave",
+        "title": "Leave {project}?",
+        "description": "Members and their access in the project stay until a project administrator changes them.",
+        "submit": "Leave project",
+        "pending": "Leaving…",
+        "failed": "Your organization did not leave"
+      },
+      "remove": {
+        "action": "Remove",
+        "actionNamed": "Remove {name}",
+        "title": "Remove {name} from {project}?",
+        "description": "Members and their access in the project stay until a project administrator changes them.",
+        "submit": "Remove organization",
+        "pending": "Removing…",
+        "failed": "The organization was not removed"
+      },
+      "roleHelp": "An owner can rename, archive and invite, and no other owner can remove it. A contributor only takes part.",
+      "archived": "The project is archived. Organizations can leave it, and open invitations can be withdrawn.",
+      "organizationArchived": "Your organization is archived, so nothing can be changed here.",
+      "contributor": {
+        "title": "Make your organization a contributor of {project}?",
+        "description": "It can no longer rename, archive or invite, and the invitations that it sent end. Only another owner can invite it to own the project again.",
+        "submit": "Make contributor",
+        "pending": "Changing…",
+        "failed": "Your organization is still an owner"
+      },
+      "left": "Your organization left {name}.",
+      "sent": "Invited {key}. It takes part once it accepts.",
+      "joined": "{key} takes part now, because you also manage its projects."
+    }
   }
 }

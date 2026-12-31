@@ -14,10 +14,12 @@ public interface WorkOwnershipService {
     /// @throws OrganizationException with `NOT_FOUND` when the owner does not exist and `CONFLICT` when it is archived
     void requireWritable(OwnershipContext owner);
 
-    /// Allows the running transaction to change the members or the access of a Project, and keeps the Project and its
-    /// Organization from being archived until the transaction ends.
+    /// Allows the running transaction to change the members or the access of a Project, and keeps the Project and one
+    /// active owner of it from being archived until the transaction ends.
     ///
-    /// @throws OrganizationException with `NOT_FOUND` when the Project does not exist and `CONFLICT` when it or its
-    ///     Organization is archived
+    /// @param organizationId the Organization in which the Project was created, which stores its work, not the one that
+    ///     is selected
+    /// @throws OrganizationException with `NOT_FOUND` when the Project does not exist and `CONFLICT` when it or every
+    ///     Organization that owns it is archived
     void requireProjectChangeable(UUID organizationId, UUID projectId);
 }

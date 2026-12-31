@@ -23,6 +23,19 @@ export const availableProjectsQuery = (sdk: SdkClient | undefined) =>
     queryFn: sdk ? async ({ signal }) => unwrapSdkResult(await sdk.projects.available({ signal })).data : skipToken,
   });
 
+/** The Project at an address that the available Projects do not name, once there is an address to ask for. */
+export const addressedProjectQuery = (
+  sdk: SdkClient | undefined,
+  address: { organizationKey: string; projectKey: string } | undefined,
+) =>
+  queryOptions({
+    queryKey: [...projectsKey, "address", address?.organizationKey, address?.projectKey],
+    queryFn:
+      sdk && address
+        ? async ({ signal }) => unwrapSdkResult(await sdk.projects.availableAt(address, { signal })).data
+        : skipToken,
+  });
+
 export const refreshProjects = async (client: QueryClient) => client.invalidateQueries({ queryKey: projectsKey });
 
 /** Every Project of an Organization, for those who manage them. */
@@ -37,7 +50,7 @@ export function useProjects(organizationId: string) {
 }
 
 /** The list loads again either way, because somebody else may have changed it when a change is refused. */
-export function useChangeProject<Input>(change: (sdk: SdkClient, input: Input) => Promise<unknown>) {
+export function useChangeProject<Input, Output = unknown>(change: (sdk: SdkClient, input: Input) => Promise<Output>) {
   const sdk = useSDK();
   const client = useQueryClient();
   // The Projects that the User can open are read outside the cache of one Organization.
@@ -46,6 +59,28 @@ export function useChangeProject<Input>(change: (sdk: SdkClient, input: Input) =
   return useMutation({
     mutationFn: async (input: Input) => change(sdk, input),
     onSettled: async () => Promise.all([client, shared].map(async (each) => each && refreshProjects(each))),
+  });
+}
+
+export function useProjectOrganizations(organizationId: string, id: string) {
+  const sdk = useSDK();
+
+  return useQuery({
+    queryKey: [...projectsKey, id, "organizations", organizationId],
+    gcTime: 0,
+    queryFn: async ({ signal }) =>
+      unwrapSdkResult(await sdk.projects.organizations({ id, accessScope: { organizationId } }, { signal })).data,
+  });
+}
+
+/** The open invitations of an Organization. */
+export function useProjectInvitations(organizationId: string) {
+  const sdk = useSDK();
+
+  return useQuery({
+    queryKey: [...projectsKey, "invitations", organizationId],
+    queryFn: async ({ signal }) =>
+      unwrapSdkResult(await sdk.projects.invitations({ accessScope: { organizationId } }, { signal })).data,
   });
 }
 
