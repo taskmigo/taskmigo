@@ -123,6 +123,7 @@ A Project has members, its own Tickets, Ticket Types and Ticket Fields, and acce
 | Access rules          | List, create, delete Statements                 | ✅    | ✅ ³  |
 | Members               | List, view                                      | ✅    | ✅    |
 |                       | Add, change, end memberships                    | ✅    | ✅    |
+|                       | Add, change, end representations                | ✅    | ✅    |
 |                       | Find an account by exact username               | ✅    | ✅    |
 
 ## What they see
