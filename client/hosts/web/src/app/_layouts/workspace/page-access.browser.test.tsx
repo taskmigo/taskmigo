@@ -1,5 +1,6 @@
 // @module-tag feature/access
 // @module-tag feature/general
+// @module-tag feature/organizations
 
 import { cleanup, render } from "@testing-library/react";
 import { isValidElement, type ReactNode } from "react";
@@ -101,6 +102,7 @@ const pages: Record<string, string[]> = {
   "org/groups": ["organization-groups.page"],
   "org/members/[personId]": ["organization-people.page"],
   "org/members": ["organization-people.page"],
+  "org/directory": ["organization-directory.page"],
   "org/project/[projectKey]/members/[personId]": ["project-members.page"],
   "org/project/[projectKey]/members": ["project-members.page"],
   "org/project/[projectKey]/ticket-fields/[fieldId]": ["ticket-fields.page"],
@@ -208,7 +210,7 @@ test(
   {
     meta: {
       requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-BR-0039", "WORKSPACE-UI-0002"],
-      testcase: ["ACCESS-TC-0203:Kvyzbrmm", "WORKSPACE-TC-0047:VlxH1S-p"],
+      testcase: ["ACCESS-TC-0203:Kvyzbrmm", "WORKSPACE-TC-0047:VlxH1S-p", "WORKSPACE-TC-0354:RtJI7gtR"],
     },
   },
   async () => {

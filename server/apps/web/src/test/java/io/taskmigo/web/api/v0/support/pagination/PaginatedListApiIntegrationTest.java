@@ -46,6 +46,8 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
         "/audit/{entityType}/logs",
         "/grants/users",
         "/groups",
+        "/organization-directory/people",
+        "/organization-directory/projects",
         "/organization-people",
         "/organizations/{organizationId}/history",
         "/project-members",
@@ -227,7 +229,12 @@ class PaginatedListApiIntegrationTest extends AccessScopeTestSupport {
 
     /// Reads a list. Who holds something in an Organization or a Project is listed for its administrator only.
     private Answer read(String list, String option) {
-        String organizationList = Stream.of("grants/users", "organization-people")
+        String organizationList = Stream.of(
+            "grants/users",
+            "organization-people",
+            "organization-directory/people",
+            "organization-directory/projects"
+        )
             .filter(name -> list.endsWith("/" + name))
             .findFirst()
             .orElse(null);

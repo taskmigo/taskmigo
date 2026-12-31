@@ -5,9 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.taskmigo.audit.context.AuditContexts;
 import io.taskmigo.authorization.core.AccessScope;
-import io.taskmigo.authorization.request.AuthorizationPrincipal;
-import io.taskmigo.authorization.request.AuthorizationRequest;
-import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.affiliation.AffiliationInfo;
 import io.taskmigo.identity.affiliation.AffiliationState;
@@ -21,6 +18,7 @@ import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryOperation;
 import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationResolver;
 import io.taskmigo.web.api.support.objectauthorization.ResolvedObjectAuthorization;
+import io.taskmigo.web.api.support.objectauthorization.ScopedVisibility;
 import io.taskmigo.web.api.support.query.ListQueryOptions;
 import io.taskmigo.web.api.support.query.ListQueryResolver;
 import io.taskmigo.web.api.v0.support.audit.RequestAuditContexts;
@@ -76,7 +74,7 @@ class ProjectMemberController {
     private final ProjectMembershipService members;
     private final ListQueryResolver queryResolver;
     private final ObjectAuthorizationResolver objectAuthorization;
-    private final RequestAuthorization authorization;
+    private final ScopedVisibility scoped;
     private final ApiResponseFactory responses;
     private final ProjectViews views;
 
@@ -84,14 +82,14 @@ class ProjectMemberController {
         ProjectMembershipService members,
         ListQueryResolver queryResolver,
         ObjectAuthorizationResolver objectAuthorization,
-        RequestAuthorization authorization,
+        ScopedVisibility scoped,
         ApiResponseFactory responses,
         ProjectViews views
     ) {
         this.members = members;
         this.queryResolver = queryResolver;
         this.objectAuthorization = objectAuthorization;
-        this.authorization = authorization;
+        this.scoped = scoped;
         this.responses = responses;
         this.views = views;
     }
@@ -162,13 +160,13 @@ class ProjectMemberController {
         @SelectedAccessScope(required = true) AccessScope accessScope
     ) {
         requireProject(accessScope);
-        ResolvedObjectAuthorization<UserInfo> listing = this.visibility(
+        ResolvedObjectAuthorization<UserInfo> listing = this.scoped.of(
             authentication,
             AccessScope.INSTANCE,
             USERS_PATH,
             "identity.users.list"
         );
-        ResolvedObjectAuthorization<UserInfo> finding = this.visibility(
+        ResolvedObjectAuthorization<UserInfo> finding = this.scoped.of(
             authentication,
             accessScope,
             LOOKUP_PATH,
@@ -449,27 +447,6 @@ class ProjectMemberController {
             info.state(),
             info.version()
         );
-    }
-
-    /// Returns which Users the caller may see through another operation, or null when they may not call it.
-    private @Nullable ResolvedObjectAuthorization<UserInfo> visibility(
-        JwtAuthenticationToken authentication,
-        AccessScope accessScope,
-        String path,
-        String operation
-    ) {
-        String userId = authentication.getToken().getClaimAsString("user_id");
-        if (userId == null) {
-            return null;
-        }
-        var decision = this.authorization.authorize(
-            new AuthorizationPrincipal(
-                UUID.fromString(userId),
-                Objects.requireNonNull(authentication.getToken().getClaimAsString("principal_username"))
-            ),
-            new AuthorizationRequest("GET", path, Map.of()).in(accessScope)
-        );
-        return decision.granted() ? this.objectAuthorization.resolve(decision.context(), operation) : null;
     }
 
     private static void requireProject(AccessScope accessScope) {

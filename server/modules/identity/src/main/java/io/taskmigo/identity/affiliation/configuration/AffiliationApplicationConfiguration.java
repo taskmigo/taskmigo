@@ -5,10 +5,12 @@ import io.taskmigo.authorization.accessscope.application.api.AccessScopes;
 import io.taskmigo.authorization.subject.application.api.SubjectGrantQueryService;
 import io.taskmigo.identity.affiliation.application.AffiliationRepository;
 import io.taskmigo.identity.affiliation.application.DefaultAffiliationCleanupService;
+import io.taskmigo.identity.affiliation.application.DefaultOrganizationDirectoryService;
 import io.taskmigo.identity.affiliation.application.DefaultOrganizationPeopleService;
 import io.taskmigo.identity.affiliation.application.DefaultProjectMembershipService;
 import io.taskmigo.identity.affiliation.application.RepresentationParticipationListener;
 import io.taskmigo.identity.affiliation.application.RepresentationRepository;
+import io.taskmigo.identity.affiliation.application.api.OrganizationDirectoryService;
 import io.taskmigo.identity.affiliation.application.api.OrganizationPeopleService;
 import io.taskmigo.identity.affiliation.application.api.ProjectMembershipService;
 import io.taskmigo.identity.affiliation.application.internal.AffiliationCleanupService;
@@ -75,6 +77,15 @@ class AffiliationApplicationConfiguration {
             audits,
             Clock.systemUTC()
         );
+    }
+
+    @Bean
+    OrganizationDirectoryService defaultOrganizationDirectoryService(
+        OrganizationPeopleDirectory people,
+        AffiliationRepository affiliations,
+        RepresentationRepository representations
+    ) {
+        return new DefaultOrganizationDirectoryService(people, affiliations, representations, Clock.systemUTC());
     }
 
     @Bean

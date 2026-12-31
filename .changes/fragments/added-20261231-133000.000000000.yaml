@@ -1,0 +1,4 @@
+---
+kind: added
+body: Add the Directory of an Organization, which shows the people and Projects of it and, on request, of the Organizations below it, each once with where it comes from. It shows of each Organization and Project only what the viewer may already read there, and changes nothing.
+time: 2026-12-31T13:30:00.000000000Z

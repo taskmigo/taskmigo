@@ -56,6 +56,18 @@ A Project owns work of its own in the same way, and it is not the work of any of
 
 Every Organization also has its own Groups, Roles, access rules and grants, and access to its work is decided there ([AUTHORIZATION-BR-0034](access.md#access-scopes)). A role in a parent, in another Organization or in the Instance gives none by itself. User accounts, credentials, sessions, account settings, People, the ACL log and system configuration stay shared by the Instance. Work that existed before Organizations could be managed belongs to the default Organization.
 
+### WORKSPACE-BR-0006 — Read across the hierarchy without joining it
+
+The directory of an Organization reads the Organization itself and, when asked, every Organization below it, on every level and also archived ones. These are its sources. It is a view: it creates no membership, engagement or access, copies nothing and lets nobody open anything that was closed before. The hierarchy decides only which Organizations are asked for; each of them decides for itself what a User sees of it.
+
+- Opening the directory of an Organization is an operation of that Organization. Its access rules decide it, and it shows nothing by itself: the Organization Administrator has it, as part of every operation there, and it does not make an Organization one that a User can open ([WORKSPACE-FR-0005](#workspace-fr-0005--work-directly-in-an-organization)).
+- The people of a source are shown only to a User who may list the people of that Organization, and only those whom that list would show them for their memberships and engagements there.
+- A Project is shown only through a source in which the User may list Projects and that takes part in it. Its members appear only when the User may also view the members of that Project; that Project decides whom they see there, so what an Organization hides in its own list of people does not hide a membership of a Project.
+- Everything is decided before people and Projects are merged, counted and divided into pages, so nothing that a User may not see changes a number, a page or a filter.
+- A source that the User may not read is left out without a trace: it is not named, counted or offered, and no parent is named for one below it. A Project names only the Organizations through which the User sees it.
+
+The directory follows the current hierarchy, so moving an Organization moves what it shows from one directory to another, and changes no record. Work is not part of it: there is no list of Tickets across Organizations, and the Tickets of an Organization stay as [WORKSPACE-BR-0004](#workspace-br-0004--keep-the-work-of-each-organization-apart) says.
+
 ## Functional Requirements
 
 ### WORKSPACE-FR-0001 — Select and validate a work scope
@@ -81,6 +93,19 @@ An archived Organization keeps its identity, place, work and history. Users who 
 A User manages Tickets, discussions, Ticket Fields, Ticket Types and Templates in the selected Organization with the same rules as before ([Tickets](tickets.md)). A Project is not needed. A resource of another Organization is treated as unknown, also when its identity is given directly. In a Project a User manages the same things of that Project alone, and everything in this section about an Organization holds for the Project. Filters, sorting, counts, expression suggestions and access rules use only the Fields and work of the selected Organization; an access rule that names a Field which that Organization does not have, or has with another type, cannot be evaluated there and therefore refuses access, whether it is an Allow or a Deny ([Effective permissions](access.md#effective-permissions)).
 
 A User sees which Organizations they can open: those in which they may list Tickets, Ticket Types, Ticket Fields, the people of the Organization, Projects, Groups, Roles or access rules, also archived ones. The parent of such an Organization is named only when the User can open it too. An Organization that the User cannot open and one that does not exist are refused alike, so nobody learns that it exists. Losing the last permission takes the Organization out of the list at once.
+
+### WORKSPACE-FR-0008 — Find people across an Organization and those below it
+
+A User who may open the directory of an Organization sees its people: everybody who has a current relationship with a source, as [WORKSPACE-BR-0006](#workspace-br-0006--read-across-the-hierarchy-without-joining-it) allows. By default the only source is the Organization itself; the User can include the Organizations below. Each ACTIVE User other than the protected System User appears once, however many relationships they have, with every relationship that the User may see:
+
+- a membership, or an engagement of one of its types, of a source;
+- a membership of a Project in which a source takes part, with the sources that take part, and the sources that the person represents there today.
+
+Records that have ended or have not started are not relationships of the directory. A person is **Direct** when a relationship that the User sees is a membership or an engagement of the Organization itself, and **Indirect** otherwise, so the mark never tells of a record that the User may not read. Groups, Roles and access are no relationships. Entries of the directory are not links. People are searched by name and username, and narrowed to one source or to one kind of relationship, which keeps those who have such a relationship and still shows all of theirs. They are ordered by name.
+
+### WORKSPACE-FR-0009 — Find Projects across an Organization and those below it
+
+The directory lists the Projects in which its sources take part, as [WORKSPACE-BR-0006](#workspace-br-0006--read-across-the-hierarchy-without-joining-it) allows. A Project appears once, also when several sources take part in it, with each of those sources and whether it owns or contributes, also archived Projects. Projects are searched by name and key, narrowed to one source, and ordered by name. Two Projects can have the same key when no Organization takes part in both, so the Organizations tell them apart.
 
 ### WORKSPACE-FR-0006 — Organizations are part of every installation
 
@@ -154,7 +179,7 @@ A person who signs in with a temporary password sees **Change password** in the 
 
 ### WORKSPACE-UI-0002 — Workspace shell
 
-Overview is the signed-in entry. The shell shows one scope at a time, Instance administration or one Organization ([WORKSPACE-UI-0010](#workspace-ui-0010--switch-the-organization)). Instance administration shows permitted Users, Global groups and Global roles under Team, then Organizations and System settings. An Organization shows permitted Tickets, then People, Groups and Roles under Team, and Organization settings. A Project shows permitted Tickets, then Members under Team, and Project settings. Users are accounts of the Instance; the People of an Organization are those with a membership, an engagement, Groups or Roles in it ([USER-FR-0011](people.md#user-fr-0011--list-the-people-of-an-organization)). Current destination has readable accent treatment. Desktop uses persistent collapsible sidebar and top bar; tablet compact rail; mobile navigation drawer. Content uses the full available width. Account menu offers account access, System/Light/Dark appearance, Theme color (Indigo or Blue) and Sign out. Theme color belongs to the account ([GENERAL-FR-0003](general.md#general-fr-0003--keep-display-preferences-on-the-account)). The desktop sidebar is 256 pixels wide. Sign out ends the user's current signed-in access. Show only the destinations that UI Statements show to the User ([AUTHORIZATION-BR-0039](access.md#screen-visibility)); a refused or failed decision never grants access. When the decisions cannot be read, say so and offer to try again ([AUTHORIZATION-UI-0007](access.md#authorization-ui-0007--parts-that-are-not-shown)). [Desktop](../design/screens/workspace/desktop-light.webp), [mobile](../design/screens/workspace/mobile-light.webp).
+Overview is the signed-in entry. The shell shows one scope at a time, Instance administration or one Organization ([WORKSPACE-UI-0010](#workspace-ui-0010--switch-the-organization)). Instance administration shows permitted Users, Global groups and Global roles under Team, then Organizations and System settings. An Organization shows permitted Tickets, then People, Directory ([WORKSPACE-UI-0013](#workspace-ui-0013--organization-directory)), Groups and Roles under Team, and Organization settings. A Project shows permitted Tickets, then Members under Team, and Project settings. Users are accounts of the Instance; the People of an Organization are those with a membership, an engagement, Groups or Roles in it ([USER-FR-0011](people.md#user-fr-0011--list-the-people-of-an-organization)). Current destination has readable accent treatment. Desktop uses persistent collapsible sidebar and top bar; tablet compact rail; mobile navigation drawer. Content uses the full available width. Account menu offers account access, System/Light/Dark appearance, Theme color (Indigo or Blue) and Sign out. Theme color belongs to the account ([GENERAL-FR-0003](general.md#general-fr-0003--keep-display-preferences-on-the-account)). The desktop sidebar is 256 pixels wide. Sign out ends the user's current signed-in access. Show only the destinations that UI Statements show to the User ([AUTHORIZATION-BR-0039](access.md#screen-visibility)); a refused or failed decision never grants access. When the decisions cannot be read, say so and offer to try again ([AUTHORIZATION-UI-0007](access.md#authorization-ui-0007--parts-that-are-not-shown)). [Desktop](../design/screens/workspace/desktop-light.webp), [mobile](../design/screens/workspace/mobile-light.webp).
 
 ### WORKSPACE-UI-0003 — Overview
 
@@ -219,6 +244,10 @@ Each Organization has the actions Open tickets for Users who can open it, Rename
 Page: [Desktop](../design/screens/organizations/desktop-light.webp), [mobile](../design/screens/organizations/mobile-light.webp). Create: [Desktop](../design/screens/organization-create/desktop-light.webp), [mobile](../design/screens/organization-create/mobile-light.webp). History: [Desktop](../design/screens/organization-history/desktop-light.webp), [mobile](../design/screens/organization-history/mobile-light.webp).
 
 Use common color roles, typography, readable text/icons, visible focus and accessible progress/error/empty feedback. New actions require approved business behavior; evaluate both themes and five desktop/tablet/mobile sizes.
+
+### WORKSPACE-UI-0013 — Organization directory
+
+**Directory** in the navigation of an Organization opens its people and its Projects as two views of one page. A switch includes the Organizations below; it is off at first. Search, the choice of a source and, for people, of a kind of relationship narrow the view, and the number of results and the pages follow them. A person shows Direct or Indirect and each relationship with the Organization or Project that it comes from. A Project shows the Organizations through which it is listed, with their roles. Archived Organizations and Projects are marked. The page changes nothing. A change of the Organization in the switcher, of the signed-in User or of the hierarchy never leaves results of the previous one on screen. People: [desktop](../design/screens/organization-directory/desktop-light.webp), [mobile](../design/screens/organization-directory/mobile-light.webp). Projects: [desktop](../design/screens/organization-directory-projects/desktop-light.webp), [mobile](../design/screens/organization-directory-projects/mobile-light.webp).
 
 ## Acceptance Criteria
 
@@ -347,3 +376,19 @@ AUTHENTICATION-AC-0002, AUTHENTICATION-AC-0003, AUTHENTICATION-AC-0004, AUTHENTI
 ### WORKSPACE-AC-0013 — Gain no access by taking part
 
 **Given** an Organization that accepts an invitation, **when** its members and administrators without a grant in the Project open, list, search or count its work, **then** nothing is returned. **When** an Organization leaves, **then** grants in the Project stay and the Project can no longer be opened under that Organization.
+
+### WORKSPACE-AC-0014 — Show each person once with where they come from
+
+**Given** Organization A with a child B and a grandchild C, a person with a membership of A and an engagement of C, and a member of a Project of B without any membership, **when** a User who may read all of them opens the directory of A, **then** without the Organizations below only the first person and the members of the Projects of A appear; with them, the first person appears once as Direct with both relationships, the second once as Indirect with the Project and B, and nobody gains a membership or access.
+
+### WORKSPACE-AC-0015 — Show nothing of a source that refuses
+
+**Given** Organizations A, B below A and C below B, and a User who may read the directory of A and the people and Projects of A and C but not of B, **when** they open the directory of A with the Organizations below, **then** results, numbers and pages hold only A and C, and B appears nowhere. **Given** a User who may list Projects of B but not view the members of its Project, **then** the Project is listed and its members are not.
+
+### WORKSPACE-AC-0016 — Follow the hierarchy
+
+**Given** a person who appears through B below A, **when** B moves under an unrelated root D, **then** the directory of A no longer shows them through B and the directory of D does, with the same records.
+
+### WORKSPACE-AC-0017 — List a shared Project once
+
+**Given** a Project that two Organizations below A take part in, **when** the directory of A includes them, **then** the Project is counted and listed once and names both with their roles.

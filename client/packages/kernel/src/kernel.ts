@@ -7,6 +7,7 @@ import type { LocalLanguageWorker } from "#/modules/language/local-language-work
 import { Language } from "#/modules/language/language.ts";
 import { Organizations } from "#/modules/organizations/organizations.ts";
 import { OrganizationPeople } from "#/modules/identity/organization-people.ts";
+import { OrganizationDirectory } from "#/modules/organizations/organization-directory.ts";
 import { ProjectMembers } from "#/modules/projects/project-members.ts";
 import { Projects } from "#/modules/projects/projects.ts";
 import { TicketFields } from "#/modules/ticket-fields/ticket-fields.ts";
@@ -46,6 +47,7 @@ export function createDefaultModules(language = new Language()): KernelModules {
     groups: new Groups(),
     grants: new Grants(),
     organizationPeople: new OrganizationPeople(),
+    organizationDirectory: new OrganizationDirectory(),
     roles: new Roles(),
     statements: new Statements(),
     statementPlayground: new StatementPlayground(),

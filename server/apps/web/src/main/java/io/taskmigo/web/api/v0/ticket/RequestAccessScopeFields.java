@@ -3,6 +3,9 @@ package io.taskmigo.web.api.v0.ticket;
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.object.AccessScopeFields;
 import io.taskmigo.query.QueryFieldContext;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
@@ -38,6 +41,36 @@ final class RequestAccessScopeFields implements AccessScopeFields {
         }
         QueryFieldContext fields = this.registry.in(accessScope);
         request.setAttribute(attribute, fields, RequestAttributes.SCOPE_REQUEST);
+        return fields;
+    }
+
+    /// Reads together what the request does not hold yet.
+    @Override
+    public Map<AccessScope, QueryFieldContext> inAll(Collection<AccessScope> accessScopes) {
+        RequestAttributes request = RequestContextHolder.getRequestAttributes();
+        if (request == null) {
+            return this.registry.inAll(accessScopes);
+        }
+        Map<AccessScope, QueryFieldContext> fields = new LinkedHashMap<>();
+        accessScopes.forEach(accessScope -> {
+            if (
+                request.getAttribute(ATTRIBUTE + accessScope.id(), RequestAttributes.SCOPE_REQUEST) instanceof
+                    QueryFieldContext known
+            ) {
+                fields.put(accessScope, known);
+            }
+        });
+        this.registry
+            .inAll(
+                accessScopes
+                    .stream()
+                    .filter(accessScope -> !fields.containsKey(accessScope))
+                    .toList()
+            )
+            .forEach((accessScope, read) -> {
+                request.setAttribute(ATTRIBUTE + accessScope.id(), read, RequestAttributes.SCOPE_REQUEST);
+                fields.put(accessScope, read);
+            });
         return fields;
     }
 }

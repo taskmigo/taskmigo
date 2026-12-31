@@ -228,3 +228,24 @@ test(
     await captureThemes(page, testInfo, "project-settings");
   },
 );
+
+test(
+  "Organization directory",
+  {
+    tag: ["@feature/access", "@feature/organizations", "@feature/people"],
+    annotation: [{ type: "testcase", description: "WORKSPACE-TC-0361:DdlIi7zq" }],
+  },
+  async ({ page }, testInfo) => {
+    await selectScenario(page, "organizations");
+    await signIn(page, "/org/nam-phong-group/directory");
+    await expect(page.getByText("Grace Hopper").locator("visible=true")).toBeVisible();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "organization-directory");
+    await useLightTheme(page);
+
+    await page.getByRole("tab", { name: "Projects" }).click();
+    await expect(page.getByText("Customer website").locator("visible=true")).toBeVisible();
+    await expectFitsViewport(page);
+    await captureThemes(page, testInfo, "organization-directory-projects");
+  },
+);

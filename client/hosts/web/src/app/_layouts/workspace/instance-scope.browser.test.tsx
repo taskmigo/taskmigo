@@ -140,6 +140,7 @@ const sdk = {
   users: { list: listUsers },
   grants: {},
   organizationPeople: { list: listMembers },
+  organizationDirectory: {},
   language: { schema: async () => ok({ revision: "1", fields: [] }) },
   tickets: {},
   ticketTypes: {},

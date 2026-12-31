@@ -41,6 +41,7 @@ export type PageName =
   | "configuration"
   | "organizations"
   | "organizationPeople"
+  | "organizationDirectory"
   | "organizationGroups"
   | "organizationRoles"
   | "organizationProjects"

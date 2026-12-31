@@ -1,5 +1,5 @@
 {
-  "version": "fa94b2a38170b010fbe1c0693514639abf432075cf794730b80bc843320ca95a",
+  "version": "2395709eae44af40fbebf8d50c6d4e0bcbb36dfae68c4d4dc8fd35298382dd80",
   "resources": [
     {
       "id": "access-rules.page",
@@ -95,6 +95,12 @@
       "id": "groups.page",
       "label": "Groups page",
       "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "organization-directory.page",
+      "label": "Organization directory page",
+      "context": "organization",
       "replaces": []
     },
     {

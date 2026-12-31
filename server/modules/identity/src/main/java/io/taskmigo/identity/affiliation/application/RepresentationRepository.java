@@ -13,6 +13,9 @@ public interface RepresentationRepository {
 
     List<Representation> of(UUID projectId, UUID userId);
 
+    /// Returns the records of these Users in any of the Projects.
+    List<Representation> among(Collection<UUID> projectIds, Collection<UUID> userIds);
+
     /// Returns the representations of a User in every Project.
     List<Representation> ofUser(UUID userId);
 

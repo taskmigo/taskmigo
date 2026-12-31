@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 interface JpaRepresentationRepository extends JpaRepository<RepresentationEntity, UUID> {
     List<RepresentationEntity> findAllByProjectIdAndUserIdIn(UUID projectId, Collection<UUID> userIds);
 
+    List<RepresentationEntity> findAllByProjectIdInAndUserIdIn(Collection<UUID> projectIds, Collection<UUID> userIds);
+
     List<RepresentationEntity> findAllByProjectIdAndUserId(UUID projectId, UUID userId);
 
     List<RepresentationEntity> findAllByUserId(UUID userId);

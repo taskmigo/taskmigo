@@ -42,6 +42,7 @@ class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
         Map.entry("audit-history.page", "audit/user/logs"),
         Map.entry("configuration.page", "configuration"),
         Map.entry("groups.page", "groups"),
+        Map.entry("organization-directory.page", "organization-directory/people"),
         Map.entry("organization-groups.page", "groups"),
         Map.entry("organization-people.page", "grants/users"),
         Map.entry("organization-roles.page", "roles"),

@@ -1,5 +1,6 @@
 package io.taskmigo.organization.application;
 
+import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.organization.domain.Project;
 import io.taskmigo.organization.domain.ProjectKey;
 import io.taskmigo.organization.model.ProjectInvitation;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 /// Persists Projects and the Organizations that take part in them.
 public interface ProjectStore {
@@ -23,6 +25,12 @@ public interface ProjectStore {
 
     /// Returns the Projects in which the Organization takes part, ordered by key.
     List<Project> list(UUID organizationId);
+
+    /// Returns the Projects in which at least one of the Organizations takes part, in no particular order.
+    List<Project> listOf(Collection<UUID> organizationIds);
+
+    /// Returns a page of those Projects by name, narrowed to those whose name or key contains the search text.
+    OffsetPage<Project> search(Collection<UUID> organizationIds, @Nullable String search, int page, int perPage);
 
     /// Returns every Project.
     List<Project> listAll();

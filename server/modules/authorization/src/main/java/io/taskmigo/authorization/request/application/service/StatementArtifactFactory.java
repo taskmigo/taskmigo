@@ -21,6 +21,7 @@ import io.taskmigo.query.QueryFieldContext;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 /// Builds fresh executable Statement derivatives from authoritative Statement state.
@@ -52,6 +53,15 @@ public final class StatementArtifactFactory {
     /// Reads the runtime fields that Object Statements can name in an access scope.
     QueryFieldContext fieldsIn(AccessScope accessScope) {
         return this.fields.in(accessScope);
+    }
+
+    /// Returns a factory that has read the fields of these access scopes together, for deciding in all of them.
+    StatementArtifactFactory reading(Collection<AccessScope> accessScopes) {
+        Map<AccessScope, QueryFieldContext> known = this.fields.inAll(accessScopes);
+        return new StatementArtifactFactory(this.compiler, this.targetResolver, accessScope -> {
+            QueryFieldContext read = known.get(accessScope);
+            return read == null ? this.fields.in(accessScope) : read;
+        });
     }
 
     public List<StatementExecutionArtifact> build(

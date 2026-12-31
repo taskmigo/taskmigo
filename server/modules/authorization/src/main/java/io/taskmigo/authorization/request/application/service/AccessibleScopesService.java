@@ -2,8 +2,10 @@ package io.taskmigo.authorization.request.application.service;
 
 import io.taskmigo.authorization.core.AccessScope;
 import io.taskmigo.authorization.core.AuthorizationException;
+import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.authorization.request.AuthorizationPrincipal;
 import io.taskmigo.authorization.request.AuthorizationRequest;
+import io.taskmigo.authorization.request.RequestAuthorizationResult;
 import io.taskmigo.authorization.request.application.api.AccessibleScopes;
 import io.taskmigo.authorization.request.application.api.RequestAuthorization;
 import io.taskmigo.authorization.request.application.resolution.EffectiveRoleResolver;
@@ -15,7 +17,9 @@ import io.taskmigo.authorization.statement.Scope;
 import io.taskmigo.authorization.statement.StatementInfo;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -70,15 +74,7 @@ public final class AccessibleScopesService implements AccessibleScopes {
         Collection<AuthorizationRequest> requests
     ) {
         List<EffectiveStatement> held = this.statements.resolveEverywhere(principal.id());
-        RequestAuthorization decisions = new RequestAuthorizationService(
-            (_, accessScope) ->
-                held
-                    .stream()
-                    .filter(each -> applies(each.statement(), accessScope))
-                    .toList(),
-            this.artifacts,
-            this.roles
-        );
+        RequestAuthorization decisions = this.decisions(held, this.artifacts);
         return candidates
             .stream()
             .filter(candidate ->
@@ -93,6 +89,41 @@ public final class AccessibleScopesService implements AccessibleScopes {
                     )
             )
             .toList();
+    }
+
+    @Override
+    public Map<AccessScope, AuthorizationContext> granted(
+        Collection<AccessScope> candidates,
+        AuthorizationPrincipal principal,
+        AuthorizationRequest request
+    ) {
+        List<EffectiveStatement> held = this.statements.resolveEverywhere(principal.id());
+        // A cheap check first, so that nothing is read for the candidates that no Allow can open.
+        List<AccessScope> possible = candidates
+            .stream()
+            .filter(candidate -> held.stream().anyMatch(each -> mayAllow(each.statement(), request.in(candidate))))
+            .toList();
+        RequestAuthorization decisions = this.decisions(held, this.artifacts.reading(possible));
+        Map<AccessScope, AuthorizationContext> granted = new LinkedHashMap<>();
+        for (AccessScope candidate : possible) {
+            RequestAuthorizationResult result = decisions.authorize(principal, request.in(candidate));
+            if (result.granted()) {
+                granted.put(candidate, result.context());
+            }
+        }
+        return granted;
+    }
+
+    private RequestAuthorization decisions(List<EffectiveStatement> held, StatementArtifactFactory factory) {
+        return new RequestAuthorizationService(
+            (_, accessScope) ->
+                held
+                    .stream()
+                    .filter(each -> applies(each.statement(), accessScope))
+                    .toList(),
+            factory,
+            this.roles
+        );
     }
 
     private static boolean applies(StatementInfo statement, AccessScope accessScope) {

@@ -16,6 +16,7 @@ export type UIResourceId =
   | "groups.detail.access"
   | "groups.detail.details"
   | "groups.page"
+  | "organization-directory.page"
   | "organization-groups.actions.create"
   | "organization-groups.actions.delete"
   | "organization-groups.actions.edit"
@@ -112,4 +113,4 @@ export type UIResourceFamilyId =
   | "tickets.history.custom-fields"
   | "tickets.sort.custom-fields";
 
-export const UI_MANIFEST_VERSION = "fa94b2a38170b010fbe1c0693514639abf432075cf794730b80bc843320ca95a";
+export const UI_MANIFEST_VERSION = "2395709eae44af40fbebf8d50c6d4e0bcbb36dfae68c4d4dc8fd35298382dd80";

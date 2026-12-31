@@ -93,6 +93,7 @@ This table covers the work that the Organization itself owns; without a selectio
 |                     | Add, change, end memberships                              | ❌  | ✅    | ✅    |
 |                     | Add, change, end engagements                              | ❌  | ✅    | ✅    |
 |                     | Find an account by exact username                         | ❌  | ✅    | ✅    |
+| Directory           | View the people and Projects here and below ¹²            | ❌  | ✅    | ✅    |
 | Organization Groups | List, view, create, edit, delete                          | ❌  | ✅ ⁷  | ✅ ⁷  |
 | Organization Roles  | List, view, create, edit, delete                          | ❌  | ✅ ⁷  | ✅ ⁷  |
 | Access rules        | List, create, delete Statements                           | ❌  | ✅    | ✅ ³  |
@@ -102,6 +103,7 @@ This table covers the work that the Organization itself owns; without a selectio
 - ⁹ This is what the product does. [Editing a comment](../product/access.md#installed-access-defaults) says that no installed Role can, and the same section says SO's Object Allow covers every action here; the two statements disagree.
 - ¹⁰ Never your own. Only active Users other than `system` receive grants. OA also has the limits of ³.
 - ¹¹ Rename, archive, restore, history and inviting need an Organization that owns the Project. An Organization that only contributes can leave it. Accepting or declining is done in the invited Organization. Sharing gives nobody access in the Project.
+- ¹² Opening the directory shows nothing by itself. It shows the people of an Organization only to who may list People there, a Project only through one where they may list Projects, and its members only to who may view them in that Project. A role in a parent Organization gives nothing below it.
 
 ## Inside a Project
 

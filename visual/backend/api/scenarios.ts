@@ -55,6 +55,9 @@ import {
   grantsOf,
   organizationAccess,
   organizationHistory,
+  directoryPeople,
+  directoryProjects,
+  directorySources,
   organizationPeople,
   availableProjects,
   projectInvitations,
@@ -639,6 +642,15 @@ export function createWorkspaceHandlers() {
     ),
     http.get("/api/v0/project-members/:id", ({ request, params }) =>
       inOrganizations(request, () => success(projectMember(String(params["id"])))),
+    ),
+    http.get("/api/v0/organization-directory/sources", ({ request }) =>
+      inOrganizations(request, () => success(directorySources)),
+    ),
+    http.get("/api/v0/organization-directory/people", ({ request }) =>
+      inOrganizations(request, () => pageOf(directoryPeople, new URL(request.url).searchParams)),
+    ),
+    http.get("/api/v0/organization-directory/projects", ({ request }) =>
+      inOrganizations(request, () => pageOf(directoryProjects, new URL(request.url).searchParams)),
     ),
     http.get("/api/v0/organizations", ({ request }) => inOrganizations(request, () => success(organizations))),
     http.get("/api/v0/organizations/:id/history", ({ request }) =>
