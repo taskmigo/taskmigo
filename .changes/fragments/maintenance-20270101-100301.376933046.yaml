@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: CI publishes the latest Allure report of next to GitHub Pages without a repository variable to switch it on.
+time: 2027-01-01T10:03:01.375385358Z
