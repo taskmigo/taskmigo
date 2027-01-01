@@ -68,19 +68,26 @@ export function showCase(catalogue, id) {
   };
 }
 
-/** One entry for each declaration: every row of a parameterized test shares its file and line. */
-function declarations(tests) {
+/**
+ * One entry for each declaration: every row of a parameterized test shares its file and line. `names` keeps the name of
+ * each row, for a caller that looks for their results.
+ */
+function declarations(tests, names) {
   const found = new Map();
   for (const test of tests) {
     const key = JSON.stringify([test.source, test.file, test.line ?? test.name, test.fingerprint]);
     const known = found.get(key);
-    if (known) known.invocations += 1;
-    else found.set(key, { ...test, invocations: 1 });
+    if (known) {
+      known.invocations += 1;
+      known.names?.push(test.name);
+    } else {
+      found.set(key, { ...test, invocations: 1, ...(names ? { names: [test.name] } : {}) });
+    }
   }
   return [...found.values()];
 }
 
-const sourcesOfLayer = (layer) => Object.keys(sources).filter((source) => sources[source].includes(layer));
+export const sourcesOfLayer = (layer) => Object.keys(sources).filter((source) => sources[source].includes(layer));
 
 async function nativeDiscovery(root, requested) {
   const { discover } = await import("../../.github/policy/test-case-discovery.mjs");
@@ -91,7 +98,7 @@ async function nativeDiscovery(root, requested) {
  * The tests that declare each case, and its state. `missing` is judged only when every source that can hold the layer
  * was listed completely; otherwise the state is `incomplete-discovery`.
  */
-export async function findTests(catalogue, root, ids, { requested, discover = nativeDiscovery } = {}) {
+export async function findTests(catalogue, root, ids, { requested, discover = nativeDiscovery, names } = {}) {
   const items = ids.map((id) => byId(catalogue, id));
   const needed = [...new Set(items.flatMap((item) => sourcesOfLayer(item.layer)))];
   const asked = requested?.length ? needed.filter((source) => requested.includes(source)) : needed;
@@ -111,7 +118,7 @@ export async function findTests(catalogue, root, ids, { requested, discover = na
           })),
       ),
     );
-    const tests = declarations(listed);
+    const tests = declarations(listed, names);
     const able = sourcesOfLayer(item.layer);
     const complete = able.every((source) => evidence.some((found) => found.source === source && found.complete));
     let state = "missing";

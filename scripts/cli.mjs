@@ -17,8 +17,10 @@ import { prepareRelease, verifyMergedRelease, verifyReleasePR } from "./versioni
 import { ensureReleasePR } from "./versioning/prepare-remote.mjs";
 import { preflight, preflightChecks, resolveBase } from "./preflight.mjs";
 import { findTests, impact, listCases, loadCatalogue, runCases, showCase } from "./cases/cases.mjs";
+import { caseEvidence, requirementCoverage } from "./cases/evidence.mjs";
 import {
   collect,
+  executions,
   expectedResults,
   merge,
   sources,
@@ -234,6 +236,28 @@ const cli = yargs(hideBin(process.argv))
         },
       )
       .command(
+        "evidence [ids..]",
+        "Join the catalogue, native discovery, one run's results and QC for cases",
+        (cmd) =>
+          source(ids(cmd))
+            .option("requirement", { type: "string", describe: "Every case of this requirement, with its coverage" })
+            .option("results", { type: "string", describe: "allure-evidence.json of a run of this revision" })
+            .option("qc", { type: "string", describe: "QC's record of the cases it verified" }),
+        async (args) => {
+          const root = rootOf(args);
+          const catalogue = loadCatalogue(root);
+          const selected = args.requirement
+            ? listCases(catalogue, { requirement: args.requirement }).cases.map((item) => item.id)
+            : (args.ids ?? []);
+          if (!selected.length) throw new Error("Name Test Case IDs, or a requirement that has cases.");
+          const read = (file) => (file ? JSON.parse(readFileSync(file, "utf8")) : undefined);
+          const options = { requested: args.source, results: read(args.results), qc: read(args.qc) };
+          const entries = await caseEvidence(catalogue, root, selected, options);
+          for (const entry of entries) print(entry);
+          if (args.requirement) for (const line of requirementCoverage(entries, [args.requirement])) print(line);
+        },
+      )
+      .command(
         "impact",
         "List cases that the changes since a base commit can affect",
         (cmd) => source(cmd.option("base", sha)),
@@ -288,6 +312,7 @@ const cli = yargs(hideBin(process.argv))
             .option("input", { type: "string", demandOption: true, describe: "Downloaded artifacts" })
             .option("output", { type: "string", demandOption: true, describe: "Joined Allure results" })
             .option("sha", sha)
+            .option("head-sha", { type: "string", describe: "Pull request head that the tested commit merges" })
             .option("run-id", { type: "string", demandOption: true })
             .option("expected", { type: "array", string: true, default: [], choices: sources })
             .option("selection", { type: "string", describe: "CI selection JSON, which adds expected sources" })
@@ -303,7 +328,18 @@ const cli = yargs(hideBin(process.argv))
           else process.stdout.write(text);
           if (args.evidence) {
             const { results, ...rest } = merged;
-            writeFileSync(args.evidence, JSON.stringify({ schema: 1, ...rest, totals: totals(results) }) + "\n");
+            writeFileSync(
+              args.evidence,
+              JSON.stringify({
+                schema: 1,
+                ...rest,
+                ...(args.headSha ? { headSha: args.headSha } : {}),
+                // Their tests did not run again, so their cases have no result here.
+                ...(reused.length ? { reused } : {}),
+                totals: totals(results),
+                executions: executions(results),
+              }) + "\n",
+            );
           }
         },
       )

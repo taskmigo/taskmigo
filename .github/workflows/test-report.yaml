@@ -55,9 +55,11 @@ jobs:
       - name: Merge the results
         env:
           SELECTION: ${{ inputs.selection }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           node scripts/cli.mjs report merge --input allure-artifacts --output allure-results \
             --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --selection "$SELECTION" \
+            ${HEAD_SHA:+--head-sha "$HEAD_SHA"} \
             --summary report-summary.md --evidence allure-evidence.json
           cat report-summary.md >> "$GITHUB_STEP_SUMMARY"
 

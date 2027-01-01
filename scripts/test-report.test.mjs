@@ -7,10 +7,12 @@ import test from "node:test";
 import {
   checkResults,
   collect,
+  executions,
   expectedResults,
   merge,
   sanitizeResult,
   summarize,
+  testKey,
   totals,
 } from "./test-report/results.mjs";
 
@@ -198,7 +200,16 @@ test("the selected checks say which sources must report", () => {
     ],
   );
 });
-("");
+
+test("the evidence join keeps only what ties an execution to its cases", () => {
+  const named = { name: "testcase", value: "A-TC-0001:current1" };
+  const result = (labels) => ({ fullName: "a#b", historyId: "run", status: "passed", start: 1, labels });
+  const [entry, ...others] = executions([result([named, { name: "runner", value: "junit" }]), result([])]);
+  assert.equal(others.length, 0);
+  assert.deepEqual(Object.keys(entry), ["reference", "source", "test", "run", "status", "start"]);
+  assert.deepEqual([entry.reference, entry.source], ["A-TC-0001:current1", "junit"]);
+});
+
 test("a single artifact, a failed job and a missing part of a source", (context) => {
   const root = mkdtempSync(join(tmpdir(), "single-"));
   context.after(() => rmSync(root, { recursive: true, force: true }));
@@ -257,6 +268,15 @@ test("every variant that a selection expects is one that a workflow uploads", ()
   for (const variant of Object.values(checkResults).flatMap(({ variants }) => variants)) {
     assert.ok(workflows.includes(variant), variant);
   }
+});
+
+test("one test has one key from its result and from native discovery", () => {
+  const pairs = [
+    ["vitest", "client:src/a.unit.test.ts#group keeps a b", "client/src/a.unit.test.ts › group > keeps a  b "],
+    ["junit", "io.example.Rule.shouldHold", "io.example.Rule#shouldHold"],
+    ["playwright-e2e", "sub/a.e2e.spec.ts › outer › title", "e2e/tests/sub/a.e2e.spec.ts › title"],
+  ];
+  for (const [source, result, listed] of pairs) assert.equal(testKey(source, result), testKey(source, listed), source);
 });
 
 test("each invocation and each repeated title stays a test of its own, and a retry does not", (context) => {

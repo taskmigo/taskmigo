@@ -32,4 +32,7 @@ allure-capture/
 allure-upload/
 allure-report/
 allure-history.jsonl
+# Inputs of `repo cases evidence`, which must not make the checkout look changed.
+allure-evidence.json
+qc-verified.json
 .stryker-tmp/

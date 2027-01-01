@@ -282,6 +282,39 @@ export function merge({ input, output, sha, runId, expected = [] }) {
   return { sha, runId, manifests, rejected, gaps, results };
 }
 
+/**
+ * One key for a test, from the name in its result or from the name that native discovery lists, so that each
+ * declaration can be found among the results. A name that does not match reads as not run, never as run.
+ */
+export function testKey(source, name) {
+  // Allure collapses the spaces of a title, and native discovery keeps them.
+  const named = redactText(String(name)).replace(/\s+/g, " ").trim();
+  if (source === "junit") return hash(named.replace(/[#$]/g, "."));
+  if (source === "vitest") {
+    const path = named.includes(" › ") ? named.replace(/^client\//, "") : named.slice(named.indexOf(":") + 1);
+    return hash(path.replace(" › ", "#").replaceAll(" > ", " "));
+  }
+  // Playwright's `--list` omits the describe titles of some entries, so only the file and the title identify a test.
+  const parts = named.split(" › ");
+  return hash(`${parts[0].split("/").at(-1)} › ${parts.at(-1)}`);
+}
+
+/**
+ * What joins an execution to the Test Cases that its test declares, and nothing else: Allure holds the rest. `test`
+ * tells implementations apart without repeating their names.
+ */
+export function executions(results) {
+  return results.flatMap((result) =>
+    result.labels
+      .filter(({ name }) => name === "testcase")
+      .map(({ value }) => {
+        const source = result.labels.find(({ name }) => name === "runner")?.value;
+        const test = testKey(source, result.fullName ?? result.name);
+        return { reference: value, source, test, run: result.historyId, status: result.status, start: result.start };
+      }),
+  );
+}
+
 /** A result that failed and then passed in the same run is flaky, not passed. */
 export function totals(results) {
   const tests = new Map();

@@ -55,3 +55,29 @@ pnpm exec allure open <downloaded-artifact>/allure-report
 ```
 
 `allure-evidence.json` in the same artifact holds the revision, the manifests, the gaps and the totals for tools.
+
+## Evidence of a Test Case
+
+The report answers what ran. Whether one Test Case is proven also depends on the catalogue, on [native discovery](test-traceability.md#how-references-are-listed) and on QC. `repo cases evidence` joins them without repeating the Allure report:
+
+```sh
+git checkout <tested SHA>
+pnpm -s run repo cases evidence TICKETS-TC-0001 --results allure-evidence.json
+pnpm -s run repo cases evidence --requirement TICKET-FR-0001 --results allure-evidence.json --qc qc-verified.json
+```
+
+`allure-evidence.json` is in the `allure-report` artifact. Check out the SHA that it names: for a pull request, that is the merge commit that CI tested, and `headSha` names the head that it merges. The answer keeps each dimension apart:
+
+| Field            | Values                                                                                 |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `specification`  | `active`; a retired or unknown ID is an error                                          |
+| `implementation` | `missing`, `implemented`, `outdated`, `incomplete-discovery`                           |
+| `discovery`      | `complete` when every runner that can hold the layer was listed                        |
+| `execution`      | `passed`, `failed`, `skipped`, `not-executed`, `insufficient-evidence`, `not-supplied` |
+| `qc`             | `verified`, `outdated`, `not-recorded`                                                 |
+
+`state` is the first thing that stands between the case and proof: `Outdated`, `Missing`, `Insufficient evidence`, `Failed`, `Skipped`, `Not executed`, `Implemented` (no results supplied), `Passed` or `QC-verified`.
+
+Execution is `insufficient-evidence`, never a pass, when the results are of another revision, the checkout has uncommitted changes, a runner was not listed, a source of the case did not finish, a declared test has no result or a result declares an older version of the case. A failure still shows as `failed`.
+
+The QC record is written only by [independent QC](independent-qc.md): `{"sha": "<reviewed SHA>", "verified": ["TICKETS-TC-0001:<fingerprint>"]}`. It holds for that revision and that version of the case. For a pull request, QC records the head that it reviewed, which matches the `headSha` of the results. Passing tests and `@automated` are not QC verification. The file is not signed: treat `verified` as a pointer to the QC report, not as proof that a review happened.
