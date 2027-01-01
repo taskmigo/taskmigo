@@ -191,7 +191,13 @@ Feature: Ticket screens
     Scenario: TICKET-SCREENS-TC-0057: Such a date-time adds nothing to the history of the Ticket.
 
     @feature/tickets @feature/general @TICKET-UI-0002 @TICKET-UI-0004 @GENERAL-FR-0005 @GENERAL-AC-0012 @browser @high @automated
-    Scenario: TICKET-SCREENS-TC-0058: An open form keeps its time zone, its label and the meaning of what was typed when the time zone changes in Account.
+    Scenario: TICKET-SCREENS-TC-0058: When the time zone changes in Account, an open form shows its complete date-time in the new time zone without changing its moment.
+
+    @feature/tickets @feature/general @TICKET-UI-0002 @TICKET-UI-0004 @GENERAL-FR-0005 @browser @high
+    Scenario: TICKET-SCREENS-TC-0178: When the time zone changes in Account, an open form keeps unfinished date-time text and requires its completion in the new time zone.
+
+    @feature/tickets @feature/general @TICKET-UI-0002 @TICKET-UI-0004 @GENERAL-FR-0005 @browser @high @automated
+    Scenario: TICKET-SCREENS-TC-0179: When an unfinished date-time occurs twice in the new time zone, the form keeps its text and requires an offset choice.
 
     @feature/tickets @feature/general @TICKET-UI-0004 @GENERAL-FR-0005 @browser @medium @automated
     Scenario: TICKET-SCREENS-TC-0059: After such a form is saved, the Ticket shows the same moment in the new time zone, and the next form uses the new one.
@@ -465,10 +471,10 @@ Feature: Ticket screens
     Scenario: TICKET-SCREENS-TC-0141: A new version keeps every date-time limit that was not touched exactly, also with seconds and fractions of a second.
 
     @feature/ticket-types @feature/ticket-fields @feature/general @TICKET-FIELD-UI-0001 @GENERAL-FR-0005 @browser @high @automated
-    Scenario: TICKET-SCREENS-TC-0142: The editor and its review keep one time zone for every limit when the account's time zone changes.
+    Scenario: TICKET-SCREENS-TC-0142: The editor and its review show date-time limits in the account's new time zone.
 
     @feature/ticket-types @feature/ticket-fields @feature/general @TICKET-FIELD-UI-0001 @GENERAL-FR-0005 @browser @low
-    Scenario: TICKET-SCREENS-TC-0143: The comparison with a newer version keeps that time zone as well.
+    Scenario: TICKET-SCREENS-TC-0143: The comparison with a newer version shows date-time limits in the account's current time zone.
 
     @feature/ticket-types @feature/ticket-fields @feature/general @TICKET-TYPE-UI-0001 @TICKET-FIELD-UI-0001 @GENERAL-FR-0005 @browser @medium @automated
     Scenario: TICKET-SCREENS-TC-0144: A limit without a time, that does not exist or lacks its offset marks the Field and blocks the review, and is still there after another Field was opened.

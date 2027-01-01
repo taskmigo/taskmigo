@@ -8,11 +8,16 @@
     "./runtime": "./src/runtime.ts",
     "./state": "./src/state.ts",
     "./text": "./src/text.ts",
+    "./time-zone": "./src/time-zone.ts",
     "./url": "./src/url.ts",
     "./node/redaction": "./src/node/redaction.ts",
     "./node/sealed-value": "./src/node/sealed-value.ts"
   },
   "dependencies": {
+    "luxon": "3.7.2",
     "unicode-segmenter": "0.17.3"
+  },
+  "devDependencies": {
+    "@types/luxon": "3.7.1"
   }
 }

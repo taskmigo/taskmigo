@@ -1,6 +1,7 @@
 "use client";
 
 import { FormInput } from "@taskmigo/ui/Form";
+import { Button } from "@taskmigo/ui/Button";
 import { Label } from "@taskmigo/ui/Label";
 import { ToggleGroup, ToggleGroupItem } from "@taskmigo/ui/ToggleGroup";
 import { useFormatter, useNow, useTranslations } from "next-intl";
@@ -17,7 +18,7 @@ import {
   sameEntry,
   type DateTimeEntry,
 } from "./local-date-time.ts";
-import { offsetAt, offsetText, type TimeZoneRules } from "./time-zone-rules.ts";
+import { offsetAt, offsetText, type TimeZoneRules } from "@taskmigo/foundation/time-zone";
 import { FormTimeZoneContext, useInstantText } from "./use-time-zone.ts";
 
 interface DateTimeInputProperties {
@@ -71,9 +72,14 @@ function Entry({
   const dateInput = useRef<HTMLInputElement>(null);
   const timeInput = useRef<HTMLInputElement>(null);
   const [left, setLeft] = useState(Boolean(value) && !isInstant(value));
-  const [typed, setTyped] = useState({ entry: value, text: entryText(rules, value), chosen: "" });
+  const [typed, setTyped] = useState({ entry: value, text: entryText(rules, value), chosen: "", rules });
   // Other text for the same moment, such as without its zero seconds, would move the keys to another part of the input.
-  const [date = "", time = ""] = (sameEntry(typed.entry, value) ? typed.text : entryText(rules, value)).split("T");
+  const sameZone = typed.rules === rules;
+
+  const [date = "", time = ""] = (
+    sameEntry(typed.entry, value) && (sameZone || !isInstant(value)) ? typed.text : entryText(rules, value)
+  ).split("T");
+
   const meaning = value ? readLocal(rules, date + "T" + time) : undefined;
   const choices = choicesOf(rules, value);
   const settled = isInstant(value);
@@ -89,9 +95,12 @@ function Entry({
   };
 
   const enter = (nextDate: string, nextTime: string) => {
-    const chosen = settled && choices.length > 0 ? value : typed.chosen;
+    let chosen = sameZone ? typed.chosen : "";
+    if (settled && choices.length > 0) {
+      chosen = value;
+    }
     const entry = enterLocal(rules, chosen, nextDate, nextTime) || rest();
-    setTyped({ entry, text: nextDate + "T" + nextTime, chosen });
+    setTyped({ entry, text: nextDate + "T" + nextTime, chosen, rules });
     onChange(entry);
   };
 
@@ -101,7 +110,11 @@ function Entry({
     ((minimum && Date.parse(value) < Date.parse(minimum) && "early") ||
       (Date.parse(value) > Date.parse(maximum ?? latestInstant) && "late"));
 
-  const problem = meaning?.kind === "skipped" || (meaning?.kind === "incomplete" && left) || outside;
+  const needsConfirmation = Boolean(value && !settled && meaning?.kind === "instant");
+
+  const problem =
+    meaning?.kind === "skipped" || (meaning?.kind === "incomplete" && left) || needsConfirmation || outside;
+
   const invalid = Boolean(problem || errorId) || undefined;
 
   const described = [
@@ -167,8 +180,22 @@ function Entry({
         <p id={id + "problem"} role="alert" className="text-sm text-destructive">
           {meaning?.kind === "skipped" && <Skipped from={meaning.from} to={meaning.to} />}
           {meaning?.kind === "incomplete" && t("incomplete")}
+          {needsConfirmation && t("confirmAfterZoneChange")}
           {outside && t(outside)}
         </p>
+      )}
+      {needsConfirmation && meaning?.kind === "instant" && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled}
+          onClick={() => {
+            onChange(meaning.at);
+            timeInput.current?.focus();
+          }}
+        >
+          {t("confirmTime")}
+        </Button>
       )}
       {choices.length > 0 && (
         <div className="space-y-1.5">

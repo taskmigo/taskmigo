@@ -129,6 +129,8 @@
       "loading": "Đang tải múi giờ của bạn…",
       "locked": "Chưa thể sửa cho đến khi tải được múi giờ của bạn.",
       "incomplete": "Hãy nhập cả ngày và giờ.",
+      "confirmAfterZoneChange": "Hãy xác nhận thời gian này theo múi giờ mới.",
+      "confirmTime": "Xác nhận thời gian",
       "skipped": "Giờ này không tồn tại: đồng hồ chuyển từ {from} sang {to}. Hãy nhập từ {to} trở đi, hoặc một giờ sớm hơn.",
       "repeated": "Đồng hồ lùi lại nên giờ này xuất hiện hai lần. Hãy chọn một:",
       "between": "Từ {minimum} đến {maximum}",

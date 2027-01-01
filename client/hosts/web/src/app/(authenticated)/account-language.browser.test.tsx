@@ -4,6 +4,7 @@ import type { LocalePreference } from "@taskmigo/foundation/locale";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
+import { DateTime, Settings } from "luxon";
 import { useCallback, useState } from "react";
 import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
@@ -43,7 +44,13 @@ function open({
   firstRead?: Promise<object>;
 }) {
   setLanguage.mockClear();
-  let saved = { language: account, themeColor: "indigo" };
+
+  let saved = {
+    language: account,
+    themeColor: "indigo",
+    timeZoneRules: { name: "Test/Zone", initialOffset: 25_200, changes: [] },
+  };
+
   const answer = () => ({ ok: true, value: { success: true, data: saved } });
   const get = vi.fn(async (): Promise<object> => firstRead ?? answer());
 
@@ -68,6 +75,14 @@ function open({
 
 const setting = page.getByRole("combobox", { name: "Language" });
 const interfaceLanguage = page.getByRole("status");
+
+test("browser Luxon default follows account rules and resets on unmount", async () => {
+  open({ account: "provider" });
+  await vi.waitFor(() => expect(DateTime.fromMillis(0).offset).toBe(420));
+  expect(Settings.defaultZone.name).toBe("Test/Zone");
+  cleanup();
+  expect(Settings.defaultZone.type).toBe("system");
+});
 
 async function choose(name: string) {
   await userEvent.click(setting);

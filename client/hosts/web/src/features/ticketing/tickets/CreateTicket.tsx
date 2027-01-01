@@ -21,13 +21,7 @@ import { isMarkdownDescription } from "#/features/ticketing/model.ts";
 import { TicketFieldInputs } from "./TicketFieldInputs";
 import { ticketFieldFamilies } from "./ticket-parts.ts";
 import { useTicketFields } from "./use-ticket-fields.ts";
-import {
-  hasDateTime,
-  initialFieldValues,
-  readingProblem,
-  readTicketCreation,
-  type TicketValues,
-} from "./ticket-form-values";
+import { initialFieldValues, readingProblem, readTicketCreation, type TicketValues } from "./ticket-form-values";
 import { useCreateTicket } from "./ticket-queries";
 import { TicketTypeBadge } from "#/features/ticketing/ticket-types/TicketTypeBadge.tsx";
 import { propertyGrid, TicketWorkspace } from "./TicketWorkspace";
@@ -97,7 +91,7 @@ export function CreateTicket() {
   const fields = access.shown(templateFields);
   const blocked = access.blocked(templateFields);
   const hasDescription = fields.some((field) => isMarkdownDescription(field));
-  const timeZone = useFormTimeZone(hasDateTime(fields));
+  const timeZone = useFormTimeZone();
   // The form stays closed until the next page replaces it, so that one Ticket is not created twice.
   const saving = mutation.isPending || mutation.isSuccess;
 

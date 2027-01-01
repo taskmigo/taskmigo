@@ -1,5 +1,5 @@
 import type { TimeZoneOption } from "@taskmigo/protocol";
-import { offsetText } from "./time-zone-rules.ts";
+import { offsetText } from "@taskmigo/foundation/time-zone";
 
 export function timeZoneLabel({ name, offset }: Pick<TimeZoneOption, "name" | "offset">) {
   return `${name} (${offsetText(offset)})`;

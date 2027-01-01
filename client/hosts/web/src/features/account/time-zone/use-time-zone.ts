@@ -3,36 +3,24 @@
 import { useSDK } from "@taskmigo/sdk-react";
 import { useQuery } from "@tanstack/react-query";
 import { useFormatter } from "next-intl";
-import { createContext, use, useState } from "react";
+import { createContext, use } from "react";
 import { unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
 import { useAccountSettings } from "../account-settings-queries.ts";
-import { localTime, offsetAt, offsetText, utc, type TimeZoneRules } from "./time-zone-rules.ts";
+import { localTime, offsetAt, offsetText, utc, type TimeZoneRules } from "@taskmigo/foundation/time-zone";
 
 /** The time zone of an open form, without rules while they load or when they could not be read. */
 export type FormTimeZone =
   | { state: "ready"; rules: TimeZoneRules }
   | { state: "loading" | "unreadable"; rules?: undefined };
 
-/** Every time inside it shows in the time zone of the form, also when the account's changes meanwhile. */
+/** Every time inside it shows in the account's current time zone. */
 export const FormTimeZoneContext = createContext<FormTimeZone | undefined>(undefined);
 
-/**
- * Fixes the time zone of a form from the moment it has a date and time field, so that a change in the account never
- * gives another meaning to what was entered. Call it where the entered values live.
- */
-export function useFormTimeZone(hasDateTime: boolean): FormTimeZone {
+/** The current account time zone for a form. */
+export function useFormTimeZone(): FormTimeZone {
   const { data: account, isError } = useAccountSettings();
-  const [fixed, setFixed] = useState<FormTimeZone>();
 
-  const current: FormTimeZone = account
-    ? { state: "ready", rules: account.timeZoneRules }
-    : { state: isError ? "unreadable" : "loading" };
-
-  if (hasDateTime && !fixed && current.rules) {
-    setFixed(current);
-  }
-
-  return fixed ?? current;
+  return account ? { state: "ready", rules: account.timeZoneRules } : { state: isError ? "unreadable" : "loading" };
 }
 
 /** The rules that times are shown with: nothing while they load, and UTC when they cannot be read. */

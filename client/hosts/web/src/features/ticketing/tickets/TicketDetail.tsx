@@ -23,7 +23,6 @@ import { TicketFieldInputs } from "./TicketFieldInputs";
 import { ticketFieldFamilies, ticketParts } from "./ticket-parts.ts";
 import { useTicketFields } from "./use-ticket-fields.ts";
 import {
-  hasDateTime,
   initialFieldValues,
   optionText,
   readingProblem,
@@ -293,7 +292,7 @@ function TicketEditor({
       ? (errorText(mutation.error) ?? t("updateFailed"))
       : undefined);
 
-  const timeZone = useFormTimeZone(hasDateTime(shown));
+  const timeZone = useFormTimeZone();
   const hasDescription = shown.some((field) => isMarkdownDescription(field));
 
   useWarnBeforeLeaving(() => {

@@ -39,7 +39,7 @@ Each user has a time zone, and Taskmigo shows every date and time in it. It belo
 
 - **Display:** A date with a time carries the offset that applied at that moment, such as Dec 20, 2026, 09:30 (UTC+07:00), visible without a tooltip. UTC shows (UTC+00:00). The value of a date and time Field also shows its seconds when it has some. Where a list shows only the date, it is the local date without an offset. A DATE value has no time zone and never changes. JSON shown as data keeps its ISO text. The language decides the date format, not the time zone.
 - **Names:** Each place appears once, under its current IANA name, such as Asia/Ho_Chi_Minh. An old name, such as Asia/Saigon, is accepted and saved as the current one. Technical names, such as Etc/GMT+7, are neither offered nor accepted, except UTC.
-- **Rules:** One set of time zone rules, supplied by the server, decides every offset, including daylight saving time and offsets that are not whole hours. Different rules in a browser change nothing. The rules cover changes up to 2100; later dates keep the last offset.
+- **Rules:** One set of time zone rules, supplied by the server, decides every offset, including daylight saving time and offsets that are not whole hours. Different rules in a browser change nothing. The rules cover changes up to 2100; later dates keep the last offset. Some calculations using historical offsets containing seconds can differ by one millisecond; displaying an existing value or changing the time zone does not change its stored instant.
 - **Meaning:** Changing the time zone changes only how times look. Stored times, Ticket versions, history, retention, sorting and filter expressions stay as they are.
 - **Failure:** While the time zone loads, a placeholder stands in for each time. If it cannot be read, times show in UTC with their offset. A stored time zone that Taskmigo no longer supports stays stored, and times show in UTC. In both cases the workspace says so. A rejected or failed change keeps the previous time zone.
 
@@ -50,7 +50,7 @@ Every date and time is entered in the time zone of the account, by the same rule
 - **Input:** A date and time has one input for the date and one for the time. Below them stand the name of the time zone and the offset of the entered value. Seconds are possible but not asked for. A date without a time, or a time without a date, is refused, not saved as empty. The inputs themselves follow the language of the browser; every text around them follows the interface language. A DATE input shows neither a time zone nor an offset.
 - **Clock changes:** A local time that does not exist, because the clocks jump over it, is refused, and the input names the jump. When a local time occurs twice, both offsets are offered, the earlier moment first and none preselected, and the value counts only once the user has chosen. The choice stays for other times of that day that occur twice.
 - **Limits:** The minimum and maximum of a value stand beside the input, each with the offset of its own date, and compare as moments. The last moment that can be entered is the end of the year 9999 in UTC.
-- **Open forms:** A form keeps the time zone that applied when its first date and time input appeared, until it is saved or closed. Changing the time zone of the account meanwhile changes neither the form nor its label.
+- **Open forms:** An open form follows the account's time zone when it changes. A complete value keeps its moment and shows the corresponding local time; an unfinished value keeps the text entered and must be completed in the new time zone. No offset is chosen automatically for an ambiguous time.
 - **Unchanged values:** A value that is not changed, or is entered again as the same moment, keeps its exact stored moment.
 - **Failure:** While the time zone loads, or when it cannot be read, a date and time shows its stored value but cannot be changed. The other values can still be changed and saved. When the account's time zone is no longer supported, times are entered in UTC.
 
@@ -178,10 +178,10 @@ So a zero-width space, a soft hyphen, a word joiner, a direction mark and a byte
 
 **Then** the user chooses UTC-04:00 or UTC-05:00 before it can be saved, which stores 2026-11-01T05:30:00Z or 2026-11-01T06:30:00Z.
 
-### GENERAL-AC-0012 — Keep the time zone of an open form
+### GENERAL-AC-0012 — Update the time zone of an open form
 
 **Given** a form with an entered date and time, opened in Asia/Ho_Chi_Minh,
 
 **When** the user changes the time zone of the account to Asia/Tokyo and then saves the form,
 
-**Then** the form still names Asia/Ho_Chi_Minh, and the stored moment is the one that was entered there.
+**Then** the form names Asia/Tokyo and shows the same moment in that time zone; saving keeps the entered moment.

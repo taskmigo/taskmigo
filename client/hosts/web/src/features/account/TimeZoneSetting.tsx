@@ -9,7 +9,7 @@ import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 import { useAccountSettings, useChangeAccountSettings } from "./account-settings-queries.ts";
 import { Instant } from "./time-zone/Instant.tsx";
 import { matchesTimeZone, timeZoneLabel } from "./time-zone/time-zone-options.ts";
-import { offsetAt, type TimeZoneRules } from "./time-zone/time-zone-rules.ts";
+import { offsetAt, type TimeZoneRules } from "@taskmigo/foundation/time-zone";
 import { useTimeZones } from "./time-zone/use-time-zone.ts";
 
 export function TimeZoneSetting() {

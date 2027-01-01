@@ -2,7 +2,8 @@
 
 import { describe, expect, test } from "vitest";
 import { matchesTimeZone, timeZonesByName } from "./time-zone-options.ts";
-import { localTime, offsetAt, offsetText, utc } from "./time-zone-rules.ts";
+import { DateTime } from "luxon";
+import { localTime, offsetAt, offsetText, serverTimeZone, utc } from "@taskmigo/foundation/time-zone";
 
 const hour = 3600;
 const at = (instant: string) => Date.parse(instant) / 1000;
@@ -18,6 +19,36 @@ const newYork = {
 };
 
 describe("time zone rules", { meta: { requirement: ["GENERAL-FR-0004"] } }, () => {
+  test("an invalid instant remains invalid", () => {
+    expect(Number.isNaN(localTime(utc, new Date(Number.NaN)).getTime())).toBe(true);
+  });
+
+  test("a local time beyond the Date range stays invalid", () => {
+    const rules = { name: "test", initialOffset: 3600, changes: [] };
+    expect(Number.isNaN(localTime(rules, new Date(8.64e15)).getTime())).toBe(true);
+  });
+
+  test("Luxon uses the server's offsets across transitions", () => {
+    const zone = serverTimeZone(newYork);
+    for (const instant of ["2026-03-08T06:59:59.999Z", "2026-03-08T07:00:00.000Z", "2150-01-01T00:00:00Z"]) {
+      const date = new Date(instant);
+      expect(DateTime.fromJSDate(date, { zone }).offset * 60).toBe(offsetAt(newYork, date));
+      expect(localTime(newYork, date).getTime()).toBe(date.getTime() + offsetAt(newYork, date) * 1000);
+    }
+  });
+
+  test.each([-65_527, -17_762, -3996, 7780, 17_762, 65_527])("second offset %i preserves milliseconds", (offset) => {
+    const rules = { name: "test", initialOffset: offset, changes: [] };
+    const instant = new Date("1880-01-01T00:00:00.123Z");
+    expect(localTime(rules, instant).getTime()).toBe(instant.getTime() + offset * 1000);
+    expect(serverTimeZone(rules).offset(instant.getTime()) * 60).toBeCloseTo(offset, 8);
+  });
+
+  test("historical second offsets can differ by one millisecond near epoch", () => {
+    const rules = { name: "test", initialOffset: -3996, changes: [] };
+    expect(Math.abs(localTime(rules, new Date(0)).getTime() - -3_996_000)).toBeLessThanOrEqual(1);
+  });
+
   test.each([
     ["1883-11-18T16:59:59Z", -17_762],
     ["1883-11-18T17:00:00Z", -5 * hour],

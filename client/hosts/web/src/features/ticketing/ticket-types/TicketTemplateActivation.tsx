@@ -9,8 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
 import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
 import { useDialogs, type DialogControl } from "@taskmigo/ui/Dialogs";
-import { hasDateTime } from "#/features/ticketing/tickets/ticket-form-values.ts";
-import { FormTimeZoneContext, useFormTimeZone, type FormTimeZone } from "#/features/account/time-zone/use-time-zone.ts";
+import { FormTimeZoneContext, useFormTimeZone } from "#/features/account/time-zone/use-time-zone.ts";
 import { useTicketFields } from "#/features/ticketing/ticket-fields/ticket-field-queries.ts";
 import { useSessionRecovery } from "#/internal/runtime/session/session-recovery.ts";
 import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sdk-result.ts";
@@ -59,7 +58,7 @@ export function TicketTemplateActivation({
   const [needsReview, setNeedsReview] = useState(initial.status !== "ACTIVE");
   const [latest, setLatest] = useState<TemplateVersion>();
 
-  const timeZone = useFormTimeZone(hasDateTime(fields));
+  const timeZone = useFormTimeZone();
 
   const valid = registry.isSuccess && templateValid(fields, registry.data.data);
 
@@ -149,7 +148,7 @@ export function TicketTemplateActivation({
   }
 
   async function review() {
-    if (await open(TemplateReview, { version: base.version, base: original, fields, timeZone })) {
+    if (await open(TemplateReview, { version: base.version, base: original, fields })) {
       await activate();
     }
   }
@@ -235,18 +234,16 @@ function TemplateReview({
   version,
   base,
   fields,
-  timeZone,
   dialog,
 }: {
   /** The version that the changes are compared with. */
   version: number;
   base: readonly TemplateDraftField[];
   fields: readonly TemplateDraftField[];
-  /** The limits read as they were entered. */
-  timeZone: FormTimeZone;
   dialog: DialogControl<true>;
 }) {
   const t = useTranslations("ticketTypes.activation");
+  const timeZone = useFormTimeZone();
 
   return (
     <ResponsiveDialog
