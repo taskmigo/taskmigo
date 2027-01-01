@@ -812,3 +812,97 @@ CREATE TABLE installation_state (
     installed_at TIMESTAMPTZ NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL
 );
+
+-- Email. The mail server of the Instance is one row that only the version survives a removal of, and the last test is
+-- one row that also serializes tests and configuration changes.
+CREATE TABLE email_server_configuration (
+    id VARCHAR(20) PRIMARY KEY,
+    version BIGINT NOT NULL,
+    host VARCHAR(253),
+    port INTEGER,
+    transport VARCHAR(20),
+    sender_name VARCHAR(100),
+    sender_address VARCHAR(254),
+    reply_to VARCHAR(254),
+    username VARCHAR(255),
+    secret_key_id VARCHAR(64),
+    secret_nonce BYTEA,
+    secret_ciphertext BYTEA,
+    CONSTRAINT ck_email_server_configuration_single CHECK (id = 'instance'),
+    CONSTRAINT ck_email_server_configuration_transport CHECK (transport IN ('STARTTLS', 'TLS')),
+    CONSTRAINT ck_email_server_configuration_port CHECK (port BETWEEN 1 AND 65535),
+    CONSTRAINT ck_email_server_configuration_complete CHECK (
+        (host IS NULL AND port IS NULL AND transport IS NULL AND sender_name IS NULL AND sender_address IS NULL
+            AND reply_to IS NULL AND username IS NULL AND secret_key_id IS NULL)
+        OR (host IS NOT NULL AND port IS NOT NULL AND transport IS NOT NULL AND sender_name IS NOT NULL
+            AND sender_address IS NOT NULL)
+    ),
+    CONSTRAINT ck_email_server_configuration_secret CHECK (
+        (username IS NULL AND secret_key_id IS NULL AND secret_nonce IS NULL AND secret_ciphertext IS NULL)
+        OR (username IS NOT NULL AND secret_key_id IS NOT NULL AND secret_nonce IS NOT NULL
+            AND secret_ciphertext IS NOT NULL)
+    )
+);
+INSERT INTO email_server_configuration (id, version) VALUES ('instance', 0);
+
+-- Users are referred to without foreign keys: a delivery outlives nothing of theirs, and erasure removes its addresses.
+CREATE TABLE email_deliveries (
+    id UUID PRIMARY KEY,
+    template VARCHAR(64) NOT NULL,
+    category VARCHAR(20) NOT NULL,
+    recipient_user_id UUID,
+    recipient_address VARCHAR(254),
+    requester_user_id UUID,
+    language VARCHAR(10) NOT NULL,
+    not_after TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL,
+    state VARCHAR(20) NOT NULL,
+    reason VARCHAR(64),
+    attempt INTEGER NOT NULL,
+    next_attempt_at TIMESTAMPTZ,
+    configuration_version BIGINT,
+    sending_at TIMESTAMPTZ,
+    finished_at TIMESTAMPTZ,
+    dead_lettered BOOLEAN NOT NULL,
+    publication_pending BOOLEAN NOT NULL,
+    republish_count INTEGER NOT NULL,
+    republish_after TIMESTAMPTZ,
+    sweep_failures INTEGER NOT NULL,
+    sweep_after TIMESTAMPTZ,
+    CONSTRAINT ck_email_deliveries_state CHECK (
+        state IN ('QUEUED', 'SENDING', 'RETRYING', 'SENT', 'FAILED', 'UNKNOWN', 'CANCELLED', 'EXPIRED')
+    ),
+    CONSTRAINT ck_email_deliveries_finished CHECK (
+        (finished_at IS NULL) = (state IN ('QUEUED', 'SENDING', 'RETRYING'))
+    ),
+    CONSTRAINT ck_email_deliveries_attempt CHECK (attempt > 0)
+);
+CREATE INDEX ix_email_deliveries_unfinished ON email_deliveries (created_at)
+    WHERE state IN ('QUEUED', 'SENDING', 'RETRYING');
+CREATE INDEX ix_email_deliveries_finished ON email_deliveries (finished_at) WHERE finished_at IS NOT NULL;
+CREATE INDEX ix_email_deliveries_requester ON email_deliveries (requester_user_id, template, created_at);
+CREATE INDEX ix_email_deliveries_recipient ON email_deliveries (recipient_user_id)
+    WHERE recipient_user_id IS NOT NULL;
+
+CREATE TABLE email_last_test (
+    id VARCHAR(20) PRIMARY KEY,
+    delivery_id UUID,
+    CONSTRAINT ck_email_last_test_single CHECK (id = 'instance')
+);
+INSERT INTO email_last_test (id) VALUES ('instance');
+
+-- The outbox of Spring Modulith. A publication is deleted once its listener completed it.
+CREATE TABLE event_publication (
+    id UUID NOT NULL,
+    listener_id TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    serialized_event TEXT NOT NULL,
+    publication_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    completion_date TIMESTAMP WITH TIME ZONE,
+    status TEXT,
+    completion_attempts INTEGER,
+    last_resubmission_date TIMESTAMP WITH TIME ZONE,
+    PRIMARY KEY (id)
+);
+
+CREATE INDEX event_publication_completion_date_idx ON event_publication (completion_date);

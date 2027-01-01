@@ -24,7 +24,9 @@ spring:
       repositories:
         enabled: false
   config:
-    import: classpath:application-database.yaml
+    import:
+      - classpath:application-database.yaml
+      - classpath:application-email.yaml
 
 # Puts the identifier that users see in X-Request-Id on every line that a request logs.
 logging:

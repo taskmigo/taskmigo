@@ -39,6 +39,7 @@ export type PageName =
   | "aclLogEntry"
   | "auditHistory"
   | "configuration"
+  | "email"
   | "organizations"
   | "organizationPeople"
   | "organizationDirectory"
