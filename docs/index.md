@@ -71,6 +71,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Native TypeScript](engineering/client/native-typescript.md) covers compiler policy, workspace boundaries, editor support and benchmarks.
 - [Code review criteria](engineering/standards/code-review.md): what independent SA checks for performance, clean code, project structure and design patterns, and how it uses telemetry.
 - [Test-driven development](engineering/standards/test-driven-development.md): the Red-Green-Refactor workflow, its evidence and exceptions.
+- [Test determinism and concurrency](engineering/standards/test-determinism.md): what runs in parallel, shared state and reproducing order dependence.
 - [Test execution reporting](engineering/standards/test-reporting.md): execution evidence from CI and Allure Report 3.
 - [Test layers](engineering/standards/test-layers.md): which layer owns which behavior, and how to move a test.
 - [Authorization analysis](engineering/standards/authorization-analysis.md): required evidence for coding and independently reviewing changes that affect permissions, visibility or eligibility.

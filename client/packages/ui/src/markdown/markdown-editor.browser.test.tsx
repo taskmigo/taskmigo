@@ -6,7 +6,11 @@ import { afterEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { button, DocumentEditor } from "./test/DocumentEditor";
 
-afterEach(cleanup);
+// The viewport and the pointer outlive a test, and a pointer that rests over the command menu moves its selection.
+afterEach(async () => {
+  cleanup();
+  await page.viewport(1024, 768);
+});
 
 const editor = page.getByRole("textbox", { name: "Description" });
 const height = () => editor.element().getBoundingClientRect().height;

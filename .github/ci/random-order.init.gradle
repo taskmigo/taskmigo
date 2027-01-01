@@ -1,0 +1,10 @@
+// Runs JUnit classes and methods in a random order that -Dseed reproduces. See
+// docs/engineering/standards/test-determinism.md.
+allprojects {
+    tasks.withType(Test).configureEach {
+        systemProperty 'junit.jupiter.testclass.order.default', 'org.junit.jupiter.api.ClassOrderer$Random'
+        systemProperty 'junit.jupiter.testmethod.order.default', 'org.junit.jupiter.api.MethodOrderer$Random'
+        systemProperty 'junit.jupiter.execution.order.random.seed', System.getProperty('seed', '1')
+        outputs.upToDateWhen { false }
+    }
+}

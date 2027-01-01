@@ -25,6 +25,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.hibernate.cfg.Configuration;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -32,6 +34,18 @@ import org.junit.jupiter.api.Test;
 @Tag("feature/search")
 @Tag("feature/tickets")
 class TicketQuerySchemaUnitTest {
+
+    /// The schemas read the static JPA metamodel, which Hibernate fills only when it builds a factory. Without this the
+    /// tests passed only after another test class had booted Hibernate in the same JVM.
+    @BeforeAll
+    static void fillTheStaticMetamodel() {
+        new Configuration()
+            .addAnnotatedClass(TicketEntity.class)
+            .setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
+            .setProperty("hibernate.boot.allow_jdbc_metadata_access", "false")
+            .buildSessionFactory()
+            .close();
+    }
 
     @Test
     @DisplayName("Ticket query schemas expose registered fields for all operations")

@@ -221,6 +221,8 @@ describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () 
     await expect.element(dialog).toBeVisible();
     await expect.poll(() => location.pathname).toBe("/editor");
     await userEvent.click(dialog.getByRole("button", { name: "Keep editing" }));
+    // The closing dialog would satisfy the checks below before the second traversal, which the next test would meet.
+    await expect.element(dialog).not.toBeInTheDocument();
 
     history.go(-2);
     await expect.element(dialog).toBeVisible();
