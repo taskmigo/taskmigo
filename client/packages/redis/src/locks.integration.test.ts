@@ -1,6 +1,3 @@
-// @module-tag feature/authentication
-// @module-tag feature/platform
-
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -18,6 +15,7 @@ import {
 import { afterAll, beforeEach, describe, expect, inject, test } from "vitest";
 
 import { RedisConnection, RedisLocks, RedisUnavailableError, type LockKey } from "./index.ts";
+import { Features } from "../../../test/tags";
 
 const connect = (port = inject("redisPort")) =>
   new RedisConnection({
@@ -46,7 +44,7 @@ afterAll(() => {
   secondConnection.close();
 });
 
-describe("RedisLocks", () => {
+describe("RedisLocks", { tags: [Features.Authentication, Features.Platform] }, () => {
   test("lets one owner at a time through across two processes", async () => {
     const contender = fileURLToPath(new URL("../test/contender.ts", import.meta.url));
 
@@ -125,7 +123,7 @@ describe("RedisLocks", () => {
   });
 });
 
-describe("RedisConnection", () => {
+describe("RedisConnection", { tags: [Features.Authentication, Features.Platform] }, () => {
   test("fails within its limit when Redis cannot be reached, without granting a lock", async () => {
     const unreachable = connect(1);
     const started = performance.now();
@@ -179,44 +177,48 @@ describe("RedisConnection", () => {
   });
 });
 
-test("measures waits, holds and commands without identifying the resource", async () => {
-  const exporter = new InMemoryMetricExporter(AggregationTemporality.CUMULATIVE);
-  const reader = new PeriodicExportingMetricReader({ exporter });
-  metrics.setGlobalMeterProvider(new MeterProvider({ readers: [reader] }));
-  const connection = connect();
-  const locks = new RedisLocks(connection, "test:client");
+test(
+  "measures waits, holds and commands without identifying the resource",
+  { tags: [Features.Authentication, Features.Platform] },
+  async () => {
+    const exporter = new InMemoryMetricExporter(AggregationTemporality.CUMULATIVE);
+    const reader = new PeriodicExportingMetricReader({ exporter });
+    metrics.setGlobalMeterProvider(new MeterProvider({ readers: [reader] }));
+    const connection = connect();
+    const locks = new RedisLocks(connection, "test:client");
 
-  const lease = await locks.acquire(key, tryOnce);
-  await expect(locks.acquire(key, tryOnce)).rejects.toMatchObject({ reason: "contended" });
-  await lease.release();
-  const expiring = await locks.acquire(key, { ...tryOnce, leaseMilliseconds: 1 });
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  await expiring.release();
-  await reader.forceFlush();
+    const lease = await locks.acquire(key, tryOnce);
+    await expect(locks.acquire(key, tryOnce)).rejects.toMatchObject({ reason: "contended" });
+    await lease.release();
+    const expiring = await locks.acquire(key, { ...tryOnce, leaseMilliseconds: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await expiring.release();
+    await reader.forceFlush();
 
-  const points = exporter
-    .getMetrics()
-    .at(-1)!
-    .scopeMetrics.flatMap(({ metrics: recorded }) =>
-      recorded.flatMap(({ descriptor, dataPoints }) =>
-        dataPoints.map(({ attributes, value }) => [descriptor.name, attributes, (value as Histogram).count]),
-      ),
+    const points = exporter
+      .getMetrics()
+      .at(-1)!
+      .scopeMetrics.flatMap(({ metrics: recorded }) =>
+        recorded.flatMap(({ descriptor, dataPoints }) =>
+          dataPoints.map(({ attributes, value }) => [descriptor.name, attributes, (value as Histogram).count]),
+        ),
+      );
+
+    const capability = key.capability;
+
+    expect(points).toEqual(
+      expect.arrayContaining([
+        ["taskmigo.lock.acquire", { capability, outcome: "acquired" }, 2],
+        ["taskmigo.lock.acquire", { capability, outcome: "contended" }, 1],
+        ["taskmigo.lock.hold", { capability, outcome: "released" }, 1],
+        ["taskmigo.lock.hold", { capability, outcome: "lost" }, 1],
+        ["taskmigo.redis.command", { outcome: "ok" }, expect.any(Number)],
+      ]),
     );
 
-  const capability = key.capability;
+    expect(JSON.stringify(points)).not.toContain(key.resource);
 
-  expect(points).toEqual(
-    expect.arrayContaining([
-      ["taskmigo.lock.acquire", { capability, outcome: "acquired" }, 2],
-      ["taskmigo.lock.acquire", { capability, outcome: "contended" }, 1],
-      ["taskmigo.lock.hold", { capability, outcome: "released" }, 1],
-      ["taskmigo.lock.hold", { capability, outcome: "lost" }, 1],
-      ["taskmigo.redis.command", { outcome: "ok" }, expect.any(Number)],
-    ]),
-  );
-
-  expect(JSON.stringify(points)).not.toContain(key.resource);
-
-  connection.close();
-  metrics.disable();
-});
+    connection.close();
+    metrics.disable();
+  },
+);

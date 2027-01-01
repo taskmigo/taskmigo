@@ -1,6 +1,3 @@
-// @module-tag feature/general
-// @module-tag feature/people
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogOutlet, DialogProvider } from "@taskmigo/ui/Dialogs";
@@ -10,6 +7,7 @@ import { page, userEvent } from "vitest/browser";
 import { SetPersonPassword } from "#/features/identity/SetPersonPassword.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { UnsavedChangesProvider } from "./UnsavedChangesProvider.tsx";
+import { Features } from "../../../../../test/tags";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -56,7 +54,7 @@ afterEach(() => {
 
 test(
   "leaving the page asks first and keeps the password dialog with its entry",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0072:8xWCFtyW"] } },
+  { tags: [Features.General, Features.People], meta: { ...meta, testcase: ["WORKSPACE-TC-0072:8xWCFtyW"] } },
   async () => {
     await openDialog();
     expect(asksToClose()).toBe(false);
@@ -83,18 +81,22 @@ test(
   },
 );
 
-test("nothing is asked after the dialog is cancelled or the password is set", { meta }, async () => {
-  await openDialog();
-  await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
-  expect(asksToClose()).toBe(true);
-  await userEvent.click(page.getByRole("button", { name: "Cancel" }));
-  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-  expect(asksToClose()).toBe(false);
+test(
+  "nothing is asked after the dialog is cancelled or the password is set",
+  { tags: [Features.General, Features.People], meta },
+  async () => {
+    await openDialog();
+    await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));
+    expect(asksToClose()).toBe(true);
+    await userEvent.click(page.getByRole("button", { name: "Cancel" }));
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    expect(asksToClose()).toBe(false);
 
-  await openDialog();
-  await userEvent.fill(password, passphrase);
-  await userEvent.fill(page.getByLabelText("Confirm new password"), passphrase);
-  await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Set password" }));
-  await expect.element(page.getByRole("status")).toHaveTextContent("Password set successfully.");
-  expect(asksToClose()).toBe(false);
-});
+    await openDialog();
+    await userEvent.fill(password, passphrase);
+    await userEvent.fill(page.getByLabelText("Confirm new password"), passphrase);
+    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Set password" }));
+    await expect.element(page.getByRole("status")).toHaveTextContent("Password set successfully.");
+    expect(asksToClose()).toBe(false);
+  },
+);

@@ -1,5 +1,3 @@
-// @module-tag feature/people
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -8,6 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { SetPersonPassword } from "./SetPersonPassword.tsx";
+import { Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -43,7 +42,7 @@ async function submit(password: string, confirmation: string) {
   await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Set password" }));
 }
 
-test("the action is absent when the viewer may not set this password", { meta }, async () => {
+test("the action is absent when the viewer may not set this password", { tags: [Features.People], meta }, async () => {
   const { passwordPermission } = open({ permission: refused });
 
   await vi.waitFor(() => expect(passwordPermission).toHaveBeenCalled());
@@ -52,7 +51,7 @@ test("the action is absent when the viewer may not set this password", { meta },
 
 test(
   "a mismatch or a weak password is explained without sending anything",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0025:9eY2I5tE"] } },
+  { tags: [Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0025:9eY2I5tE"] } },
   async () => {
     const { setPassword } = open();
     await userEvent.click(page.getByRole("button", { name: "Set password" }));
@@ -68,7 +67,7 @@ test(
 
 test(
   "a refused change keeps the dialog open and clears the passwords",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0024:g1k79zH8", "PEOPLE-TC-0028:AKwk7RAT"] } },
+  { tags: [Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0024:g1k79zH8", "PEOPLE-TC-0028:AKwk7RAT"] } },
   async () => {
     open({ result: refused });
     await userEvent.click(page.getByRole("button", { name: "Set password" }));
@@ -85,7 +84,7 @@ test(
 
 test(
   "after Cancel the dialog opens again as it was at first",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0026:f3OuUZT1"] } },
+  { tags: [Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0026:f3OuUZT1"] } },
   async () => {
     open();
     await userEvent.click(page.getByRole("button", { name: "Set password" }));
@@ -103,22 +102,26 @@ test(
   },
 );
 
-test("a temporary password is the default and success closes the dialog", { meta }, async () => {
-  const { setPassword } = open();
-  await userEvent.click(page.getByRole("button", { name: "Set password" }));
+test(
+  "a temporary password is the default and success closes the dialog",
+  { tags: [Features.People], meta },
+  async () => {
+    const { setPassword } = open();
+    await userEvent.click(page.getByRole("button", { name: "Set password" }));
 
-  await submit(passphrase, passphrase);
+    await submit(passphrase, passphrase);
 
-  await expect.element(page.getByRole("status")).toHaveTextContent("Password set successfully.");
-  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("status")).toHaveTextContent("Password set successfully.");
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
 
-  expect(setPassword).toHaveBeenCalledWith({
-    id: "person-1",
-    password: passphrase,
-    changeRequired: true,
-  });
+    expect(setPassword).toHaveBeenCalledWith({
+      id: "person-1",
+      password: passphrase,
+      changeRequired: true,
+    });
 
-  await userEvent.click(page.getByRole("button", { name: "Set password" }));
-  await expect.element(field("New password")).toHaveValue("");
-  await expect.element(field("Confirm new password")).toHaveValue("");
-});
+    await userEvent.click(page.getByRole("button", { name: "Set password" }));
+    await expect.element(field("New password")).toHaveValue("");
+    await expect.element(field("Confirm new password")).toHaveValue("");
+  },
+);

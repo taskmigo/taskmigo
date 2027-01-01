@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/search
-
 import { focusManager, QueryClient, QueryClientProvider, useMutation } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -17,6 +13,7 @@ import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.ge
 import { UIResource } from "#/internal/shared/ui-access/UiResource.tsx";
 import { UIAccessNotice } from "#/features/shared/ui-access/UiAccessNotice.tsx";
 import { UIPageGuard } from "#/features/shared/ui-access/UiPageGuard.tsx";
+import { Features } from "../../../../../../test/tags";
 
 interface Answer {
   ok: boolean;
@@ -184,7 +181,10 @@ const denied = (options?: { exact: boolean }) => page.getByText("You do not have
 
 test(
   "shows only what the answers list",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0021"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0021"] },
+  },
   async () => {
     server.allowed.set(first, ["tickets.page"]);
     server.allowed.set("instance", ["people.page"]);
@@ -200,7 +200,10 @@ test(
 
 test(
   "shows loading and nothing protected while the decisions are read",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"], testcase: ["ACCESS-TC-0199:fZ-68XtL"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"], testcase: ["ACCESS-TC-0199:fZ-68XtL"] },
+  },
   async () => {
     server.allowed.set("instance", ["people.page"]);
     hold(first);
@@ -223,7 +226,10 @@ test(
 
 test(
   "shows the missing access of a page that is not listed",
-  { meta: { requirement: ["AUTHORIZATION-UI-0007"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-UI-0007"] },
+  },
   async () => {
     render(tree(new QueryClient(), first));
 
@@ -234,7 +240,10 @@ test(
 
 test(
   "shows nothing of the previous Organization after a switch, also when its answer arrives late",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0196:Rw00F2yD"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0196:Rw00F2yD"] },
+  },
   async () => {
     server.allowed.set(first, ["tickets.page"]);
     const client = new QueryClient();
@@ -259,7 +268,10 @@ test(
 
 test(
   "shows the next User nothing of the one before, also while their decisions are read",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0197:rpOFaiZV"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0197:rpOFaiZV"] },
+  },
   async () => {
     server.allowed.set(first, ["tickets.page"]);
     server.allowed.set("instance", ["people.page"]);
@@ -289,7 +301,10 @@ test(
 
 test(
   "leaves to sign-in when the session ended while the decisions were read",
-  { meta: { requirement: ["AUTHORIZATION-UI-0007"], testcase: ["ACCESS-TC-0198:6rl66wpl"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-UI-0007"], testcase: ["ACCESS-TC-0198:6rl66wpl"] },
+  },
   async () => {
     server.status = 401;
     const navigate = vi.fn();
@@ -308,7 +323,10 @@ test(
 
 test(
   "hides protected parts when the decisions cannot be read and reads them again on request",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"] },
+  },
   async () => {
     server.status = 500;
     server.allowed.set(first, ["tickets.page"]);
@@ -329,7 +347,10 @@ test(
 
 test(
   "removes a revoked part when the person returns to the window or opens another page",
-  { meta: { requirement: ["AUTHORIZATION-FR-0021"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-FR-0021"] },
+  },
   async () => {
     server.allowed.set(first, ["tickets.page"]);
     server.allowed.set("instance", ["configuration.detail.comment-retention"]);
@@ -375,6 +396,7 @@ function Work() {
 test(
   "keeps a typed filter, a selection, a half-filled form and an open dialog while unchanged access is read again",
   {
+    tags: [Features.Access, Features.Organizations, Features.Search],
     meta: {
       requirement: ["AUTHORIZATION-FR-0021", "AUTHORIZATION-UI-0007"],
       testcase: ["ACCESS-TC-0195:qopaKa0L"],
@@ -423,6 +445,7 @@ test(
 test(
   "keeps the entered values when a save is refused and the decisions are read again",
   {
+    tags: [Features.Access, Features.Organizations, Features.Search],
     meta: {
       requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-FR-0021"],
       testcase: ["ACCESS-TC-0221:steGAD-m"],
@@ -456,7 +479,10 @@ test(
 
 test(
   "reads the decisions again after a change made through the cache of one Organization",
-  { meta: { requirement: ["AUTHORIZATION-FR-0021"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-FR-0021"] },
+  },
   async () => {
     server.allowed.set(first, ["tickets.page"]);
     const organization = new QueryClient();
@@ -486,7 +512,10 @@ test(
 
 test(
   "offers a reload for another version without reloading or losing entered values",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0201:xpa5UDm3"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0201:xpa5UDm3"] },
+  },
   async () => {
     server.allowed.set(first, ["tickets.page", "tickets.unknown-part"]);
     render(tree(new QueryClient(), first));
@@ -505,7 +534,10 @@ test(
 
 test(
   "answers for each member of a family with its own name",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-FR-0022"] },
+  },
   async () => {
     server.allowed.set(first, ["tickets.create.custom-fields.salary"]);
     render(tree(new QueryClient(), first, <Fields />));
@@ -516,7 +548,10 @@ test(
 
 test(
   "keeps answering for an Organization that refuses the person while its decisions are read again",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"] },
+  },
   async () => {
     server.refused.add(first);
 
@@ -546,7 +581,10 @@ test(
 
 test(
   "keeps a revoked part hidden when the read after a refusal fails",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0021"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Search],
+    meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0021"] },
+  },
   async () => {
     server.allowed.set(first, ["tickets.page"]);
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

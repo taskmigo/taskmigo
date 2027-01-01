@@ -1,6 +1,3 @@
-// @module-tag feature/ticket-fields
-// @module-tag feature/ticket-types
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { cleanup, render } from "@testing-library/react";
@@ -10,6 +7,7 @@ import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { TicketFieldsManagement } from "./ticket-fields/TicketFieldsManagement.tsx";
 import { TicketTypesManagement } from "./ticket-types/TicketTypesManagement.tsx";
+import { Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -44,6 +42,7 @@ const lists = [
 test.each(lists)(
   "[#667] [#671] the %s list drops its filter and sorting when it is left, and reports no console error",
   {
+    tags: [Features.TicketFields, Features.TicketTypes],
     meta: {
       requirement: ["TICKET-TYPE-UI-0001"],
       testcase: ["TICKET-SCREENS-TC-0109:xwHgMDOH"],
@@ -98,7 +97,7 @@ const sizes = [
 
 test.each(lists.flatMap(([name, Management]) => sizes.map((size) => ({ name, Management, ...size }))))(
   "the $name list shows the chosen columns at a width of $width, and Reset brings back those of that size",
-  { tags: ["touch"], meta },
+  { tags: [Features.TicketFields, Features.TicketTypes, "touch"], meta },
   async ({ Management, width, keyShown }) => {
     await page.viewport(width, 844);
 
@@ -122,22 +121,26 @@ test.each(lists.flatMap(([name, Management]) => sizes.map((size) => ({ name, Man
   },
 );
 
-test.each(lists)("a filter without a match in the %s list offers to clear it", { meta }, async (_, Management) => {
-  render(
-    <FeatureTestProvider sdk={sdk}>
-      <Management />
-    </FeatureTestProvider>,
-  );
+test.each(lists)(
+  "a filter without a match in the %s list offers to clear it",
+  { tags: [Features.TicketFields, Features.TicketTypes], meta },
+  async (_, Management) => {
+    render(
+      <FeatureTestProvider sdk={sdk}>
+        <Management />
+      </FeatureTestProvider>,
+    );
 
-  const hardware = page.getByRole("link", { name: "Hardware" });
-  await expect.element(hardware).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Filter" }));
-  await userEvent.fill(page.getByLabelText("Name"), "nothing");
-  await userEvent.click(page.getByRole("button", { name: "Apply filters" }));
-  await expect.element(hardware).not.toBeInTheDocument();
+    const hardware = page.getByRole("link", { name: "Hardware" });
+    await expect.element(hardware).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Filter" }));
+    await userEvent.fill(page.getByLabelText("Name"), "nothing");
+    await userEvent.click(page.getByRole("button", { name: "Apply filters" }));
+    await expect.element(hardware).not.toBeInTheDocument();
 
-  await userEvent.click(page.getByRole("button", { name: "Clear filters" }));
+    await userEvent.click(page.getByRole("button", { name: "Clear filters" }));
 
-  await expect.element(hardware).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Filter" })).toBeVisible();
-});
+    await expect.element(hardware).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Filter" })).toBeVisible();
+  },
+);

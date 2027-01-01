@@ -1,6 +1,3 @@
-// @module-tag feature/general
-// @module-tag feature/tickets
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -17,6 +14,7 @@ import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { settingsIn, testZones, type TestZone } from "#/test/time-zones.ts";
 import { CreateTicket } from "./CreateTicket.tsx";
 import { TicketDetail } from "./TicketDetail.tsx";
+import { Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -116,7 +114,7 @@ const meta = { requirement: ["WORKSPACE-UI-0007"] };
 
 test(
   "a Ticket edit is unsaved while a value differs from the stored one, valid or not",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0071:fQ_hCsLl"] } },
+  { tags: [Features.General, Features.Tickets], meta: { ...meta, testcase: ["WORKSPACE-TC-0071:fQ_hCsLl"] } },
   async () => {
     const unsaved = open("detail");
     await userEvent.click(page.getByRole("button", { name: "Edit ticket" }));
@@ -140,7 +138,7 @@ test(
 
 test(
   "a date-time is unsaved once it is entered differently, finished or not, but not in another zone",
-  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0069:UXusgG1Q"] } },
+  { tags: [Features.General, Features.Tickets], meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0069:UXusgG1Q"] } },
   async () => {
     const unsaved = open("detail");
     await userEvent.click(button("Edit ticket"));
@@ -162,7 +160,7 @@ test(
 
 test(
   "the other offset of a date-time that occurs twice is unsaved",
-  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0069:UXusgG1Q"] } },
+  { tags: [Features.General, Features.Tickets], meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0069:UXusgG1Q"] } },
   async () => {
     const unsaved = open("detail", "2026-11-01T06:30:00Z", "America/New_York");
     await userEvent.click(button("Edit ticket"));
@@ -178,7 +176,10 @@ test(
 
 test(
   "a new Ticket is unsaved once something is entered",
-  { meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0069:UXusgG1Q", "WORKSPACE-TC-0071:fQ_hCsLl"] } },
+  {
+    tags: [Features.General, Features.Tickets],
+    meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0069:UXusgG1Q", "WORKSPACE-TC-0071:fQ_hCsLl"] },
+  },
   async () => {
     const unsaved = open("create");
     const status = page.getByLabelText("Status");
@@ -193,6 +194,7 @@ test(
 test(
   "a discussion sent before editing the Ticket is kept, sent once and opened",
   {
+    tags: [Features.General, Features.Tickets],
     meta: {
       requirement: ["TICKET-UI-0006"],
       testcase: [

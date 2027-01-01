@@ -1,7 +1,3 @@
-// @module-tag feature/general
-// @module-tag feature/ticket-fields
-// @module-tag feature/ticket-types
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { TemplateVersion } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
@@ -17,6 +13,7 @@ import { typePlainly } from "#/test/type-plainly.ts";
 import { TicketTemplateActivation } from "./TicketTemplateActivation.tsx";
 import { TicketTemplateHistory } from "./TicketTemplateHistory.tsx";
 import { TicketTypesManagement } from "./TicketTypesManagement.tsx";
+import { Features } from "../../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -143,7 +140,10 @@ const constraints = () => activate.mock.calls.map(([{ fields }]) => fields);
 
 describe(
   "date and time limits of a Template",
-  { meta: { requirement: ["TICKET-FIELD-UI-0001", "GENERAL-FR-0005"] } },
+  {
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes],
+    meta: { requirement: ["TICKET-FIELD-UI-0001", "GENERAL-FR-0005"] },
+  },
   () => {
     test(
       "are entered, reviewed and stored in the time zone of the account",
@@ -337,7 +337,10 @@ describe(
 
 describe(
   "labels of a new Template version",
-  { meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] } },
+  {
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes],
+    meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] },
+  },
   () => {
     const label = page.getByRole("textbox", { name: /^Field label/ });
 
@@ -370,7 +373,10 @@ describe(
 
 describe(
   "an activated Template version",
-  { meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] } },
+  {
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes],
+    meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] },
+  },
   () => {
     test("shows its labels as stored", { meta: { testcase: ["TICKETS-TC-0099:WMB5J3UR"] } }, async () => {
       const first = { ...version, activatedAt: "2026-12-20T00:00:00Z" };

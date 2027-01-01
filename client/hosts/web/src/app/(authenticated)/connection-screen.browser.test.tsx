@@ -1,5 +1,3 @@
-// @module-tag feature/authentication
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { SdkClient } from "@taskmigo/sdk";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
@@ -9,6 +7,7 @@ import { HostShutdownContext } from "#/internal/runtime/connection/connection-co
 import type { Snapshot } from "#/internal/runtime/connection/connection.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { ConnectionScreen } from "./ConnectionScreen.tsx";
+import { Features } from "../../../../../test/tags";
 
 const connection = vi.hoisted(() => ({ snapshot: undefined as Snapshot | undefined }));
 
@@ -64,7 +63,7 @@ function screen(snapshot: Snapshot) {
 
 test(
   "names a slow second stage and reveals the page when it is ready",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0076:fxknhN0B"] } },
+  { tags: [Features.Authentication], meta: { ...meta, testcase: ["WORKSPACE-TC-0076:fxknhN0B"] } },
   async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const view = render(screen({ status: "connecting", stage: "worker" }));
@@ -105,21 +104,25 @@ test(
   },
 );
 
-test("a connection past the minimum time reveals the page at once and keeps its only line", { meta }, async () => {
-  const view = render(screen({ status: "connecting", stage: "worker" }));
+test(
+  "a connection past the minimum time reveals the page at once and keeps its only line",
+  { tags: [Features.Authentication], meta },
+  async () => {
+    const view = render(screen({ status: "connecting", stage: "worker" }));
 
-  finishHold();
-  view.rerender(screen({ status: "connecting", stage: "kernel" }));
-  view.rerender(screen({ status: "ready", sdk: {} as SdkClient }));
-  await Promise.resolve();
-  await expect.poll(pageIsInert, { interval: 1 }).toBe(false);
-  expect(holds()).toHaveLength(0);
-  expect(statusLine()).toBe("Starting Taskmigo…");
-});
+    finishHold();
+    view.rerender(screen({ status: "connecting", stage: "kernel" }));
+    view.rerender(screen({ status: "ready", sdk: {} as SdkClient }));
+    await Promise.resolve();
+    await expect.poll(pageIsInert, { interval: 1 }).toBe(false);
+    expect(holds()).toHaveLength(0);
+    expect(statusLine()).toBe("Starting Taskmigo…");
+  },
+);
 
 test(
   "a failed connection offers a retry and sign-out",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0076:fxknhN0B"] } },
+  { tags: [Features.Authentication], meta: { ...meta, testcase: ["WORKSPACE-TC-0076:fxknhN0B"] } },
   async () => {
     render(screen({ status: "failed" }));
 

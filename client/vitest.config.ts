@@ -8,10 +8,12 @@ import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
 import { configDefaults, defineConfig } from "vitest/config";
 
+import type { TagName } from "./test/tags";
+
 // Lower CSS for the minimum browsers, as both hosts do in production.
 const cssTargets = browserslistToTargets(browserslist(undefined, { path: import.meta.dirname }));
 
-// The features that a test file declares with `// @module-tag feature/<name>`. Vitest rejects a name that is not here.
+// The features that a test declares with `Features` of ./test/tags.ts. Vitest rejects a tag name that is not configured.
 const features = JSON.parse(readFileSync(`${import.meta.dirname}/../testing/features.json`, "utf8")) as Record<
   string,
   string
@@ -45,10 +47,10 @@ export default defineConfig({
     ],
     environment: "node",
     tags: [
-      ...Object.entries(features).map(([name, description]) => ({ name: `feature/${name}`, description })),
+      ...Object.entries(features).map(([name, description]) => ({ name: `feature/${name}` as TagName, description })),
       // See docs/engineering/standards/test-layers.md#touch-tests.
       {
-        name: "touch",
+        name: "touch" as TagName,
         description: "Looks at sizes, positions, narrow screens or pointers, and so also runs on touch",
       },
     ],

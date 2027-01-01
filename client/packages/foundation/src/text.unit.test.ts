@@ -1,10 +1,8 @@
-// @module-tag feature/general
-// @module-tag feature/platform
-
 import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 import { countCharacters } from "./text";
+import { Features } from "../../../test/tags";
 
 const conformanceFile = new URL("../../../../testing/unicode/GraphemeBreakTest.txt", import.meta.url);
 
@@ -38,7 +36,7 @@ const conformance = readFileSync(conformanceFile, "utf8")
     };
   });
 
-describe("countCharacters against Unicode GraphemeBreakTest", () => {
+describe("countCharacters against Unicode GraphemeBreakTest", { tags: [Features.General, Features.Platform] }, () => {
   it("uses the Unicode 17.0.0 data", { meta: { testcase: ["GENERAL-TC-0001:2R8V3ZHd"] } }, () => {
     const header = readFileSync(conformanceFile, "utf8").split("\n")[0];
 

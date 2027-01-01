@@ -1,17 +1,14 @@
-// @module-tag feature/tickets
-// @module-tag feature/ui-kit
-// @module-tag touch
-
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { button, DocumentEditor } from "./test/DocumentEditor";
+import { Features } from "../../../../test/tags";
 
 afterEach(cleanup);
 
 test(
   "creates, navigates and edits a table through localized controls",
-  { meta: { testcase: ["TICKET-SCREENS-TC-0022:a2Nj6g4V"] } },
+  { tags: [Features.Tickets, Features.UiKit, "touch"], meta: { testcase: ["TICKET-SCREENS-TC-0022:a2Nj6g4V"] } },
   async () => {
     render(<DocumentEditor />);
     await page.getByRole("textbox").click();
@@ -34,7 +31,7 @@ test(
 
 test(
   "keeps original bytes across an unchanged mode switch",
-  { meta: { testcase: ["TICKET-SCREENS-TC-0021:ycXIY32_"] } },
+  { tags: [Features.Tickets, Features.UiKit, "touch"], meta: { testcase: ["TICKET-SCREENS-TC-0021:ycXIY32_"] } },
   async () => {
     const source = "A | B\n:-|--:\n| x |";
     render(<DocumentEditor source={source} />);
@@ -54,20 +51,24 @@ function pasteTable(editor: Element) {
   editor.dispatchEvent(event);
 }
 
-test("keeps pasted Markdown literal inside a code block", async () => {
-  render(<DocumentEditor source={"```text\nexample\n```"} />);
-  await page.getByText("example").click();
-  await userEvent.keyboard("{End}");
-  // The browser reports the new caret position to the editor in a later task.
-  await expect.poll(() => getSelection()?.focusOffset).toBe("example".length);
-  pasteTable(page.getByRole("textbox").element());
-  await button("Markdown").click();
-  await expect.element(page.getByRole("textbox")).toHaveValue("```text\nexample" + pastedSource + "\n```");
-});
+test(
+  "keeps pasted Markdown literal inside a code block",
+  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    render(<DocumentEditor source={"```text\nexample\n```"} />);
+    await page.getByText("example").click();
+    await userEvent.keyboard("{End}");
+    // The browser reports the new caret position to the editor in a later task.
+    await expect.poll(() => getSelection()?.focusOffset).toBe("example".length);
+    pasteTable(page.getByRole("textbox").element());
+    await button("Markdown").click();
+    await expect.element(page.getByRole("textbox")).toHaveValue("```text\nexample" + pastedSource + "\n```");
+  },
+);
 
 test(
   "pastes Markdown, protects the header and final column, and restores deleted tables",
-  { meta: { testcase: ["TICKET-SCREENS-TC-0022:a2Nj6g4V"] } },
+  { tags: [Features.Tickets, Features.UiKit, "touch"], meta: { testcase: ["TICKET-SCREENS-TC-0022:a2Nj6g4V"] } },
   async () => {
     render(<DocumentEditor />);
     const editor = page.getByRole("textbox");
@@ -93,77 +94,97 @@ test(
   },
 );
 
-test.each([360, 768, 1280])("contains wide tables at %i pixels", async (width) => {
-  await page.viewport(width, 720);
-  const source = ["| A ".repeat(18) + "|", "| --- ".repeat(18) + "|"].join("\n");
-  render(<DocumentEditor source={source} />);
-  const table = page.getByRole("table").element();
-  expect(table.clientWidth).toBeGreaterThan(width);
-  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-  document.documentElement.classList.add("dark");
-  try {
+test.each([360, 768, 1280])(
+  "contains wide tables at %i pixels",
+  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  async (width) => {
+    await page.viewport(width, 720);
+    const source = ["| A ".repeat(18) + "|", "| --- ".repeat(18) + "|"].join("\n");
+    render(<DocumentEditor source={source} />);
+    const table = page.getByRole("table").element();
+    expect(table.clientWidth).toBeGreaterThan(width);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-  } finally {
-    document.documentElement.classList.remove("dark");
-  }
-});
+    document.documentElement.classList.add("dark");
+    try {
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    } finally {
+      document.documentElement.classList.remove("dark");
+    }
+  },
+);
 
-test("leaves a header-only table with Tab and keeps typed text outside", async () => {
-  render(<DocumentEditor source={"| Only |\n| --- |"} />);
-  await page.getByText("Only").click();
-  await userEvent.keyboard("{Tab}Outside");
-  await expect.element(page.getByRole("table")).not.toMatchTextContent("Outside");
-  await button("Markdown").click();
-  await expect.element(page.getByRole("textbox")).toHaveValue("| Only |\n| --- |\n\nOutside");
-});
+test(
+  "leaves a header-only table with Tab and keeps typed text outside",
+  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    render(<DocumentEditor source={"| Only |\n| --- |"} />);
+    await page.getByText("Only").click();
+    await userEvent.keyboard("{Tab}Outside");
+    await expect.element(page.getByRole("table")).not.toMatchTextContent("Outside");
+    await button("Markdown").click();
+    await expect.element(page.getByRole("textbox")).toHaveValue("| Only |\n| --- |\n\nOutside");
+  },
+);
 
-test("preserves task status when editing a table surrounded by incident notes", async () => {
-  const source = ["## Summary", "", "| Status |", "|---|", "| Open |", "", "- [x] Reported", "- [ ] Resolved"].join(
-    "\r\n",
-  );
+test(
+  "preserves task status when editing a table surrounded by incident notes",
+  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    const source = ["## Summary", "", "| Status |", "|---|", "| Open |", "", "- [x] Reported", "- [ ] Resolved"].join(
+      "\r\n",
+    );
 
-  render(<DocumentEditor source={source} />);
-  await expect.element(page.getByRole("checkbox", { name: "Reported", exact: false })).toBeChecked();
-  await expect.element(page.getByRole("checkbox", { name: "Resolved" })).not.toBeChecked();
-  await page.getByText("Open").click();
-  await userEvent.keyboard("{End} now");
-  await button("Markdown").click();
+    render(<DocumentEditor source={source} />);
+    await expect.element(page.getByRole("checkbox", { name: "Reported", exact: false })).toBeChecked();
+    await expect.element(page.getByRole("checkbox", { name: "Resolved" })).not.toBeChecked();
+    await page.getByText("Open").click();
+    await userEvent.keyboard("{End} now");
+    await button("Markdown").click();
 
-  await expect
-    .element(page.getByRole("textbox"))
-    .toHaveValue("## Summary\n\n| Status |\n| --- |\n| Open now |\n\n- [x] Reported\n- [ ] Resolved");
+    await expect
+      .element(page.getByRole("textbox"))
+      .toHaveValue("## Summary\n\n| Status |\n| --- |\n| Open now |\n\n- [x] Reported\n- [ ] Resolved");
 
-  await button("Visual").click();
-  await expect.element(page.getByRole("checkbox", { name: "Reported", exact: false })).toBeChecked();
-});
+    await button("Visual").click();
+    await expect.element(page.getByRole("checkbox", { name: "Reported", exact: false })).toBeChecked();
+  },
+);
 
-test("picks two columns and three body rows without leaving the slash menu", async () => {
-  render(<DocumentEditor />);
-  const editor = page.getByRole("textbox");
-  await editor.click();
-  await userEvent.keyboard("/table");
-  await expect.element(page.getByRole("option", { name: "Table" })).toBeVisible();
-  await userEvent.keyboard("{Enter}");
-  await expect.element(page.getByText("Slash / Table / Columns")).toBeVisible();
-  await userEvent.keyboard("{ArrowDown}{Enter}");
-  await expect.element(page.getByText("Slash / Table / Columns / Rows")).toBeVisible();
-  await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
-  await expect.element(page.getByRole("table")).toBeVisible();
-  expect(page.getByRole("columnheader").elements()).toHaveLength(2);
-  expect(page.getByRole("cell").elements()).toHaveLength(6);
-  await userEvent.keyboard("Name");
-  await expect.element(page.getByRole("columnheader").first()).toHaveTextContent("Name");
-});
+test(
+  "picks two columns and three body rows without leaving the slash menu",
+  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    render(<DocumentEditor />);
+    const editor = page.getByRole("textbox");
+    await editor.click();
+    await userEvent.keyboard("/table");
+    await expect.element(page.getByRole("option", { name: "Table" })).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByText("Slash / Table / Columns")).toBeVisible();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect.element(page.getByText("Slash / Table / Columns / Rows")).toBeVisible();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    await expect.element(page.getByRole("table")).toBeVisible();
+    expect(page.getByRole("columnheader").elements()).toHaveLength(2);
+    expect(page.getByRole("cell").elements()).toHaveLength(6);
+    await userEvent.keyboard("Name");
+    await expect.element(page.getByRole("columnheader").first()).toHaveTextContent("Name");
+  },
+);
 
-test("cancels table sizing without deleting the query", async () => {
-  render(<DocumentEditor />);
-  const editor = page.getByRole("textbox");
-  await editor.click();
-  await userEvent.keyboard("/table");
-  await expect.element(page.getByRole("option", { name: "Table" })).toBeVisible();
-  await userEvent.keyboard("{Enter}");
-  await expect.element(page.getByRole("option", { name: "1 column" })).toBeVisible();
-  await userEvent.keyboard("{Escape}");
-  await expect.element(page.getByRole("option", { name: "1 column" })).not.toBeInTheDocument();
-  await expect.element(editor).toHaveTextContent("/table");
-});
+test(
+  "cancels table sizing without deleting the query",
+  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    render(<DocumentEditor />);
+    const editor = page.getByRole("textbox");
+    await editor.click();
+    await userEvent.keyboard("/table");
+    await expect.element(page.getByRole("option", { name: "Table" })).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByRole("option", { name: "1 column" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(page.getByRole("option", { name: "1 column" })).not.toBeInTheDocument();
+    await expect.element(editor).toHaveTextContent("/table");
+  },
+);

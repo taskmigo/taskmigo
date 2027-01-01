@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import type {
   Project,
   ProjectOrganization,
@@ -20,6 +16,7 @@ import { DecidedUi } from "#/test/AllowedUi.tsx";
 import "#/test/application-styles.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { ProjectList } from "./ProjectList.tsx";
+import { Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -148,7 +145,10 @@ async function openOrganizations() {
 
 test(
   "each project says how the organization takes part and who else does",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0331:737uFS5M"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0331:737uFS5M"] },
+  },
   async () => {
     const theirs = project("Docs", "99999999-9999-4999-8999-999999999999", [
       organization(acme, "Acme", "CONTRIBUTOR"),
@@ -174,7 +174,10 @@ const invitation: ReceivedProjectInvitation = {
 
 test(
   "a refused answer keeps the invitation with the reason, and a second one succeeds",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0333:kZz4XK0p"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0333:kZz4XK0p"] },
+  },
   async () => {
     const server = createServer({ received: [invitation] });
     server.acceptInvitation.mockResolvedValueOnce(refused(409));
@@ -210,7 +213,10 @@ test(
 
 test(
   "an owner invites by key, keeps a refused entry and withdraws an invitation",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0335:ED_Ce32G"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0335:ED_Ce32G"] },
+  },
   async () => {
     const server = createServer();
     server.invite.mockResolvedValueOnce(refused(404));
@@ -244,6 +250,7 @@ test(
 test(
   "removing and leaving say that members stop representing the organization, also without sight of the members",
   {
+    tags: [Features.Access, Features.Organizations, Features.People],
     meta: {
       requirement: ["WORKSPACE-UI-0012", "USER-UI-0009"],
       testcase: ["WORKSPACE-TC-0347:El4GWF7n"],
@@ -273,7 +280,10 @@ test(
 
 test(
   "removing and leaving ask first and say that access in the project stays",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0336:RBx629mJ"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0336:RBx629mJ"] },
+  },
   async () => {
     const server = open();
     await openOrganizations();
@@ -314,7 +324,10 @@ test(
 
 test(
   "the only owner is told that another owner is needed first",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0337:rWYrf-Q3"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0337:rWYrf-Q3"] },
+  },
   async () => {
     open();
     await openOrganizations();
@@ -332,7 +345,10 @@ const initech = "55555555-5555-4555-8555-555555555555";
 
 test(
   "an owner is offered every change, a contributor only to leave, and without permission nothing",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0334:XUo_WS3W"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0334:XUo_WS3W"] },
+  },
   async () => {
     const owners = [
       organization(acme, "Acme"),
@@ -403,7 +419,7 @@ test(
 
 test(
   "a refused answer is still told when the invitation is gone, and an accepted one is confirmed",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: { requirement: ["WORKSPACE-UI-0012"] } },
   async () => {
     const server = createServer({ received: [invitation] });
     let withdrawn = false;
@@ -431,7 +447,7 @@ test(
 
 test(
   "becoming a contributor asks first and says what the organization can no longer do",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: { requirement: ["WORKSPACE-UI-0012"] } },
   async () => {
     const organizations = [organization(acme, "Acme"), organization(globex, "Globex")];
     const server = open({ server: createServer({ organizations }) });
@@ -454,7 +470,7 @@ test(
 
 test(
   "the focus stays in the organizations after one is removed",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: { requirement: ["WORKSPACE-UI-0012"] } },
   async () => {
     open();
     await openOrganizations();
@@ -474,7 +490,10 @@ test(
 
 test(
   "the organizations stay reachable on a small screen",
-  { tags: ["touch"], meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, "touch"],
+    meta: { requirement: ["WORKSPACE-UI-0012"] },
+  },
   async () => {
     const { innerWidth, innerHeight } = globalThis;
 
@@ -506,7 +525,10 @@ test(
 
 test(
   "a refused withdrawal comes into view",
-  { tags: ["touch"], meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, "touch"],
+    meta: { requirement: ["WORKSPACE-UI-0012"] },
+  },
   async () => {
     const waiting: SentProjectInvitation[] = [
       {
@@ -531,7 +553,7 @@ test(
 
 test(
   "an invitation says whether the organization was invited or takes part at once",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: { requirement: ["WORKSPACE-UI-0012"] } },
   async () => {
     // Globex contributes already and is invited to own.
     const server = createServer();

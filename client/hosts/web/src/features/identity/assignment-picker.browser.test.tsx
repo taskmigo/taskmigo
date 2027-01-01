@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope, useDialogs } from "@taskmigo/ui/Dialogs";
@@ -15,6 +11,7 @@ import japanese from "../../../messages/ja.json";
 import vietnamese from "../../../messages/vi.json";
 import "#/test/application-styles.ts";
 import { AssignmentPicker, type Choice } from "./AssignmentPicker.tsx";
+import { Features } from "../../../../../test/tags";
 
 const messages = { en: english, ja: japanese, vi: vietnamese };
 
@@ -103,9 +100,7 @@ const ids = (picked: ReturnType<typeof vi.fn>) => picked.mock.lastCall?.[0]?.map
 
 test(
   "a Group cannot be put inside itself or a Group it is already in",
-  {
-    meta: { requirement: ["GROUP-UI-0002"] },
-  },
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: { requirement: ["GROUP-UI-0002"] } },
   async () => {
     // Group 3 already contains Group 2, which contains Group 1.
     const groups = [group(0), group(1), group(2, [group(1)]), group(3, [group(2, [group(1)])])];
@@ -117,7 +112,7 @@ test(
   },
 );
 
-describe("[#807] requests", () => {
+describe("[#807] requests", { tags: [Features.Access, Features.Organizations, Features.People] }, () => {
   test.each(["groups", "roles", "statements", "people"] as const)(
     "[#807] typing quickly in the picker of %s asks once, for the last text and its first page",
     { meta: { requirement: ["AUTHORIZATION-UI-0002", "USER-UI-0001"], testcase: ["ACCESS-TC-0231:SdW3_fql"] } },
@@ -290,7 +285,7 @@ describe("[#807] requests", () => {
   );
 });
 
-describe("[#807] states", () => {
+describe("[#807] states", { tags: [Features.Access, Features.Organizations, Features.People] }, () => {
   test.each([
     ["entries", "", "Page 1 of 3"],
     ["nothing", "zzz", "No statements found."],
@@ -448,7 +443,7 @@ describe("[#807] states", () => {
   );
 });
 
-describe("[#807] pages", () => {
+describe("[#807] pages", { tags: [Features.Access, Features.Organizations, Features.People] }, () => {
   test(
     "[#807] the page and the number of pages belong together",
     {
@@ -642,7 +637,7 @@ function linesOf(element: Element) {
   return [...lines.values()];
 }
 
-describe("[#807] layout", { tags: ["touch"] }, () => {
+describe("[#807] layout", { tags: [Features.Access, Features.Organizations, Features.People, "touch"] }, () => {
   test.each([
     [1280, 800],
     [390, 844],
@@ -791,7 +786,7 @@ describe("[#807] layout", { tags: ["touch"] }, () => {
   );
 });
 
-describe("choices", () => {
+describe("choices", { tags: [Features.Access, Features.Organizations, Features.People] }, () => {
   test(
     "Done while a search waits or loads returns every choice",
     {

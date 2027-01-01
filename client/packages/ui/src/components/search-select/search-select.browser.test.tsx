@@ -1,7 +1,3 @@
-// @module-tag feature/general
-// @module-tag feature/ui-kit
-// @module-tag touch
-
 import axe from "axe-core";
 import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";
@@ -10,6 +6,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { Label } from "../label";
 import { SearchSelect } from "./SearchSelect";
+import { Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -53,7 +50,7 @@ const field = page.getByRole("combobox", { name: "City" });
 
 test(
   "the keyboard searches beyond the label and chooses one option",
-  { meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2"] } },
+  { tags: [Features.General, Features.UiKit, "touch"], meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2"] } },
   async () => {
     open();
     await field.click();
@@ -69,7 +66,7 @@ test(
 
 test(
   "leaving, or choosing the same option again, changes nothing",
-  { meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2"] } },
+  { tags: [Features.General, Features.UiKit, "touch"], meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2"] } },
   async () => {
     open();
     await field.click();
@@ -87,7 +84,7 @@ test(
 
 test(
   "Enter after typing on the closed field chooses the first match",
-  { meta: { testcase: ["WORKSPACE-TC-0059:lpPjEEpl"] } },
+  { tags: [Features.General, Features.UiKit, "touch"], meta: { testcase: ["WORKSPACE-TC-0059:lpPjEEpl"] } },
   async () => {
     open();
     (field.element() as HTMLElement).focus();
@@ -100,7 +97,7 @@ test(
 
 test(
   "Enter while the options load keeps the search, and works once they are there",
-  { meta: { testcase: ["WORKSPACE-TC-0059:lpPjEEpl"] } },
+  { tags: [Features.General, Features.UiKit, "touch"], meta: { testcase: ["WORKSPACE-TC-0059:lpPjEEpl"] } },
   async () => {
     const { rerender } = open("Loading cities…", []);
     await field.click();
@@ -117,7 +114,7 @@ test(
 
 test(
   "a long list that loads late opens at the choice",
-  { meta: { testcase: ["WORKSPACE-TC-0060:K7memGfC"] } },
+  { tags: [Features.General, Features.UiKit, "touch"], meta: { testcase: ["WORKSPACE-TC-0060:K7memGfC"] } },
   async () => {
     const many = [
       ...Array.from({ length: 60 }, (_, index) => ({ value: `${index}`, label: `Place ${index}`, hint: "" })),
@@ -134,7 +131,10 @@ test(
 
 test(
   "typing on the closed field starts the search and chooses nothing by itself",
-  { meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2", "WORKSPACE-TC-0058:UVwfqBN0"] } },
+  {
+    tags: [Features.General, Features.UiKit, "touch"],
+    meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2", "WORKSPACE-TC-0058:UVwfqBN0"] },
+  },
   async () => {
     open();
     (field.element() as HTMLElement).focus();
@@ -149,32 +149,40 @@ test(
   },
 );
 
-test("a notice replaces the options, and a search without a match says so", async () => {
-  const { rerender } = open("Loading cities…");
-  await field.click();
-  await expect.element(page.getByText("Loading cities…")).toBeVisible();
-  await expect.element(page.getByRole("option", { name: "Tokyo", exact: false })).not.toBeInTheDocument();
-
-  rerender(<Field />);
-  await userEvent.keyboard("zzz");
-  await expect.element(page.getByText("No matching options.")).toBeVisible();
-});
-
-test.each(["light", "dark"])("closed and open fields pass WCAG checks in %s theme", async (theme) => {
-  const root = document.documentElement;
-  const previousClass = root.className;
-  root.className = theme;
-  const runOnly = { type: "tag" as const, values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] };
-  try {
-    const { container } = open();
-    const closed = await axe.run(container, { runOnly });
-    expect(closed.violations.map(({ id }) => id)).toEqual([]);
-
+test(
+  "a notice replaces the options, and a search without a match says so",
+  { tags: [Features.General, Features.UiKit, "touch"] },
+  async () => {
+    const { rerender } = open("Loading cities…");
     await field.click();
-    await expect.element(page.getByRole("option", { name: "Berlin" })).toBeVisible();
-    const opened = await axe.run(page.getByRole("dialog").element(), { runOnly });
-    expect(opened.violations.map(({ id }) => id)).toEqual([]);
-  } finally {
-    root.className = previousClass;
-  }
-});
+    await expect.element(page.getByText("Loading cities…")).toBeVisible();
+    await expect.element(page.getByRole("option", { name: "Tokyo", exact: false })).not.toBeInTheDocument();
+
+    rerender(<Field />);
+    await userEvent.keyboard("zzz");
+    await expect.element(page.getByText("No matching options.")).toBeVisible();
+  },
+);
+
+test.each(["light", "dark"])(
+  "closed and open fields pass WCAG checks in %s theme",
+  { tags: [Features.General, Features.UiKit, "touch"] },
+  async (theme) => {
+    const root = document.documentElement;
+    const previousClass = root.className;
+    root.className = theme;
+    const runOnly = { type: "tag" as const, values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] };
+    try {
+      const { container } = open();
+      const closed = await axe.run(container, { runOnly });
+      expect(closed.violations.map(({ id }) => id)).toEqual([]);
+
+      await field.click();
+      await expect.element(page.getByRole("option", { name: "Berlin" })).toBeVisible();
+      const opened = await axe.run(page.getByRole("dialog").element(), { runOnly });
+      expect(opened.violations.map(({ id }) => id)).toEqual([]);
+    } finally {
+      root.className = previousClass;
+    }
+  },
+);

@@ -1,9 +1,8 @@
-// @module-tag feature/authentication
-
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { requirePageSession } from "./page-session.ts";
 import { returnToHeader } from "#/internal/shared/auth-navigation.ts";
+import { Features } from "../../../../../../test/tags";
 
 const { getSession, SessionRenewalError } = vi.hoisted(() => ({
   getSession: vi.fn(),
@@ -17,7 +16,7 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ [returnToHeader]: "/org/default/tickets?source=link" }),
 }));
 
-describe("requirePageSession", () => {
+describe("requirePageSession", { tags: [Features.Authentication] }, () => {
   beforeEach(() => getSession.mockReset());
 
   test("returns the session", async () => {

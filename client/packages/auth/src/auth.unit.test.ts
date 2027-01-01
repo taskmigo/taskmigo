@@ -1,5 +1,3 @@
-// @module-tag feature/authentication
-
 import { describe, expect, test, vi } from "vitest";
 
 import {
@@ -14,6 +12,7 @@ import {
   type SessionStore,
   type StoredSession,
 } from "./core";
+import { Features } from "../../../test/tags";
 
 const now = 1_000_000;
 const appUrl = new URL("https://app.example/base/");
@@ -121,7 +120,7 @@ function manager({
   };
 }
 
-describe("AuthNavigation", () => {
+describe("AuthNavigation", { tags: [Features.Authentication] }, () => {
   test("canonicalizes same-origin local targets and preserves query/hash", () => {
     const target = navigation();
 
@@ -168,7 +167,7 @@ describe("AuthNavigation", () => {
   });
 });
 
-describe("[#863] a return address through the whole sign-in", () => {
+describe("[#863] a return address through the whole sign-in", { tags: [Features.Authentication] }, () => {
   const application = new URL("https://app.example.test/");
 
   async function signIn(returnTo: string) {
@@ -226,7 +225,7 @@ describe("[#863] a return address through the whole sign-in", () => {
   );
 });
 
-describe("DefaultAuthManager", () => {
+describe("DefaultAuthManager", { tags: [Features.Authentication] }, () => {
   test("begins sign-in with the configured callback and normalized return target", async () => {
     const { client, manager: auth } = manager();
 
@@ -353,7 +352,7 @@ async function twoInstances() {
   return { ...shared, first: manager({ ...shared, renewalLock }), second: manager({ ...shared, renewalLock }) };
 }
 
-describe("concurrent renewal", () => {
+describe("concurrent renewal", { tags: [Features.Authentication] }, () => {
   test("rotates once and gives every instance the same successor", async () => {
     const { client, first, second } = await twoInstances();
 

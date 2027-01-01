@@ -1,6 +1,5 @@
-// @module-tag feature/authentication
-
 import { expect, test, vi } from "vitest";
+import { Features } from "../../../../../../test/tags";
 
 const auth = vi.hoisted(() => {
   const context = {};
@@ -17,7 +16,7 @@ const auth = vi.hoisted(() => {
 vi.mock("server-only", () => ({}));
 vi.mock("./runtime", () => ({ getAuth: auth.getAuth, getSession: auth.getSession }));
 
-test("auth facade exposes runtime operations without wrapping them", async () => {
+test("auth facade exposes runtime operations without wrapping them", { tags: [Features.Authentication] }, async () => {
   const facade = await import("./index");
 
   expect(facade.getAuth).toBe(auth.getAuth);

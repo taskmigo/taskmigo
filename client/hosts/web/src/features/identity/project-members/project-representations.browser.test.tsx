@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import type { ProjectMemberOrganization, ProjectMembership, ProjectRepresentation } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -18,6 +14,7 @@ import english from "../../../../messages/en.json";
 import { ProjectMemberPage } from "./ProjectMemberPage.tsx";
 import { ProjectMembers } from "./ProjectMembers.tsx";
 import { ProjectPlaceContext } from "./project-place.ts";
+import { Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -206,7 +203,10 @@ const closed = () => expect.element(page.getByRole("dialog")).not.toBeInTheDocum
 
 test(
   "a representation is added, changed, ended and removed, and a refused one stays in the dialog",
-  { meta: { requirement: ["USER-UI-0009", "USER-FR-0013"], testcase: ["PEOPLE-TC-0202:Lv0HSqxY"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0009", "USER-FR-0013"], testcase: ["PEOPLE-TC-0202:Lv0HSqxY"] },
+  },
   async () => {
     const server = open(member);
     server.addRepresentation.mockResolvedValueOnce(refused(403));
@@ -276,7 +276,10 @@ const causes = [
 
 test(
   "a refused representation names the rule that it breaks and keeps what was entered",
-  { meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0203:CZ-cDNFk"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0203:CZ-cDNFk"] },
+  },
   async () => {
     for (const { cause, change } of causes) {
       const server = createServer();
@@ -344,7 +347,10 @@ test.each([
   ["America/Los_Angeles", "2026-12-31T02:00:00Z"],
 ])(
   "in %s only organizations that take part and are not archived are offered, from today in UTC",
-  { meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0204:RIy2v_v7"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0204:RIy2v_v7"] },
+  },
   async (timeZone, now) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(now));
@@ -379,7 +385,10 @@ test.each([
 
 test(
   "the card lists what is recorded and says that a member without any takes part independently",
-  { meta: { requirement: ["USER-UI-0009", "USER-BR-0008"], testcase: ["PEOPLE-TC-0205:opfNGtq1"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0009", "USER-BR-0008"], testcase: ["PEOPLE-TC-0205:opfNGtq1"] },
+  },
   async () => {
     const independent = "This person takes part independently.";
 
@@ -420,7 +429,10 @@ test(
 
 test(
   "somebody without a membership is told to add one first and can then be recorded without a reload",
-  { meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0206:9t-ZDOLI"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0206:9t-ZDOLI"] },
+  },
   async () => {
     open(member, { server: createServer({ memberships: [] }) });
 
@@ -436,7 +448,10 @@ test(
 
 test(
   "ending a membership says that a representation ends with it only for somebody who has one",
-  { meta: { requirement: ["USER-UI-0009", "USER-AC-0021"], testcase: ["PEOPLE-TC-0207:JP3aKqGr"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0009", "USER-AC-0021"], testcase: ["PEOPLE-TC-0207:JP3aKqGr"] },
+  },
   async () => {
     const warning = "The representation of this person ends with the membership.";
     const memberships = page.getByRole("region", { name: "Membership" });
@@ -471,7 +486,10 @@ test(
 
 test(
   "each action is offered only to who may use it, and none in an archived project",
-  { meta: { requirement: ["USER-UI-0009", "USER-UI-0008"], testcase: ["PEOPLE-TC-0208:Grt5WRt7"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0009", "USER-UI-0008"], testcase: ["PEOPLE-TC-0208:Grt5WRt7"] },
+  },
   async () => {
     const action = () => card.getByRole("button");
 
@@ -494,7 +512,10 @@ test(
 
 test(
   "the list names the organizations that each member represents today",
-  { meta: { requirement: ["USER-UI-0008", "USER-BR-0008"], testcase: ["PEOPLE-TC-0214:eflow_UH"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-BR-0008"], testcase: ["PEOPLE-TC-0214:eflow_UH"] },
+  },
   async () => {
     const server = createServer();
 
@@ -514,7 +535,10 @@ test(
 
 test(
   "a save without an answer does not report success and never records twice",
-  { meta: { requirement: ["USER-UI-0009", "USER-BR-0007"], testcase: ["PEOPLE-TC-0210:SHwxqHqS"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0009", "USER-BR-0007"], testcase: ["PEOPLE-TC-0210:SHwxqHqS"] },
+  },
   async () => {
     const server = createServer();
     open(member, { server });
@@ -556,7 +580,10 @@ async function focusOn(target: ReturnType<typeof button>) {
 
 test(
   "the dialogs of a representation work by keyboard alone and return the focus",
-  { meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0211:d62PoonK"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0211:d62PoonK"] },
+  },
   async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));

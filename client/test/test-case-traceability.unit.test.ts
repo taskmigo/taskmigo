@@ -1,5 +1,3 @@
-// @module-tag feature/tooling
-
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
@@ -23,6 +21,7 @@ import * as catalogue from "../../.github/policy/test-cases.mjs";
 import * as discovery from "../../.github/policy/test-case-discovery.mjs";
 // @ts-expect-error The policy module is executable Node JavaScript without a client type surface.
 import * as traceability from "../../.github/policy/test-case-traceability.mjs";
+import { Features } from "./tags";
 
 const repository = path.resolve(import.meta.dirname, "../..");
 const script = path.join(repository, ".github/policy/test-cases.mjs");
@@ -183,7 +182,7 @@ const serverDirectory = () => {
   return { root, reports, write };
 };
 
-describe("specification fingerprint", () => {
+describe("specification fingerprint", { tags: [Features.Tooling] }, () => {
   it.each([
     { part: "one word of the title", change: { title: "A field keeps its space." } },
     { part: "the text of one step", change: { given: 'a label with key "a b"' } },
@@ -285,7 +284,7 @@ describe("specification fingerprint", () => {
   });
 });
 
-describe("fingerprint lookup", () => {
+describe("fingerprint lookup", { tags: [Features.Tooling] }, () => {
   it("prints the reference that is current for the case", meta("GENERAL-TC-0062:AvkfXTZd"), () => {
     // A catalogue of its own, so that no change to the real one decides this test.
     const root = catalogueRepository({ "a.feature": catalogueText() });
@@ -330,7 +329,7 @@ describe("fingerprint lookup", () => {
   });
 });
 
-describe("traceability", () => {
+describe("traceability", { tags: [Features.Tooling] }, () => {
   it.each([
     { automated: false, references: [], expected: [] },
     { automated: true, references: [], expected: ["TC_IMPLEMENTATION_MISSING"] },
@@ -490,7 +489,7 @@ describe("traceability", () => {
   });
 });
 
-describe("discovery evidence", () => {
+describe("discovery evidence", { tags: [Features.Tooling] }, () => {
   const judge = (evidence: Evidence) => {
     const others = complete().filter(({ source }) => source !== evidence.source);
 
@@ -576,7 +575,7 @@ describe("discovery evidence", () => {
   });
 });
 
-describe("Vitest discovery", () => {
+describe("Vitest discovery", { tags: [Features.Tooling] }, () => {
   const root = path.join(import.meta.dirname, "traceability-fixture");
 
   function discover() {
@@ -622,7 +621,7 @@ const parseWithId = (id: string) => catalogue.parseCases("testing/cases/example.
 /** The line of the file, counted from 1, that holds this text for the first time. */
 const lineOf = (text: string, part: string) => text.split("\n").findIndex((line) => line.includes(part)) + 1;
 
-describe("text outside the catalogue format", () => {
+describe("text outside the catalogue format", { tags: [Features.Tooling] }, () => {
   const file = "testing/cases/example.feature";
   const valid = catalogueText();
   const after = (line: string, added: string) => valid.replace(line, `${line}\n${added}`);
@@ -673,7 +672,7 @@ describe("text outside the catalogue format", () => {
   );
 });
 
-describe("IDs named after their catalogue file", () => {
+describe("IDs named after their catalogue file", { tags: [Features.Tooling] }, () => {
   it.each(["EXAMPLE-TC-0001", "TICKET-SCREENS-TC-0001", "OAUTH2-TC-0001", "EXAMPLE-TC-10000"])(
     "[#759] accepts %s and its reference",
     meta("GENERAL-TC-0080:xDnDRGJL"),

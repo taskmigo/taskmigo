@@ -1,11 +1,9 @@
-// @module-tag feature/authentication
-// @module-tag feature/platform
-
 import { setTimeout as delay } from "node:timers/promises";
 
 import { describe, test, vi } from "vitest";
 import { RedisConnection, RedisLocks } from "./index.ts";
 import { redisSentinel } from "../test/redis-sentinel.ts";
+import { Features } from "../../../test/tags";
 
 const wait = { waitMilliseconds: 0, leaseMilliseconds: 30_000 };
 const key = "taskmigo:client:session:any";
@@ -13,7 +11,7 @@ const renewal = { capability: "test", resource: "any" };
 const recovery = { timeout: 30_000, interval: 250 };
 
 // Each test has its own servers, so the waits overlap. Release them with onTestFinished, never in a shared hook.
-describe.concurrent("Redis Sentinel", { timeout: 90_000 }, () => {
+describe.concurrent("Redis Sentinel", { tags: [Features.Authentication, Features.Platform], timeout: 90_000 }, () => {
   test("connects once the servers start, and follows a failover without losing replicated data", async ({
     expect,
     onTestFinished,

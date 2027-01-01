@@ -1,6 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/people
-
 import { cleanup, render } from "@testing-library/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
@@ -8,6 +5,7 @@ import { page, userEvent } from "vitest/browser";
 import { DecidedUi } from "#/test/AllowedUi.tsx";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { PersonDetail } from "./PersonDetail.tsx";
+import { Features } from "../../../../../test/tags";
 
 const replace = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -100,7 +98,7 @@ const heading = (name: string) => page.getByRole("heading", { level: 1, name });
 
 test(
   "deleting a person asks like the list does, shows the result and returns to the list",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0085:63R2iLaL"] } },
+  { tags: [Features.Access, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0085:63R2iLaL"] } },
   async () => {
     const remove = open();
     await userEvent.click(deleteButton());
@@ -121,7 +119,7 @@ test(
 
 test.each([403, 500, "unanswered"] as const)(
   "a deletion that fails (%s) keeps the person's page, shows the reason and can be tried again",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0092:6HQxwxKA"] } },
+  { tags: [Features.Access, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0092:6HQxwxKA"] } },
   async (failure) => {
     const remove = open({ failure });
     const dialog = page.getByRole("alertdialog");
@@ -142,7 +140,7 @@ test.each([403, 500, "unanswered"] as const)(
 
 test.each(["SUSPENDED", "DISABLED"])(
   "Delete is offered for a %s person",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0085:63R2iLaL"] } },
+  { tags: [Features.Access, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0085:63R2iLaL"] } },
   async (status) => {
     open({ person: { ...ada, status } });
     await expect.element(deleteButton()).toBeEnabled();
@@ -162,7 +160,7 @@ test.each([
   ["a retained person with hidden fields", { person: { ...ada, status: "RETAINED" }, denied: hidden }],
 ])(
   "Delete is not offered for %s",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0086:zvEaqPZm"] } },
+  { tags: [Features.Access, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0086:zvEaqPZm"] } },
   async (_name, options) => {
     open(options);
     await expect.element(heading("Ada Lovelace")).toBeVisible();
@@ -172,7 +170,7 @@ test.each([
 
 test(
   "a viewer who may not delete people is offered no Delete",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0095:hjrIbJ-r"] } },
+  { tags: [Features.Access, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0095:hjrIbJ-r"] } },
   async () => {
     open({ denied: ["people.actions.delete"] });
     await expect.element(heading("Ada Lovelace")).toBeVisible();
@@ -185,7 +183,7 @@ test.each([
   ["successful", undefined, "1 deleted, 0 failed."],
 ])(
   "the result of a %s deletion stays when the permission to delete is lost meanwhile",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0096:TGadPN9x"] } },
+  { tags: [Features.Access, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0096:TGadPN9x"] } },
   async (_name, failure, result) => {
     open({ revoking: true, ...(failure ? { failure } : {}) });
     await userEvent.click(deleteButton());
@@ -205,7 +203,7 @@ test.each([
 
 test(
   "a second confirmation sends nothing and the dialog cannot be left while pending",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0089:3DBDZpoY"] } },
+  { tags: [Features.Access, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0089:3DBDZpoY"] } },
   async () => {
     const { promise: hold, resolve: finish } = Promise.withResolvers<void>();
     const remove = open({ hold });
@@ -224,7 +222,7 @@ test(
 
 test(
   "the confirmation and result show nothing of a person that UI Statements hide",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0094:-SySJtJ5"] } },
+  { tags: [Features.Access, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0094:-SySJtJ5"] } },
   async () => {
     open({ failure: 403, denied: ["people.detail.fields.display-name", "people.detail.fields.username"] });
     await userEvent.click(deleteButton());
@@ -239,7 +237,7 @@ test(
 
 test(
   "deleting a person who was deleted meanwhile reports the failure",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0093:RepSlaeJ"] } },
+  { tags: [Features.Access, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0093:RepSlaeJ"] } },
   async () => {
     open({ failure: 404 });
     await userEvent.click(deleteButton());
@@ -252,7 +250,7 @@ test(
 
 test(
   "Cancel and Escape send nothing, and the confirmation says what is lost",
-  { meta: { ...meta, testcase: ["PEOPLE-TC-0088:ppsXcCia"] } },
+  { tags: [Features.Access, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0088:ppsXcCia"] } },
   async () => {
     const remove = open();
     const dialog = page.getByRole("alertdialog");
@@ -270,7 +268,7 @@ test(
   },
 );
 
-test("a refused deletion reads the person again", { meta }, async () => {
+test("a refused deletion reads the person again", { tags: [Features.Access, Features.People], meta }, async () => {
   const remove = open({ failure: 403 });
   await userEvent.click(deleteButton());
   const dialog = page.getByRole("alertdialog");
@@ -280,15 +278,19 @@ test("a refused deletion reads the person again", { meta }, async () => {
   await vi.waitFor(() => expect(remove.get).toHaveBeenCalledTimes(2));
 });
 
-test("someone who left while the deletion was sent is not taken to the list", { meta }, async () => {
-  const { promise: hold, resolve: finish } = Promise.withResolvers<void>();
-  const remove = open({ hold });
-  await userEvent.click(deleteButton());
-  await userEvent.click(page.getByRole("alertdialog").getByRole("button", { name: "Delete" }));
-  await vi.waitFor(() => expect(remove).toHaveBeenCalled());
-  cleanup();
-  finish();
-  await new Promise((resolve) => setTimeout(resolve, 100));
+test(
+  "someone who left while the deletion was sent is not taken to the list",
+  { tags: [Features.Access, Features.People], meta },
+  async () => {
+    const { promise: hold, resolve: finish } = Promise.withResolvers<void>();
+    const remove = open({ hold });
+    await userEvent.click(deleteButton());
+    await userEvent.click(page.getByRole("alertdialog").getByRole("button", { name: "Delete" }));
+    await vi.waitFor(() => expect(remove).toHaveBeenCalled());
+    cleanup();
+    finish();
+    await new Promise((resolve) => setTimeout(resolve, 100));
 
-  expect(replace).not.toHaveBeenCalled();
-});
+    expect(replace).not.toHaveBeenCalled();
+  },
+);

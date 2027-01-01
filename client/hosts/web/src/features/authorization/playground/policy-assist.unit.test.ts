@@ -1,10 +1,9 @@
-// @module-tag feature/access
-
 import type { PlaygroundDraft } from "@taskmigo/protocol";
 import { describe, expect, it } from "vitest";
 import { coveredOperations, findOperation, sharedAttributes } from "./operations.ts";
 import { completePolicy, policyUse } from "./policy-assist.ts";
 import { catalogOf, operations } from "./playground-fixtures.ts";
+import { Features } from "../../../../../../test/tags";
 
 const meta = { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"] };
 
@@ -26,7 +25,7 @@ function complete(marked: string, scope: PlaygroundDraft["scope"] = "object") {
   }));
 }
 
-describe("Actions a draft covers", { meta }, () => {
+describe("Actions a draft covers", { tags: [Features.Access], meta }, () => {
   it("matches the whole path and the exact method or every method", () => {
     expect(covered("PATCH", "/api/v0/tickets/.*")).toEqual(["PATCH /api/v0/tickets/{ticketId}"]);
     expect(covered("GET", "/api/v0/tickets/.*")).toEqual([]);
@@ -47,7 +46,7 @@ describe("Actions a draft covers", { meta }, () => {
   });
 });
 
-describe("Draft condition", { meta }, () => {
+describe("Draft condition", { tags: [Features.Access], meta }, () => {
   it("finds the attributes and the values they are compared with", () => {
     const policy = `object.severity == "critical" // object.ignored == 1
       && object.createdBy != principal.id

@@ -1,11 +1,8 @@
-// @module-tag feature/access
-// @module-tag feature/authentication
-// @module-tag feature/platform
-
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 import { FetchBrowserApiBackend } from "./backend";
+import { Features } from "../../../../../../../test/tags";
 
 const appUrl = new URL("https://app.example/");
 const fetchBackend = vi.fn();
@@ -22,7 +19,7 @@ const forward = (init: { method: string; body?: string }) =>
     "access-token",
   );
 
-describe("FetchBrowserApiBackend", () => {
+describe("FetchBrowserApiBackend", { tags: [Features.Access, Features.Authentication, Features.Platform] }, () => {
   test("replaces browser credentials and sanitizes the backend response", async () => {
     fetchBackend.mockImplementationOnce(async (upstream: Request, init: RequestInit) => {
       expect(upstream.headers.get("authorization")).toBe("Bearer access-token");

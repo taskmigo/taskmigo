@@ -1,9 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/audit
-// @module-tag feature/search
-// @module-tag feature/ticket-fields
-// @module-tag feature/tickets
-
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -14,6 +8,7 @@ import { settingsIn } from "#/test/time-zones.ts";
 import { CreateTicket } from "./CreateTicket.tsx";
 import { TicketDetail } from "./TicketDetail.tsx";
 import { Tickets } from "./Tickets.tsx";
+import { Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -275,7 +270,10 @@ const checks: Record<Screen, { open: ReactNode; uses: () => Promise<boolean> }> 
 
 test.each(screens)(
   "a custom Field is decided for the %s screen on its own",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0208:U6MQvkLl"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0208:U6MQvkLl"] },
+  },
   async (screen) => {
     const others = screens.filter((other) => other !== screen).map((other) => member(other));
     show(checks[screen].open, { denied: others });
@@ -290,7 +288,10 @@ test.each(screens)(
 
 test.each(screens)(
   "a Field that is hidden on all six screens is hidden on the %s one, and no other Field is",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0208:U6MQvkLl"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0208:U6MQvkLl"] },
+  },
   async (screen) => {
     // Each check also waits for the other Field of the screen, so hiding more than `salary` would fail it.
     show(checks[screen].open, { denied: screens.map((other) => member(other)) });
@@ -301,7 +302,10 @@ test.each(screens)(
 
 test(
   "history shows neither the values nor the name of a hidden Field",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0209:hFcUZhzb"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0209:hFcUZhzb"] },
+  },
   async () => {
     show(<TicketDetail id="one" />, { denied: [member("history")] });
     await openHistory();
@@ -318,7 +322,10 @@ test(
 
 test(
   "saving with a hidden Field sends nothing for it",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0210:Mx157Tzz"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0210:Mx157Tzz"] },
+  },
   async () => {
     server.salaryRequired = true;
     show(<TicketDetail id="one" />, { denied: [member("edit")] });
@@ -333,7 +340,10 @@ test(
 
 test(
   "saving keeps the stored 0, No, several options and date and time of hidden Fields",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0210:Mx157Tzz"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0210:Mx157Tzz"] },
+  },
   async () => {
     server.extraFields = kept;
 
@@ -359,7 +369,10 @@ test(
 
 test(
   "a Field that becomes hidden after a value was typed is not sent",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022", "AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0211:H4HCpzsB"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-FR-0022", "AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0211:H4HCpzsB"] },
+  },
   async () => {
     const screen = show(<CreateTicket />);
     await chooseType();
@@ -382,32 +395,44 @@ const required = {
   meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0212:S7LHvpDy"] },
 };
 
-test("a hidden required Field blocks creating and says why", required, async () => {
-  server.salaryRequired = true;
-  show(<CreateTicket />, { denied: [member("create")] });
-  await chooseType();
+test(
+  "a hidden required Field blocks creating and says why",
+  { ...required, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  async () => {
+    server.salaryRequired = true;
+    show(<CreateTicket />, { denied: [member("create")] });
+    await chooseType();
 
-  await expect.element(blocked()).toBeVisible();
-  await expect.element(button("Create ticket")).toBeDisabled();
-});
+    await expect.element(blocked()).toBeVisible();
+    await expect.element(button("Create ticket")).toBeDisabled();
+  },
+);
 
-test("a hidden optional Field does not block creating", required, async () => {
-  show(<CreateTicket />, { denied: [member("create")] });
-  await chooseType();
+test(
+  "a hidden optional Field does not block creating",
+  { ...required, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  async () => {
+    show(<CreateTicket />, { denied: [member("create")] });
+    await chooseType();
 
-  await expect.element(button("Create ticket")).toBeEnabled();
-  await expect.element(blocked()).not.toBeInTheDocument();
-});
+    await expect.element(button("Create ticket")).toBeEnabled();
+    await expect.element(blocked()).not.toBeInTheDocument();
+  },
+);
 
-test("a hidden required Field without a value blocks editing and says why", required, async () => {
-  server.salaryRequired = true;
-  server.customFields = { team: "Network" };
-  show(<TicketDetail id="one" />, { denied: [member("edit")] });
-  await userEvent.click(button("Edit ticket"));
+test(
+  "a hidden required Field without a value blocks editing and says why",
+  { ...required, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  async () => {
+    server.salaryRequired = true;
+    server.customFields = { team: "Network" };
+    show(<TicketDetail id="one" />, { denied: [member("edit")] });
+    await userEvent.click(button("Edit ticket"));
 
-  await expect.element(blocked()).toBeVisible();
-  await expect.element(button("Save changes")).toBeDisabled();
-});
+    await expect.element(blocked()).toBeVisible();
+    await expect.element(button("Save changes")).toBeDisabled();
+  },
+);
 
 const leftOut = {
   meta: { requirement: ["AUTHORIZATION-FR-0022", "AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0213:kRypFsit"] },
@@ -423,53 +448,68 @@ function answerByQuery() {
 }
 
 // The list from before the filter or sort may still be at hand, so showing it need not read it again.
-test("a filter applied earlier on a Field that is now hidden is left out", leftOut, async () => {
-  answerByQuery();
-  const screen = show(<Tickets userId="ada" />);
-  await filterBy('object . salary > 1 && object.title != "object.team"');
-  await expect.element(link("Salary review")).toBeVisible();
+test(
+  "a filter applied earlier on a Field that is now hidden is left out",
+  { ...leftOut, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  async () => {
+    answerByQuery();
+    const screen = show(<Tickets userId="ada" />);
+    await filterBy('object . salary > 1 && object.title != "object.team"');
+    await expect.element(link("Salary review")).toBeVisible();
 
-  list.mockClear();
-  screen.decide({ denied: [member("filter")] });
+    list.mockClear();
+    screen.decide({ denied: [member("filter")] });
 
-  await expect.element(notice()).toBeVisible();
-  await expect.element(link("VPN is down")).toBeVisible();
-  await expect.element(link("Salary review", { exact: false })).not.toBeInTheDocument();
-  expect(list.mock.calls.filter(([input]) => input["expression"])).toEqual([]);
-  await expect.element(button("Filter")).toBeVisible();
-});
+    await expect.element(notice()).toBeVisible();
+    await expect.element(link("VPN is down")).toBeVisible();
+    await expect.element(link("Salary review", { exact: false })).not.toBeInTheDocument();
+    expect(list.mock.calls.filter(([input]) => input["expression"])).toEqual([]);
+    await expect.element(button("Filter")).toBeVisible();
+  },
+);
 
-test("a sort applied earlier on a Field that is now hidden is left out", leftOut, async () => {
-  answerByQuery();
-  const screen = show(<Tickets userId="ada" />);
-  await sortBy("salary");
-  await expect.element(link("Salary review")).toBeVisible();
+test(
+  "a sort applied earlier on a Field that is now hidden is left out",
+  { ...leftOut, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  async () => {
+    answerByQuery();
+    const screen = show(<Tickets userId="ada" />);
+    await sortBy("salary");
+    await expect.element(link("Salary review")).toBeVisible();
 
-  list.mockClear();
-  screen.decide({ denied: [member("sort")] });
+    list.mockClear();
+    screen.decide({ denied: [member("sort")] });
 
-  await expect.element(notice()).toBeVisible();
-  await expect.element(link("VPN is down")).toBeVisible();
-  await expect.element(link("Salary review", { exact: false })).not.toBeInTheDocument();
-  expect(list.mock.calls.filter(([input]) => input["sorts"])).toEqual([]);
-  await expect.element(button("Sort")).toBeVisible();
-});
+    await expect.element(notice()).toBeVisible();
+    await expect.element(link("VPN is down")).toBeVisible();
+    await expect.element(link("Salary review", { exact: false })).not.toBeInTheDocument();
+    expect(list.mock.calls.filter(([input]) => input["sorts"])).toEqual([]);
+    await expect.element(button("Sort")).toBeVisible();
+  },
+);
 
-test("the list is not read again before the decisions about its filter are known", leftOut, async () => {
-  const screen = show(<Tickets userId="ada" />);
-  await filterBy("object.salary > 1");
-  await expect.poll(() => sent()["expression"]).toBeDefined();
+test(
+  "the list is not read again before the decisions about its filter are known",
+  { ...leftOut, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  async () => {
+    const screen = show(<Tickets userId="ada" />);
+    await filterBy("object.salary > 1");
+    await expect.poll(() => sent()["expression"]).toBeDefined();
 
-  list.mockClear();
-  screen.decide({ loading: true });
-  await expect.element(page.getByRole("link", { name: "VPN is down" })).not.toBeInTheDocument();
+    list.mockClear();
+    screen.decide({ loading: true });
+    await expect.element(page.getByRole("link", { name: "VPN is down" })).not.toBeInTheDocument();
 
-  expect(list).not.toHaveBeenCalled();
-});
+    expect(list).not.toHaveBeenCalled();
+  },
+);
 
 test(
   "the actions and sections of a Ticket follow their resources",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0204:y_QJUgA2"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0204:y_QJUgA2"] },
+  },
   async () => {
     const screen = show(<TicketDetail id="one" />, {
       denied: ["tickets.detail.actions.edit", "tickets.detail.history", "tickets.detail.actions.create-discussion"],
@@ -494,7 +534,10 @@ test(
 
 test(
   "the list offers to create a Ticket only to a User who may",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0204:y_QJUgA2"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0204:y_QJUgA2"] },
+  },
   async () => {
     const screen = show(<Tickets userId="ada" />);
     const link = page.getByRole("link", { name: "Create ticket" });

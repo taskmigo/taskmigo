@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/tickets
-
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -28,6 +24,7 @@ import { TicketTypesManagement } from "#/features/ticketing/ticket-types/TicketT
 import { UIAccessProvider } from "#/internal/shared/ui-access/UiAccessProvider.tsx";
 import { UI_MANIFEST_VERSION, type UIResourceId } from "#/internal/shared/ui-access/ui-resources.generated.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
+import { Features } from "../../../../test/tags";
 
 const server = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -421,7 +418,10 @@ async function expectShown(control: Control) {
 
 describe(
   "actions that change data",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0022"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0022"] },
+  },
   () => {
     test.each(screens)(
       "$name offers no change with only its page allowed",
@@ -462,7 +462,10 @@ describe(
 
 test(
   "an action of the Instance shows nothing on the page of an Organization, and the other way round",
-  { meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0220:VRyV1Asu"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0220:VRyV1Asu"] },
+  },
   async () => {
     show(
       { content: inOrganization(<AccessResourceList kind="groups" />), answers: { "groups.list": ok([resource]) } },
@@ -508,7 +511,10 @@ test(
 
 test(
   "an allowed action never shows what a product rule withholds",
-  { meta: { requirement: ["AUTHORIZATION-BR-0040"], testcase: ["ACCESS-TC-0206:Uf5zl_Tv"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-BR-0040"], testcase: ["ACCESS-TC-0206:Uf5zl_Tv"] },
+  },
   async () => {
     const everything = [
       "organization-groups.page",
@@ -561,209 +567,216 @@ test(
 const columnHeaders = () => [...document.querySelectorAll("th")].map((header) => header.textContent);
 const checkboxCount = () => document.querySelectorAll("[role=checkbox]").length;
 
-describe("sections and fields", { meta: { requirement: ["AUTHORIZATION-UI-0007"] } }, () => {
-  const sections: { screen: string; part: UIResourceId; content: (options?: { exact: boolean }) => Locator }[] = [
-    { screen: "person detail", part: "people.detail.profile", content: (options) => heading("Profile", options) },
-    { screen: "person detail", part: "people.detail.access", content: (options) => heading("Access", options) },
-    { screen: "groups detail", part: "groups.detail.details", content: (options) => heading("Details", options) },
-    { screen: "groups detail", part: "groups.detail.access", content: (options) => heading("Access", options) },
-    { screen: "roles detail", part: "roles.detail.details", content: (options) => heading("Details", options) },
-    { screen: "roles detail", part: "roles.detail.access", content: (options) => heading("Access", options) },
-    {
-      screen: "organization-groups detail",
-      part: "organization-groups.detail.details",
-      content: (options) => heading("Details", options),
-    },
-    {
-      screen: "organization-groups detail",
-      part: "organization-groups.detail.access",
-      content: (options) => heading("Access", options),
-    },
-    {
-      screen: "organization-roles detail",
-      part: "organization-roles.detail.details",
-      content: (options) => heading("Details", options),
-    },
-    {
-      screen: "organization-roles detail",
-      part: "organization-roles.detail.access",
-      content: (options) => heading("Access", options),
-    },
-    {
-      screen: "access of a person",
-      part: "organization-people.detail.access",
-      content: (options) =>
-        shownText(
-          "These groups and roles count in this organization only. Inherited entries refresh after you save.",
-          options,
-        ),
-    },
-    {
-      screen: "configuration",
-      part: "configuration.detail.user-retention",
-      content: (options) => heading("User retention", options),
-    },
-    {
-      screen: "configuration",
-      part: "configuration.detail.comment-retention",
-      content: (options) => heading("Deleted comment retention", options),
-    },
-    {
-      screen: "ticket type detail",
-      part: "ticket-types.detail.general",
-      content: (options) => page.getByRole("tab", { name: "General", ...options }),
-    },
-    {
-      screen: "ticket type detail",
-      part: "ticket-types.detail.templates",
-      content: (options) => page.getByRole("tab", { name: "Templates", ...options }),
-    },
-    {
-      screen: "ticket field detail",
-      part: "ticket-fields.detail.properties",
-      content: (options) => heading("Properties", options),
-    },
-    {
-      screen: "ticket field detail",
-      part: "ticket-fields.detail.capabilities",
-      content: (options) => heading("Query capabilities", options),
-    },
-  ];
+describe(
+  "sections and fields",
+  {
+    tags: [Features.Access, Features.Organizations, Features.Tickets],
+    meta: { requirement: ["AUTHORIZATION-UI-0007"] },
+  },
+  () => {
+    const sections: { screen: string; part: UIResourceId; content: (options?: { exact: boolean }) => Locator }[] = [
+      { screen: "person detail", part: "people.detail.profile", content: (options) => heading("Profile", options) },
+      { screen: "person detail", part: "people.detail.access", content: (options) => heading("Access", options) },
+      { screen: "groups detail", part: "groups.detail.details", content: (options) => heading("Details", options) },
+      { screen: "groups detail", part: "groups.detail.access", content: (options) => heading("Access", options) },
+      { screen: "roles detail", part: "roles.detail.details", content: (options) => heading("Details", options) },
+      { screen: "roles detail", part: "roles.detail.access", content: (options) => heading("Access", options) },
+      {
+        screen: "organization-groups detail",
+        part: "organization-groups.detail.details",
+        content: (options) => heading("Details", options),
+      },
+      {
+        screen: "organization-groups detail",
+        part: "organization-groups.detail.access",
+        content: (options) => heading("Access", options),
+      },
+      {
+        screen: "organization-roles detail",
+        part: "organization-roles.detail.details",
+        content: (options) => heading("Details", options),
+      },
+      {
+        screen: "organization-roles detail",
+        part: "organization-roles.detail.access",
+        content: (options) => heading("Access", options),
+      },
+      {
+        screen: "access of a person",
+        part: "organization-people.detail.access",
+        content: (options) =>
+          shownText(
+            "These groups and roles count in this organization only. Inherited entries refresh after you save.",
+            options,
+          ),
+      },
+      {
+        screen: "configuration",
+        part: "configuration.detail.user-retention",
+        content: (options) => heading("User retention", options),
+      },
+      {
+        screen: "configuration",
+        part: "configuration.detail.comment-retention",
+        content: (options) => heading("Deleted comment retention", options),
+      },
+      {
+        screen: "ticket type detail",
+        part: "ticket-types.detail.general",
+        content: (options) => page.getByRole("tab", { name: "General", ...options }),
+      },
+      {
+        screen: "ticket type detail",
+        part: "ticket-types.detail.templates",
+        content: (options) => page.getByRole("tab", { name: "Templates", ...options }),
+      },
+      {
+        screen: "ticket field detail",
+        part: "ticket-fields.detail.properties",
+        content: (options) => heading("Properties", options),
+      },
+      {
+        screen: "ticket field detail",
+        part: "ticket-fields.detail.capabilities",
+        content: (options) => heading("Query capabilities", options),
+      },
+    ];
 
-  test.each(sections)(
-    "$screen shows $part only when it is allowed",
-    { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
-    async ({ screen: name, part, content }) => {
-      const screen = screens.find((candidate) => candidate.name === name)!;
-      const page = screen.parts[0]!;
-      const others = sections.filter((section) => section.screen === name && section.part !== part);
-      const names = screen.parts.filter((allowed) => allowed.includes(".fields."));
+    test.each(sections)(
+      "$screen shows $part only when it is allowed",
+      { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
+      async ({ screen: name, part, content }) => {
+        const screen = screens.find((candidate) => candidate.name === name)!;
+        const page = screen.parts[0]!;
+        const others = sections.filter((section) => section.screen === name && section.part !== part);
+        const names = screen.parts.filter((allowed) => allowed.includes(".fields."));
 
-      show(screen, [page, ...names, ...others.map((section) => section.part)]);
-      await expect.poll(() => server.calls.length).toBeGreaterThan(0);
-      for (const other of others) {
-        await expect.element(other.content()).toBeInTheDocument();
-      }
-      await expect.element(content({ exact: false })).not.toBeInTheDocument();
-      cleanup();
+        show(screen, [page, ...names, ...others.map((section) => section.part)]);
+        await expect.poll(() => server.calls.length).toBeGreaterThan(0);
+        for (const other of others) {
+          await expect.element(other.content()).toBeInTheDocument();
+        }
+        await expect.element(content({ exact: false })).not.toBeInTheDocument();
+        cleanup();
 
-      show(screen, [page, ...names, part]);
-      await expect.element(content()).toBeInTheDocument();
-    },
-  );
+        show(screen, [page, ...names, part]);
+        await expect.element(content()).toBeInTheDocument();
+      },
+    );
 
-  const deletable = screens.filter(({ actions }) =>
-    Object.keys(actions).some((part) => part.endsWith(".actions.delete")),
-  );
+    const deletable = screens.filter(({ actions }) =>
+      Object.keys(actions).some((part) => part.endsWith(".actions.delete")),
+    );
 
-  test.each(deletable)(
-    "$name keeps no empty selection column without its delete action",
-    { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
-    async (screen) => {
-      const remove = Object.keys(screen.actions).find((part) => part.endsWith(".actions.delete")) as UIResourceId;
-      // A narrow window shows cards in place of the table.
-      const { innerWidth, innerHeight } = globalThis;
-      await page.viewport(1280, 800);
-      onTestFinished(() => page.viewport(innerWidth, innerHeight));
+    test.each(deletable)(
+      "$name keeps no empty selection column without its delete action",
+      { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
+      async (screen) => {
+        const remove = Object.keys(screen.actions).find((part) => part.endsWith(".actions.delete")) as UIResourceId;
+        // A narrow window shows cards in place of the table.
+        const { innerWidth, innerHeight } = globalThis;
+        await page.viewport(1280, 800);
+        onTestFinished(() => page.viewport(innerWidth, innerHeight));
 
-      show(screen, [...screen.parts, remove]);
-      await expect.element(screen.ready()).toBeVisible();
-      await expect.poll(checkboxCount).toBeGreaterThan(0);
-      const offered = columnHeaders();
-      cleanup();
+        show(screen, [...screen.parts, remove]);
+        await expect.element(screen.ready()).toBeVisible();
+        await expect.poll(checkboxCount).toBeGreaterThan(0);
+        const offered = columnHeaders();
+        cleanup();
 
-      show(screen, screen.parts);
-      await expect.element(screen.ready()).toBeVisible();
-      expect(checkboxCount()).toBe(0);
-      expect(columnHeaders()).toEqual(offered.slice(1));
-      expect(columnHeaders()).not.toContain("");
-    },
-  );
+        show(screen, screen.parts);
+        await expect.element(screen.ready()).toBeVisible();
+        expect(checkboxCount()).toBe(0);
+        expect(columnHeaders()).toEqual(offered.slice(1));
+        expect(columnHeaders()).not.toContain("");
+      },
+    );
 
-  test(
-    "a tab that becomes hidden gives way to the other one",
-    { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
-    async () => {
-      const screen = screens.find((candidate) => candidate.name === "ticket type detail")!;
-      show(screen, screen.parts);
-      await expect.element(tab("General")).toHaveAttribute("aria-selected", "true");
+    test(
+      "a tab that becomes hidden gives way to the other one",
+      { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
+      async () => {
+        const screen = screens.find((candidate) => candidate.name === "ticket type detail")!;
+        show(screen, screen.parts);
+        await expect.element(tab("General")).toHaveAttribute("aria-selected", "true");
 
-      server.allowed = screen.parts.filter((part) => part !== "ticket-types.detail.general");
-      focusManager.setFocused(false);
-      focusManager.setFocused(true);
+        server.allowed = screen.parts.filter((part) => part !== "ticket-types.detail.general");
+        focusManager.setFocused(false);
+        focusManager.setFocused(true);
 
-      await expect.element(tab("General", { exact: false })).not.toBeInTheDocument();
-      await expect.element(tab("Templates")).toHaveAttribute("aria-selected", "true");
-      await expect.element(page.getByRole("tabpanel")).toBeVisible();
-    },
-  );
+        await expect.element(tab("General", { exact: false })).not.toBeInTheDocument();
+        await expect.element(tab("Templates")).toHaveAttribute("aria-selected", "true");
+        await expect.element(page.getByRole("tabpanel")).toBeVisible();
+      },
+    );
 
-  const fields = [
-    { part: "first-name", value: "Ada" },
-    { part: "last-name", value: "Lovelace" },
-    { part: "username", value: "ada.l" },
-    { part: "email", value: "ada@example.test" },
-    { part: "display-name", value: "Ada Lovelace" },
-    { part: "status", value: "ACTIVE" },
-  ] as const;
+    const fields = [
+      { part: "first-name", value: "Ada" },
+      { part: "last-name", value: "Lovelace" },
+      { part: "username", value: "ada.l" },
+      { part: "email", value: "ada@example.test" },
+      { part: "display-name", value: "Ada Lovelace" },
+      { part: "status", value: "ACTIVE" },
+    ] as const;
 
-  test.each(fields)(
-    "a person shows the field $part only when it is allowed",
-    { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
-    async ({ part, value }) => {
-      const screen = screens.find((candidate) => candidate.name === "person detail")!;
-      const others = fields.filter((field) => field.part !== part);
-      const base: UIResourceId[] = ["people.page", "people.detail.profile"];
+    test.each(fields)(
+      "a person shows the field $part only when it is allowed",
+      { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
+      async ({ part, value }) => {
+        const screen = screens.find((candidate) => candidate.name === "person detail")!;
+        const others = fields.filter((field) => field.part !== part);
+        const base: UIResourceId[] = ["people.page", "people.detail.profile"];
 
-      show(screen, [...base, ...others.map((field) => `people.detail.fields.${field.part}` as const)]);
-      await expect.element(heading("Profile")).toBeVisible();
-      await expect.element(page.getByText(value).first()).not.toBeInTheDocument();
-      cleanup();
+        show(screen, [...base, ...others.map((field) => `people.detail.fields.${field.part}` as const)]);
+        await expect.element(heading("Profile")).toBeVisible();
+        await expect.element(page.getByText(value).first()).not.toBeInTheDocument();
+        cleanup();
 
-      show(screen, [...base, `people.detail.fields.${part}`]);
-      await expect.element(shownText(value)).toBeVisible();
-    },
-  );
+        show(screen, [...base, `people.detail.fields.${part}`]);
+        await expect.element(shownText(value)).toBeVisible();
+      },
+    );
 
-  test(
-    "a page of an ACL log shows its cards only when they are allowed",
-    { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
-    async () => {
-      const screen = {
-        content: <AclLogDetail id="log-1" />,
-        answers: {
-          "aclLogs.get": ok({ entry: logEntry, roles: [], groups: [] }),
-          "aclLogs.statements": ok([]),
-        },
-      };
+    test(
+      "a page of an ACL log shows its cards only when they are allowed",
+      { meta: { testcase: ["ACCESS-TC-0205:u-QstR4s"] } },
+      async () => {
+        const screen = {
+          content: <AclLogDetail id="log-1" />,
+          answers: {
+            "aclLogs.get": ok({ entry: logEntry, roles: [], groups: [] }),
+            "aclLogs.statements": ok([]),
+          },
+        };
 
-      show(screen, ["acl-log.page"]);
-      await expect.element(heading("log-1")).toBeVisible();
-      for (const name of ["Actor", "Input", "Statement"]) {
-        await expect.element(heading(name, { exact: false })).not.toBeInTheDocument();
-      }
-      expect(server.calls.filter((call) => call.startsWith("aclLogs."))).toEqual(["aclLogs.get"]);
-      cleanup();
+        show(screen, ["acl-log.page"]);
+        await expect.element(heading("log-1")).toBeVisible();
+        for (const name of ["Actor", "Input", "Statement"]) {
+          await expect.element(heading(name, { exact: false })).not.toBeInTheDocument();
+        }
+        expect(server.calls.filter((call) => call.startsWith("aclLogs."))).toEqual(["aclLogs.get"]);
+        cleanup();
 
-      show(screen, ["acl-log.page", "acl-log.detail.actor"]);
-      await expect.element(heading("Actor")).toBeVisible();
-      await expect.element(heading("Input", { exact: false })).not.toBeInTheDocument();
-    },
-  );
+        show(screen, ["acl-log.page", "acl-log.detail.actor"]);
+        await expect.element(heading("Actor")).toBeVisible();
+        await expect.element(heading("Input", { exact: false })).not.toBeInTheDocument();
+      },
+    );
 
-  test(
-    "the playground offers to create its Statement only when that is allowed",
-    { meta: { testcase: ["ACCESS-TC-0204:y_QJUgA2"] } },
-    async () => {
-      const screen = { content: <StatementPlayground />, answers: {} };
+    test(
+      "the playground offers to create its Statement only when that is allowed",
+      { meta: { testcase: ["ACCESS-TC-0204:y_QJUgA2"] } },
+      async () => {
+        const screen = { content: <StatementPlayground />, answers: {} };
 
-      show(screen, ["statement-playground.page"]);
-      await expect.element(heading("Statement playground")).toBeVisible();
-      await expect.element(button("Create Statement", { exact: false })).not.toBeInTheDocument();
-      cleanup();
+        show(screen, ["statement-playground.page"]);
+        await expect.element(heading("Statement playground")).toBeVisible();
+        await expect.element(button("Create Statement", { exact: false })).not.toBeInTheDocument();
+        cleanup();
 
-      show(screen, ["statement-playground.page", "statement-playground.actions.create"]);
-      await expect.element(button("Create Statement")).toBeInTheDocument();
-    },
-  );
-});
+        show(screen, ["statement-playground.page", "statement-playground.actions.create"]);
+        await expect.element(button("Create Statement")).toBeInTheDocument();
+      },
+    );
+  },
+);

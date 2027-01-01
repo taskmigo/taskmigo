@@ -1,9 +1,7 @@
-// @module-tag feature/access
-// @module-tag feature/tooling
-
 import { describe, expect, it } from "vitest";
 
 import { collect, forgotten, unretired } from "./ui-resources.mjs";
+import { Features } from "../test/tags";
 
 const page = `export const page = defineUIResource({ id: "tickets.page", label: "Tickets page", context: "organization" });`;
 
@@ -21,7 +19,7 @@ function ids(sources: string[], retired: string[] = [], baseRetired: string[] = 
 
 const meta = { requirement: ["AUTHORIZATION-FR-0021"], testcase: ["ACCESS-TC-0187:mdVPRMGQ"] };
 
-describe("UI resource declarations", { meta }, () => {
+describe("UI resource declarations", { tags: [Features.Access, Features.Tooling], meta }, () => {
   it("collects elements, definitions and families, sorted by name", () => {
     const element = `
       export function Edit() {

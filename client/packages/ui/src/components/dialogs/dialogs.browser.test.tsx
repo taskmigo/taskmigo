@@ -1,6 +1,3 @@
-// @module-tag feature/ui-kit
-// @module-tag touch
-
 import { cleanup, render } from "@testing-library/react";
 import axe from "axe-core";
 import { useState } from "react";
@@ -9,6 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { Button } from "../button";
 import { Dialog, DialogContent, DialogTitle } from "../dialog";
 import { DialogScope, useDialogs, type DialogControl, type Dialogs } from "./index";
+import { Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -93,7 +91,7 @@ const rename =
   async ({ open }: Dialogs) =>
     open(Rename, { initial: "Severity", save });
 
-test("a dialog resolves to its result and gives the focus back", async () => {
+test("a dialog resolves to its result and gives the focus back", { tags: [Features.UiKit, "touch"] }, async () => {
   const { result } = await openWith(rename());
   const opener = page.getByRole("button", { name: "Open", includeHidden: true });
   await expect.element(opener).toHaveAttribute("aria-expanded", "true");
@@ -106,7 +104,7 @@ test("a dialog resolves to its result and gives the focus back", async () => {
   await expect.element(opener).toHaveAttribute("aria-expanded", "false");
 });
 
-test("the focus returns to a button that a press does not focus", async () => {
+test("the focus returns to a button that a press does not focus", { tags: [Features.UiKit, "touch"] }, async () => {
   render(
     <DialogScope>
       <SafariOpener />
@@ -122,7 +120,7 @@ test("the focus returns to a button that a press does not focus", async () => {
 test.each([
   ["Escape", async () => userEvent.keyboard("{Escape}")],
   ["the close button", async () => userEvent.click(button("Close"))],
-])("%s resolves to undefined and drops what was typed", async (_, dismiss) => {
+])("%s resolves to undefined and drops what was typed", { tags: [Features.UiKit, "touch"] }, async (_, dismiss) => {
   const { result } = await openWith(rename());
   await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Priority");
   await dismiss();
@@ -134,7 +132,7 @@ test.each([
   await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveValue("Severity");
 });
 
-test("a second press on the opener opens nothing more", async () => {
+test("a second press on the opener opens nothing more", { tags: [Features.UiKit, "touch"] }, async () => {
   const { result } = await openWith(rename());
   const opener = page.getByRole("button", { name: "Open", includeHidden: true }).element() as HTMLElement;
   opener.click();
@@ -148,7 +146,7 @@ test("a second press on the opener opens nothing more", async () => {
   await expect.element(dialog).toBeVisible();
 });
 
-test("running work happens once and cannot be dismissed", async () => {
+test("running work happens once and cannot be dismissed", { tags: [Features.UiKit, "touch"] }, async () => {
   const work = Promise.withResolvers<void>();
   const save = vi.fn(async () => work.promise);
   const { result } = await openWith(rename(save));
@@ -169,23 +167,27 @@ test("running work happens once and cannot be dismissed", async () => {
   expect(result.mock.calls).toEqual([["Severity"]]);
 });
 
-test("a failure keeps the dialog and its entry, and the next run clears it", async () => {
-  const retry = Promise.withResolvers<void>();
-  const save = vi.fn(async () => retry.promise).mockRejectedValueOnce(new Error("Name is taken."));
-  await openWith(rename(save));
-  await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Priority");
-  await userEvent.click(button("Save"));
+test(
+  "a failure keeps the dialog and its entry, and the next run clears it",
+  { tags: [Features.UiKit, "touch"] },
+  async () => {
+    const retry = Promise.withResolvers<void>();
+    const save = vi.fn(async () => retry.promise).mockRejectedValueOnce(new Error("Name is taken."));
+    await openWith(rename(save));
+    await userEvent.fill(page.getByRole("textbox", { name: "Name" }), "Priority");
+    await userEvent.click(button("Save"));
 
-  await expect.element(page.getByRole("alert")).toHaveTextContent("Name is taken.");
-  await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveValue("Priority");
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Name is taken.");
+    await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveValue("Priority");
 
-  await userEvent.click(button("Save"));
-  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-  retry.resolve();
-  await expect.element(dialog).not.toBeInTheDocument();
-});
+    await userEvent.click(button("Save"));
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    retry.resolve();
+    await expect.element(dialog).not.toBeInTheDocument();
+  },
+);
 
-test("a dialog closes with the component that opened it", async () => {
+test("a dialog closes with the component that opened it", { tags: [Features.UiKit, "touch"] }, async () => {
   const { result, leave } = await openWith(rename());
   await expect.element(dialog).toBeVisible();
   leave();
@@ -194,7 +196,7 @@ test("a dialog closes with the component that opened it", async () => {
   expect(result.mock.calls).toEqual([[undefined]]);
 });
 
-test("a dialog can ask before it goes on", async () => {
+test("a dialog can ask before it goes on", { tags: [Features.UiKit, "touch"] }, async () => {
   await openWith(rename());
   await userEvent.click(button("Ask"));
   await expect.element(button("Keep")).toHaveFocus();
@@ -213,7 +215,7 @@ test("a dialog can ask before it goes on", async () => {
 test.each([
   ["Archive", true],
   ["Keep", false],
-])("%s answers a confirmation with %s", async (name, answer) => {
+])("%s answers a confirmation with %s", { tags: [Features.UiKit, "touch"] }, async (name, answer) => {
   const { result } = await openWith(async ({ confirm }) => confirm(text));
 
   await expect.element(question).toHaveAccessibleDescription("This cannot be undone.");
@@ -228,7 +230,7 @@ test.each([
   expect(result.mock.calls).toEqual([[answer]]);
 });
 
-test("a confirmation waits for its work and shows why it failed", async () => {
+test("a confirmation waits for its work and shows why it failed", { tags: [Features.UiKit, "touch"] }, async () => {
   const retry = Promise.withResolvers<void>();
   const onConfirm = vi.fn(async () => retry.promise).mockRejectedValueOnce(new Error("No connection."));
 
@@ -254,7 +256,7 @@ test("a confirmation waits for its work and shows why it failed", async () => {
   expect(result.mock.calls).toEqual([[true]]);
 });
 
-test("useDialogs says what is missing without a provider", () => {
+test("useDialogs says what is missing without a provider", { tags: [Features.UiKit, "touch"] }, () => {
   const silent = vi.spyOn(console, "error").mockImplementation(() => {});
 
   expect(() => render(<Opener start={async () => {}} />)).toThrow("DialogProvider");

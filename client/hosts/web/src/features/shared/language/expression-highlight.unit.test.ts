@@ -1,10 +1,8 @@
-// @module-tag feature/access
-// @module-tag feature/search
-
 import { describe, expect, it } from "vitest";
 import { highlightExpression } from "./expression-highlight";
+import { Features } from "../../../../../../test/tags";
 
-describe("expression presentation tokens", () => {
+describe("expression presentation tokens", { tags: [Features.Access, Features.Search] }, () => {
   it.each([
     'object.status == "Open" && (object.estimate >= 5 || object.estimate == null)',
     'contains(object.title, "未完成")',

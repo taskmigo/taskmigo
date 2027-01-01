@@ -1,10 +1,9 @@
-// @module-tag feature/search
-
 import { expect, test } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { deleteEach } from "./delete-each.ts";
+import { Features } from "../../../../../../test/tags";
 
-test("a denied or thrown deletion does not stop the remaining ones", async () => {
+test("a denied or thrown deletion does not stop the remaining ones", { tags: [Features.Search] }, async () => {
   const attempted: string[] = [];
   const denied = new SdkRequestError(403);
   const expired = new Error("session expired");
@@ -30,7 +29,7 @@ test("a denied or thrown deletion does not stop the remaining ones", async () =>
   });
 });
 
-test("an empty selection sends nothing", async () => {
+test("an empty selection sends nothing", { tags: [Features.Search] }, async () => {
   await expect(deleteEach([], () => Promise.reject(new Error("unexpected")))).resolves.toEqual({
     deleted: [],
     failed: [],

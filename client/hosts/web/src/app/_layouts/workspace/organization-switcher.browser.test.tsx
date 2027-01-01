@@ -1,10 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/general
-// @module-tag feature/organizations
-// @module-tag feature/ticket-fields
-// @module-tag feature/ticket-types
-// @module-tag feature/tickets
-
 import type { AvailableProject, Organization } from "@taskmigo/protocol";
 import { SDKProvider, useSDK } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -30,6 +23,7 @@ import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.generated.ts";
 import { useWorkspaceScope } from "./use-destinations.ts";
 import { WorkspaceUIAccess } from "./WorkspaceUiAccess.tsx";
+import { Features } from "../../../../../../test/tags";
 
 /** Stands in for the address bar, because a component test has no Next.js router. */
 const address = vi.hoisted(() => {
@@ -269,7 +263,17 @@ const meta = { requirement: ["WORKSPACE-UI-0010"] };
 
 test(
   "choosing an organization opens its tickets and reads only its work",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0160:z-WaPtpl"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0160:z-WaPtpl"] },
+  },
   async () => {
     open();
     await expect.element(work("Default")).toBeVisible();
@@ -290,7 +294,17 @@ test(
 
 test(
   "work of the previous organization never appears, also when its answer is late",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0150:QlqqVI96"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0150:QlqqVI96"] },
+  },
   async () => {
     const late = Promise.withResolvers<ReturnType<typeof fieldsOf>>();
     const next = Promise.withResolvers<ReturnType<typeof fieldsOf>>();
@@ -312,7 +326,17 @@ test(
 
 test(
   "a change that was sent before switching stays in its own organization",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0153:TbFV-h_N"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0153:TbFV-h_N"] },
+  },
   async () => {
     const answer = Promise.withResolvers<unknown>();
     sdk.ticketFields.create.mockReturnValue(answer.promise);
@@ -337,7 +361,17 @@ test(
 
 test(
   "a search finds archived organizations too and names their place",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0160:z-WaPtpl"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0160:z-WaPtpl"] },
+  },
   async () => {
     open();
     await userEvent.click(switcher("Default"));
@@ -354,7 +388,17 @@ test(
 
 test(
   "an archived organization is read-only and stays in the list while selected",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0160:z-WaPtpl"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0160:z-WaPtpl"] },
+  },
   async () => {
     address.go("/org/old/ticket-fields");
     open();
@@ -372,7 +416,17 @@ test.each([
   ["malformed", "not%20a%20key"],
 ])(
   "an address with an %s organization shows no work",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0163:zzNpa8dS"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0163:zzNpa8dS"] },
+  },
   async (_, key) => {
     address.go(`/org/${key}/ticket-fields`);
     open();
@@ -384,28 +438,64 @@ test.each([
 );
 
 // Late answers of an idle page would send it to sign-in after the User signed out in another tab.
-test("a work page checks its pages without waiting for the list of organizations", { meta }, async () => {
-  sdk.organizations.available.mockImplementation(async () => Promise.withResolvers<never>().promise);
-  open();
+test(
+  "a work page checks its pages without waiting for the list of organizations",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta,
+  },
+  async () => {
+    sdk.organizations.available.mockImplementation(async () => Promise.withResolvers<never>().promise);
+    open();
 
-  await expect.poll(() => sdk.uiAccess.get.mock.calls.map(([scope]) => scope.organizationId)).toContain(standard.id);
-});
+    await expect.poll(() => sdk.uiAccess.get.mock.calls.map(([scope]) => scope.organizationId)).toContain(standard.id);
+  },
+);
 
-test("pages of the whole installation keep the last selection", { meta }, async () => {
-  address.go("/org/acme/ticket-fields");
-  open();
-  await expect.element(switcher("Acme")).toBeVisible();
+test(
+  "pages of the whole installation keep the last selection",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta,
+  },
+  async () => {
+    address.go("/org/acme/ticket-fields");
+    open();
+    await expect.element(switcher("Acme")).toBeVisible();
 
-  act(() => address.go("/overview"));
-  await expect.element(switcher("Acme")).toBeVisible();
+    act(() => address.go("/overview"));
+    await expect.element(switcher("Acme")).toBeVisible();
 
-  act(() => address.go("/org/default/ticket-fields"));
-  await expect.element(switcher("Default")).toBeVisible();
-});
+    act(() => address.go("/org/default/ticket-fields"));
+    await expect.element(switcher("Default")).toBeVisible();
+  },
+);
 
 test(
   "the menu offers the pages of the selected scope only",
   {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
     meta: {
       testcase: ["WORKSPACE-TC-0146:lxCOimkl"],
       requirement: ["WORKSPACE-FR-0006", "WORKSPACE-UI-0002"],
@@ -465,6 +555,14 @@ test(
 test(
   "a user without access to the default organization starts in one that they can open",
   {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
     meta: {
       testcase: ["WORKSPACE-TC-0147:IpDrnUV2"],
       requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0006"],
@@ -489,7 +587,17 @@ test(
 
 test(
   "the switcher is hidden while there is only one organization, and appears with a second one",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0148:XnGazHdn"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0148:XnGazHdn"] },
+  },
   async () => {
     withoutInstancePages();
     sdk.organizations.available.mockImplementation(async () => ok([standard, old]));
@@ -510,7 +618,17 @@ test.each([
   ["an unknown", "nobody", "Unknown organization"],
 ])(
   "the switcher leads back from %s organization, also when it is the only choice",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0149:2H_FLFXe"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0149:2H_FLFXe"] },
+  },
   async (_, key, name) => {
     withoutInstancePages();
     sdk.organizations.available.mockImplementation(async () => ok([standard, old]));
@@ -526,19 +644,33 @@ test.each([
 
 const keyboardCase = { meta: { ...meta, testcase: ["WORKSPACE-TC-0175:SO_OMCsr"] } };
 
-test("the switcher works with the keyboard and gives the focus back", keyboardCase, async () => {
-  open();
-  await expect.element(switcher("Default")).toBeVisible();
-  (switcher("Default").element() as HTMLElement).focus();
-  await userEvent.keyboard("{Enter}");
-  await expect.element(page.getByRole("searchbox")).toHaveFocus();
-  await userEvent.keyboard("{Escape}");
+test(
+  "the switcher works with the keyboard and gives the focus back",
+  {
+    ...keyboardCase,
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+  },
+  async () => {
+    open();
+    await expect.element(switcher("Default")).toBeVisible();
+    (switcher("Default").element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByRole("searchbox")).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
 
-  await expect.element(choices).not.toBeInTheDocument();
-  await expect.element(switcher("Default")).toHaveFocus();
-  // The compact rail shows the icon alone, so the name has to be read out.
-  await expect.element(switcher("Default")).toHaveAttribute("title", "Default");
-});
+    await expect.element(choices).not.toBeInTheDocument();
+    await expect.element(switcher("Default")).toHaveFocus();
+    // The compact rail shows the icon alone, so the name has to be read out.
+    await expect.element(switcher("Default")).toHaveAttribute("title", "Default");
+  },
+);
 
 async function chooseAction(name: string, action: string) {
   await userEvent.click(page.getByRole("button", { name: `Actions for ${name}` }));
@@ -547,7 +679,17 @@ async function chooseAction(name: string, action: string) {
 
 test(
   "the switcher shows a change of an organization without a reload",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0172:gSHCutbN"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0172:gSHCutbN"] },
+  },
   async () => {
     // May change Organizations here, and has no page of the Instance to switch to.
     sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
@@ -598,7 +740,17 @@ test(
 
 test(
   "the switcher shows a created, moved or restored organization without a reload",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0190:h9vKfo7r"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0190:h9vKfo7r"] },
+  },
   async () => {
     let all = [standard, acme, old];
 
@@ -683,7 +835,17 @@ const showSomeOfBothScopes = () =>
 
 test(
   "Instance administration stands above the organizations and shows its own pages only",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0215:CZ3asK-5"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0215:CZ3asK-5"] },
+  },
   async () => {
     showSomeOfBothScopes();
     open();
@@ -704,7 +866,17 @@ test(
 
 test(
   "with one organization, Instance administration can be entered and left again",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0218:21NP6pHk"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0218:21NP6pHk"] },
+  },
   async () => {
     showSomeOfBothScopes();
     sdk.organizations.available.mockImplementation(async () => ok([standard]));
@@ -722,7 +894,17 @@ test(
 
 test(
   "somebody who can open no organization is shown the pages of the Instance and no organization",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0219:AgLg4GEI"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0219:AgLg4GEI"] },
+  },
   async () => {
     showSomeOfBothScopes();
     sdk.organizations.available.mockImplementation(async () => ok([]));
@@ -736,7 +918,17 @@ test(
 
 test(
   "Manage organizations opens the Organizations page of the Instance, and only for those who are shown it",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0230:8wNW5i1A"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0230:8wNW5i1A"] },
+  },
   async () => {
     showSomeOfBothScopes();
     open();
@@ -762,31 +954,59 @@ test(
 
 const unreadableList = { meta: { ...meta, testcase: ["WORKSPACE-TC-0238:KfcPZ6Yh"] } };
 
-test("the Instance stays in reach while the list of Organizations cannot be read", unreadableList, async () => {
-  showSomeOfBothScopes();
+test(
+  "the Instance stays in reach while the list of Organizations cannot be read",
+  {
+    ...unreadableList,
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+  },
+  async () => {
+    showSomeOfBothScopes();
 
-  sdk.organizations.available.mockImplementation(async () => {
-    throw new Error("unavailable");
-  });
+    sdk.organizations.available.mockImplementation(async () => {
+      throw new Error("unavailable");
+    });
 
-  address.go("/org/acme/tickets");
-  open(<span />);
+    address.go("/org/acme/tickets");
+    open(<span />);
 
-  await userEvent.click(switcher("Unknown organization"));
-  await userEvent.click(instanceEntry());
+    await userEvent.click(switcher("Unknown organization"));
+    await userEvent.click(instanceEntry());
 
-  await expect.poll(menuLabels).toEqual(["people", "organizations"]);
-});
+    await expect.poll(menuLabels).toEqual(["people", "organizations"]);
+  },
+);
 
-test("an address of the Instance offers no way in to somebody without a page of it", { meta }, async () => {
-  withoutInstancePages();
-  address.go("/instance/users");
-  open(<span />);
+test(
+  "an address of the Instance offers no way in to somebody without a page of it",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta,
+  },
+  async () => {
+    withoutInstancePages();
+    address.go("/instance/users");
+    open(<span />);
 
-  await expect.element(switcher("Default")).toBeVisible();
-  await userEvent.click(switcher("Default"));
-  await expect.element(instanceEntry({ exact: false })).not.toBeInTheDocument();
-});
+    await expect.element(switcher("Default")).toBeVisible();
+    await userEvent.click(switcher("Default"));
+    await expect.element(instanceEntry({ exact: false })).not.toBeInTheDocument();
+  },
+);
 
 /** Reads the members of the Project of the page. */
 function Members() {
@@ -807,7 +1027,17 @@ const projectPages = (
 
 test(
   "a project is listed below its organization and opens its tickets, which every request names",
-  { meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0001"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0001"] },
+  },
   async () => {
     sdk.projects.available.mockImplementation(async () => ok([website]));
     address.go("/org/acme/ticket-fields");
@@ -824,7 +1054,17 @@ test(
 
 test(
   "somebody with access in a project only sees the organization's name and starts in the project",
-  { meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0001"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0001"] },
+  },
   async () => {
     withoutInstancePages();
     sdk.organizations.available.mockImplementation(async () => ok([]));
@@ -846,7 +1086,17 @@ test(
 
 test(
   "the address of a shared project also opens below an organization that the list does not name",
-  { meta: { requirement: ["WORKSPACE-UI-0012", "WORKSPACE-FR-0001"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0012", "WORKSPACE-FR-0001"] },
+  },
   async () => {
     withoutInstancePages();
     sdk.organizations.available.mockImplementation(async () => ok([]));
@@ -878,7 +1128,17 @@ const markedWebsite = () =>
 
 test.each(["ACTIVE", "ARCHIVED"] as const)(
   "the switcher marks a %s shared project once at an address that it does not list",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0012"] },
+  },
   async (status) => {
     const listed = { ...website, status };
     const inDefault = { ...listed, organization: { id: standard.id, key: "default", name: "Default" } };
@@ -899,7 +1159,17 @@ test.each(["ACTIVE", "ARCHIVED"] as const)(
 
 test(
   "an active project below an archived organization is not shown as read-only",
-  { meta: { requirement: ["WORKSPACE-BR-0005"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-BR-0005"] },
+  },
   async () => {
     withoutInstancePages();
     sdk.organizations.available.mockImplementation(async () => ok([old]));
@@ -919,40 +1189,78 @@ test(
 
 const projectMeta = { requirement: ["WORKSPACE-UI-0010"] };
 
-test("a project of an archived organization still offers the way back to it", { meta: projectMeta }, async () => {
-  withoutInstancePages();
-  sdk.organizations.available.mockImplementation(async () => ok([old]));
+test(
+  "a project of an archived organization still offers the way back to it",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: projectMeta,
+  },
+  async () => {
+    withoutInstancePages();
+    sdk.organizations.available.mockImplementation(async () => ok([old]));
 
-  sdk.projects.available.mockImplementation(async () =>
-    ok([{ ...website, status: "ARCHIVED", organization: { id: old.id, key: "old", name: "Old" } }]),
-  );
+    sdk.projects.available.mockImplementation(async () =>
+      ok([{ ...website, status: "ARCHIVED", organization: { id: old.id, key: "old", name: "Old" } }]),
+    );
 
-  address.go("/org/old/project/website/members");
-  open(projectPages);
+    address.go("/org/old/project/website/members");
+    open(projectPages);
 
-  await userEvent.click(page.getByRole("button", { name: "Project: Website" }));
-  await expect.element(choices.getByRole("link", { name: /^Old/ })).toBeVisible();
-});
+    await userEvent.click(page.getByRole("button", { name: "Project: Website" }));
+    await expect.element(choices.getByRole("link", { name: /^Old/ })).toBeVisible();
+  },
+);
 
-test("somebody without an organization starts in an active project", { meta: projectMeta }, async () => {
-  const projects = [
-    { ...website, id: "66666666-6666-4666-8666-666666666666", key: "alpha", name: "Alpha", status: "ARCHIVED" },
-    website,
-    { ...website, id: "77777777-7777-4777-8777-777777777777", key: "zulu", name: "Zulu" },
-  ];
+test(
+  "somebody without an organization starts in an active project",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: projectMeta,
+  },
+  async () => {
+    const projects = [
+      { ...website, id: "66666666-6666-4666-8666-666666666666", key: "alpha", name: "Alpha", status: "ARCHIVED" },
+      website,
+      { ...website, id: "77777777-7777-4777-8777-777777777777", key: "zulu", name: "Zulu" },
+    ];
 
-  withoutInstancePages();
-  sdk.organizations.available.mockImplementation(async () => ok([]));
-  sdk.projects.available.mockImplementation(async () => ok(projects));
-  address.go("/overview");
-  open(<span />);
+    withoutInstancePages();
+    sdk.organizations.available.mockImplementation(async () => ok([]));
+    sdk.projects.available.mockImplementation(async () => ok(projects));
+    address.go("/overview");
+    open(<span />);
 
-  await expect.element(page.getByRole("button", { name: "Project: Website" })).toBeVisible();
-});
+    await expect.element(page.getByRole("button", { name: "Project: Website" })).toBeVisible();
+  },
+);
 
 test(
   "an organization whose key is project has its own navigation and name",
-  { meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0001"], testcase: ["WORKSPACE-TC-0283:Gqg7Zaws"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0001"], testcase: ["WORKSPACE-TC-0283:Gqg7Zaws"] },
+  },
   async () => {
     const own = organization("Project", "55555555-5555-4555-8555-555555555555");
     sdk.organizations.available.mockImplementation(async () => ok([standard, own]));
@@ -1011,7 +1319,17 @@ const inProject = (project: AvailableProject) => ({ organizationId: acme.id, pro
 
 test(
   "switching between an organization and its projects never shows the work of the previous one",
-  { meta: { ...workMeta, testcase: ["WORKSPACE-TC-0273:aO820acF"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...workMeta, testcase: ["WORKSPACE-TC-0273:aO820acF"] },
+  },
   async () => {
     const late = Promise.withResolvers<ReturnType<typeof fieldsOf>>();
     sdk.projects.available.mockImplementation(async () => ok([website, mobile]));
@@ -1040,69 +1358,121 @@ test(
   },
 );
 
-test("every request of the work of a project names it and its organization", { meta: workMeta }, async () => {
-  sdk.projects.available.mockImplementation(async () => ok([website]));
-  address.go("/org/acme/project/website/ticket-fields");
-  open(scopedWork);
-  await expect.element(work("Website")).toBeVisible();
+test(
+  "every request of the work of a project names it and its organization",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: workMeta,
+  },
+  async () => {
+    sdk.projects.available.mockImplementation(async () => ok([website]));
+    address.go("/org/acme/project/website/ticket-fields");
+    open(scopedWork);
+    await expect.element(work("Website")).toBeVisible();
 
-  await userEvent.click(page.getByRole("button", { name: "Create" }));
+    await userEvent.click(page.getByRole("button", { name: "Create" }));
 
-  expect(sdk.ticketFields.list.mock.calls).toEqual([[inProject(website), expect.anything()]]);
-  expect(sdk.ticketFields.create.mock.lastCall?.[0]).toMatchObject(inProject(website));
-  expect(sdk.uiAccess.get.mock.lastCall?.[0]).toEqual(inProject(website));
+    expect(sdk.ticketFields.list.mock.calls).toEqual([[inProject(website), expect.anything()]]);
+    expect(sdk.ticketFields.create.mock.lastCall?.[0]).toMatchObject(inProject(website));
+    expect(sdk.uiAccess.get.mock.lastCall?.[0]).toEqual(inProject(website));
 
-  // The navigation of a project stays in it.
-  await expect
-    .element(page.getByRole("link", { name: "tickets" }))
-    .toHaveAttribute("href", "/org/acme/project/website/tickets");
+    // The navigation of a project stays in it.
+    await expect
+      .element(page.getByRole("link", { name: "tickets" }))
+      .toHaveAttribute("href", "/org/acme/project/website/tickets");
 
-  await expect
-    .element(page.getByRole("link", { name: "ticketTypes" }))
-    .toHaveAttribute("href", "/org/acme/project/website/ticket-types");
-});
+    await expect
+      .element(page.getByRole("link", { name: "ticketTypes" }))
+      .toHaveAttribute("href", "/org/acme/project/website/ticket-types");
+  },
+);
 
-test("a new Field of a project opens in that project", { meta: workMeta }, async () => {
-  sdk.ticketFields.create.mockImplementation(async () => registered);
-  sdk.projects.available.mockImplementation(async () => ok([website]));
-  address.go("/org/acme/project/website/ticket-fields");
-  open(newFieldForm);
-  await enterField();
-  await saveField();
+test(
+  "a new Field of a project opens in that project",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: workMeta,
+  },
+  async () => {
+    sdk.ticketFields.create.mockImplementation(async () => registered);
+    sdk.projects.available.mockImplementation(async () => ok([website]));
+    address.go("/org/acme/project/website/ticket-fields");
+    open(newFieldForm);
+    await enterField();
+    await saveField();
 
-  await expect.poll(() => address.current).toBe("/org/acme/project/website/ticket-fields/f1");
-});
+    await expect.poll(() => address.current).toBe("/org/acme/project/website/ticket-fields/f1");
+  },
+);
 
 const leaving = { meta: { ...workMeta, testcase: ["WORKSPACE-TC-0274:_-B5dJlb"] } };
 
-test("a change that was sent in a project stays there after leaving it", leaving, async () => {
-  const answer = Promise.withResolvers<unknown>();
-  sdk.ticketFields.create.mockReturnValue(answer.promise);
-  sdk.projects.available.mockImplementation(async () => ok([website]));
-  address.go("/org/acme/project/website/ticket-fields");
-  open(newFieldForm);
-  await enterField();
-  await saveField();
-  await expect.poll(() => sdk.ticketFields.create.mock.calls.length).toBe(1);
+test(
+  "a change that was sent in a project stays there after leaving it",
+  {
+    ...leaving,
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+  },
+  async () => {
+    const answer = Promise.withResolvers<unknown>();
+    sdk.ticketFields.create.mockReturnValue(answer.promise);
+    sdk.projects.available.mockImplementation(async () => ok([website]));
+    address.go("/org/acme/project/website/ticket-fields");
+    open(newFieldForm);
+    await enterField();
+    await saveField();
+    await expect.poll(() => sdk.ticketFields.create.mock.calls.length).toBe(1);
 
-  act(() => address.go("/org/acme/ticket-fields"));
-  await expect.element(switcher("Acme")).toBeVisible();
+    act(() => address.go("/org/acme/ticket-fields"));
+    await expect.element(switcher("Acme")).toBeVisible();
 
-  await act(async () => {
-    answer.resolve(registered);
-    await answer.promise;
-  });
+    await act(async () => {
+      answer.resolve(registered);
+      await answer.promise;
+    });
 
-  await expect.element(fieldKey()).toHaveValue("");
-  expect(sdk.ticketFields.create.mock.calls).toEqual([[expect.objectContaining(inProject(website)), undefined]]);
-  expect(address.current).toBe("/org/acme/ticket-fields");
-});
+    await expect.element(fieldKey()).toHaveValue("");
+    expect(sdk.ticketFields.create.mock.calls).toEqual([[expect.objectContaining(inProject(website)), undefined]]);
+    expect(address.current).toBe("/org/acme/ticket-fields");
+  },
+);
 
 const unsavedMeta = { ...workMeta, requirement: ["WORKSPACE-UI-0007"], testcase: ["WORKSPACE-TC-0279:7CUi9_vx"] };
 
 test.each(["Acme", "Mobile"])(
   "leaving a project with unsaved changes for %s asks first, and Keep editing keeps them",
-  { meta: unsavedMeta },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: unsavedMeta,
+  },
   async (choice) => {
     sdk.projects.available.mockImplementation(async () => ok([website, mobile]));
     address.go("/org/acme/project/website/ticket-fields");
@@ -1127,7 +1497,17 @@ test.each([
   ["a project of another organization", "/org/vietnam/project/website/ticket-fields"],
 ])(
   "the address of %s shows no work",
-  { meta: { ...workMeta, testcase: ["WORKSPACE-TC-0278:4WrunBQq"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { ...workMeta, testcase: ["WORKSPACE-TC-0278:4WrunBQq"] },
+  },
   async (_case, at) => {
     sdk.projects.available.mockImplementation(async () => ok([website]));
     address.go(at);
@@ -1140,7 +1520,17 @@ test.each([
 
 test(
   "a form that was open when its project was archived keeps its values and says why the save is refused",
-  { meta: { requirement: ["WORKSPACE-FR-0002"], testcase: ["WORKSPACE-TC-0280:bMRD3BlO"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-FR-0002"], testcase: ["WORKSPACE-TC-0280:bMRD3BlO"] },
+  },
   async () => {
     let status: AvailableProject["status"] = "ACTIVE";
     sdk.projects.available.mockImplementation(async () => ok([{ ...website, status }]));
@@ -1164,18 +1554,42 @@ test(
   },
 );
 
-test("the work of an archived project is read-only", { meta: { requirement: ["WORKSPACE-FR-0002"] } }, async () => {
-  sdk.projects.available.mockImplementation(async () => ok([{ ...website, status: "ARCHIVED" }]));
-  address.go("/org/acme/project/website/ticket-fields");
-  open(scopedWork);
+test(
+  "the work of an archived project is read-only",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-FR-0002"] },
+  },
+  async () => {
+    sdk.projects.available.mockImplementation(async () => ok([{ ...website, status: "ARCHIVED" }]));
+    address.go("/org/acme/project/website/ticket-fields");
+    open(scopedWork);
 
-  await expect.element(work("Website")).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Create", exact: false })).not.toBeInTheDocument();
-});
+    await expect.element(work("Website")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Create", exact: false })).not.toBeInTheDocument();
+  },
+);
 
 test(
   "project settings names the project and offers its types and fields, and an unknown project shows none",
-  { meta: { requirement: ["WORKSPACE-UI-0005"], testcase: ["WORKSPACE-TC-0292:0rLH7zs8"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0005"], testcase: ["WORKSPACE-TC-0292:0rLH7zs8"] },
+  },
   async () => {
     sdk.projects.available.mockImplementation(async () => ok([website]));
     address.go("/org/acme/project/website/settings");

@@ -1,8 +1,7 @@
-// @module-tag feature/general
-
 import { createClient } from "@taskmigo/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { connectKernel } from "#/index.ts";
+import { Features } from "../../../../../test/tags";
 
 const cleanups: (() => void)[] = [];
 
@@ -37,7 +36,7 @@ const envelope = { success: true, data: settings, meta: {} };
 
 test(
   "reads every account setting with one request",
-  { meta: { requirement: ["GENERAL-AC-0003", "GENERAL-AC-0005"] } },
+  { tags: [Features.General], meta: { requirement: ["GENERAL-AC-0003", "GENERAL-AC-0005"] } },
   async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(Response.json(envelope)));
 
@@ -53,24 +52,28 @@ test(
   },
 );
 
-test("lists the time zones to choose from", { meta: { requirement: ["GENERAL-FR-0004"] } }, async () => {
-  const zones = [{ name: "Asia/Ho_Chi_Minh", formerNames: ["Asia/Saigon"], offset: 25_200 }];
-  const answer = () => Promise.resolve(Response.json({ success: true, data: zones, meta: {} }));
-  const fetcher = vi.fn<typeof fetch>().mockImplementation(answer);
+test(
+  "lists the time zones to choose from",
+  { tags: [Features.General], meta: { requirement: ["GENERAL-FR-0004"] } },
+  async () => {
+    const zones = [{ name: "Asia/Ho_Chi_Minh", formerNames: ["Asia/Saigon"], offset: 25_200 }];
+    const answer = () => Promise.resolve(Response.json({ success: true, data: zones, meta: {} }));
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(answer);
 
-  vi.stubGlobal("fetch", fetcher);
+    vi.stubGlobal("fetch", fetcher);
 
-  await expect(open().accountSettings.timeZones()).resolves.toEqual({
-    ok: true,
-    value: expect.objectContaining({ data: zones }),
-  });
+    await expect(open().accountSettings.timeZones()).resolves.toEqual({
+      ok: true,
+      value: expect.objectContaining({ data: zones }),
+    });
 
-  expect((fetcher.mock.calls[0]?.[0] as Request).url).toBe("https://taskmigo.test/api/bff/v0/me/settings/time-zones");
-});
+    expect((fetcher.mock.calls[0]?.[0] as Request).url).toBe("https://taskmigo.test/api/bff/v0/me/settings/time-zones");
+  },
+);
 
 test(
   "changes only the settings it carries",
-  { meta: { requirement: ["GENERAL-AC-0003", "GENERAL-AC-0005"] } },
+  { tags: [Features.General], meta: { requirement: ["GENERAL-AC-0003", "GENERAL-AC-0005"] } },
   async () => {
     const sent: { method?: string; body?: string } = {};
 
@@ -93,7 +96,7 @@ test(
 
 test(
   "rejects an empty or unsupported change before any request",
-  { meta: { requirement: ["GENERAL-FR-0003"] } },
+  { tags: [Features.General], meta: { requirement: ["GENERAL-FR-0003"] } },
   async () => {
     const fetcher = vi.fn<typeof fetch>();
 

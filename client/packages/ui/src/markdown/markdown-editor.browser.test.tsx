@@ -1,11 +1,8 @@
-// @module-tag feature/tickets
-// @module-tag feature/ui-kit
-// @module-tag touch
-
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { button, DocumentEditor } from "./test/DocumentEditor";
+import { Features } from "../../../../test/tags";
 
 // The viewport and the pointer outlive a test, and a pointer that rests over the command menu moves its selection.
 afterEach(async () => {
@@ -23,135 +20,139 @@ async function selectLine(text: string) {
   await userEvent.keyboard("{Home}{Shift>}{End}{/Shift}");
 }
 
-describe("the Markdown editor", { meta: { requirement: ["TICKET-UI-0002"] } }, () => {
-  test("the slash menu filters its commands by what follows the slash", async () => {
-    render(<DocumentEditor />);
-    const hint = page.getByText("Write something, or type / for commands...");
-    await expect.element(hint).toBeVisible();
-    await expect.element(page.getByText("0 characters")).toBeVisible();
-    await userEvent.click(editor);
-    await userEvent.keyboard("/");
-    await expect.element(hint).not.toBeInTheDocument();
-    await expect.element(page.getByRole("option", { name: "Heading 1" })).toBeVisible();
-
-    await userEvent.keyboard("heading 2");
-
-    await expect.element(page.getByRole("option", { name: "Heading 1" })).not.toBeInTheDocument();
-    await expect.element(page.getByRole("option", { name: "Heading 2" })).toBeVisible();
-    await expect.element(editor).toHaveTextContent("/heading 2");
-  });
-
-  test("the arrow keys and Enter choose a command, which turns the line into its block", async () => {
-    render(<DocumentEditor />);
-    await userEvent.click(editor);
-    await userEvent.keyboard("/");
-    await expect.element(page.getByRole("option", { name: "Text", selected: true })).toBeVisible();
-
-    for (const name of ["Heading 1", "Heading 2"]) {
-      await userEvent.keyboard("{ArrowDown}");
-      await expect.element(page.getByRole("option", { name, selected: true })).toBeVisible();
-    }
-
-    await userEvent.keyboard("{Enter}New heading");
-
-    await expect.element(page.getByRole("heading", { level: 2 })).toHaveTextContent("New heading");
-    await userEvent.click(button("Markdown"));
-    await expect.element(editor).toHaveValue("## New heading");
-  });
-
-  test.each([390, 1024])(
-    "a selection offers formats beside it at a width of %d, and commands for its block",
-    async (width) => {
-      await page.viewport(width, 768);
-      render(<DocumentEditor source="## New heading" />);
-      const formats = page.getByRole("group", { name: "Selection formatting" });
-      await expect.element(formats).not.toBeInTheDocument();
-      await selectLine("New heading");
-      await expect.element(formats).toBeVisible();
-
-      await expect
-        .poll(() => {
-          const text = getSelection()!.getRangeAt(0).getBoundingClientRect();
-          const menu = formats.element().getBoundingClientRect();
-
-          return (
-            (menu.bottom <= text.top + 1 || menu.top >= text.bottom - 1) &&
-            menu.left >= 0 &&
-            menu.right <= innerWidth + 1
-          );
-        })
-        .toBe(true);
-
-      await userEvent.click(button("Bold"));
-      await expect.element(page.getByRole("heading").getByText("New heading")).toHaveClass("font-semibold");
-      await selectLine("New heading");
-      await userEvent.click(button("Block commands"));
-      await userEvent.fill(page.getByRole("textbox", { name: "Search Markdown commands" }), "duplicate");
-      await userEvent.click(button("Duplicate block"));
-
-      await expect.poll(() => page.getByRole("heading", { level: 2 }).elements()).toHaveLength(2);
-      await userEvent.click(button("Markdown"));
-      await expect.element(editor).toHaveValue("## **New heading**\n\n## **New heading**");
-      await expect.element(page.getByText("38 characters")).toBeVisible();
-    },
-  );
-
-  test.each([390, 1024])(
-    "both modes grow with the text at a width of %d, never scroll inside and keep it",
-    async (width) => {
-      await page.viewport(width, 768);
-      const long = Array.from({ length: 30 }, (_, index) => `Paragraph ${index + 1}`).join("\n\n");
+describe(
+  "the Markdown editor",
+  { tags: [Features.Tickets, Features.UiKit, "touch"], meta: { requirement: ["TICKET-UI-0002"] } },
+  () => {
+    test("the slash menu filters its commands by what follows the slash", async () => {
       render(<DocumentEditor />);
-      await expect.element(editor).toBeVisible();
-      const emptyVisual = height();
+      const hint = page.getByText("Write something, or type / for commands...");
+      await expect.element(hint).toBeVisible();
+      await expect.element(page.getByText("0 characters")).toBeVisible();
+      await userEvent.click(editor);
+      await userEvent.keyboard("/");
+      await expect.element(hint).not.toBeInTheDocument();
+      await expect.element(page.getByRole("option", { name: "Heading 1" })).toBeVisible();
+
+      await userEvent.keyboard("heading 2");
+
+      await expect.element(page.getByRole("option", { name: "Heading 1" })).not.toBeInTheDocument();
+      await expect.element(page.getByRole("option", { name: "Heading 2" })).toBeVisible();
+      await expect.element(editor).toHaveTextContent("/heading 2");
+    });
+
+    test("the arrow keys and Enter choose a command, which turns the line into its block", async () => {
+      render(<DocumentEditor />);
+      await userEvent.click(editor);
+      await userEvent.keyboard("/");
+      await expect.element(page.getByRole("option", { name: "Text", selected: true })).toBeVisible();
+
+      for (const name of ["Heading 1", "Heading 2"]) {
+        await userEvent.keyboard("{ArrowDown}");
+        await expect.element(page.getByRole("option", { name, selected: true })).toBeVisible();
+      }
+
+      await userEvent.keyboard("{Enter}New heading");
+
+      await expect.element(page.getByRole("heading", { level: 2 })).toHaveTextContent("New heading");
       await userEvent.click(button("Markdown"));
-      const emptySource = height();
+      await expect.element(editor).toHaveValue("## New heading");
+    });
 
-      await userEvent.fill(editor, long);
+    test.each([390, 1024])(
+      "a selection offers formats beside it at a width of %d, and commands for its block",
+      async (width) => {
+        await page.viewport(width, 768);
+        render(<DocumentEditor source="## New heading" />);
+        const formats = page.getByRole("group", { name: "Selection formatting" });
+        await expect.element(formats).not.toBeInTheDocument();
+        await selectLine("New heading");
+        await expect.element(formats).toBeVisible();
 
-      // The oldest supported browsers keep the source at its smallest height and scroll inside it.
-      await expect
-        .poll(() => height() > emptySource + 100 && overflow() <= 1)
-        .toBe(CSS.supports("field-sizing", "content"));
+        await expect
+          .poll(() => {
+            const text = getSelection()!.getRangeAt(0).getBoundingClientRect();
+            const menu = formats.element().getBoundingClientRect();
 
-      await userEvent.click(button("Visual"));
-      await expect.element(page.getByText("Paragraph 30")).toBeVisible();
-      expect(height()).toBeGreaterThan(emptyVisual + 100);
-      expect(overflow()).toBeLessThanOrEqual(1);
+            return (
+              (menu.bottom <= text.top + 1 || menu.top >= text.bottom - 1) &&
+              menu.left >= 0 &&
+              menu.right <= innerWidth + 1
+            );
+          })
+          .toBe(true);
 
-      await userEvent.click(button("Markdown"));
-      await expect.element(editor).toHaveValue(long);
-      await userEvent.fill(editor, "Short");
-      await expect.poll(height).toBeCloseTo(emptySource, 0);
+        await userEvent.click(button("Bold"));
+        await expect.element(page.getByRole("heading").getByText("New heading")).toHaveClass("font-semibold");
+        await selectLine("New heading");
+        await userEvent.click(button("Block commands"));
+        await userEvent.fill(page.getByRole("textbox", { name: "Search Markdown commands" }), "duplicate");
+        await userEvent.click(button("Duplicate block"));
 
-      await userEvent.click(button("Visual"));
-      await expect.poll(height).toBeCloseTo(emptyVisual, 0);
-    },
-  );
-
-  test.each(["Visual", "Markdown"])("focus in %s mode marks the whole editor, not the text alone", async (mode) => {
-    const { container } = render(
-      <>
-        <input aria-label="Title" />
-        <DocumentEditor />
-      </>,
+        await expect.poll(() => page.getByRole("heading", { level: 2 }).elements()).toHaveLength(2);
+        await userEvent.click(button("Markdown"));
+        await expect.element(editor).toHaveValue("## **New heading**\n\n## **New heading**");
+        await expect.element(page.getByText("38 characters")).toBeVisible();
+      },
     );
 
-    const frame = container.querySelector("[data-markdown-editor]")!;
-    await userEvent.click(button(mode));
-    await expect.poll(() => shadowOf(frame)).not.toMatch(/0px 0px 0px 2px/);
+    test.each([390, 1024])(
+      "both modes grow with the text at a width of %d, never scroll inside and keep it",
+      async (width) => {
+        await page.viewport(width, 768);
+        const long = Array.from({ length: 30 }, (_, index) => `Paragraph ${index + 1}`).join("\n\n");
+        render(<DocumentEditor />);
+        await expect.element(editor).toBeVisible();
+        const emptyVisual = height();
+        await userEvent.click(button("Markdown"));
+        const emptySource = height();
 
-    await userEvent.click(editor);
+        await userEvent.fill(editor, long);
 
-    await expect.element(editor).toHaveFocus();
-    await expect.poll(() => shadowOf(frame)).toMatch(/0px 0px 0px 2px/);
-    expect(shadowOf(editor.element())).not.toMatch(/0px 0px 0px [1-9]/);
+        // The oldest supported browsers keep the source at its smallest height and scroll inside it.
+        await expect
+          .poll(() => height() > emptySource + 100 && overflow() <= 1)
+          .toBe(CSS.supports("field-sizing", "content"));
 
-    const title = page.getByRole("textbox", { name: "Title" });
-    await userEvent.click(title);
+        await userEvent.click(button("Visual"));
+        await expect.element(page.getByText("Paragraph 30")).toBeVisible();
+        expect(height()).toBeGreaterThan(emptyVisual + 100);
+        expect(overflow()).toBeLessThanOrEqual(1);
 
-    await expect.poll(() => shadowOf(frame)).not.toMatch(/0px 0px 0px 2px/);
-    await userEvent.keyboard("Login fails for new people");
-    await expect.element(title).toHaveValue("Login fails for new people");
-  });
-});
+        await userEvent.click(button("Markdown"));
+        await expect.element(editor).toHaveValue(long);
+        await userEvent.fill(editor, "Short");
+        await expect.poll(height).toBeCloseTo(emptySource, 0);
+
+        await userEvent.click(button("Visual"));
+        await expect.poll(height).toBeCloseTo(emptyVisual, 0);
+      },
+    );
+
+    test.each(["Visual", "Markdown"])("focus in %s mode marks the whole editor, not the text alone", async (mode) => {
+      const { container } = render(
+        <>
+          <input aria-label="Title" />
+          <DocumentEditor />
+        </>,
+      );
+
+      const frame = container.querySelector("[data-markdown-editor]")!;
+      await userEvent.click(button(mode));
+      await expect.poll(() => shadowOf(frame)).not.toMatch(/0px 0px 0px 2px/);
+
+      await userEvent.click(editor);
+
+      await expect.element(editor).toHaveFocus();
+      await expect.poll(() => shadowOf(frame)).toMatch(/0px 0px 0px 2px/);
+      expect(shadowOf(editor.element())).not.toMatch(/0px 0px 0px [1-9]/);
+
+      const title = page.getByRole("textbox", { name: "Title" });
+      await userEvent.click(title);
+
+      await expect.poll(() => shadowOf(frame)).not.toMatch(/0px 0px 0px 2px/);
+      await userEvent.keyboard("Login fails for new people");
+      await expect.element(title).toHaveValue("Login fails for new people");
+    });
+  },
+);

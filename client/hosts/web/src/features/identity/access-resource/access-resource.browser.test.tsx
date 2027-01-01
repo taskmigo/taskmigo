@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -17,6 +13,7 @@ import { AccessResourceDetail } from "./AccessResourceDetail.tsx";
 import { AccessResourceList } from "./AccessResourceList.tsx";
 import { CreateAccessResource } from "./CreateAccessResource.tsx";
 import { EditAccessResource } from "./EditAccessResource.tsx";
+import { Features } from "../../../../../../test/tags";
 
 const { push, replace } = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -87,7 +84,10 @@ function open(children: ReactNode, groups: Record<string, unknown>, others: Reco
 
 test(
   "select all leaves out what the product installed, and a failed deletion stays selected",
-  { meta: { ...groupMeta, testcase: ["PEOPLE-TC-0047:ziPxMgGe"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...groupMeta, testcase: ["PEOPLE-TC-0047:ziPxMgGe"] },
+  },
   async () => {
     const remove = vi.fn(async ({ id }: { id: string }) => (id === "support" ? refused(404) : ok({})));
     open(<AccessResourceList kind="groups" />, { list: async () => ok(rows), delete: remove });
@@ -114,32 +114,39 @@ test(
   },
 );
 
-test.each(["groups", "roles"] as const)("deleted %s leave the list", { meta: groupMeta }, async (kind) => {
-  let stored = rows;
+test.each(["groups", "roles"] as const)(
+  "deleted %s leave the list",
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: groupMeta },
+  async (kind) => {
+    let stored = rows;
 
-  const service = {
-    list: async () => ok(stored),
-    delete: async ({ id }: { id: string }) => {
-      stored = stored.filter((item) => item.id !== id);
+    const service = {
+      list: async () => ok(stored),
+      delete: async ({ id }: { id: string }) => {
+        stored = stored.filter((item) => item.id !== id);
 
-      return ok({});
-    },
-  };
+        return ok({});
+      },
+    };
 
-  open(<AccessResourceList kind={kind} />, service, { roles: service });
-  await userEvent.click(page.getByRole("checkbox", { name: "Select Engineering" }));
-  await userEvent.click(page.getByRole("button", { name: "Delete" }));
-  await userEvent.click(page.getByRole("alertdialog").getByRole("button", { name: "Delete" }));
-  await expect.element(page.getByText("1 deleted, 0 failed.")).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Close" }));
+    open(<AccessResourceList kind={kind} />, service, { roles: service });
+    await userEvent.click(page.getByRole("checkbox", { name: "Select Engineering" }));
+    await userEvent.click(page.getByRole("button", { name: "Delete" }));
+    await userEvent.click(page.getByRole("alertdialog").getByRole("button", { name: "Delete" }));
+    await expect.element(page.getByText("1 deleted, 0 failed.")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Close" }));
 
-  await expect.element(page.getByRole("link", { name: "Engineering", exact: false })).not.toBeInTheDocument();
-  await expect.element(page.getByRole("link", { name: "Customer support" })).toBeVisible();
-});
+    await expect.element(page.getByRole("link", { name: "Engineering", exact: false })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("link", { name: "Customer support" })).toBeVisible();
+  },
+);
 
 test(
   "a Role shows its Statements with their effect, and an installed one cannot be edited",
-  { meta: { ...detailMeta, testcase: ["ACCESS-TC-0055:8m3zVlva"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...detailMeta, testcase: ["ACCESS-TC-0055:8m3zVlva"] },
+  },
   async () => {
     open(
       <AccessResourceDetail kind="roles" id="administrator" />,
@@ -158,7 +165,10 @@ test(
 
 test(
   "a Group that is missing or not allowed reads the same",
-  { meta: { ...detailMeta, testcase: ["PEOPLE-TC-0048:QXI1tYs6"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...detailMeta, testcase: ["PEOPLE-TC-0048:QXI1tYs6"] },
+  },
   async () => {
     const get = vi.fn(async () => refused(403));
     open(<AccessResourceDetail kind="groups" id="engineering" />, { get });
@@ -171,33 +181,40 @@ test(
   },
 );
 
-test("saving lists every change first and sends only those", { meta: detailMeta }, async () => {
-  const update = vi.fn(async () => ok({}));
-  open(<EditAccessResource kind="groups" id="engineering" />, { get: async () => ok(engineering), update });
+test(
+  "saving lists every change first and sends only those",
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: detailMeta },
+  async () => {
+    const update = vi.fn(async () => ok({}));
+    open(<EditAccessResource kind="groups" id="engineering" />, { get: async () => ok(engineering), update });
 
-  await expect.element(page.getByLabelText("Code")).toHaveAttribute("readonly");
-  await userEvent.fill(page.getByLabelText(/^Name/), "Platform");
-  await userEvent.click(page.getByRole("button", { name: "Remove Customer support" }));
-  await userEvent.click(page.getByRole("button", { name: "Save changes" }));
+    await expect.element(page.getByLabelText("Code")).toHaveAttribute("readonly");
+    await userEvent.fill(page.getByLabelText(/^Name/), "Platform");
+    await userEvent.click(page.getByRole("button", { name: "Remove Customer support" }));
+    await userEvent.click(page.getByRole("button", { name: "Save changes" }));
 
-  const dialog = page.getByRole("dialog");
-  await expect.element(dialog.getByText("Platform")).toBeVisible();
-  await expect.element(dialog.getByText("Customer support")).toBeVisible();
-  // Reviewer came only through Customer support.
-  await expect.element(dialog.getByText("Reviewer")).toBeVisible();
-  expect(update).not.toHaveBeenCalled();
-  await userEvent.click(dialog.getByRole("button", { name: "Confirm and save" }));
+    const dialog = page.getByRole("dialog");
+    await expect.element(dialog.getByText("Platform")).toBeVisible();
+    await expect.element(dialog.getByText("Customer support")).toBeVisible();
+    // Reviewer came only through Customer support.
+    await expect.element(dialog.getByText("Reviewer")).toBeVisible();
+    expect(update).not.toHaveBeenCalled();
+    await userEvent.click(dialog.getByRole("button", { name: "Confirm and save" }));
 
-  await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/instance/groups/engineering"));
-  expect(update).toHaveBeenCalledWith({ id: "engineering", displayName: "Platform", groupIds: [] });
-});
+    await vi.waitFor(() => expect(push).toHaveBeenCalledWith("/instance/groups/engineering"));
+    expect(update).toHaveBeenCalledWith({ id: "engineering", displayName: "Platform", groupIds: [] });
+  },
+);
 
 test.each([
   [400, "it may already contain this one"],
   [403, "You are not allowed to save this. Nothing was saved."],
 ])(
   "a refused update keeps the form and says why (%i)",
-  { meta: { ...detailMeta, testcase: ["ACCESS-TC-0039:idtMlFUV", "PEOPLE-TC-0048:QXI1tYs6"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...detailMeta, testcase: ["ACCESS-TC-0039:idtMlFUV", "PEOPLE-TC-0048:QXI1tYs6"] },
+  },
   async (status, message) => {
     open(<EditAccessResource kind="groups" id="engineering" />, {
       get: async () => ok(engineering),
@@ -216,7 +233,10 @@ test.each([
 
 test(
   "adding needs a name and a code, and a taken code keeps what was entered",
-  { meta: { ...detailMeta, testcase: ["ACCESS-TC-0040:4LFKme9D"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...detailMeta, testcase: ["ACCESS-TC-0040:4LFKme9D"] },
+  },
   async () => {
     const create = vi.fn(async (): Promise<unknown> => refused(409));
     open(<CreateAccessResource kind="roles" />, {}, { roles: { create } });
@@ -242,7 +262,10 @@ test(
 
 test.each(["groups", "roles"] as const)(
   "%s are deleted from their own page, which then returns to the list",
-  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0085:63R2iLaL"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0085:63R2iLaL"] },
+  },
   async (kind) => {
     let deleted = false;
 
@@ -267,31 +290,47 @@ test.each(["groups", "roles"] as const)(
   },
 );
 
-test("a refused deletion keeps the Group's page and shows the reason", { meta: deleteMeta }, async () => {
-  open(<AccessResourceDetail kind="groups" id="engineering" />, {
-    get: async () => ok(engineering),
-    delete: async () => refused(403),
-  });
+test(
+  "a refused deletion keeps the Group's page and shows the reason",
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: deleteMeta },
+  async () => {
+    open(<AccessResourceDetail kind="groups" id="engineering" />, {
+      get: async () => ok(engineering),
+      delete: async () => refused(403),
+    });
 
-  await userEvent.click(page.getByRole("button", { name: "Delete" }));
-  const dialog = page.getByRole("alertdialog");
-  await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
-  await expect.element(dialog.getByText("0 deleted, 1 failed.")).toBeVisible();
-  await userEvent.click(dialog.getByRole("button", { name: "Close" }));
+    await userEvent.click(page.getByRole("button", { name: "Delete" }));
+    const dialog = page.getByRole("alertdialog");
+    await userEvent.click(dialog.getByRole("button", { name: "Delete" }));
+    await expect.element(dialog.getByText("0 deleted, 1 failed.")).toBeVisible();
+    await userEvent.click(dialog.getByRole("button", { name: "Close" }));
 
-  await expect.element(page.getByRole("heading", { level: 1, name: "Engineering" })).toBeVisible();
-  expect(replace).not.toHaveBeenCalled();
-});
+    await expect.element(page.getByRole("heading", { level: 1, name: "Engineering" })).toBeVisible();
+    expect(replace).not.toHaveBeenCalled();
+  },
+);
 
-test("an installed Role offers no Delete", { meta: deleteMeta }, async () => {
-  open(<AccessResourceDetail kind="roles" id="administrator" />, {}, { roles: { get: async () => ok(administrator) } });
-  await expect.element(page.getByText("ticket_delete_deny")).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Delete" })).not.toBeInTheDocument();
-});
+test(
+  "an installed Role offers no Delete",
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: deleteMeta },
+  async () => {
+    open(
+      <AccessResourceDetail kind="roles" id="administrator" />,
+      {},
+      { roles: { get: async () => ok(administrator) } },
+    );
+
+    await expect.element(page.getByText("ticket_delete_deny")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+  },
+);
 
 test(
   "a viewer who may not delete Groups is offered no Delete",
-  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0095:hjrIbJ-r"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0095:hjrIbJ-r"] },
+  },
   async () => {
     open(
       <DecidedUi denied={["groups.actions.delete"]}>
@@ -305,21 +344,28 @@ test(
   },
 );
 
-test("an archived Organization offers no Delete", { meta: deleteMeta }, async () => {
-  open(
-    <AccessPlaceContext value={{ organizationId: "acme", readOnly: true }}>
-      <AccessResourceDetail kind="groups" id="engineering" />
-    </AccessPlaceContext>,
-    { get: async () => ok(engineering) },
-  );
+test(
+  "an archived Organization offers no Delete",
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: deleteMeta },
+  async () => {
+    open(
+      <AccessPlaceContext value={{ organizationId: "acme", readOnly: true }}>
+        <AccessResourceDetail kind="groups" id="engineering" />
+      </AccessPlaceContext>,
+      { get: async () => ok(engineering) },
+    );
 
-  await expect.element(page.getByRole("heading", { level: 1, name: "Engineering" })).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Delete" })).not.toBeInTheDocument();
-});
+    await expect.element(page.getByRole("heading", { level: 1, name: "Engineering" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+  },
+);
 
 test(
   "an installed Group offers no Delete",
-  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0087:7FgEunYf"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0087:7FgEunYf"] },
+  },
   async () => {
     open(<AccessResourceDetail kind="groups" id="global" />, {
       get: async () => ok({ ...engineering, managed: true }),
@@ -360,7 +406,10 @@ test.each([
   ["roles", "unanswered"],
 ] as const)(
   "a failed deletion (%s, %s) keeps the page and can be tried again",
-  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0092:6HQxwxKA", "ACCESS-TC-0228:_9pRlVCC"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0092:6HQxwxKA", "ACCESS-TC-0228:_9pRlVCC"] },
+  },
   async (kind, failure) => {
     const service = deletable(kind, failure);
     open(<AccessResourceDetail kind={kind} id="engineering" />, service, { roles: service });
@@ -383,7 +432,10 @@ test.each([
 
 test(
   "Cancel and Escape send nothing and keep the Group's page",
-  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0088:ppsXcCia"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0088:ppsXcCia"] },
+  },
   async () => {
     const service = deletable("groups");
     open(<AccessResourceDetail kind="groups" id="engineering" />, service);
@@ -404,7 +456,10 @@ test(
 
 test.each(["groups", "roles"] as const)(
   "the pages of an Organization's %s offer Delete only where it is allowed",
-  { meta: { ...deleteMeta, testcase: ["ACCESS-TC-0230:PhxN074t"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...deleteMeta, testcase: ["ACCESS-TC-0230:PhxN074t"] },
+  },
   async (kind) => {
     const record = kind === "groups" ? engineering : administratorOwn;
 
@@ -437,7 +492,10 @@ test.each(["groups", "roles"] as const)(
 
 test(
   "a Role's page offers Delete only for a Role that may be deleted",
-  { meta: { ...deleteMeta, testcase: ["ACCESS-TC-0226:cixuAIh9"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...deleteMeta, testcase: ["ACCESS-TC-0226:cixuAIh9"] },
+  },
   async () => {
     const cases = [
       { managed: false, denied: [] as string[], offered: true },
@@ -476,7 +534,10 @@ function RevocableUi({ children }: { children: ReactNode }) {
 
 test.each(["groups", "roles"] as const)(
   "the result of deleting %s stays when the deletion takes the permission away",
-  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0096:TGadPN9x"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0096:TGadPN9x"] },
+  },
   async (kind) => {
     const service = deletable(kind);
 
@@ -506,7 +567,10 @@ test.each(["groups", "roles"] as const)(
 
 test(
   "deleting a Group that was deleted meanwhile reports the failure",
-  { meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0093:RepSlaeJ"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0093:RepSlaeJ"] },
+  },
   async () => {
     open(<AccessResourceDetail kind="groups" id="engineering" />, {
       get: async () => ok(engineering),
@@ -526,6 +590,7 @@ const statement = (code: string) => ({ id: code, code, description: "", effect: 
 test(
   "choices of several pages and searches arrive in the Role form, each once",
   {
+    tags: [Features.Access, Features.Organizations, Features.People],
     meta: { requirement: ["AUTHORIZATION-UI-0002", "USER-UI-0001"], testcase: ["ACCESS-TC-0249:xfcYhq2j"] },
   },
   async () => {

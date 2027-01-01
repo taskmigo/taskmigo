@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -12,6 +8,7 @@ import { DecidedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AccessPlaceContext } from "../../identity/access-resource/access-place.ts";
 import { OrganizationDirectory } from "./OrganizationDirectory.tsx";
+import { Features } from "../../../../../../test/tags";
 
 vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -125,6 +122,7 @@ const next = () => userEvent.click(page.getByRole("button", { name: /next/i }).f
 test(
   "the directory offers nothing that changes anything",
   {
+    tags: [Features.Access, Features.Organizations, Features.People],
     meta: {
       requirement: ["WORKSPACE-UI-0013"],
       testcase: ["WORKSPACE-TC-0354:RtJI7gtR"],
@@ -145,7 +143,10 @@ test(
 
 test(
   "results of another switch setting, view, Organization or User are never shown while the answer is awaited",
-  { meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0355:_9vHrTg-"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0355:_9vHrTg-"] },
+  },
   async () => {
     const late = Promise.withResolvers<unknown>();
 
@@ -223,7 +224,10 @@ test(
 
 test(
   "the switch is off at first, and every choice shows the new number on the first page",
-  { meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0356:b786VLNV"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0356:b786VLNV"] },
+  },
   async () => {
     const sdk = directory({
       people: async (input) => ok([ada], input.includeDescendants ? 45 : 25),
@@ -268,7 +272,10 @@ test(
 
 test(
   "a person has Direct or Indirect and every relationship, and a Project its Organizations with their roles",
-  { meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0357:PFCP8VmK"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0357:PFCP8VmK"] },
+  },
   async () => {
     open(directory({ people: async () => ok([ada, grace]) }));
 
@@ -290,7 +297,10 @@ test(
 
 test(
   "loading, no result and a failure with a retry are told apart",
-  { meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0358:pm64xT53"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0358:pm64xT53"] },
+  },
   async () => {
     open(directory({ people: never }));
     await expect.element(page.getByRole("heading", { name: "Directory" })).toBeVisible();
@@ -326,7 +336,10 @@ test(
 
 test(
   "a workspace with only the default Organization shows its people and Projects",
-  { meta: { requirement: ["WORKSPACE-FR-0006", "WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0360:-lOQTnKU"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["WORKSPACE-FR-0006", "WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0360:-lOQTnKU"] },
+  },
   async () => {
     const only = { id: acme, key: "default", name: "Default", archived: false };
 

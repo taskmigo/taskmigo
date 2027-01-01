@@ -1,5 +1,3 @@
-// @module-tag feature/access
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PlaygroundDraft } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
@@ -9,6 +7,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { CreateStatementDialog } from "./CreateStatementDialog.tsx";
+import { Features } from "../../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -16,7 +15,7 @@ const draft: PlaygroundDraft = { effect: "deny", scope: "object", method: "GET",
 
 test(
   "a refused built-in Role keeps the entries, the trimmed values are sent, and the dialog waits for the answer",
-  { meta: { testcase: ["ACCESS-TC-0063:Nh4A1hDY"] } },
+  { tags: [Features.Access], meta: { testcase: ["ACCESS-TC-0063:Nh4A1hDY"] } },
   async () => {
     const created = Promise.withResolvers<unknown>();
 

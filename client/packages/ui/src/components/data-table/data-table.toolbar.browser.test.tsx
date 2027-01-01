@@ -1,8 +1,3 @@
-// @module-tag feature/people
-// @module-tag feature/tickets
-// @module-tag feature/ui-kit
-// @module-tag touch
-
 import {
   createColumnHelper,
   type ColumnFiltersState,
@@ -16,6 +11,7 @@ import { afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { DataTable, type DataTableFeatures } from "./DataTable";
 import type { SortFieldsModel } from "./data-table-model";
+import { Features } from "../../../../../test/tags";
 
 type Row = { name: string; username: string; status: string; nick: string };
 
@@ -120,7 +116,10 @@ function left(element: Element) {
 
 test(
   "the controls start at the left above the table and the total appears only in the footer",
-  { meta: { requirement: ["USER-UI-0001", "TICKET-UI-0001", "TICKET-TYPE-UI-0001"] } },
+  {
+    tags: [Features.People, Features.Tickets, Features.UiKit, "touch"],
+    meta: { requirement: ["USER-UI-0001", "TICKET-UI-0001", "TICKET-TYPE-UI-0001"] },
+  },
   async () => {
     render(<Table />);
 
@@ -139,28 +138,39 @@ test(
   },
 );
 
-test("filter-only columns are never rendered", async () => {
-  render(<Table />);
+test(
+  "filter-only columns are never rendered",
+  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    render(<Table />);
 
-  await expect.element(page.getByRole("columnheader", { name: "Hidden", exact: false })).not.toBeInTheDocument();
-  await expect.element(page.getByRole("columnheader", { name: "Computed", exact: false })).not.toBeInTheDocument();
-  await expect.poll(() => document.querySelector("thead")?.textContent).not.toContain("Status");
-});
+    await expect.element(page.getByRole("columnheader", { name: "Hidden", exact: false })).not.toBeInTheDocument();
+    await expect.element(page.getByRole("columnheader", { name: "Computed", exact: false })).not.toBeInTheDocument();
+    await expect.poll(() => document.querySelector("thead")?.textContent).not.toContain("Status");
+  },
+);
 
-test("columns toggle visibility, lock the unhideable column and reset to the defaults", async () => {
-  render(<Table />);
+test(
+  "columns toggle visibility, lock the unhideable column and reset to the defaults",
+  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    render(<Table />);
 
-  await page.getByRole("button", { name: "Columns" }).click();
-  await expect.element(page.getByRole("checkbox", { name: "Name (always visible)" })).toBeDisabled();
-  await page.getByRole("checkbox", { name: "Status" }).click();
-  await expect.poll(() => document.querySelector("thead")?.textContent).toContain("Status");
-  await page.getByRole("button", { name: "Reset" }).click();
-  await expect.poll(() => document.querySelector("thead")?.textContent).not.toContain("Status");
-});
+    await page.getByRole("button", { name: "Columns" }).click();
+    await expect.element(page.getByRole("checkbox", { name: "Name (always visible)" })).toBeDisabled();
+    await page.getByRole("checkbox", { name: "Status" }).click();
+    await expect.poll(() => document.querySelector("thead")?.textContent).toContain("Status");
+    await page.getByRole("button", { name: "Reset" }).click();
+    await expect.poll(() => document.querySelector("thead")?.textContent).not.toContain("Status");
+  },
+);
 
 test.each(["Filter", "Sort", "Columns"])(
   "%s opens with the keyboard, and Escape closes it and gives the focus back",
-  { meta: { requirement: ["USER-UI-0001", "TICKET-UI-0001", "TICKET-TYPE-UI-0001"] } },
+  {
+    tags: [Features.People, Features.Tickets, Features.UiKit, "touch"],
+    meta: { requirement: ["USER-UI-0001", "TICKET-UI-0001", "TICKET-TYPE-UI-0001"] },
+  },
   async (name) => {
     render(<Table />);
     const control = page.getByRole("button", { name });
@@ -174,22 +184,29 @@ test.each(["Filter", "Sort", "Columns"])(
   },
 );
 
-test("a select filter starts with any value, and shows the label of the chosen one", async () => {
-  render(<Table />);
-  await userEvent.click(page.getByRole("button", { name: "Filter" }));
-  const status = page.getByRole("combobox", { name: "Status" });
-  await expect.element(status).toMatchTextContent("Any status");
-  await userEvent.click(status);
-  await userEvent.click(page.getByRole("option", { name: "Working" }));
-  await expect.element(status).toMatchTextContent("Working");
-  await userEvent.click(page.getByRole("button", { name: "Apply filters" }));
+test(
+  "a select filter starts with any value, and shows the label of the chosen one",
+  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    render(<Table />);
+    await userEvent.click(page.getByRole("button", { name: "Filter" }));
+    const status = page.getByRole("combobox", { name: "Status" });
+    await expect.element(status).toMatchTextContent("Any status");
+    await userEvent.click(status);
+    await userEvent.click(page.getByRole("option", { name: "Working" }));
+    await expect.element(status).toMatchTextContent("Working");
+    await userEvent.click(page.getByRole("button", { name: "Apply filters" }));
 
-  await expect.poll(() => field("columnFilters")).toEqual([{ id: "status", value: "ACTIVE" }]);
-});
+    await expect.poll(() => field("columnFilters")).toEqual([{ id: "status", value: "ACTIVE" }]);
+  },
+);
 
 test(
   "Cancel drops the filter and the sorting that were not applied",
-  { meta: { requirement: ["TICKET-TYPE-UI-0001"] } },
+  {
+    tags: [Features.People, Features.Tickets, Features.UiKit, "touch"],
+    meta: { requirement: ["TICKET-TYPE-UI-0001"] },
+  },
   async () => {
     render(<Table />);
     const filter = page.getByRole("button", { name: "Filter" });
@@ -215,59 +232,70 @@ test(
   },
 );
 
-test("sorting applies in priority order and returns to the first page", async () => {
-  render(<Table />);
+test(
+  "sorting applies in priority order and returns to the first page",
+  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    render(<Table />);
 
-  await page.getByRole("button", { name: "Sort" }).click();
-  await page.getByRole("button", { name: "Add sort" }).click();
-  await page.getByRole("combobox", { name: "Sort field 1" }).click();
-  await page.getByRole("option", { name: "Username" }).click();
-  await page.getByRole("button", { name: "Sort direction 1: Ascending" }).click();
-  await page.getByRole("button", { name: "Add sort" }).click();
-  await page.getByRole("combobox", { name: "Sort field 2" }).click();
-  await page.getByRole("option", { name: "Status" }).click();
-  await page.getByRole("button", { name: "Move sort 2 up" }).click();
-  await page.getByRole("button", { name: "Apply sorting" }).click();
+    await page.getByRole("button", { name: "Sort" }).click();
+    await page.getByRole("button", { name: "Add sort" }).click();
+    await page.getByRole("combobox", { name: "Sort field 1" }).click();
+    await page.getByRole("option", { name: "Username" }).click();
+    await page.getByRole("button", { name: "Sort direction 1: Ascending" }).click();
+    await page.getByRole("button", { name: "Add sort" }).click();
+    await page.getByRole("combobox", { name: "Sort field 2" }).click();
+    await page.getByRole("option", { name: "Status" }).click();
+    await page.getByRole("button", { name: "Move sort 2 up" }).click();
+    await page.getByRole("button", { name: "Apply sorting" }).click();
 
-  await expect
-    .poll(() => field("sorting"))
-    .toEqual([
-      { id: "status", desc: false },
-      { id: "username", desc: true },
-    ]);
+    await expect
+      .poll(() => field("sorting"))
+      .toEqual([
+        { id: "status", desc: false },
+        { id: "username", desc: true },
+      ]);
 
-  expect(field("page")).toBe(0);
-  await expect.element(page.getByRole("button", { name: "Sort (2)" })).toBeVisible();
-});
+    expect(field("page")).toBe(0);
+    await expect.element(page.getByRole("button", { name: "Sort (2)" })).toBeVisible();
+  },
+);
 
-test("basic filters send trimmed values and expression mode replaces them", async () => {
-  const changes: unknown[] = [];
-  render(<Table onChanges={(next) => changes.push(...next)} />);
+test(
+  "basic filters send trimmed values and expression mode replaces them",
+  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    const changes: unknown[] = [];
+    render(<Table onChanges={(next) => changes.push(...next)} />);
 
-  await page.getByRole("button", { name: "Filter" }).click();
-  await page.getByLabelText("Username").fill(" ada ");
-  await page.getByRole("button", { name: "Apply filters" }).click();
-  await expect.poll(() => field("columnFilters")).toEqual([{ id: "username", value: "ada" }]);
+    await page.getByRole("button", { name: "Filter" }).click();
+    await page.getByLabelText("Username").fill(" ada ");
+    await page.getByRole("button", { name: "Apply filters" }).click();
+    await expect.poll(() => field("columnFilters")).toEqual([{ id: "username", value: "ada" }]);
 
-  await page.getByRole("button", { name: "Filter (1)" }).click();
-  await page.getByRole("tab", { name: "Expression" }).click();
-  await page.getByRole("textbox", { name: "Expression" }).fill("bad");
-  await expect.element(page.getByRole("button", { name: "Apply filters" })).toBeDisabled();
-  await page.getByRole("textbox", { name: "Expression" }).fill('object.status == "ACTIVE"');
-  await page.getByRole("button", { name: "Apply filters" }).click();
-  await expect.poll(() => field("globalFilter")).toBe('object.status == "ACTIVE"');
-  expect(field("columnFilters")).toEqual([{ id: "username", value: "ada" }]);
+    await page.getByRole("button", { name: "Filter (1)" }).click();
+    await page.getByRole("tab", { name: "Expression" }).click();
+    await page.getByRole("textbox", { name: "Expression" }).fill("bad");
+    await expect.element(page.getByRole("button", { name: "Apply filters" })).toBeDisabled();
+    await page.getByRole("textbox", { name: "Expression" }).fill('object.status == "ACTIVE"');
+    await page.getByRole("button", { name: "Apply filters" }).click();
+    await expect.poll(() => field("globalFilter")).toBe('object.status == "ACTIVE"');
+    expect(field("columnFilters")).toEqual([{ id: "username", value: "ada" }]);
 
-  await page.getByRole("button", { name: "Filter (1)" }).click();
-  await page.getByRole("button", { name: "Reset" }).click();
-  await page.getByRole("button", { name: "Apply filters" }).click();
-  await expect.poll(() => field("globalFilter")).toBe("");
-  expect(changes.length).toBeGreaterThan(1);
-});
+    await page.getByRole("button", { name: "Filter (1)" }).click();
+    await page.getByRole("button", { name: "Reset" }).click();
+    await page.getByRole("button", { name: "Apply filters" }).click();
+    await expect.poll(() => field("globalFilter")).toBe("");
+    expect(changes.length).toBeGreaterThan(1);
+  },
+);
 
 test(
   "a rejected confirmation keeps the applied search and the panel open",
-  { meta: { testcase: ["TICKET-SCREENS-TC-0003:lERABGil"] } },
+  {
+    tags: [Features.People, Features.Tickets, Features.UiKit, "touch"],
+    meta: { testcase: ["TICKET-SCREENS-TC-0003:lERABGil"] },
+  },
   async () => {
     render(<Table reject />);
 
@@ -280,28 +308,32 @@ test(
   },
 );
 
-test("server sort fields replace the columns and applying the default order sorts nothing", async () => {
-  render(
-    <Table
-      sortFields={{
-        fields: [
-          { id: "username", label: "username · STRING" },
-          { id: "score", label: "score · NUMBER" },
-        ],
-        state: "ready",
-        retry: () => {},
-      }}
-    />,
-  );
+test(
+  "server sort fields replace the columns and applying the default order sorts nothing",
+  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  async () => {
+    render(
+      <Table
+        sortFields={{
+          fields: [
+            { id: "username", label: "username · STRING" },
+            { id: "score", label: "score · NUMBER" },
+          ],
+          state: "ready",
+          retry: () => {},
+        }}
+      />,
+    );
 
-  await page.getByRole("button", { name: "Sort" }).click();
-  await expect.element(page.getByLabelText("Sort field 1")).toMatchTextContent("username · STRING");
-  await page.getByRole("button", { name: "Apply sorting" }).click();
-  await expect.poll(() => field("sorting")).toEqual([]);
+    await page.getByRole("button", { name: "Sort" }).click();
+    await expect.element(page.getByLabelText("Sort field 1")).toMatchTextContent("username · STRING");
+    await page.getByRole("button", { name: "Apply sorting" }).click();
+    await expect.poll(() => field("sorting")).toEqual([]);
 
-  await page.getByRole("button", { name: "Sort" }).click();
-  await page.getByLabelText("Sort field 1").click();
-  await page.getByRole("option", { name: "score · NUMBER" }).click();
-  await page.getByRole("button", { name: "Apply sorting" }).click();
-  await expect.poll(() => field("sorting")).toEqual([{ id: "score", desc: false }]);
-});
+    await page.getByRole("button", { name: "Sort" }).click();
+    await page.getByLabelText("Sort field 1").click();
+    await page.getByRole("option", { name: "score · NUMBER" }).click();
+    await page.getByRole("button", { name: "Apply sorting" }).click();
+    await expect.poll(() => field("sorting")).toEqual([{ id: "score", desc: false }]);
+  },
+);

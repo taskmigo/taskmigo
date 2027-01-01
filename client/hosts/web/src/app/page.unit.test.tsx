@@ -1,4 +1,3 @@
-// @module-tag feature/general
 // @vitest-environment jsdom
 
 import { render, screen } from "@testing-library/react";
@@ -6,11 +5,12 @@ import { expect, test, vi } from "vitest";
 
 import { englishTranslator } from "#/test/intl.ts";
 import Home from "./page";
+import { Features } from "../../../../test/tags";
 
 vi.mock("next-intl/server", () => ({ getTranslations: (namespace: string) => englishTranslator(namespace) }));
 vi.mock("#/internal/server/auth/index.ts", () => ({ getSession: vi.fn(() => Promise.resolve()) }));
 
-test("renders the signed-out Taskmigo home page", async () => {
+test("renders the signed-out Taskmigo home page", { tags: [Features.General] }, async () => {
   render(await Home());
   expect(screen.getByRole("heading", { name: "Work, made clear." })).toBeDefined();
 

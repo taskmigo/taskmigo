@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/people
-// @module-tag feature/tickets
-
 import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -10,6 +6,7 @@ import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { animationsEnd, searchServer, typeQuickly } from "#/test/search-server.ts";
 import "#/test/application-styles.ts";
 import { TicketPicker } from "./TicketPicker.tsx";
+import { Features } from "../../../../../../test/tags";
 
 beforeEach(async () => page.viewport(1024, 768));
 afterEach(cleanup);
@@ -58,6 +55,7 @@ async function open(onPick = async () => true) {
 test(
   "[#807] Tickets are searched once for quickly typed text, only the latest counts, and a failure can be repeated",
   {
+    tags: [Features.Access, Features.People, Features.Tickets],
     meta: { requirement, testcase: ["ACCESS-TC-0256:tL2vRrXK"] },
   },
   async () => {
@@ -91,7 +89,7 @@ test(
 
 test(
   "[#807] a new search replaces the failure of the Ticket picked before",
-  { tags: ["touch"], meta: { requirement } },
+  { tags: [Features.Access, Features.People, Features.Tickets, "touch"], meta: { requirement } },
   async () => {
     const server = await open(async () => {
       throw new Error("The Ticket could not be read");
@@ -116,7 +114,10 @@ test.each([
   [390, 500],
 ])(
   "[#807] the Ticket search stays in place at %i x %i, and only its results scroll",
-  { tags: ["touch"], meta: { requirement, testcase: ["ACCESS-TC-0257:UxTUEMtp"] } },
+  {
+    tags: [Features.Access, Features.People, Features.Tickets, "touch"],
+    meta: { requirement, testcase: ["ACCESS-TC-0257:UxTUEMtp"] },
+  },
   async (width, height) => {
     await page.viewport(width, height);
     const server = await open();

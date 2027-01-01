@@ -1,5 +1,3 @@
-// @module-tag feature/tickets
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { cleanup, render } from "@testing-library/react";
@@ -10,6 +8,7 @@ import { OrderSettings } from "#/features/account/OrderSettings.tsx";
 import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { CommentRetention } from "./CommentRetention.tsx";
+import { Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -29,7 +28,10 @@ function open(content: ReactNode, sdk: object) {
 
 test(
   "the retention setting takes whole days and is hidden from those who may not read it",
-  { meta: { requirement: ["TICKET-FR-0015"], testcase: ["TICKET-SCREENS-TC-0170:2oA5tugR"] } },
+  {
+    tags: [Features.Tickets],
+    meta: { requirement: ["TICKET-FR-0015"], testcase: ["TICKET-SCREENS-TC-0170:2oA5tugR"] },
+  },
   async () => {
     const change = vi.fn(async ({ days }: { days: number }) => ok({ days }));
     const configuration = { getCommentRetention: async () => ok({ days: 7 }), changeCommentRetention: change };
@@ -57,7 +59,7 @@ test(
 
 test(
   "both orders start newest first and are saved one by one",
-  { meta: { requirement: ["TICKET-FR-0012"] } },
+  { tags: [Features.Tickets], meta: { requirement: ["TICKET-FR-0012"] } },
   async () => {
     const change = vi.fn(async () => ok({}));
     open(<OrderSettings />, { accountSettings: { get: async () => ok({}), change } });

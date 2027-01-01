@@ -1,136 +1,145 @@
-// @module-tag feature/search
-// @module-tag feature/ui-kit
-// @module-tag touch
-
 import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CodeEditor } from "./CodeEditor";
+import { Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
 const highlight = (source: string) => [{ value: source, className: "property" }];
 const complete = async () => [];
 
-test("renders syntax in the editable DOM and preserves source on external reset", async () => {
-  const changed = vi.fn();
+test(
+  "renders syntax in the editable DOM and preserves source on external reset",
+  { tags: [Features.Search, Features.UiKit, "touch"] },
+  async () => {
+    const changed = vi.fn();
 
-  const properties = {
-    labelledBy: "editor-label",
-    describedBy: "editor-hint",
-    maxLength: 16_000,
-    highlight,
-    complete,
-    onChange: changed,
-  };
+    const properties = {
+      labelledBy: "editor-label",
+      describedBy: "editor-hint",
+      maxLength: 16_000,
+      highlight,
+      complete,
+      onChange: changed,
+    };
 
-  const source = 'object.title == "<tag>"  \n';
+    const source = 'object.title == "<tag>"  \n';
 
-  const { container, rerender } = render(
-    <>
-      <span id="editor-label">Expression</span>
-      <span id="editor-hint">Hint</span>
-      <CodeEditor {...properties} value={source} cursor={source.length} />
-    </>,
-  );
+    const { container, rerender } = render(
+      <>
+        <span id="editor-label">Expression</span>
+        <span id="editor-hint">Hint</span>
+        <CodeEditor {...properties} value={source} cursor={source.length} />
+      </>,
+    );
 
-  const input = page.getByRole("textbox", { name: "Expression" });
-  await expect.element(input).toBeVisible();
-  expect(container.querySelector("textarea")).toBeNull();
-  expect(container.querySelector("tag")).toBeNull();
-  expect(container.querySelector(".cm-content .x-syntax-property")?.textContent).toBe('object.title == "<tag>"  ');
+    const input = page.getByRole("textbox", { name: "Expression" });
+    await expect.element(input).toBeVisible();
+    expect(container.querySelector("textarea")).toBeNull();
+    expect(container.querySelector("tag")).toBeNull();
+    expect(container.querySelector(".cm-content .x-syntax-property")?.textContent).toBe('object.title == "<tag>"  ');
 
-  rerender(
-    <>
-      <span id="editor-label">Expression</span>
-      <span id="editor-hint">Hint</span>
-      <CodeEditor {...properties} value="" cursor={0} invalid />
-    </>,
-  );
+    rerender(
+      <>
+        <span id="editor-label">Expression</span>
+        <span id="editor-hint">Hint</span>
+        <CodeEditor {...properties} value="" cursor={0} invalid />
+      </>,
+    );
 
-  await expect.element(input).toHaveAttribute("aria-invalid", "true");
-  expect(changed).not.toHaveBeenCalled();
-});
+    await expect.element(input).toHaveAttribute("aria-invalid", "true");
+    expect(changed).not.toHaveBeenCalled();
+  },
+);
 
-test("inserts the server replacement with native CodeMirror keyboard completion", async () => {
-  const changed = vi.fn();
-  const source = "object.est";
+test(
+  "inserts the server replacement with native CodeMirror keyboard completion",
+  { tags: [Features.Search, Features.UiKit, "touch"] },
+  async () => {
+    const changed = vi.fn();
+    const source = "object.est";
 
-  render(
-    <>
-      <span id="editor-label">Expression</span>
-      <span id="editor-hint">Hint</span>
-      <CodeEditor
-        labelledBy="editor-label"
-        describedBy="editor-hint"
-        maxLength={16_000}
-        value={source}
-        cursor={source.length}
-        highlight={highlight}
-        onChange={changed}
-        complete={async (value, cursor) =>
-          value === source && cursor === source.length
-            ? [{ label: "object.estimate", detail: "NUMBER", insertText: "object.estimate", start: 0, end: cursor }]
-            : []
-        }
-      />
-    </>,
-  );
+    render(
+      <>
+        <span id="editor-label">Expression</span>
+        <span id="editor-hint">Hint</span>
+        <CodeEditor
+          labelledBy="editor-label"
+          describedBy="editor-hint"
+          maxLength={16_000}
+          value={source}
+          cursor={source.length}
+          highlight={highlight}
+          onChange={changed}
+          complete={async (value, cursor) =>
+            value === source && cursor === source.length
+              ? [{ label: "object.estimate", detail: "NUMBER", insertText: "object.estimate", start: 0, end: cursor }]
+              : []
+          }
+        />
+      </>,
+    );
 
-  const input = page.getByRole("textbox", { name: "Expression" });
-  await expect.element(input).toBeVisible();
-  (input.element() as HTMLElement).focus();
-  const option = page.getByRole("option", { name: /object\.estimate/ });
-  await expect.element(option).toBeVisible();
-  await userEvent.keyboard("{ArrowDown}");
-  await expect.element(option).toHaveAttribute("aria-selected", "true");
-  await userEvent.keyboard("{Enter}");
-  expect(changed).toHaveBeenLastCalledWith("object.estimate", 15);
-});
+    const input = page.getByRole("textbox", { name: "Expression" });
+    await expect.element(input).toBeVisible();
+    (input.element() as HTMLElement).focus();
+    const option = page.getByRole("option", { name: /object\.estimate/ });
+    await expect.element(option).toBeVisible();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(option).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Enter}");
+    expect(changed).toHaveBeenLastCalledWith("object.estimate", 15);
+  },
+);
 
 const suggest = async (value: string, cursor: number) =>
   value.startsWith("object.est")
     ? [{ label: "object.estimate", detail: "NUMBER", insertText: "object.estimate", start: 0, end: cursor }]
     : [];
 
-test("Escape and leaving the editor close the suggestions, and typing opens them again", async () => {
-  // Stands for the panel around the editor, which closes on an Escape that reaches it.
-  const outside = vi.fn();
+test(
+  "Escape and leaving the editor close the suggestions, and typing opens them again",
+  { tags: [Features.Search, Features.UiKit, "touch"] },
+  async () => {
+    // Stands for the panel around the editor, which closes on an Escape that reaches it.
+    const outside = vi.fn();
 
-  render(
-    <div onKeyDown={({ key }) => outside(key)}>
-      <MultilineEditor initial="object.est" complete={suggest} />
-    </div>,
-  );
+    render(
+      <div onKeyDown={({ key }) => outside(key)}>
+        <MultilineEditor initial="object.est" complete={suggest} />
+      </div>,
+    );
 
-  const input = page.getByRole("textbox", { name: "Document" });
-  const suggestions = page.getByRole("listbox");
-  await userEvent.click(input);
-  await userEvent.keyboard("{End}i");
-  await expect.element(suggestions).toBeVisible();
-  const place = JSON.stringify(input.element().getBoundingClientRect());
+    const input = page.getByRole("textbox", { name: "Document" });
+    const suggestions = page.getByRole("listbox");
+    await userEvent.click(input);
+    await userEvent.keyboard("{End}i");
+    await expect.element(suggestions).toBeVisible();
+    const place = JSON.stringify(input.element().getBoundingClientRect());
 
-  await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard("{Escape}");
 
-  await expect.element(suggestions).not.toBeInTheDocument();
-  await expect.element(input).toHaveFocus();
-  expect(JSON.stringify(input.element().getBoundingClientRect())).toBe(place);
-  expect(outside).not.toHaveBeenCalledWith("Escape");
-  await userEvent.keyboard("{Escape}");
-  expect(outside).toHaveBeenCalledWith("Escape");
+    await expect.element(suggestions).not.toBeInTheDocument();
+    await expect.element(input).toHaveFocus();
+    expect(JSON.stringify(input.element().getBoundingClientRect())).toBe(place);
+    expect(outside).not.toHaveBeenCalledWith("Escape");
+    await userEvent.keyboard("{Escape}");
+    expect(outside).toHaveBeenCalledWith("Escape");
 
-  await userEvent.keyboard("m");
-  await expect.element(suggestions).toBeVisible();
-  (input.element() as HTMLElement).blur();
+    await userEvent.keyboard("m");
+    await expect.element(suggestions).toBeVisible();
+    (input.element() as HTMLElement).blur();
 
-  await expect.element(suggestions).not.toBeInTheDocument();
-  await expect.element(page.getByRole("status")).toHaveTextContent("object.estim");
-});
+    await expect.element(suggestions).not.toBeInTheDocument();
+    await expect.element(page.getByRole("status")).toHaveTextContent("object.estim");
+  },
+);
 
 test(
   "discards late completion results after the draft changes",
-  { meta: { testcase: ["SEARCH-TC-0014:64jJ2noU"] } },
+  { tags: [Features.Search, Features.UiKit, "touch"], meta: { testcase: ["SEARCH-TC-0014:64jJ2noU"] } },
   async () => {
     const pending =
       Promise.withResolvers<
@@ -180,75 +189,79 @@ test(
   },
 );
 
-test("renders and clears source-located diagnostics", async () => {
-  const source = 'object.estimate >= "five"';
+test(
+  "renders and clears source-located diagnostics",
+  { tags: [Features.Search, Features.UiKit, "touch"] },
+  async () => {
+    const source = 'object.estimate >= "five"';
 
-  const properties = {
-    labelledBy: "editor-label",
-    describedBy: "editor-hint",
-    maxLength: 16_000,
-    highlight,
-    complete,
-    onChange: vi.fn(),
-  };
+    const properties = {
+      labelledBy: "editor-label",
+      describedBy: "editor-hint",
+      maxLength: 16_000,
+      highlight,
+      complete,
+      onChange: vi.fn(),
+    };
 
-  const { container, rerender } = render(
-    <>
-      <span id="editor-label">Expression</span>
-      <span id="editor-hint">Hint</span>
-      <CodeEditor
-        {...properties}
-        value={source}
-        cursor={source.length}
-        diagnostics={[{ from: 19, to: 25, severity: "error", message: "Expected a numeric value." }]}
-      />
-    </>,
-  );
+    const { container, rerender } = render(
+      <>
+        <span id="editor-label">Expression</span>
+        <span id="editor-hint">Hint</span>
+        <CodeEditor
+          {...properties}
+          value={source}
+          cursor={source.length}
+          diagnostics={[{ from: 19, to: 25, severity: "error", message: "Expected a numeric value." }]}
+        />
+      </>,
+    );
 
-  await expect.element(page.getByRole("textbox", { name: "Expression" })).toBeVisible();
-  await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")?.textContent).toBe('"five"'));
+    await expect.element(page.getByRole("textbox", { name: "Expression" })).toBeVisible();
+    await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")?.textContent).toBe('"five"'));
 
-  const underline = page.getByText('"five"');
-  await underline.hover();
-  await expect.element(page.getByText("Expected a numeric value.")).toBeVisible();
+    const underline = page.getByText('"five"');
+    await underline.hover();
+    await expect.element(page.getByText("Expected a numeric value.")).toBeVisible();
 
-  await page.getByText("Hint").hover();
-  await expect.element(page.getByText("Expected a numeric value.")).not.toBeInTheDocument();
+    await page.getByText("Hint").hover();
+    await expect.element(page.getByText("Expected a numeric value.")).not.toBeInTheDocument();
 
-  // Dispatch a touch pointer event at the real rendered diagnostic range.
-  const mark = container.querySelector(".cm-lintRange-error");
-  if (!(mark instanceof HTMLElement)) {
-    throw new TypeError("Diagnostic range is missing");
-  }
+    // Dispatch a touch pointer event at the real rendered diagnostic range.
+    const mark = container.querySelector(".cm-lintRange-error");
+    if (!(mark instanceof HTMLElement)) {
+      throw new TypeError("Diagnostic range is missing");
+    }
 
-  const bounds = mark.getBoundingClientRect();
+    const bounds = mark.getBoundingClientRect();
 
-  mark.dispatchEvent(
-    new PointerEvent("pointerup", {
-      bubbles: true,
-      pointerType: "touch",
-      clientX: bounds.x + bounds.width / 2,
-      clientY: bounds.y + bounds.height / 2,
-    }),
-  );
+    mark.dispatchEvent(
+      new PointerEvent("pointerup", {
+        bubbles: true,
+        pointerType: "touch",
+        clientX: bounds.x + bounds.width / 2,
+        clientY: bounds.y + bounds.height / 2,
+      }),
+    );
 
-  await expect.element(page.getByRole("tooltip").getByText("Expected a numeric value.")).toBeVisible();
+    await expect.element(page.getByRole("tooltip").getByText("Expected a numeric value.")).toBeVisible();
 
-  rerender(
-    <>
-      <span id="editor-label">Expression</span>
-      <span id="editor-hint">Hint</span>
-      <CodeEditor {...properties} value="true" cursor={4} diagnostics={[]} />
-    </>,
-  );
+    rerender(
+      <>
+        <span id="editor-label">Expression</span>
+        <span id="editor-hint">Hint</span>
+        <CodeEditor {...properties} value="true" cursor={4} diagnostics={[]} />
+      </>,
+    );
 
-  await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")).toBeNull());
-  await expect.element(page.getByText("Expected a numeric value.")).not.toBeInTheDocument();
-});
+    await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")).toBeNull());
+    await expect.element(page.getByText("Expected a numeric value.")).not.toBeInTheDocument();
+  },
+);
 
 test(
   "rejects a visible completion when its authorization is revoked before selection",
-  { meta: { testcase: ["SEARCH-TC-0014:64jJ2noU"] } },
+  { tags: [Features.Search, Features.UiKit, "touch"], meta: { testcase: ["SEARCH-TC-0014:64jJ2noU"] } },
   async () => {
     const changed = vi.fn();
     const source = "object.est";
@@ -332,7 +345,7 @@ function MultilineEditor({ initial, ...rest }: { initial: string } & Partial<Par
   );
 }
 
-describe("a document of several lines", () => {
+describe("a document of several lines", { tags: [Features.Search, Features.UiKit, "touch"] }, () => {
   test("numbers its lines, pairs brackets and indents between them", async () => {
     const { container } = render(<MultilineEditor initial="" />);
     await page.getByRole("textbox", { name: "Document" }).click();

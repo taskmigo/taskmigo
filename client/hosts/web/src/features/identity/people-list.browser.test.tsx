@@ -1,11 +1,10 @@
-// @module-tag feature/people
-
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { PeopleList } from "./PeopleList.tsx";
+import { Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -54,7 +53,7 @@ const select = (name: string) => page.getByRole("checkbox", { name: `Select ${na
 
 test(
   "deleted people stay in the list as retained and can no longer be selected",
-  { meta: { requirement: ["USER-UI-0001", "USER-UI-0002"] } },
+  { tags: [Features.People], meta: { requirement: ["USER-UI-0001", "USER-UI-0002"] } },
   async () => {
     const remove = open();
     await expect.element(select("Dennis Ritchie")).toBeDisabled();
@@ -77,16 +76,20 @@ test(
   },
 );
 
-test("a filter without a match offers to clear it", { meta: { requirement: ["USER-UI-0001"] } }, async () => {
-  open();
-  await expect.element(select("Ada Lovelace")).toBeVisible();
-  await userEvent.click(button("Filter"));
-  await userEvent.fill(page.getByLabelText("Username"), "nobody");
-  await userEvent.click(button("Apply filters"));
-  await expect.element(page.getByText("No people match this filter.")).toBeVisible();
+test(
+  "a filter without a match offers to clear it",
+  { tags: [Features.People], meta: { requirement: ["USER-UI-0001"] } },
+  async () => {
+    open();
+    await expect.element(select("Ada Lovelace")).toBeVisible();
+    await userEvent.click(button("Filter"));
+    await userEvent.fill(page.getByLabelText("Username"), "nobody");
+    await userEvent.click(button("Apply filters"));
+    await expect.element(page.getByText("No people match this filter.")).toBeVisible();
 
-  await userEvent.click(button("Clear filters"));
+    await userEvent.click(button("Clear filters"));
 
-  await expect.element(select("Ada Lovelace")).toBeVisible();
-  await expect.element(button("Filter")).toBeVisible();
-});
+    await expect.element(select("Ada Lovelace")).toBeVisible();
+    await expect.element(button("Filter")).toBeVisible();
+  },
+);

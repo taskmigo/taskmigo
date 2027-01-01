@@ -68,7 +68,7 @@ Run the [smoke set](../../../e2e/README.md#smoke-set) first when a deployed syst
 ```bash
 (cd e2e && pnpm test --grep @smoke)
 (cd server && ./gradlew test -Pfeature=tickets)
-(cd client && pnpm test --tags-filter=feature/tickets $(git grep --untracked -l "@module-tag feature/tickets" -- .))
+(cd client && pnpm test --tags-filter=feature/tickets $(git grep --untracked -lw 'Features.Tickets' -- .))
 (cd e2e && pnpm test --grep @feature/tickets)
 (cd visual && pnpm verify --grep @feature/tickets)
 ```
@@ -78,7 +78,7 @@ For several features, name each one. The file list keeps Vitest from loading the
 ```bash
 (cd server && ./gradlew test -Pfeature=tickets,ticket-types)
 (cd client && pnpm test --tags-filter='feature/tickets || feature/ticket-types' \
-  $(git grep --untracked -l -e "@module-tag feature/tickets" -e "@module-tag feature/ticket-types" -- .))
+  $(git grep --untracked -lw -e 'Features.Tickets' -e 'Features.TicketTypes' -- .))
 (cd e2e && pnpm test --grep '@feature/(tickets|ticket-types)')
 (cd visual && pnpm verify --grep '@feature/(tickets|ticket-types)')
 ```
@@ -92,12 +92,14 @@ A test declares one or more features: every one whose change should run it, and 
 | Framework  | Declaration                                                                             |
 | ---------- | --------------------------------------------------------------------------------------- |
 | JUnit 5    | `@Tag("feature/tickets")` on the top-level test class, once for each feature            |
-| Vitest     | `// @module-tag feature/tickets` at the top of the file                                 |
+| Vitest     | `{ tags: [Features.Tickets] }` on `describe()` or `test()`                              |
 | Playwright | `{ tag: "@feature/tickets" }` on `test.describe()` or `test()`, or an array for several |
+
+Vitest tags go on the test or group itself, features first, as the constants of [`client/test/tags.ts`](../../../client/test/tags.ts), so that a misspelled tag does not type check. Never use `@module-tag`: it tags every test of a file at once, so it hides which test needs a tag, and client lint rejects it.
 
 Tests of the tooling that Node runs (`*.test.mjs`, and in `visual/` the `*.test.ts` files outside `visual/screens/`), Storybook stories and discovery fixtures declare no feature. Run them by their directory or project.
 
-A new feature needs an entry in `testing/features.json`. No name may start another one, so that a filter selects exactly one feature.
+A new feature needs an entry in `testing/features.json`, and in `Features` once a Vitest test declares it. No name may start another one, so that a filter selects exactly one feature.
 
 ## Choose the layer
 
@@ -117,11 +119,7 @@ The browser layer runs each engine with a mouse (`chromium-fine`, `firefox-fine`
 
 Declare the tag where it applies:
 
-```ts
-// @module-tag touch
-```
-
-for every test of a file, which all `@taskmigo/ui` component tests do, or on one test or group of a screen:
+on one test or group:
 
 ```ts
 test("the organizations stay reachable on a small screen", { tags: ["touch"] }, async () => {});

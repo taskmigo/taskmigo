@@ -1,10 +1,9 @@
-// @module-tag feature/ticket-types
-
 import { describe, expect, it } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { managedTicketType, typeMutationFailure, typeUpdate } from "./ticket-type-management-model";
+import { Features } from "../../../../../../test/tags";
 
-describe("Ticket Type management", () => {
+describe("Ticket Type management", { tags: [Features.TicketTypes] }, () => {
   const saved = { name: "Task", status: "ACTIVE" } as const;
 
   it("patches only changed metadata, never identity, appearance or Template", () => {

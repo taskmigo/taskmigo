@@ -1,8 +1,7 @@
-// @module-tag feature/authentication
-
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { AuthManagerOptions, Session } from "@taskmigo/auth";
+import { Features } from "../../../../../../test/tags";
 
 const calls = vi.hoisted(() => ({
   config: vi.fn(),
@@ -122,7 +121,7 @@ afterEach(() => {
   Reflect.deleteProperty(globalThis, runtimeKey);
 });
 
-describe("auth runtime", () => {
+describe("auth runtime", { tags: [Features.Authentication] }, () => {
   test("declaratively maps typed configuration into the auth context", async () => {
     const { createAuth } = await import("./runtime");
     const auth = createAuth(config);

@@ -1,10 +1,9 @@
-// @module-tag feature/platform
-
 import { createClient } from "@taskmigo/sdk";
 import { cleanup, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, expect, test } from "vitest";
 import { SDKProvider, useSDK } from "#/index.ts";
+import { Features } from "../../../test/tags";
 
 const connections: (() => void)[] = [];
 
@@ -15,7 +14,7 @@ afterEach(() => {
   }
 });
 
-test("consumers use the host-owned SDK without managing its lifecycle", async () => {
+test("consumers use the host-owned SDK without managing its lifecycle", { tags: [Features.Platform] }, async () => {
   const { port1, port2 } = new MessageChannel();
   const client = createClient(port1);
   const { sdk } = client;
@@ -60,6 +59,6 @@ test("consumers use the host-owned SDK without managing its lifecycle", async ()
   await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
 });
 
-test("useSDK rejects a missing provider", () => {
+test("useSDK rejects a missing provider", { tags: [Features.Platform] }, () => {
   expect(() => renderHook(() => useSDK())).toThrow("useSDK must be used within SDKProvider");
 });

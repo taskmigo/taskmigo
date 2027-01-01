@@ -1,7 +1,6 @@
-// @module-tag feature/people
-
 import { expect, test } from "vitest";
 import { updateBody, type PersonOriginal } from "./person-update.ts";
+import { Features } from "../../../../../test/tags";
 
 const original: PersonOriginal = {
   firstName: "Ada",
@@ -14,15 +13,15 @@ const original: PersonOriginal = {
 
 const meta = { requirement: ["USER-UI-0005"] };
 
-test("sends nothing when nothing changed", { meta }, () => {
+test("sends nothing when nothing changed", { tags: [Features.People], meta }, () => {
   expect(updateBody(original, original)).toEqual({});
 });
 
-test("sends only the fields that changed, trimmed", { meta }, () => {
+test("sends only the fields that changed, trimmed", { tags: [Features.People], meta }, () => {
   expect(updateBody(original, { ...original, lastName: " King " })).toEqual({ lastName: "King" });
 });
 
-test("replaces the first email and keeps the others", { meta }, () => {
+test("replaces the first email and keeps the others", { tags: [Features.People], meta }, () => {
   expect(updateBody(original, { ...original, email: "new@example.test" })).toEqual({
     emails: ["new@example.test", "ada.l@example.test"],
   });
@@ -30,7 +29,7 @@ test("replaces the first email and keeps the others", { meta }, () => {
   expect(updateBody(original, { ...original, email: " " })).toEqual({ emails: ["ada.l@example.test"] });
 });
 
-test("sends a whole assignment list only when its members changed", { meta }, () => {
+test("sends a whole assignment list only when its members changed", { tags: [Features.People], meta }, () => {
   expect(updateBody(original, { ...original, groups: [{ id: "g2" }, { id: "g1" }] })).toEqual({});
 
   expect(updateBody(original, { ...original, groups: [{ id: "g1" }], roles: [] })).toEqual({

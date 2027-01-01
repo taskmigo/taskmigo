@@ -36,6 +36,7 @@
   ],
   "rules": {
     "no-array-constructor": "error",
+    "no-warning-comments": ["error", { "terms": ["@module-tag"], "location": "anywhere" }],
     "no-unused-expressions": "warn",
     "no-unused-vars": "warn",
     "stylistic/padding-line-between-statements": [

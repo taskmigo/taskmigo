@@ -1,5 +1,3 @@
-// @module-tag feature/authentication
-
 import { InvalidSessionError, SessionRenewalError } from "#/internal/server/auth/index.ts";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";
@@ -35,6 +33,7 @@ import { GET as callback } from "./callback/route";
 import { GET as login } from "./login/route";
 import { POST as logout } from "./logout/route";
 import { GET as sessionEndpoint } from "./session/route";
+import { Features } from "../../../../../../test/tags";
 
 const session = {
   user: { id: "developer", name: "Developer" },
@@ -65,7 +64,7 @@ beforeEach(() => {
   auth.manager.signOut.mockResolvedValue(new URL("https://auth.example/logout"));
 });
 
-describe("login route", () => {
+describe("login route", { tags: [Features.Authentication] }, () => {
   test("redirects to authorization and persists the transaction", async () => {
     auth.manager.beginSignIn.mockResolvedValue({
       redirectTo: new URL("https://auth.example/authorize"),
@@ -109,7 +108,7 @@ describe("login route", () => {
   });
 });
 
-describe("callback route", () => {
+describe("callback route", { tags: [Features.Authentication] }, () => {
   test("rejects missing or expired transactions and clears their cookie", async () => {
     const response = await callback(request("/api/auth/callback?code=code"));
 
@@ -172,7 +171,7 @@ describe("callback route", () => {
   });
 });
 
-describe("logout route", () => {
+describe("logout route", { tags: [Features.Authentication] }, () => {
   test.each([undefined, reference])("signs out reference %s and clears all browser state", async (current) => {
     auth.sessions.read.mockReturnValue(current);
 
@@ -204,7 +203,7 @@ describe("logout route", () => {
   });
 });
 
-describe("session route", () => {
+describe("session route", { tags: [Features.Authentication] }, () => {
   test("returns an uncached unauthenticated response when no login exists", async () => {
     const response = await sessionEndpoint(request("/api/auth/session"));
 

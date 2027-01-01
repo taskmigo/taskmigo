@@ -1,9 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/audit
-// @module-tag feature/organizations
-// @module-tag feature/people
-// @module-tag feature/tickets
-
 import type { Organization } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -15,6 +9,7 @@ import { page, userEvent } from "vitest/browser";
 import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { OrganizationList } from "./OrganizationList.tsx";
+import { Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -106,44 +101,53 @@ const meta = { requirement: ["WORKSPACE-UI-0011"] };
 
 const hierarchy = { meta: { ...meta, testcase: ["WORKSPACE-TC-0165:HUmgzWWR"] } };
 
-test("the page shows every organization below its parent with key and status", hierarchy, async () => {
-  const server = createServer();
-  const answer = Promise.withResolvers<object>();
-  server.list.mockReturnValueOnce(answer.promise);
-  open(server);
-  await expect.element(page.getByRole("status")).toMatchTextContent("Loading");
-  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+test(
+  "the page shows every organization below its parent with key and status",
+  { ...hierarchy, tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets] },
+  async () => {
+    const server = createServer();
+    const answer = Promise.withResolvers<object>();
+    server.list.mockReturnValueOnce(answer.promise);
+    open(server);
+    await expect.element(page.getByRole("status")).toMatchTextContent("Loading");
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
 
-  answer.resolve(ok([vietnam, old, standard, acme]));
-  await expect.element(row("Vietnam")).toBeVisible();
-  await expect.element(page.getByRole("status")).not.toBeInTheDocument();
-  await expect.element(row("Vietnam")).toMatchTextContent("vietnam");
+    answer.resolve(ok([vietnam, old, standard, acme]));
+    await expect.element(row("Vietnam")).toBeVisible();
+    await expect.element(page.getByRole("status")).not.toBeInTheDocument();
+    await expect.element(row("Vietnam")).toMatchTextContent("vietnam");
 
-  const names = page
-    .getByRole("button", { name: /^Actions for/ })
-    .elements()
-    .map((element) => element.getAttribute("aria-label"));
+    const names = page
+      .getByRole("button", { name: /^Actions for/ })
+      .elements()
+      .map((element) => element.getAttribute("aria-label"));
 
-  expect(names).toEqual(["Actions for Acme", "Actions for Vietnam", "Actions for Default", "Actions for Old"]);
-  await expect.element(row("Vietnam")).toMatchTextContent("in Acme");
-  await expect.element(row("Old")).toMatchTextContent("Archived");
-});
+    expect(names).toEqual(["Actions for Acme", "Actions for Vietnam", "Actions for Default", "Actions for Old"]);
+    await expect.element(row("Vietnam")).toMatchTextContent("in Acme");
+    await expect.element(row("Old")).toMatchTextContent("Archived");
+  },
+);
 
-test("a failed load offers a retry", hierarchy, async () => {
-  const server = createServer();
-  server.list.mockResolvedValueOnce(refused(500));
-  open(server);
-  await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to load organizations");
+test(
+  "a failed load offers a retry",
+  { ...hierarchy, tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets] },
+  async () => {
+    const server = createServer();
+    server.list.mockResolvedValueOnce(refused(500));
+    open(server);
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to load organizations");
 
-  await userEvent.click(page.getByRole("button", { name: "Try again" }));
+    await userEvent.click(page.getByRole("button", { name: "Try again" }));
 
-  await expect.element(row("Acme")).toBeVisible();
-  await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
-});
+    await expect.element(row("Acme")).toBeVisible();
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+  },
+);
 
 test(
   "the key follows the name until it is edited, and a taken key keeps every value",
   {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
     meta: {
       ...meta,
       testcase: ["WORKSPACE-TC-0166:QH5Z9NpR", "WORKSPACE-TC-0167:83pOReaW", "WORKSPACE-TC-0171:GKrh0myS"],
@@ -184,7 +188,10 @@ test(
 
 test(
   "a new organization needs an administrator, who can be somebody else than its creator",
-  { meta: { testcase: ["WORKSPACE-TC-0142:FM25aY96"], requirement: ["WORKSPACE-FR-0003", "WORKSPACE-UI-0011"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { testcase: ["WORKSPACE-TC-0142:FM25aY96"], requirement: ["WORKSPACE-FR-0003", "WORKSPACE-UI-0011"] },
+  },
   async () => {
     const server = createServer();
     server.create.mockResolvedValueOnce(refused(400) as never);
@@ -223,7 +230,10 @@ test.each([
   ["a sign-in that reports no User identity", { ...ada, id: undefined }],
 ])(
   "no administrator is suggested to %s",
-  { meta: { testcase: ["WORKSPACE-TC-0182:rzIVnCS-"], requirement: ["WORKSPACE-UI-0011"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { testcase: ["WORKSPACE-TC-0182:rzIVnCS-"], requirement: ["WORKSPACE-UI-0011"] },
+  },
   async (_, viewer) => {
     open(createServer(), viewer);
     await userEvent.click(page.getByRole("button", { name: "New organization" }));
@@ -238,7 +248,10 @@ test.each([
 
 test(
   "a rename shows at once and gives the focus back to the menu",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0171:GKrh0myS"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0171:GKrh0myS"] },
+  },
   async () => {
     const server = open();
     await choose("Vietnam", "Rename");
@@ -254,6 +267,7 @@ test(
 test(
   "move offers only possible parents, and a refused one stays chosen until it succeeds",
   {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
     meta: {
       ...meta,
       testcase: ["WORKSPACE-TC-0167:83pOReaW", "WORKSPACE-TC-0169:xwvsBOo9", "WORKSPACE-TC-0171:GKrh0myS"],
@@ -282,7 +296,10 @@ test(
 
 test(
   "a parent that was archived meanwhile stays shown after the refusal",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0168:phUK3Mk7"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0168:phUK3Mk7"] },
+  },
   async () => {
     const server = createServer();
     await server.restore({ id: old.id });
@@ -309,7 +326,10 @@ test(
 
 test(
   "archive asks first and explains a refusal, and the default organization offers none",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0170:AhAGsPO4", "WORKSPACE-TC-0171:GKrh0myS"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0170:AhAGsPO4", "WORKSPACE-TC-0171:GKrh0myS"] },
+  },
   async () => {
     const server = createServer();
     server.archive.mockResolvedValueOnce(refused(409) as never);
@@ -335,7 +355,10 @@ test(
 
 test(
   "tickets open only from an organization in which the user has access",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0141:aqJoNLJV"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0141:aqJoNLJV"] },
+  },
   async () => {
     open();
     await userEvent.click(menu("Default"));
@@ -350,7 +373,10 @@ test(
 
 test(
   "an archived organization can only be opened, read and restored",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0171:GKrh0myS"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0171:GKrh0myS"] },
+  },
   async () => {
     open();
     await userEvent.click(menu("Old"));
@@ -366,7 +392,10 @@ test(
 
 test(
   "the history names who changed what, with parents as they are called now",
-  { meta: { requirement: ["WORKSPACE-UI-0011", "AUDIT-FR-0015"], testcase: ["WORKSPACE-TC-0173:XKesMou-"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { requirement: ["WORKSPACE-UI-0011", "AUDIT-FR-0015"], testcase: ["WORKSPACE-TC-0173:XKesMou-"] },
+  },
   async () => {
     const server = createServer();
     const actor = { id: "jane", username: "jane", type: "USER" };
@@ -430,42 +459,59 @@ test(
 
 const refusedChanges = { meta: { ...meta, testcase: ["WORKSPACE-TC-0167:83pOReaW"] } };
 
-test("a refused rename keeps the dialog and the name, and can be sent again", refusedChanges, async () => {
-  const server = createServer();
-  server.rename.mockResolvedValueOnce(refused(409) as never);
-  open(server);
-  await choose("Vietnam", "Rename");
-  const name = dialog.getByRole("textbox", { name: "Name" });
-  await userEvent.fill(name, "Hanoi");
-  await userEvent.click(dialog.getByRole("button", { name: "Save name" }));
+test(
+  "a refused rename keeps the dialog and the name, and can be sent again",
+  {
+    ...refusedChanges,
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+  },
+  async () => {
+    const server = createServer();
+    server.rename.mockResolvedValueOnce(refused(409) as never);
+    open(server);
+    await choose("Vietnam", "Rename");
+    const name = dialog.getByRole("textbox", { name: "Name" });
+    await userEvent.fill(name, "Hanoi");
+    await userEvent.click(dialog.getByRole("button", { name: "Save name" }));
 
-  await expect.element(dialog.getByRole("alert")).toBeVisible();
-  await expect.element(name).toHaveValue("Hanoi");
-  await userEvent.click(dialog.getByRole("button", { name: "Save name" }));
-  await expect.element(row("Hanoi")).toBeVisible();
-});
+    await expect.element(dialog.getByRole("alert")).toBeVisible();
+    await expect.element(name).toHaveValue("Hanoi");
+    await userEvent.click(dialog.getByRole("button", { name: "Save name" }));
+    await expect.element(row("Hanoi")).toBeVisible();
+  },
+);
 
 test.each([
   ["archive", "Vietnam", "Archive", "Archive organization", "Archived"],
   ["restore", "Old", "Restore", "Restore organization", "Active"],
-] as const)("a refused %s keeps the question and can be sent again", refusedChanges, async (...values) => {
-  const [change, name, action, confirm, status] = values;
-  const server = createServer();
-  server[change].mockResolvedValueOnce(refused(409) as never);
-  open(server);
-  await choose(name, action);
-  const question = page.getByRole("alertdialog");
-  await userEvent.click(question.getByRole("button", { name: confirm }));
+] as const)(
+  "a refused %s keeps the question and can be sent again",
+  {
+    ...refusedChanges,
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+  },
+  async (...values) => {
+    const [change, name, action, confirm, status] = values;
+    const server = createServer();
+    server[change].mockResolvedValueOnce(refused(409) as never);
+    open(server);
+    await choose(name, action);
+    const question = page.getByRole("alertdialog");
+    await userEvent.click(question.getByRole("button", { name: confirm }));
 
-  await expect.element(question.getByRole("alert")).toBeVisible();
-  await userEvent.click(question.getByRole("button", { name: confirm }));
-  await expect.element(question).not.toBeInTheDocument();
-  await expect.element(row(name)).toMatchTextContent(status);
-});
+    await expect.element(question.getByRole("alert")).toBeVisible();
+    await userEvent.click(question.getByRole("button", { name: confirm }));
+    await expect.element(question).not.toBeInTheDocument();
+    await expect.element(row(name)).toMatchTextContent(status);
+  },
+);
 
 test(
   "the actions of an organization work with the keyboard, and a closed dialog gives the focus back",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0175:SO_OMCsr"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0175:SO_OMCsr"] },
+  },
   async () => {
     open();
     await expect.element(menu("Vietnam")).toBeVisible();
@@ -486,7 +532,10 @@ test(
 
 test(
   "a name refused for its characters stays in the dialog, and a saved name shows as it was stored",
-  { meta: { requirement: ["WORKSPACE-UI-0011", "WORKSPACE-FR-0003"], testcase: ["WORKSPACE-TC-0205:LVv3My4j"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { requirement: ["WORKSPACE-UI-0011", "WORKSPACE-FR-0003"], testcase: ["WORKSPACE-TC-0205:LVv3My4j"] },
+  },
   async () => {
     const server = createServer();
     const rename = server.rename.getMockImplementation()!;
@@ -512,7 +561,10 @@ test(
 
 test(
   "a refused new organization keeps every value, and a saved name shows as it was stored",
-  { meta: { requirement: ["WORKSPACE-UI-0011", "WORKSPACE-FR-0003"], testcase: ["WORKSPACE-TC-0213:uGbL7CMF"] } },
+  {
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    meta: { requirement: ["WORKSPACE-UI-0011", "WORKSPACE-FR-0003"], testcase: ["WORKSPACE-TC-0213:uGbL7CMF"] },
+  },
   async () => {
     const server = createServer();
     const create = server.create.getMockImplementation()!;

@@ -1,6 +1,3 @@
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import type { AffiliationRecord, ProjectRepresentation } from "@taskmigo/protocol";
 import { describe, expect, test } from "vitest";
 import { contains, effectOnRepresentations } from "../organization-access/affiliation-model.ts";
@@ -10,6 +7,7 @@ import {
   suggestedDays,
   suggestedOrganization,
 } from "./representation-model.ts";
+import { Features } from "../../../../../../test/tags";
 
 const membership = (startDate: string, endDate?: string): AffiliationRecord => ({
   id: `membership-${startDate}`,
@@ -31,7 +29,7 @@ const west: ProjectRepresentation = {
 
 const values = (startDate: string, endDate = "", organizationId = "west") => ({ organizationId, startDate, endDate });
 
-describe("representation days", () => {
+describe("representation days", { tags: [Features.Organizations, Features.People] }, () => {
   test("days without an end fit only a membership without one", () => {
     expect(contains(membership("2026-03-01"), { startDate: "2026-03-01" })).toBe(true);
     expect(contains(membership("2026-03-01", "2026-06-30"), { startDate: "2026-03-01" })).toBe(false);

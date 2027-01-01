@@ -1,12 +1,10 @@
-// @module-tag feature/search
-// @module-tag feature/tickets
-
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { settingsIn } from "#/test/time-zones.ts";
 import { Tickets } from "./Tickets.tsx";
+import { Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -76,31 +74,35 @@ async function filterBy(name: string, title: string) {
 
 const pending = { meta: { requirement: ["TICKET-UI-0001"], testcase: ["TICKET-SCREENS-TC-0004:fXk41hqn"] } };
 
-test("a pending filter keeps the applied results and cannot be submitted again", pending, async () => {
-  const release = Promise.withResolvers<void>();
-  open((input) => (input.search === "VPN" ? release.promise.then(() => firstPage(input)) : undefined));
-  await expect.element(ticket("Printer is empty")).toBeVisible();
+test(
+  "a pending filter keeps the applied results and cannot be submitted again",
+  { ...pending, tags: [Features.Search, Features.Tickets] },
+  async () => {
+    const release = Promise.withResolvers<void>();
+    open((input) => (input.search === "VPN" ? release.promise.then(() => firstPage(input)) : undefined));
+    await expect.element(ticket("Printer is empty")).toBeVisible();
 
-  await filterBy("Filter", "VPN");
+    await filterBy("Filter", "VPN");
 
-  await expect.element(search).toBeDisabled();
-  await expect.element(apply).toBeDisabled();
-  await expect.element(ticket("VPN is down")).toBeVisible();
-  await expect.element(ticket("Printer is empty")).toBeVisible();
+    await expect.element(search).toBeDisabled();
+    await expect.element(apply).toBeDisabled();
+    await expect.element(ticket("VPN is down")).toBeVisible();
+    await expect.element(ticket("Printer is empty")).toBeVisible();
 
-  release.resolve();
+    release.resolve();
 
-  await expect.element(ticket("Printer is empty", { exact: false })).not.toBeInTheDocument();
-  await expect.element(ticket("VPN is down")).toBeVisible();
+    await expect.element(ticket("Printer is empty", { exact: false })).not.toBeInTheDocument();
+    await expect.element(ticket("VPN is down")).toBeVisible();
 
-  await filterBy("Filter (1)", "Printer");
+    await filterBy("Filter (1)", "Printer");
 
-  await expect.element(ticket("Printer is empty")).toBeVisible();
-  await expect.element(ticket("VPN is down", { exact: false })).not.toBeInTheDocument();
-  await expect.element(page.getByText("Showing 1–1 of 1 tickets")).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Filter (1)" }));
-  await expect.element(search).toHaveValue("Printer");
-});
+    await expect.element(ticket("Printer is empty")).toBeVisible();
+    await expect.element(ticket("VPN is down", { exact: false })).not.toBeInTheDocument();
+    await expect.element(page.getByText("Showing 1–1 of 1 tickets")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Filter (1)" }));
+    await expect.element(search).toHaveValue("Printer");
+  },
+);
 
 const clearing = { meta: { requirement: ["TICKET-UI-0001"], testcase: ["TICKET-SCREENS-TC-0174:5rRIVCm7"] } };
 
@@ -113,37 +115,41 @@ test.each([
       await userEvent.fill(page.getByLabelText("Filter expression"), "false");
     },
   },
-])("a filter by $kind that could not be cleared stays applied until clearing succeeds", clearing, async ({ enter }) => {
-  let offline = false;
+])(
+  "a filter by $kind that could not be cleared stays applied until clearing succeeds",
+  { ...clearing, tags: [Features.Search, Features.Tickets] },
+  async ({ enter }) => {
+    let offline = false;
 
-  open((input) =>
-    offline && !input.search && !input.expression ? Promise.reject(new Error("Failed to fetch")) : undefined,
-  );
+    open((input) =>
+      offline && !input.search && !input.expression ? Promise.reject(new Error("Failed to fetch")) : undefined,
+    );
 
-  await expect.element(ticket("VPN is down")).toBeVisible();
-  await userEvent.click(page.getByRole("button", { name: "Filter" }));
-  await enter();
-  await userEvent.click(apply);
-  const empty = page.getByText("No tickets found");
-  const failure = page.getByText("Unable to clear filters");
-  const clear = page.getByRole("button", { name: "Clear filters" });
-  await expect.element(empty).toBeVisible();
+    await expect.element(ticket("VPN is down")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Filter" }));
+    await enter();
+    await userEvent.click(apply);
+    const empty = page.getByText("No tickets found");
+    const failure = page.getByText("Unable to clear filters");
+    const clear = page.getByRole("button", { name: "Clear filters" });
+    await expect.element(empty).toBeVisible();
 
-  offline = true;
-  await userEvent.click(clear);
+    offline = true;
+    await userEvent.click(clear);
 
-  await expect.element(failure).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Filter (1)" })).toBeVisible();
-  await expect.element(empty).toBeVisible();
+    await expect.element(failure).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Filter (1)" })).toBeVisible();
+    await expect.element(empty).toBeVisible();
 
-  offline = false;
-  await userEvent.click(clear);
+    offline = false;
+    await userEvent.click(clear);
 
-  await expect.element(ticket("VPN is down")).toBeVisible();
-  await expect.element(ticket("Printer is empty")).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Filter" })).toBeVisible();
-  await expect.element(failure).not.toBeInTheDocument();
-});
+    await expect.element(ticket("VPN is down")).toBeVisible();
+    await expect.element(ticket("Printer is empty")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Filter" })).toBeVisible();
+    await expect.element(failure).not.toBeInTheDocument();
+  },
+);
 
 /** The open panel hides the table from assistive technology. */
 const header = () => document.querySelector("thead")?.textContent;
@@ -155,7 +161,7 @@ async function openColumns() {
 
 test(
   "the chosen columns are still chosen at the next visit, until they are reset",
-  { meta: { requirement: ["TICKET-UI-0001"] } },
+  { tags: [Features.Search, Features.Tickets], meta: { requirement: ["TICKET-UI-0001"] } },
   async () => {
     const status = page.getByRole("checkbox", { name: "Status" });
     open();

@@ -1,8 +1,7 @@
-// @module-tag feature/tickets
-
 import { createClient } from "@taskmigo/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { connectKernel } from "#/index.ts";
+import { Features } from "../../../../../test/tags";
 
 const cleanups: (() => void)[] = [];
 
@@ -35,7 +34,7 @@ const comment = {
 
 test(
   "discussions and comments cross the typed channel",
-  { meta: { requirement: ["TICKET-FR-0008", "TICKET-FR-0009"] } },
+  { tags: [Features.Tickets], meta: { requirement: ["TICKET-FR-0008", "TICKET-FR-0009"] } },
   async () => {
     const requests: unknown[] = [];
 

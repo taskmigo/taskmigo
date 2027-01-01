@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -16,6 +12,7 @@ import english from "../../../../messages/en.json";
 import { AccessPlaceContext } from "../access-resource/access-place.ts";
 import { OrganizationPeople } from "./OrganizationPeople.tsx";
 import { PersonAccess } from "./PersonAccess.tsx";
+import { Features } from "../../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -145,7 +142,10 @@ test.each([
   [undefined, ["CONTRACTOR", "GUEST"], "—", "ContractorGuest"],
 ])(
   "the list shows membership %s with engagements %s",
-  { meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0133:qFvBuR7X"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0133:qFvBuR7X"] },
+  },
   async (membership, types, shown, shownTypes) => {
     open(<OrganizationPeople mayFindPeople />, {
       organizationPeople: {
@@ -178,7 +178,7 @@ test.each([
   ["access", /Groups|Roles/, /Support team|Writer/],
 ] as const)(
   "%s that UI Statements do not show are neither in the list nor on the page",
-  { meta: meta0134 },
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: meta0134 },
   async (part, header, value) => {
     const sdk = {
       grants: grantsOf(),
@@ -206,31 +206,38 @@ test.each([
   },
 );
 
-test("actions that UI Statements do not show are not offered", { meta: meta0134 }, async () => {
-  const sdk = {
-    grants: grantsOf(),
-    organizationPeople: {
-      list: async () => ok([ada]),
-      get: async () => ok(recorded([record("m1", "CURRENT")], [record("e1", "UPCOMING")])),
-    },
-  };
+test(
+  "actions that UI Statements do not show are not offered",
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: meta0134 },
+  async () => {
+    const sdk = {
+      grants: grantsOf(),
+      organizationPeople: {
+        list: async () => ok([ada]),
+        get: async () => ok(recorded([record("m1", "CURRENT")], [record("e1", "UPCOMING")])),
+      },
+    };
 
-  const denied = [parts.changeAccess, parts.changeMemberships, parts.changeEngagements];
-  open(<OrganizationPeople mayFindPeople />, sdk, { denied });
-  await expect.element(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
-  await expect.element(page.getByRole("button", { name: "Add person", exact: false })).not.toBeInTheDocument();
-  cleanup();
+    const denied = [parts.changeAccess, parts.changeMemberships, parts.changeEngagements];
+    open(<OrganizationPeople mayFindPeople />, sdk, { denied });
+    await expect.element(page.getByRole("link", { name: "Ada Lovelace" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Add person", exact: false })).not.toBeInTheDocument();
+    cleanup();
 
-  open(person, sdk, { denied });
-  await expect.element(memberships()).toBeVisible();
-  await expect.element(memberships().getByRole("button")).not.toBeInTheDocument();
-  await expect.element(engagements().getByRole("button")).not.toBeInTheDocument();
-  await expect.element(page.getByRole("button", { name: "Save changes", exact: false })).not.toBeInTheDocument();
-});
+    open(person, sdk, { denied });
+    await expect.element(memberships()).toBeVisible();
+    await expect.element(memberships().getByRole("button")).not.toBeInTheDocument();
+    await expect.element(engagements().getByRole("button")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Save changes", exact: false })).not.toBeInTheDocument();
+  },
+);
 
 test(
   "nothing of the earlier Organization is shown after switching, also when its answer is late",
-  { meta: { requirement: ["USER-UI-0008", "USER-FR-0011"], testcase: ["PEOPLE-TC-0135:Py3jbB5-"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-FR-0011"], testcase: ["PEOPLE-TC-0135:Py3jbB5-"] },
+  },
   async () => {
     const late = Promise.withResolvers<unknown>();
 
@@ -273,7 +280,10 @@ test.each([
   ["may not list People", false],
 ])(
   "Add person opens the chosen person's page for a manager who %s",
-  { meta: { requirement: ["USER-UI-0008", "USER-AC-0018"], testcase: ["PEOPLE-TC-0140:ouvIJugp"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-AC-0018"], testcase: ["PEOPLE-TC-0140:ouvIJugp"] },
+  },
   async (_, mayFindPeople) => {
     const lookup = vi.fn(async () => ok({ userId: "grace", username: "grace", displayName: "Grace Hopper" }));
 
@@ -300,7 +310,10 @@ test.each([
 
 test(
   "a username that is not found is kept, and a failed request is told apart and can be tried again",
-  { meta: { requirement: ["USER-UI-0008", "USER-FR-0012"], testcase: ["PEOPLE-TC-0141:JCWgxQDK"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-FR-0012"], testcase: ["PEOPLE-TC-0141:JCWgxQDK"] },
+  },
   async () => {
     const lookup = vi
       .fn()
@@ -337,7 +350,10 @@ const submitAdd = () => addDialog().getByRole("button", { name: "Add" });
 
 test(
   "a refused record keeps every entered value and the reason, and is saved once after a correction",
-  { meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0143:3ozsurC7"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0143:3ozsurC7"] },
+  },
   async () => {
     const addMembership = vi.fn().mockResolvedValueOnce(refused(409)).mockResolvedValue(ok({}));
 
@@ -364,7 +380,10 @@ test(
 
 test(
   "a save without an answer is not reported as done, and trying again never shows the record twice",
-  { meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0144:6afTu-ts"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0144:6afTu-ts"] },
+  },
   async () => {
     let stored: object[] = [];
 
@@ -397,7 +416,10 @@ test(
 
 test(
   "pressing Save twice quickly sends one request",
-  { meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0145:wre5hNfK"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0145:wre5hNfK"] },
+  },
   async () => {
     const answer = Promise.withResolvers<unknown>();
     const addMembership = vi.fn(async () => answer.promise);
@@ -423,7 +445,10 @@ test.each([
   ["a day to come", "2090-01-01", "CURRENT", "keeps that access until you remove it"],
 ])(
   "ending a membership on %s says that the access stays, before and after",
-  { meta: { requirement: ["USER-UI-0008", "USER-AC-0017"], testcase: ["PEOPLE-TC-0146:G46KDU56"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-AC-0017"], testcase: ["PEOPLE-TC-0146:G46KDU56"] },
+  },
   async (_, lastDay, state, afterwards) => {
     let membership = record("m1", "CURRENT");
 
@@ -462,7 +487,10 @@ test.each([
   ["America/Los_Angeles", "2026-12-31T02:00:00Z", "2027-01-01", "UPCOMING", "Upcoming", "Jan 1, 2027"],
 ])(
   "in %s at %s a membership from %s is sent and shown with that date",
-  { meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0147:2jIgialO"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0147:2jIgialO"] },
+  },
   async (timeZone, now, start, state, label, shown) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(now));
@@ -495,7 +523,10 @@ test.each([
 
 test(
   "Remove is offered for an Upcoming record only, and explains when the record has started meanwhile",
-  { meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0148:3A6_SuDZ"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0148:3A6_SuDZ"] },
+  },
   async () => {
     let membership = record("m1", "UPCOMING");
 
@@ -530,7 +561,10 @@ test(
 
 test(
   "an archived Organization offers no action, and an open dialog keeps its values and says why",
-  { meta: { requirement: ["USER-UI-0008", "WORKSPACE-FR-0004"], testcase: ["PEOPLE-TC-0149:fgfgW5t6"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "WORKSPACE-FR-0004"], testcase: ["PEOPLE-TC-0149:fgfgW5t6"] },
+  },
   async () => {
     open(person, {
       grants: grantsOf(),
@@ -569,47 +603,58 @@ test(
 
 const meta0150 = { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0150:YdxcIX48"] };
 
-test("loading, no record, refused and failed records are told apart", { meta: meta0150 }, async () => {
-  const answer = Promise.withResolvers<unknown>();
-  const get = vi.fn().mockReturnValueOnce(answer.promise).mockResolvedValue(ok(recorded()));
-  open(person, { grants: grantsOf(), organizationPeople: { get } });
-  await expect.element(page.getByRole("status", { name: "Loading access…" })).toBeInTheDocument();
+test(
+  "loading, no record, refused and failed records are told apart",
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: meta0150 },
+  async () => {
+    const answer = Promise.withResolvers<unknown>();
+    const get = vi.fn().mockReturnValueOnce(answer.promise).mockResolvedValue(ok(recorded()));
+    open(person, { grants: grantsOf(), organizationPeople: { get } });
+    await expect.element(page.getByRole("status", { name: "Loading access…" })).toBeInTheDocument();
 
-  answer.resolve(refused(500));
-  await expect.element(memberships().getByRole("alert")).toBeVisible();
-  await expect.element(engagements().getByRole("alert")).toBeVisible();
-  // The access card stays usable while the records cannot be read.
-  await expect.element(access().getByRole("button", { name: "Remove Support team" })).toBeInTheDocument();
+    answer.resolve(refused(500));
+    await expect.element(memberships().getByRole("alert")).toBeVisible();
+    await expect.element(engagements().getByRole("alert")).toBeVisible();
+    // The access card stays usable while the records cannot be read.
+    await expect.element(access().getByRole("button", { name: "Remove Support team" })).toBeInTheDocument();
 
-  await userEvent.click(memberships().getByRole("button", { name: "Try again" }));
-  await expect.element(memberships()).toMatchTextContent("No membership is recorded.");
-  await expect.element(engagements()).toMatchTextContent("No engagement is recorded.");
-  cleanup();
+    await userEvent.click(memberships().getByRole("button", { name: "Try again" }));
+    await expect.element(memberships()).toMatchTextContent("No membership is recorded.");
+    await expect.element(engagements()).toMatchTextContent("No engagement is recorded.");
+    cleanup();
 
-  open(person, { grants: grantsOf(), organizationPeople: { get: async () => refused(403) } });
-  await expect.element(access()).toBeVisible();
-  await expect.element(memberships({ exact: false })).not.toBeInTheDocument();
-  await expect.element(engagements({ exact: false })).not.toBeInTheDocument();
-});
+    open(person, { grants: grantsOf(), organizationPeople: { get: async () => refused(403) } });
+    await expect.element(access()).toBeVisible();
+    await expect.element(memberships({ exact: false })).not.toBeInTheDocument();
+    await expect.element(engagements({ exact: false })).not.toBeInTheDocument();
+  },
+);
 
-test("a failed access card leaves the record cards usable", { meta: meta0150 }, async () => {
-  const get = vi.fn().mockResolvedValueOnce(refused(500)).mockResolvedValue(ok(held));
+test(
+  "a failed access card leaves the record cards usable",
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: meta0150 },
+  async () => {
+    const get = vi.fn().mockResolvedValueOnce(refused(500)).mockResolvedValue(ok(held));
 
-  open(person, {
-    grants: { get, list: async () => ok([ada]) },
-    organizationPeople: { get: async () => ok(recorded([record("m1", "CURRENT")])) },
-  });
+    open(person, {
+      grants: { get, list: async () => ok([ada]) },
+      organizationPeople: { get: async () => ok(recorded([record("m1", "CURRENT")])) },
+    });
 
-  await expect.element(access().getByRole("alert")).toBeVisible();
-  await expect.element(memberships().getByRole("button", { name: "Add membership" })).toBeVisible();
+    await expect.element(access().getByRole("alert")).toBeVisible();
+    await expect.element(memberships().getByRole("button", { name: "Add membership" })).toBeVisible();
 
-  await userEvent.click(access().getByRole("button", { name: "Try again" }));
-  await expect.element(access().getByRole("button", { name: "Remove Support team" })).toBeInTheDocument();
-});
+    await userEvent.click(access().getByRole("button", { name: "Try again" }));
+    await expect.element(access().getByRole("button", { name: "Remove Support team" })).toBeInTheDocument();
+  },
+);
 
 test(
   "the dialogs of a record work by keyboard alone and return the focus",
-  { meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0151:G4xTQ4ib"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0151:G4xTQ4ib"] },
+  },
   async () => {
     const addMembership = vi.fn(async () => ok({}));
     open(person, { grants: grantsOf(), organizationPeople: { get: async () => ok(recorded()), addMembership } });
@@ -641,7 +686,10 @@ test.each([
   ["an Ended record to no end", "ENDED", "End date (optional)", "", "Its end date stays before today"],
 ])(
   "moving %s says why, before anything is sent",
-  { meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0155:gVcxqS5K"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0155:gVcxqS5K"] },
+  },
   async (_, state, field, value, reason) => {
     const updateMembership = vi.fn(async () => refused(409));
 
@@ -664,7 +712,10 @@ test.each([
 
 test(
   "when the records cannot be read again, each kind still has one card",
-  { meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0156:DTa9MkiR"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0156:DTa9MkiR"] },
+  },
   async () => {
     const get = vi.fn().mockResolvedValueOnce(ok(recorded())).mockResolvedValue(refused(500));
 
@@ -684,7 +735,10 @@ test(
 
 test(
   "ending a membership says that access may stay when the access cannot be read",
-  { meta: { requirement: ["USER-UI-0008", "USER-AC-0017"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-AC-0017"] },
+  },
   async () => {
     open(person, {
       grants: { get: async () => refused(500), list: async () => ok([ada]) },
@@ -701,7 +755,10 @@ test(
 
 test(
   "reading the records again keeps the access that is not saved yet",
-  { meta: { requirement: ["USER-UI-0008", "WORKSPACE-UI-0007"], testcase: ["PEOPLE-TC-0157:974hUrOp"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "WORKSPACE-UI-0007"], testcase: ["PEOPLE-TC-0157:974hUrOp"] },
+  },
   async () => {
     const again = Promise.withResolvers<unknown>();
     const get = vi.fn().mockResolvedValueOnce(refused(500)).mockReturnValueOnce(again.promise);
@@ -729,7 +786,10 @@ test(
 
 test(
   "a viewer of the people alone can read the records again after a failure",
-  { meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0158:vO2-biL1"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0158:vO2-biL1"] },
+  },
   async () => {
     const get = vi.fn().mockResolvedValueOnce(refused(500)).mockResolvedValue(ok(recorded()));
 
@@ -748,7 +808,10 @@ test(
 
 test(
   "a record that starts while the dialog is open says why it cannot move",
-  { meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0155:gVcxqS5K"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People],
+    meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0155:gVcxqS5K"] },
+  },
   async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2030-01-01T12:00:00Z"));
@@ -775,7 +838,7 @@ test(
 
 test(
   "adding an engagement takes the chosen type and asks for a missing start date",
-  { meta: { requirement: ["USER-UI-0008"] } },
+  { tags: [Features.Access, Features.Organizations, Features.People], meta: { requirement: ["USER-UI-0008"] } },
   async () => {
     const addEngagement = vi.fn(async () => ok({}));
 

@@ -1,6 +1,3 @@
-// @module-tag feature/ticket-fields
-// @module-tag feature/ticket-types
-
 import { describe, expect, test } from "vitest";
 import type { RegisteredField, TemplateVersion } from "@taskmigo/protocol";
 import {
@@ -15,6 +12,7 @@ import {
   templateValid,
   type DraftOption,
 } from "./ticket-template-management-model";
+import { Features } from "../../../../../../test/tags";
 
 const registry: RegisteredField = {
   id: "field-1",
@@ -35,7 +33,7 @@ const enumeration = {
   options: [publishedOption(low), publishedOption(high)],
 };
 
-describe("Ticket Template draft", () => {
+describe("Ticket Template draft", { tags: [Features.TicketFields, Features.TicketTypes] }, () => {
   test("preserves historical identity, labels, required and constraints", () => {
     const snapshot: TemplateVersion["fields"][number] = {
       fieldId: registry.id,
@@ -137,48 +135,52 @@ function check(option: DraftOption, others: DraftOption[] = []) {
   return optionError(option, [option, ...others]);
 }
 
-describe("ENUM options", { meta: { requirement: ["TICKET-FIELD-FR-0008"] } }, () => {
-  test("requires distinct keys and an English label for each option", () => {
-    expect(check(added("low"))).toBeUndefined();
-    expect(check(added(" "))).toBe("optionKey");
-    expect(check(added("a".repeat(201)))).toBe("optionKey");
-    expect(check(added("low"), [publishedOption(low)])).toBe("optionsUnique");
-    expect(check(added("low", " "))).toBe("optionLabel");
-    expect(fieldError({ ...enumeration, options: [added("low", " ")] })).toBe("optionLabel");
-  });
+describe(
+  "ENUM options",
+  { tags: [Features.TicketFields, Features.TicketTypes], meta: { requirement: ["TICKET-FIELD-FR-0008"] } },
+  () => {
+    test("requires distinct keys and an English label for each option", () => {
+      expect(check(added("low"))).toBeUndefined();
+      expect(check(added(" "))).toBe("optionKey");
+      expect(check(added("a".repeat(201)))).toBe("optionKey");
+      expect(check(added("low"), [publishedOption(low)])).toBe("optionsUnique");
+      expect(check(added("low", " "))).toBe("optionLabel");
+      expect(fieldError({ ...enumeration, options: [added("low", " ")] })).toBe("optionLabel");
+    });
 
-  test("reserves published keys until the same option is reused on purpose", () => {
-    const base = { ...enumeration, options: [publishedOption(low)] };
-    const retyped = { ...base, options: [...base.options, added("high", "Highest")] };
-    expect(fieldError(retyped, [low, high])).toBe("optionReserved");
-    expect(templateValid([retyped], [{ ...registry, dataType: "ENUM", publishedOptions: [low, high] }])).toBe(false);
+    test("reserves published keys until the same option is reused on purpose", () => {
+      const base = { ...enumeration, options: [publishedOption(low)] };
+      const retyped = { ...base, options: [...base.options, added("high", "Highest")] };
+      expect(fieldError(retyped, [low, high])).toBe("optionReserved");
+      expect(templateValid([retyped], [{ ...registry, dataType: "ENUM", publishedOptions: [low, high] }])).toBe(false);
 
-    const reused = { ...base, options: [...base.options, publishedOption(high), added("critical")] };
-    expect(fieldError(reused, [low, high])).toBeUndefined();
+      const reused = { ...base, options: [...base.options, publishedOption(high), added("critical")] };
+      expect(fieldError(reused, [low, high])).toBeUndefined();
 
-    expect(serializeField(reused, base).constraints?.options).toEqual([
-      low,
-      { ...high, reuse: true },
-      { key: "critical", labels: { en: "critical" } },
-    ]);
-  });
+      expect(serializeField(reused, base).constraints?.options).toEqual([
+        low,
+        { ...high, reuse: true },
+        { key: "critical", labels: { en: "critical" } },
+      ]);
+    });
 
-  test("matches options by key, so relabeling is not a removal and order does not matter", () => {
-    expect(fieldDifferences(enumeration, { ...enumeration, options: enumeration.options.toReversed() })).toEqual([]);
+    test("matches options by key, so relabeling is not a removal and order does not matter", () => {
+      expect(fieldDifferences(enumeration, { ...enumeration, options: enumeration.options.toReversed() })).toEqual([]);
 
-    const relabeled = publishedOption({ key: "high", labels: { en: "High", vi: "Cao" } });
+      const relabeled = publishedOption({ key: "high", labels: { en: "High", vi: "Cao" } });
 
-    expect(fieldDifferences(enumeration, { ...enumeration, options: [relabeled, added("critical")] })).toEqual([
-      { property: "optionLabel", key: "high", language: "vi", before: undefined, after: "Cao" },
-      { property: "optionAdded", key: "critical", labels: { en: "critical" } },
-      { property: "optionRemoved", ...low },
-    ]);
-  });
-});
+      expect(fieldDifferences(enumeration, { ...enumeration, options: [relabeled, added("critical")] })).toEqual([
+        { property: "optionLabel", key: "high", language: "vi", before: undefined, after: "Cao" },
+        { property: "optionAdded", key: "critical", labels: { en: "critical" } },
+        { property: "optionRemoved", ...low },
+      ]);
+    });
+  },
+);
 
 test(
   "reviews and sends a selection mode change on its own",
-  { meta: { requirement: ["TICKET-FIELD-FR-0009"] } },
+  { tags: [Features.TicketFields, Features.TicketTypes], meta: { requirement: ["TICKET-FIELD-FR-0009"] } },
   () => {
     const multiple = { ...enumeration, multiple: true };
 

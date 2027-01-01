@@ -1,8 +1,7 @@
-// @module-tag feature/tooling
-
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { Features } from "./tags";
 
 const client = path.resolve(import.meta.dirname, "..");
 const hanging = ["[hanging] blocks-in-a-test.fixture.ts", "[hanging] blocks-while-loading.fixture.ts"];
@@ -67,7 +66,7 @@ async function killedRunLog(): Promise<string> {
   return log;
 }
 
-describe("the log of a test run that is killed while files hang", () => {
+describe("the log of a test run that is killed while files hang", { tags: [Features.Tooling] }, () => {
   let log = "";
 
   beforeAll(async () => {

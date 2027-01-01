@@ -1,8 +1,7 @@
-// @module-tag feature/authentication
-
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { AuthNavigation } from "./navigation";
+import { Features } from "../../../test/tags";
 
 const appUrl = new URL("https://app.example.test/");
 
@@ -44,7 +43,7 @@ const candidate = fc.oneof(
   fc.webUrl(),
 );
 
-describe("[#863] a return target", () => {
+describe("[#863] a return target", { tags: [Features.Authentication] }, () => {
   it("always stays on the application origin", { meta: { testcase: ["WORKSPACE-TC-0362:PVCwhrB8"] } }, async () => {
     await fc.assert(
       fc.property(candidate, (value) => {

@@ -1,5 +1,3 @@
-// @module-tag feature/general
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
@@ -12,6 +10,7 @@ import { SignOutForm } from "#/internal/runtime/session/SignOutForm.tsx";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { UnsavedChangesProvider } from "./UnsavedChangesProvider.tsx";
+import { Features } from "../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -99,7 +98,7 @@ afterEach(() => {
   history.replaceState(undefined, "", start);
 });
 
-describe("leaving a page", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, () => {
+describe("leaving a page", { tags: [Features.General], meta: { requirement: ["WORKSPACE-UI-0007"] } }, () => {
   test("follows a link at once when nothing was edited", async () => {
     await userEvent.click(page.getByRole("link", { name: "People" }));
 

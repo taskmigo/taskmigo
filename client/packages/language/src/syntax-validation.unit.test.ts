@@ -1,10 +1,8 @@
-// @module-tag feature/access
-// @module-tag feature/search
-
 import { describe, expect, it } from "vitest";
 import { validateSyntax } from "#/syntax-validation.ts";
+import { Features } from "../../../test/tags";
 
-describe("generated expression syntax validation", () => {
+describe("generated expression syntax validation", { tags: [Features.Access, Features.Search] }, () => {
   it.each(["", "true", 'object.estimate >= "five"', 'contains(object.title, "🐱")', "object.unknown == 1"])(
     "does not invent semantic errors for %s",
     (source) => expect(validateSyntax(source)).toEqual([]),
