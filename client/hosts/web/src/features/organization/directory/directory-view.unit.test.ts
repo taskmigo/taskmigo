@@ -1,10 +1,8 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
 import { describe, expect, it } from "vitest";
 import { all, chosenSource } from "./directory-view.ts";
+import { Features } from "../../../../../../test/tags";
 
-describe("chosenSource", () => {
+describe("chosenSource", { tags: [Features.Access, Features.Organizations, Features.People] }, () => {
   const sources = [
     { id: "a", key: "a", name: "A", archived: false },
     { id: "b", key: "b", name: "B", archived: true },

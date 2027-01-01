@@ -1,14 +1,12 @@
-// @module-tag feature/authentication
-// @module-tag feature/platform
-
 import { describe, expect, test } from "vitest";
 import { NextRequest } from "next/server";
 
 import { SameOriginBrowserApiRequestPolicy } from "./request-policy";
+import { Features } from "../../../../../../../test/tags";
 
 const policy = new SameOriginBrowserApiRequestPolicy(new URL("https://app.example"), new URL("http://backend:8080"));
 
-describe("SameOriginBrowserApiRequestPolicy", () => {
+describe("SameOriginBrowserApiRequestPolicy", { tags: [Features.Authentication, Features.Platform] }, () => {
   test("allows safe methods without an Origin header", () => {
     expect(policy.allows(new NextRequest("https://app.example/api/bff/v0/users"))).toBe(true);
   });

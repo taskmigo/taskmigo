@@ -1,10 +1,7 @@
-// @module-tag feature/access
-// @module-tag feature/people
-// @module-tag feature/search
-
 import { createClient } from "@taskmigo/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { connectKernel } from "#/index.ts";
+import { Features } from "../../../../../test/tags";
 
 const cleanups: (() => void)[] = [];
 
@@ -48,7 +45,7 @@ const id = "6f1b3c36-3b43-4d6e-9c64-8f6c1a2f7b10";
 
 test(
   "basic filters become one escaped AND expression and sorts keep priority",
-  { meta: { testcase: ["SEARCH-TC-0005:9cz4YN0d"] } },
+  { tags: [Features.Access, Features.People, Features.Search], meta: { testcase: ["SEARCH-TC-0005:9cz4YN0d"] } },
   async () => {
     const { sdk, requests } = open(list);
 
@@ -72,47 +69,59 @@ test(
   },
 );
 
-test("an expression replaces the basic fields", async () => {
-  const { sdk, requests } = open(list);
+test(
+  "an expression replaces the basic fields",
+  { tags: [Features.Access, Features.People, Features.Search] },
+  async () => {
+    const { sdk, requests } = open(list);
 
-  await sdk.users.list({ page: 1, pageSize: 20, basic: { username: "x" }, expression: 'object.status == "ACTIVE"' });
+    await sdk.users.list({ page: 1, pageSize: 20, basic: { username: "x" }, expression: 'object.status == "ACTIVE"' });
 
-  expect(requests()[0]?.searchParams.get("filterBy")).toBe('object.status == "ACTIVE"');
-});
+    expect(requests()[0]?.searchParams.get("filterBy")).toBe('object.status == "ACTIVE"');
+  },
+);
 
-test("Group and Role search covers display name and code", async () => {
-  const { sdk, requests } = open(list);
+test(
+  "Group and Role search covers display name and code",
+  { tags: [Features.Access, Features.People, Features.Search] },
+  async () => {
+    const { sdk, requests } = open(list);
 
-  await sdk.groups.list({ page: 1, pageSize: 10, search: "qa" });
-  await sdk.roles.list({ page: 1, pageSize: 10 });
+    await sdk.groups.list({ page: 1, pageSize: 10, search: "qa" });
+    await sdk.roles.list({ page: 1, pageSize: 10 });
 
-  expect(requests()[0]?.searchParams.get("filterBy")).toBe(
-    'contains(object.displayName, "qa") || contains(object.code, "qa")',
-  );
+    expect(requests()[0]?.searchParams.get("filterBy")).toBe(
+      'contains(object.displayName, "qa") || contains(object.code, "qa")',
+    );
 
-  expect(requests()[1]?.searchParams.has("filterBy")).toBe(false);
-});
+    expect(requests()[1]?.searchParams.has("filterBy")).toBe(false);
+  },
+);
 
-test("create sends the registration body and delete targets one User", async () => {
-  const { sdk, requests } = open((request) => {
-    if (request.method === "POST") {
-      return Response.json({ success: true, data: { id }, meta: {} });
-    }
+test(
+  "create sends the registration body and delete targets one User",
+  { tags: [Features.Access, Features.People, Features.Search] },
+  async () => {
+    const { sdk, requests } = open((request) => {
+      if (request.method === "POST") {
+        return Response.json({ success: true, data: { id }, meta: {} });
+      }
 
-    return Response.json({ success: true, meta: {} });
-  });
+      return Response.json({ success: true, meta: {} });
+    });
 
-  const registration = { username: "ada", firstName: "Ada", lastName: "Lovelace", groupIds: [id] };
+    const registration = { username: "ada", firstName: "Ada", lastName: "Lovelace", groupIds: [id] };
 
-  await expect(sdk.users.create(registration)).resolves.toMatchObject({ ok: true, value: { data: { id } } });
-  await expect(sdk.users.delete({ id })).resolves.toMatchObject({ ok: true });
+    await expect(sdk.users.create(registration)).resolves.toMatchObject({ ok: true, value: { data: { id } } });
+    await expect(sdk.users.delete({ id })).resolves.toMatchObject({ ok: true });
 
-  expect(requests().map((url) => url.pathname)).toEqual(["/api/bff/v0/users", `/api/bff/v0/users/${id}`]);
-});
+    expect(requests().map((url) => url.pathname)).toEqual(["/api/bff/v0/users", `/api/bff/v0/users/${id}`]);
+  },
+);
 
 test(
   "update patches one escaped User id with only the changed fields",
-  { meta: { requirement: ["USER-FR-0008"] } },
+  { tags: [Features.Access, Features.People, Features.Search], meta: { requirement: ["USER-FR-0008"] } },
   async () => {
     const sent: { method: string; body: unknown }[] = [];
 
@@ -135,20 +144,27 @@ test(
   },
 );
 
-test("failed create and delete report the HTTP status", async () => {
-  const { sdk } = open(() => new Response("{}", { status: 409 }));
+test(
+  "failed create and delete report the HTTP status",
+  { tags: [Features.Access, Features.People, Features.Search] },
+  async () => {
+    const { sdk } = open(() => new Response("{}", { status: 409 }));
 
-  await expect(sdk.users.create({ username: "ada", firstName: "Ada", lastName: "L" })).resolves.toEqual({
-    ok: false,
-    status: 409,
-  });
+    await expect(sdk.users.create({ username: "ada", firstName: "Ada", lastName: "L" })).resolves.toEqual({
+      ok: false,
+      status: 409,
+    });
 
-  await expect(sdk.users.delete({ id })).resolves.toEqual({ ok: false, status: 409 });
-});
+    await expect(sdk.users.delete({ id })).resolves.toEqual({ ok: false, status: 409 });
+  },
+);
 
 test(
   "details and effective Statements are read for one escaped User id",
-  { meta: { requirement: ["USER-UI-0003", "USER-UI-0004"] } },
+  {
+    tags: [Features.Access, Features.People, Features.Search],
+    meta: { requirement: ["USER-UI-0003", "USER-UI-0004"] },
+  },
   async () => {
     const { sdk, requests } = open((request) =>
       request.url.endsWith("/effective-statements")
@@ -174,48 +190,59 @@ test(
   },
 );
 
-test("denied effective Statements report the HTTP status", { meta: { requirement: ["USER-UI-0004"] } }, async () => {
-  const { sdk } = open(() => new Response("{}", { status: 403 }));
+test(
+  "denied effective Statements report the HTTP status",
+  { tags: [Features.Access, Features.People, Features.Search], meta: { requirement: ["USER-UI-0004"] } },
+  async () => {
+    const { sdk } = open(() => new Response("{}", { status: 403 }));
 
-  await expect(sdk.users.effectiveStatements({ id })).resolves.toEqual({ ok: false, status: 403 });
-});
+    await expect(sdk.users.effectiveStatements({ id })).resolves.toEqual({ ok: false, status: 403 });
+  },
+);
 
-test("password permission and replacement use the dedicated User credential route", async () => {
-  const methods: string[] = [];
-  const bodies: Promise<unknown>[] = [];
+test(
+  "password permission and replacement use the dedicated User credential route",
+  { tags: [Features.Access, Features.People, Features.Search] },
+  async () => {
+    const methods: string[] = [];
+    const bodies: Promise<unknown>[] = [];
 
-  const { sdk, requests } = open((request) => {
-    methods.push(request.method);
-    if (request.method === "POST") {
-      bodies.push(request.clone().json());
-    }
+    const { sdk, requests } = open((request) => {
+      methods.push(request.method);
+      if (request.method === "POST") {
+        bodies.push(request.clone().json());
+      }
 
-    return Response.json({ success: true });
-  });
+      return Response.json({ success: true });
+    });
 
-  await sdk.users.passwordPermission({ id });
+    await sdk.users.passwordPermission({ id });
 
-  await sdk.users.setPassword({
-    id,
-    password: "test-target-password",
-    changeRequired: true,
-  });
+    await sdk.users.setPassword({
+      id,
+      password: "test-target-password",
+      changeRequired: true,
+    });
 
-  expect(methods).toEqual(["GET", "POST"]);
+    expect(methods).toEqual(["GET", "POST"]);
 
-  expect(requests().map((url) => url.pathname)).toEqual([
-    `/api/bff/v0/users/${id}/password`,
-    `/api/bff/v0/users/${id}/password`,
-  ]);
+    expect(requests().map((url) => url.pathname)).toEqual([
+      `/api/bff/v0/users/${id}/password`,
+      `/api/bff/v0/users/${id}/password`,
+    ]);
 
-  expect(await Promise.all(bodies)).toEqual([{ password: "test-target-password", changeRequired: true }]);
-});
+    expect(await Promise.all(bodies)).toEqual([{ password: "test-target-password", changeRequired: true }]);
+  },
+);
 
 const requestBody = (request: Request) => (request.method === "GET" ? undefined : request.clone().text());
 
 test(
   "Groups and Roles are read, changed and deleted one at a time with only the sent fields",
-  { meta: { requirement: ["GROUP-FR-0003", "AUTHORIZATION-FR-0016"] } },
+  {
+    tags: [Features.Access, Features.People, Features.Search],
+    meta: { requirement: ["GROUP-FR-0003", "AUTHORIZATION-FR-0016"] },
+  },
   async () => {
     const sent: [string, Promise<string> | undefined][] = [];
     const access = { assigned: [], inherited: [] };
@@ -248,12 +275,16 @@ test(
   },
 );
 
-test("Statement search covers description and code", { meta: { requirement: ["AUTHORIZATION-UI-0002"] } }, async () => {
-  const { sdk, requests } = open(list);
+test(
+  "Statement search covers description and code",
+  { tags: [Features.Access, Features.People, Features.Search], meta: { requirement: ["AUTHORIZATION-UI-0002"] } },
+  async () => {
+    const { sdk, requests } = open(list);
 
-  await sdk.statements.list({ page: 1, pageSize: 10, search: "ticket" });
+    await sdk.statements.list({ page: 1, pageSize: 10, search: "ticket" });
 
-  expect(requests()[0]?.searchParams.get("filterBy")).toBe(
-    'contains(object.code, "ticket") || contains(object.description, "ticket")',
-  );
-});
+    expect(requests()[0]?.searchParams.get("filterBy")).toBe(
+      'contains(object.code, "ticket") || contains(object.description, "ticket")',
+    );
+  },
+);

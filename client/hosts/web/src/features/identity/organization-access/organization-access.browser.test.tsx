@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -22,6 +18,7 @@ import { EditAccessResource } from "../access-resource/EditAccessResource.tsx";
 import { AccessResourceList } from "../access-resource/AccessResourceList.tsx";
 import { OrganizationPeople } from "./OrganizationPeople.tsx";
 import { PersonAccess } from "./PersonAccess.tsx";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -120,7 +117,10 @@ function open(children: ReactNode, sdk: Record<string, unknown>, readOnly = fals
 
 test(
   "people with access are listed with what they have, and one without access can be added",
-  { meta: { ...meta, testcase: ["ACCESS-TC-0171:Rls2XOQa"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["ACCESS-TC-0171:Rls2XOQa"] },
+  },
   async () => {
     const list = vi.fn(async (_input: object) => ok([ada]));
 
@@ -159,6 +159,7 @@ const later = async () => new Promise((resolve) => setTimeout(resolve, 400));
 test(
   "[#807] people are searched once for quickly typed text, and only the latest text counts",
   {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0254:ZiEeEwm6"] },
   },
   async () => {
@@ -205,7 +206,10 @@ test.each([
   ["nobody", "zzz", /No matching people/],
 ])(
   "[#807] while people are searched after %s were shown, the earlier answer does not pass for the new one",
-  { meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0255:YipjxQ5o"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0255:YipjxQ5o"] },
+  },
   async (_, before, shown) => {
     const server = crowdServer();
     open(<OrganizationPeople mayFindPeople />, { organizationPeople: server });
@@ -232,7 +236,10 @@ test.each([
 
 test(
   "nobody can be added in an archived organization",
-  { meta: { ...meta, testcase: ["ACCESS-TC-0171:Rls2XOQa"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["ACCESS-TC-0171:Rls2XOQa"] },
+  },
   async () => {
     open(<OrganizationPeople mayFindPeople />, { organizationPeople: { list: async () => ok([ada]) } }, true);
 
@@ -243,7 +250,10 @@ test(
 
 test(
   "only the changed part of what a person has is saved, after it was confirmed",
-  { meta: { ...meta, testcase: ["ACCESS-TC-0172:blBomAyV"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["ACCESS-TC-0172:blBomAyV"] },
+  },
   async () => {
     const update = vi.fn().mockResolvedValueOnce(refused(403)).mockResolvedValue(ok({}));
 
@@ -278,7 +288,10 @@ test.each([
   ["access in an archived organization", "me", true, false],
 ])(
   "%s can be read but not changed",
-  { meta: { ...meta, testcase: ["ACCESS-TC-0173:bJB3ckDQ"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["ACCESS-TC-0173:bJB3ckDQ"] },
+  },
   async (_, userId, readOnly, own) => {
     open(
       <PersonAccess id="ada" userId={userId} />,
@@ -295,7 +308,10 @@ test.each([
 
 test(
   "a person whose name is not known is still shown, and a missing one is not confirmed",
-  { meta: { ...meta, testcase: ["ACCESS-TC-0174:JLj5EM_g"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["ACCESS-TC-0174:JLj5EM_g"] },
+  },
   async () => {
     const get = vi.fn().mockResolvedValue(ok({ ...held, groups: { assigned: [], inherited: [] } }));
     const sdk = { grants: { get, list: async () => ok([]) }, users: { get: async () => refused(403) } };
@@ -320,7 +336,10 @@ test(
 
 test(
   "groups of an organization link to their own pages, and an archived one offers no change",
-  { meta: { ...meta, testcase: ["ACCESS-TC-0173:bJB3ckDQ"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["ACCESS-TC-0173:bJB3ckDQ"] },
+  },
   async () => {
     const sdk = {
       groups: { list: async () => ok([team]) },
@@ -362,7 +381,10 @@ test(
 
 test(
   "an access rule is added to the organization, and a refused one keeps every value",
-  { meta: { testcase: ["ACCESS-TC-0175:v7zpWiN2"], requirement: ["AUTHORIZATION-FR-0018", "AUTHORIZATION-BR-0030"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { testcase: ["ACCESS-TC-0175:v7zpWiN2"], requirement: ["AUTHORIZATION-FR-0018", "AUTHORIZATION-BR-0030"] },
+  },
   async () => {
     const create = vi
       .fn()
@@ -411,7 +433,10 @@ const parts = {
 
 test(
   "a UI rule is added with a picked part or a typed pattern, and a refused one keeps every value",
-  { meta: { testcase: ["ACCESS-TC-0184:OIqDDWE_"], requirement: ["AUTHORIZATION-FR-0021", "AUTHORIZATION-UI-0006"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { testcase: ["ACCESS-TC-0184:OIqDDWE_"], requirement: ["AUTHORIZATION-FR-0021", "AUTHORIZATION-UI-0006"] },
+  },
   async () => {
     const create = vi
       .fn()
@@ -460,7 +485,10 @@ test(
 
 test(
   "the rules list shows what each rule targets and marks a UI target that matches nothing",
-  { meta: { requirement: ["AUTHORIZATION-FR-0021"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["AUTHORIZATION-FR-0021"] },
+  },
   async () => {
     const sdk = {
       statements: {
@@ -484,7 +512,10 @@ test(
 
 test(
   "a refused access rule keeps what was entered when the organization turns out to be archived",
-  { meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] },
+  },
   async () => {
     open(<CreateAccessRule />, { statements: { create: async () => refused(403) } });
     await userEvent.fill(page.getByRole("textbox", { name: "Code *" }), "ticket_read");
@@ -503,7 +534,10 @@ test(
 
 test(
   "a refused new group keeps what was entered when the organization turns out to be archived",
-  { meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] },
+  },
   async () => {
     open(<CreateAccessResource kind="groups" />, { groups: { create: async () => refused(403) } });
     await userEvent.fill(page.getByRole("textbox", { name: "Name *" }), "Late group");
@@ -521,7 +555,10 @@ test(
 
 test(
   "a refused edit of a role keeps what was entered when the organization turns out to be archived",
-  { meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] },
+  },
   async () => {
     const roles = { get: getReader, update: async () => refused(403) };
     open(<EditAccessResource kind="roles" id="reader" />, { roles });
@@ -544,7 +581,10 @@ test.each([
   ["access rule", <CreateAccessRule key="rules" />],
 ])(
   "the address for a new %s of an archived organization offers no way to add one",
-  { meta: { testcase: ["ACCESS-TC-0166:Q0StBkwG"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { testcase: ["ACCESS-TC-0166:Q0StBkwG"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] },
+  },
   async (_, screen) => {
     open(screen, {}, true);
 
@@ -556,7 +596,10 @@ test.each([
 
 test(
   "a change while an access rule is being saved keeps the running save and its answer",
-  { meta: { testcase: ["ACCESS-TC-0168:5tgnjRhn"], requirement: ["AUTHORIZATION-UI-0006"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { testcase: ["ACCESS-TC-0168:5tgnjRhn"], requirement: ["AUTHORIZATION-UI-0006"] },
+  },
   async () => {
     const answer = Promise.withResolvers<unknown>();
 
@@ -590,7 +633,10 @@ test(
 
 test(
   "the rules of an organization offer the playground only to those who may use it",
-  { meta: { ...meta, testcase: ["ACCESS-TC-0176:myeBzrHF"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["ACCESS-TC-0176:myeBzrHF"] },
+  },
   async () => {
     const sdk = {
       statements: { list: async () => ok([{ id: "s", code: "ticket_read", effect: "ALLOW", scope: "REQUEST" }]) },
@@ -612,7 +658,10 @@ test(
 
 test(
   "the rules of an organization offer the playground to a user who may use it",
-  { meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0163:s2JRlS4f"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0163:s2JRlS4f"] },
+  },
   async () => {
     const sdk = {
       statements: { list: async () => ok([]) },

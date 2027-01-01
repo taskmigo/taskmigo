@@ -1,7 +1,6 @@
-// @module-tag feature/access
-
 import { describe, expect, it } from "vitest";
 import { conditionValues, runInput } from "./condition-values.ts";
+import { Features } from "../../../../../../test/tags";
 
 const meta = { requirement: ["AUTHORIZATION-UI-0003"] };
 const admin = { id: "0198b1c2-0000-7000-8000-000000000001", username: "admin" };
@@ -15,7 +14,7 @@ const run = (object: string) => ({
 const values = (policy: string, object = "") =>
   conditionValues(policy, runInput(run(object))).map(({ reference, value, userId }) => [reference, value, userId]);
 
-describe("Values of a condition", { meta }, () => {
+describe("Values of a condition", { tags: [Features.Access], meta }, () => {
   it("gives both sides of a comparison, and tells which values are Users", () => {
     expect(values("object.createdBy == principal.id", `, "object": {"createdBy": "${system}"}`)).toEqual([
       ["object.createdBy", system, system],

@@ -1,10 +1,9 @@
-// @module-tag feature/platform
-
 import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { expect, test } from "vitest";
 import { redacting } from "./redaction";
+import { Features } from "../../../../../../test/tags";
 
-test("exports request spans without queries, credentials or email addresses", () => {
+test("exports request spans without queries, credentials or email addresses", { tags: [Features.Platform] }, () => {
   const exporter = new InMemorySpanExporter();
 
   const provider = new TracerProvider({

@@ -1,8 +1,7 @@
-// @module-tag feature/access
-
 import { createClient } from "@taskmigo/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { connectKernel } from "#/index.ts";
+import { Features } from "../../../../../test/tags";
 
 const cleanups: (() => void)[] = [];
 const draft = { effect: "deny", scope: "object", method: "PATCH", path: "/api/v0/tickets/.*", policy: "true" } as const;
@@ -50,7 +49,7 @@ function open(data: unknown, status = 200) {
 
 describe(
   "Statement playground transport",
-  { meta: { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-FR-0011"] } },
+  { tags: [Features.Access], meta: { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-FR-0011"] } },
   () => {
     it("sends the inputs unchanged, with the null values a condition may read", async () => {
       const { playground, requests } = open({ statements: [], results: [] });
@@ -91,7 +90,7 @@ describe(
   },
 );
 
-describe("ACL log transport", { meta: { requirement: ["AUTHORIZATION-FR-0015"] } }, () => {
+describe("ACL log transport", { tags: [Features.Access], meta: { requirement: ["AUTHORIZATION-FR-0015"] } }, () => {
   const id = "0198b1c2-0000-7000-8000-000000000001";
   const page = { page: 1, pageSize: 20 };
 

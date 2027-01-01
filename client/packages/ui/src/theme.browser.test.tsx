@@ -1,8 +1,6 @@
-// @module-tag feature/general
-// @module-tag feature/ui-kit
-
 import { afterEach, expect, test } from "vitest";
 import { page, server } from "vitest/browser";
+import { Browsers, Features } from "../../../test/tags";
 
 const root = document.documentElement;
 const meta = { requirement: ["WORKSPACE-UI-0002"] };
@@ -23,7 +21,10 @@ function element() {
 
 test(
   "elements change their colors at once while a theme change fades",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0094:mtNu353V"] } },
+  {
+    tags: [Features.General, Features.UiKit, Browsers.Fine],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0094:mtNu353V"] },
+  },
   () => {
     const item = element();
     expect(getComputedStyle(item).transitionDuration).toBe("1s");
@@ -38,7 +39,7 @@ test(
 
 test.skipIf(typeof document.startViewTransition !== "function")(
   "a theme change fades the old page out over the new one",
-  { meta },
+  { tags: [Features.General, Features.UiKit, Browsers.Fine], meta },
   async () => {
     root.dataset["themeTransition"] = "";
 
@@ -122,7 +123,11 @@ function layer(name: "old" | "new") {
 
 test.skipIf(typeof document.startViewTransition !== "function")(
   "halfway through a theme change the old picture is half faded over the whole new one",
-  { retry: brokenCaptures, meta: { ...meta, testcase: ["WORKSPACE-TC-0093:WGwRbTgW"] } },
+  {
+    tags: [Features.General, Features.UiKit, Browsers.Fine],
+    retry: brokenCaptures,
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0093:WGwRbTgW"] },
+  },
   async () => {
     const own = await holdHalfway(false);
     const ownGray = await paintedGray(own.box);
@@ -155,7 +160,11 @@ test.skipIf(typeof document.startViewTransition !== "function")(
 // Firefox leaves the transition out of screenshots, so only the other engines compare real colors here.
 test.skipIf(typeof document.startViewTransition !== "function")(
   "a theme change paints the colors of the browser's own cross-fade",
-  { retry: brokenCaptures, meta: { ...meta, testcase: ["WORKSPACE-TC-0093:WGwRbTgW"] } },
+  {
+    tags: [Features.General, Features.UiKit, Browsers.Fine],
+    retry: brokenCaptures,
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0093:WGwRbTgW"] },
+  },
   async () => {
     const own = await holdHalfway(false);
     const expected = await paintedGray(own.box);

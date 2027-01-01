@@ -1,5 +1,3 @@
-// @module-tag feature/authentication
-
 import type { SdkClient } from "@taskmigo/sdk";
 import { useSDK } from "@taskmigo/sdk-react";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
@@ -9,6 +7,7 @@ import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { createHostConnection } from "#/internal/runtime/connection/connection.ts";
 import { getDocumentWorker } from "#/internal/runtime/connection/document-worker.ts";
 import { connectWorker, createKernelWorker } from "#/internal/runtime/connection/worker-connection.ts";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 let coldStartMs: number | undefined;
 
@@ -83,79 +82,91 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("host connection is absent before subscription", () => {
+test("host connection is absent before subscription", { tags: [Features.Authentication, Browsers.Fine] }, () => {
   const host = createHostConnection();
 
   expect(host.getServerSnapshot()).toEqual({ status: "connecting", stage: "worker" });
   expect(host.getSnapshot()).toBe(host.getServerSnapshot());
 });
 
-test("[#543] authenticated host retains the SDK across rerenders and closes it at unmount", async () => {
-  const hook = renderHook(() => useSDK(), {
-    wrapper: ({ children }) => (
-      <IntlTestProvider>
-        <SdkConnectionProvider>
-          <SdkReady>{children}</SdkReady>
-        </SdkConnectionProvider>
-      </IntlTestProvider>
-    ),
-    reactStrictMode: true,
-  });
+test(
+  "[#543] authenticated host retains the SDK across rerenders and closes it at unmount",
+  { tags: [Features.Authentication, Browsers.Fine] },
+  async () => {
+    const hook = renderHook(() => useSDK(), {
+      wrapper: ({ children }) => (
+        <IntlTestProvider>
+          <SdkConnectionProvider>
+            <SdkReady>{children}</SdkReady>
+          </SdkConnectionProvider>
+        </IntlTestProvider>
+      ),
+      reactStrictMode: true,
+    });
 
-  await waitFor(() => expect(hook.result.current?.runtime).toBeDefined());
+    await waitFor(() => expect(hook.result.current?.runtime).toBeDefined());
 
-  const sdk = hook.result.current;
+    const sdk = hook.result.current;
 
-  await expect(sdk.runtime.ping()).resolves.toBe("ready");
-  hook.rerender();
-  expect(hook.result.current).toBe(sdk);
-  hook.unmount();
-  await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
-});
+    await expect(sdk.runtime.ping()).resolves.toBe("ready");
+    hook.rerender();
+    expect(hook.result.current).toBe(sdk);
+    hook.unmount();
+    await expect(sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+  },
+);
 
-test("host reports the Kernel stage once the Worker has attached the connection", async () => {
-  const host = createHostConnection();
-  const seen: unknown[] = [host.getSnapshot()];
-  const unsubscribe = host.subscribe(() => seen.push(host.getSnapshot()));
+test(
+  "host reports the Kernel stage once the Worker has attached the connection",
+  { tags: [Features.Authentication, Browsers.Fine] },
+  async () => {
+    const host = createHostConnection();
+    const seen: unknown[] = [host.getSnapshot()];
+    const unsubscribe = host.subscribe(() => seen.push(host.getSnapshot()));
 
-  try {
-    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+    try {
+      await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
 
-    expect(seen).toEqual([
-      { status: "connecting", stage: "worker" },
-      { status: "connecting", stage: "kernel" },
-      host.getSnapshot(),
-    ]);
-  } finally {
-    unsubscribe();
-  }
-});
-
-test("host closes before worker readiness without publishing a stale SDK", async () => {
-  const host = createHostConnection();
-  const unsubscribe = host.subscribe(() => {});
-
-  host.close();
-  unsubscribe();
-  const second = host.subscribe(() => {});
-
-  try {
-    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
-    const snapshot = host.getSnapshot();
-
-    if (snapshot.status !== "ready") {
-      throw new Error("Expected a ready SDK");
+      expect(seen).toEqual([
+        { status: "connecting", stage: "worker" },
+        { status: "connecting", stage: "kernel" },
+        host.getSnapshot(),
+      ]);
+    } finally {
+      unsubscribe();
     }
-    await expect(snapshot.sdk.runtime.ping()).resolves.toBe("ready");
-  } finally {
-    second();
-  }
-  expect(host.getSnapshot().status).toBe("connecting");
-});
+  },
+);
+
+test(
+  "host closes before worker readiness without publishing a stale SDK",
+  { tags: [Features.Authentication, Browsers.Fine] },
+  async () => {
+    const host = createHostConnection();
+    const unsubscribe = host.subscribe(() => {});
+
+    host.close();
+    unsubscribe();
+    const second = host.subscribe(() => {});
+
+    try {
+      await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+      const snapshot = host.getSnapshot();
+
+      if (snapshot.status !== "ready") {
+        throw new Error("Expected a ready SDK");
+      }
+      await expect(snapshot.sdk.runtime.ping()).resolves.toBe("ready");
+    } finally {
+      second();
+    }
+    expect(host.getSnapshot().status).toBe("connecting");
+  },
+);
 
 test(
   "worker failure closes pending requests and reports termination",
-  { meta: { testcase: ["WORKSPACE-TC-0077:eR90cYzA"] } },
+  { tags: [Features.Authentication, Browsers.Fine], meta: { testcase: ["WORKSPACE-TC-0077:eR90cYzA"] } },
   async () => {
     const worker = createKernelWorker();
     const ready = Promise.withResolvers<SdkClient>();
@@ -182,7 +193,7 @@ test(
   },
 );
 
-test("worker startup failure cannot publish an SDK", () => {
+test("worker startup failure cannot publish an SDK", { tags: [Features.Authentication, Browsers.Fine] }, () => {
   const worker = createKernelWorker();
   const onReady = vi.fn();
   const onFailure = vi.fn();
@@ -198,96 +209,108 @@ test("worker startup failure cannot publish an SDK", () => {
   }
 });
 
-test("connections in one document share the Worker but not the SDK or cancellation", async () => {
-  const worker = getDocumentWorker();
-  const terminate = vi.spyOn(worker, "terminate");
-  const first = createHostConnection();
-  const second = createHostConnection();
-  const unsubscribeFirst = first.subscribe(() => {});
-  const unsubscribeSecond = second.subscribe(() => {});
+test(
+  "connections in one document share the Worker but not the SDK or cancellation",
+  { tags: [Features.Authentication, Browsers.Fine] },
+  async () => {
+    const worker = getDocumentWorker();
+    const terminate = vi.spyOn(worker, "terminate");
+    const first = createHostConnection();
+    const second = createHostConnection();
+    const unsubscribeFirst = first.subscribe(() => {});
+    const unsubscribeSecond = second.subscribe(() => {});
 
-  try {
-    await waitFor(() => {
-      expect(first.getSnapshot().status).toBe("ready");
-      expect(second.getSnapshot().status).toBe("ready");
-    });
+    try {
+      await waitFor(() => {
+        expect(first.getSnapshot().status).toBe("ready");
+        expect(second.getSnapshot().status).toBe("ready");
+      });
 
-    const a = first.getSnapshot();
-    const b = second.getSnapshot();
+      const a = first.getSnapshot();
+      const b = second.getSnapshot();
 
-    if (a.status !== "ready" || b.status !== "ready") {
-      throw new Error("Expected two ready SDKs");
+      if (a.status !== "ready" || b.status !== "ready") {
+        throw new Error("Expected two ready SDKs");
+      }
+      expect(a.sdk).not.toBe(b.sdk);
+      first.close();
+      expect(first.getSnapshot()).toBe(a);
+      await expect(a.sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+      await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
+
+      const controller = new AbortController();
+      const request = b.sdk.runtime.ping({ signal: controller.signal });
+      const aborted = expect(request).rejects.toMatchObject({ name: "AbortError" });
+
+      controller.abort();
+      await aborted;
+      await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
+      expect(getDocumentWorker()).toBe(worker);
+      expect(terminate).not.toHaveBeenCalled();
+    } finally {
+      unsubscribeFirst();
+      unsubscribeSecond();
     }
-    expect(a.sdk).not.toBe(b.sdk);
-    first.close();
-    expect(first.getSnapshot()).toBe(a);
-    await expect(a.sdk.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
-    await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
+  },
+);
 
-    const controller = new AbortController();
-    const request = b.sdk.runtime.ping({ signal: controller.signal });
-    const aborted = expect(request).rejects.toMatchObject({ name: "AbortError" });
+test(
+  "disconnect and reconnect retain the same document Worker",
+  { tags: [Features.Authentication, Browsers.Fine] },
+  async () => {
+    const worker = getDocumentWorker();
+    const terminate = vi.spyOn(worker, "terminate");
+    const host = createHostConnection();
+    const first = host.subscribe(() => {});
 
-    controller.abort();
-    await aborted;
-    await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
-    expect(getDocumentWorker()).toBe(worker);
-    expect(terminate).not.toHaveBeenCalled();
-  } finally {
-    unsubscribeFirst();
-    unsubscribeSecond();
-  }
-});
+    let previous: SdkClient | undefined;
 
-test("disconnect and reconnect retain the same document Worker", async () => {
-  const worker = getDocumentWorker();
-  const terminate = vi.spyOn(worker, "terminate");
-  const host = createHostConnection();
-  const first = host.subscribe(() => {});
+    try {
+      await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
 
-  let previous: SdkClient | undefined;
+      const a = host.getSnapshot();
 
-  try {
-    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+      if (a.status !== "ready") {
+        throw new Error("Expected a ready SDK");
+      }
+      previous = a.sdk;
+      const pending = previous.runtime.ping();
+      const rejected = expect(pending).rejects.toMatchObject({ code: "CLOSED" });
 
-    const a = host.getSnapshot();
-
-    if (a.status !== "ready") {
-      throw new Error("Expected a ready SDK");
+      host.close();
+      host.close();
+      await rejected;
+    } finally {
+      first();
     }
-    previous = a.sdk;
-    const pending = previous.runtime.ping();
-    const rejected = expect(pending).rejects.toMatchObject({ code: "CLOSED" });
+    const second = host.subscribe(() => {});
 
-    host.close();
-    host.close();
-    await rejected;
-  } finally {
-    first();
-  }
-  const second = host.subscribe(() => {});
+    try {
+      await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
 
-  try {
-    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+      const b = host.getSnapshot();
 
-    const b = host.getSnapshot();
-
-    if (b.status !== "ready") {
-      throw new Error("Expected a fresh SDK");
+      if (b.status !== "ready") {
+        throw new Error("Expected a fresh SDK");
+      }
+      expect(b.sdk).not.toBe(previous);
+      await expect(previous?.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+      await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
+      expect(getDocumentWorker()).toBe(worker);
+      expect(terminate).not.toHaveBeenCalled();
+    } finally {
+      second();
     }
-    expect(b.sdk).not.toBe(previous);
-    await expect(previous?.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
-    await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
-    expect(getDocumentWorker()).toBe(worker);
-    expect(terminate).not.toHaveBeenCalled();
-  } finally {
-    second();
-  }
-});
+  },
+);
 
 test(
   "a document Worker failure permits a later connection to create a replacement",
-  { timeout: 10_000, meta: { testcase: ["WORKSPACE-TC-0077:eR90cYzA"] } },
+  {
+    tags: [Features.Authentication, Browsers.Fine],
+    timeout: 10_000,
+    meta: { testcase: ["WORKSPACE-TC-0077:eR90cYzA"] },
+  },
   async () => {
     const worker = getDocumentWorker();
     const terminate = vi.spyOn(worker, "terminate");

@@ -1,12 +1,11 @@
-// @module-tag feature/ui-kit
-
 import { describe, expect, it } from "vitest";
 
 import { DEFAULT_APPEARANCE_COLOR, isAppearanceColor } from "../../colors/appearance-color";
 import { appearanceColorToHex, hexToAppearanceColor } from "../../colors/appearance-color-conversion";
 import { appearancePresets } from "./color-picker-model";
+import { Features } from "../../../../../test/tags";
 
-describe("HEX color picker presets", () => {
+describe("HEX color picker presets", { tags: [Features.UiKit] }, () => {
   it("offers distinct HEX colors that round-trip through valid OKLCH", () => {
     const colors = appearancePresets.map((preset) => preset.hex);
     expect(new Set(colors).size).toBe(16);

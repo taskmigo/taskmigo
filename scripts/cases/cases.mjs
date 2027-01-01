@@ -17,6 +17,7 @@ const brief = (item) => ({
   risk: item.risk,
   requirements: item.requirements,
   features: item.features,
+  ...(item.profiles?.length ? { profiles: item.profiles } : {}),
   ...(item.smoke ? { smoke: true } : {}),
   automated: item.automated,
 });
@@ -292,7 +293,8 @@ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 export function runCommand(test, output) {
   if (test.source === "vitest") {
     const file = test.file.slice("client/".length);
-    const projects = ["unit", "integration", "color", "chromium-fine"].flatMap((name) => ["--project", name]);
+    const names = ["unit", "integration", "color", "chromium-fine", "chromium-touch"];
+    const projects = names.flatMap((name) => ["--project", name]);
     return {
       cwd: "client",
       command: "pnpm",

@@ -193,7 +193,8 @@ test("the selected checks say which sources must report", () => {
     [
       "vitest/node",
       "vitest/modern-chromium",
-      "vitest/modern-firefox-webkit",
+      "vitest/modern-firefox",
+      "vitest/modern-webkit",
       "vitest/chromium-125",
       "vitest/firefox-137",
       "vitest/webkit-17.4",

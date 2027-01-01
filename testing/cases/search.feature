@@ -1,5 +1,5 @@
 Feature: Finding resources
-  Requirements: docs/product/search.md. Cases for Ticket Fields are in tickets.feature.
+  Requirements: docs/product/search.md. Cases for Ticket Fields are in ticket-fields.feature.
 
   Rule: Filter
 
@@ -27,6 +27,9 @@ Feature: Finding resources
     @feature/search @feature/general @GENERAL-FR-0001 @integration @medium
     Scenario: SEARCH-TC-0006: Contains finds accented, Japanese and emoji text exactly as entered.
 
+    @feature/search @QUERY-FR-0001 @browser:touch @medium @automated
+    Scenario: SEARCH-TC-0024: On a phone held sideways, the filter of a list stays inside the window, every field and Apply can be scrolled to and tapped, and the Filter button then shows how many filters are applied.
+
   Rule: Sort
 
     @feature/search @QUERY-SORT-FR-0001 @unit @medium @automated
@@ -37,6 +40,9 @@ Feature: Finding resources
 
     @feature/search @QUERY-SORT-FR-0001 @integration @high
     Scenario: SEARCH-TC-0009: Rows with equal sort values appear exactly once when all pages are read.
+
+    @feature/search @QUERY-SORT-FR-0001 @browser:touch @medium @automated
+    Scenario: SEARCH-TC-0025: With touch, sort rules are added, reversed, moved and removed by tapping alone, and the list is requested in exactly the shown order.
 
   Rule: Pages
 
@@ -63,11 +69,17 @@ Feature: Finding resources
     @feature/search @QUERY-FR-0001 @unit @medium @automated
     Scenario: SEARCH-TC-0013: Suggestions offer only permitted fields and fitting operators, without asking the server.
 
-    @feature/search @QUERY-FR-0001 @browser @medium @automated
+    @feature/search @QUERY-FR-0001 @browser:fine @medium @automated
     Scenario: SEARCH-TC-0014: A late suggestion or a revoked permission does not change the draft.
 
-    @feature/search @QUERY-FR-0001 @browser @medium
+    @feature/search @QUERY-FR-0001 @browser:fine @medium
     Scenario: SEARCH-TC-0015: Two fast changes of a draft end with the later text and its own validation.
 
-    @feature/search @QUERY-FR-0001 @browser @medium
+    @feature/search @QUERY-FR-0001 @browser:fine @medium
     Scenario: SEARCH-TC-0016: When validation is unavailable, the editor says so, keeps Apply disabled and offers a retry.
+
+    @feature/search @QUERY-FR-0001 @browser:touch @medium @automated
+    Scenario: SEARCH-TC-0022: With touch, tapping a marked error in an expression shows its explanation, and tapping elsewhere closes it.
+
+    @feature/search @QUERY-FR-0001 @browser:touch @medium @automated
+    Scenario: SEARCH-TC-0023: With touch, each suggestion of the expression editor is at least 44 pixels high, and tapping one inserts exactly that suggestion at the cursor.

@@ -1,10 +1,9 @@
-// @module-tag feature/access
-
 import type { PlaygroundDraft, PlaygroundResult, PlaygroundStatement } from "@taskmigo/protocol";
 import { describe, expect, it } from "vitest";
 import { isStale, outcomeOf, starterSource, ticketSource } from "./playground-inputs.ts";
 import { operations } from "./playground-fixtures.ts";
 import { grantPaths, statementRows, visibleRows } from "./result-view.ts";
+import { Features } from "../../../../../../test/tags";
 
 const meta = { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"] };
 
@@ -47,7 +46,7 @@ const result: PlaygroundResult = {
   ],
 };
 
-describe("Statements of a result", { meta }, () => {
+describe("Statements of a result", { tags: [Features.Access], meta }, () => {
   const rows = statementRows(result, statements, draft);
   const page = { pageIndex: 0, pageSize: 10 };
   const all = { filters: [], sorting: [], pagination: page, draftName: "Draft Statement" };
@@ -111,7 +110,7 @@ describe("Statements of a result", { meta }, () => {
   });
 });
 
-describe("Inputs of a test", { meta }, () => {
+describe("Inputs of a test", { tags: [Features.Access], meta }, () => {
   it("compares the expected result with the decision that includes the draft", () => {
     // oxlint-disable-next-line unicorn/no-null
     const withoutDraft = { ...result, withDraft: null };

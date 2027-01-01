@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/general
-// @module-tag feature/organizations
-
 import { cleanup, render } from "@testing-library/react";
 import { isValidElement, type ReactNode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -12,6 +8,7 @@ import { UIPageGuard } from "#/features/shared/ui-access/UiPageGuard.tsx";
 import { UIAccessProvider } from "#/internal/shared/ui-access/UiAccessProvider.tsx";
 import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.generated.ts";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const server = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -190,7 +187,10 @@ const denied = (options?: { exact: boolean }) => page.getByText("You do not have
 
 test(
   "every page of the workspace is guarded by the parts that open it",
-  { meta: { requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-BR-0039"] } },
+  {
+    tags: [Features.Access, Features.General, Features.Organizations, Browsers.Fine],
+    meta: { requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-BR-0039"] },
+  },
   async () => {
     expect([...workspacePages.keys()].toSorted()).toEqual(Object.keys(pages).toSorted());
 
@@ -208,6 +208,7 @@ test(
 test(
   "the address of a hidden page says that there is no access and requests nothing about it",
   {
+    tags: [Features.Access, Features.General, Features.Organizations, Browsers.Fine],
     meta: {
       requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-BR-0039", "WORKSPACE-UI-0002"],
       testcase: ["ACCESS-TC-0203:Kvyzbrmm", "WORKSPACE-TC-0047:VlxH1S-p", "WORKSPACE-TC-0354:RtJI7gtR"],
@@ -233,7 +234,10 @@ const forbidden = { ok: false, status: 403 };
 
 test(
   "a page whose content is refused says so in place of it and does not ask again",
-  { meta: { requirement: ["AUTHORIZATION-UI-0007"], testcase: ["ACCESS-TC-0202:7hfUFVRd"] } },
+  {
+    tags: [Features.Access, Features.General, Features.Organizations, Browsers.Fine],
+    meta: { requirement: ["AUTHORIZATION-UI-0007"], testcase: ["ACCESS-TC-0202:7hfUFVRd"] },
+  },
   async () => {
     server.allowed = ["roles.page"];
     server.answers.set("roles.list", forbidden);
@@ -257,7 +261,10 @@ const person = {
 
 test(
   "a hidden section of a page renders nothing and requests nothing",
-  { meta: { requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-BR-0039"] } },
+  {
+    tags: [Features.Access, Features.General, Features.Organizations, Browsers.Fine],
+    meta: { requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-BR-0039"] },
+  },
   async () => {
     server.allowed = ["people.page", "people.detail.fields.display-name", "configuration.page"];
     server.answers.set("users.get", person);
@@ -280,7 +287,10 @@ test(
 
 test(
   "a section that is shown says so when its content is refused",
-  { meta: { requirement: ["AUTHORIZATION-UI-0007"] } },
+  {
+    tags: [Features.Access, Features.General, Features.Organizations, Browsers.Fine],
+    meta: { requirement: ["AUTHORIZATION-UI-0007"] },
+  },
   async () => {
     server.allowed = ["configuration.page", "configuration.detail.comment-retention"];
     server.answers.set("configuration.getCommentRetention", forbidden);

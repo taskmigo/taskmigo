@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import type {
   Project,
   ProjectOrganization,
@@ -12,14 +8,15 @@ import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
+import { page, userEvent, type Locator } from "vitest/browser";
 import { AccessPlaceContext } from "#/features/identity/access-resource/access-place.ts";
 import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
 import { DecidedUi } from "#/test/AllowedUi.tsx";
 import "#/test/application-styles.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { ProjectList } from "./ProjectList.tsx";
+import { Browsers, Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -148,7 +145,10 @@ async function openOrganizations() {
 
 test(
   "each project says how the organization takes part and who else does",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0331:737uFS5M"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0331:737uFS5M"] },
+  },
   async () => {
     const theirs = project("Docs", "99999999-9999-4999-8999-999999999999", [
       organization(acme, "Acme", "CONTRIBUTOR"),
@@ -174,7 +174,10 @@ const invitation: ReceivedProjectInvitation = {
 
 test(
   "a refused answer keeps the invitation with the reason, and a second one succeeds",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0333:kZz4XK0p"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0333:kZz4XK0p"] },
+  },
   async () => {
     const server = createServer({ received: [invitation] });
     server.acceptInvitation.mockResolvedValueOnce(refused(409));
@@ -210,7 +213,10 @@ test(
 
 test(
   "an owner invites by key, keeps a refused entry and withdraws an invitation",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0335:ED_Ce32G"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0335:ED_Ce32G"] },
+  },
   async () => {
     const server = createServer();
     server.invite.mockResolvedValueOnce(refused(404));
@@ -244,6 +250,7 @@ test(
 test(
   "removing and leaving say that members stop representing the organization, also without sight of the members",
   {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: {
       requirement: ["WORKSPACE-UI-0012", "USER-UI-0009"],
       testcase: ["WORKSPACE-TC-0347:El4GWF7n"],
@@ -273,7 +280,10 @@ test(
 
 test(
   "removing and leaving ask first and say that access in the project stays",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0336:RBx629mJ"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0336:RBx629mJ"] },
+  },
   async () => {
     const server = open();
     await openOrganizations();
@@ -314,7 +324,10 @@ test(
 
 test(
   "the only owner is told that another owner is needed first",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0337:rWYrf-Q3"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0337:rWYrf-Q3"] },
+  },
   async () => {
     open();
     await openOrganizations();
@@ -332,7 +345,10 @@ const initech = "55555555-5555-4555-8555-555555555555";
 
 test(
   "an owner is offered every change, a contributor only to leave, and without permission nothing",
-  { meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0334:XUo_WS3W"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["WORKSPACE-TC-0334:XUo_WS3W"] },
+  },
   async () => {
     const owners = [
       organization(acme, "Acme"),
@@ -403,7 +419,10 @@ test(
 
 test(
   "a refused answer is still told when the invitation is gone, and an accepted one is confirmed",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"] },
+  },
   async () => {
     const server = createServer({ received: [invitation] });
     let withdrawn = false;
@@ -431,7 +450,10 @@ test(
 
 test(
   "becoming a contributor asks first and says what the organization can no longer do",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"] },
+  },
   async () => {
     const organizations = [organization(acme, "Acme"), organization(globex, "Globex")];
     const server = open({ server: createServer({ organizations }) });
@@ -454,7 +476,10 @@ test(
 
 test(
   "the focus stays in the organizations after one is removed",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"] },
+  },
   async () => {
     open();
     await openOrganizations();
@@ -472,9 +497,21 @@ test(
   },
 );
 
+/** Whether the element can be brought wholly into the window. */
+function isReachable(locator: Locator) {
+  const element = locator.element();
+  element.scrollIntoView({ block: "nearest" });
+  const { top, bottom, left, right } = element.getBoundingClientRect();
+
+  return top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth;
+}
+
 test(
-  "the organizations stay reachable on a small screen",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  "on a narrow screen, the last organization, the invitation form and Close can be reached in the dialog",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Touch],
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["SHARED-PROJECTS-TC-0001:8kuFPxN4"] },
+  },
   async () => {
     const { innerWidth, innerHeight } = globalThis;
 
@@ -485,49 +522,74 @@ test(
       ),
     ];
 
+    const server = createServer({ organizations });
+    onTestFinished(() => page.viewport(innerWidth, innerHeight));
     await page.viewport(360, 640);
 
-    try {
-      open({ server: createServer({ organizations }) });
-      await userEvent.click(button("Actions for Website"));
-      await userEvent.click(button("Organizations"));
-      await expect.element(dialog).toMatchTextContent("Vandelay");
-      const box = dialog.element().getBoundingClientRect();
+    open({ server });
+    await userEvent.click(button("Actions for Website"));
+    await userEvent.click(button("Organizations"));
+    await expect.element(dialog).toMatchTextContent("Vandelay");
+    await expect.poll(() => isReachable(dialog)).toBe(true);
 
-      expect(box.top).toBeGreaterThanOrEqual(0);
-      expect(box.bottom).toBeLessThanOrEqual(640);
-      await userEvent.click(dialog.getByRole("button", { name: "Close", exact: true }).last());
-      await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    } finally {
-      await page.viewport(innerWidth, innerHeight);
-    }
+    const remove = button("Remove Vandelay");
+    const question = page.getByRole("alertdialog");
+    await expect.poll(() => isReachable(remove)).toBe(true);
+    await userEvent.click(remove);
+    await userEvent.click(question.getByRole("button", { name: "Cancel" }));
+    await expect.element(question).not.toBeInTheDocument();
+
+    const key = dialog.getByRole("textbox", { name: "Organization key" });
+    await expect.poll(() => isReachable(key)).toBe(true);
+    await userEvent.fill(key, "soylent");
+    const invite = dialog.getByRole("button", { name: "Invite organization" });
+    await expect.poll(() => isReachable(invite)).toBe(true);
+    await userEvent.click(invite);
+    await expect.poll(() => server.invite.mock.lastCall?.[0]).toMatchObject({ organizationKey: "soylent" });
+
+    // The button below the content stands before the one at the top of the dialog.
+    const close = dialog.getByRole("button", { name: "Close", exact: true }).first();
+    await expect.poll(() => isReachable(close)).toBe(true);
+    await userEvent.click(close);
+
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   },
 );
 
-test("a refused withdrawal comes into view", { meta: { requirement: ["WORKSPACE-UI-0012"] } }, async () => {
-  const waiting: SentProjectInvitation[] = [
-    {
-      id: invitationId,
-      organizationId: globex,
-      organizationKey: "umbrella",
-      organizationName: "Umbrella",
-      role: "OWNER",
-    },
-  ];
+test(
+  "a refused withdrawal comes into view",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"] },
+  },
+  async () => {
+    const waiting: SentProjectInvitation[] = [
+      {
+        id: invitationId,
+        organizationId: globex,
+        organizationKey: "umbrella",
+        organizationName: "Umbrella",
+        role: "OWNER",
+      },
+    ];
 
-  const server = createServer({ waiting });
-  server.withdrawInvitation.mockResolvedValueOnce(refused(409) as never);
-  open({ server });
-  await openOrganizations();
-  await userEvent.click(dialog.getByRole("button", { name: "Withdraw the invitation for Umbrella" }));
+    const server = createServer({ waiting });
+    server.withdrawInvitation.mockResolvedValueOnce(refused(409) as never);
+    open({ server });
+    await openOrganizations();
+    await userEvent.click(dialog.getByRole("button", { name: "Withdraw the invitation for Umbrella" }));
 
-  await expect.element(dialog.getByRole("alert")).toMatchTextContent("The change was not made");
-  await expect.element(dialog.getByRole("alert")).toHaveFocus();
-});
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("The change was not made");
+    await expect.element(dialog.getByRole("alert")).toHaveFocus();
+  },
+);
 
 test(
   "an invitation says whether the organization was invited or takes part at once",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0012"] },
+  },
   async () => {
     // Globex contributes already and is invited to own.
     const server = createServer();

@@ -1,10 +1,9 @@
-// @module-tag feature/general
-
 import { supportedLocales } from "@taskmigo/foundation/locale";
 import { describe, expect, it } from "vitest";
 import en from "../../messages/en.json";
 import ja from "../../messages/ja.json";
 import vi from "../../messages/vi.json";
+import { Features } from "../../../../test/tags";
 
 const catalogs = { en, vi, ja } as const;
 
@@ -18,7 +17,7 @@ function flatten(tree: object, prefix = ""): Map<string, string> {
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)/g)].map((match) => match[1]).toSorted();
 
-describe("message catalogs", () => {
+describe("message catalogs", { tags: [Features.General] }, () => {
   it(
     "ship every supported language",
     { meta: { requirement: ["GENERAL-FR-0002"], testcase: ["GENERAL-TC-0007:d4DiUvJs"] } },

@@ -68,7 +68,7 @@ Run the [smoke set](../../../e2e/README.md#smoke-set) first when a deployed syst
 ```bash
 (cd e2e && pnpm test --grep @smoke)
 (cd server && ./gradlew test -Pfeature=tickets)
-(cd client && pnpm test --tags-filter=feature/tickets $(git grep --untracked -l "@module-tag feature/tickets" -- .))
+(cd client && pnpm test --tags-filter=feature/tickets $(git grep --untracked -lw 'Features.Tickets' -- .))
 (cd e2e && pnpm test --grep @feature/tickets)
 (cd visual && pnpm verify --grep @feature/tickets)
 ```
@@ -78,7 +78,7 @@ For several features, name each one. The file list keeps Vitest from loading the
 ```bash
 (cd server && ./gradlew test -Pfeature=tickets,ticket-types)
 (cd client && pnpm test --tags-filter='feature/tickets || feature/ticket-types' \
-  $(git grep --untracked -l -e "@module-tag feature/tickets" -e "@module-tag feature/ticket-types" -- .))
+  $(git grep --untracked -lw -e 'Features.Tickets' -e 'Features.TicketTypes' -- .))
 (cd e2e && pnpm test --grep '@feature/(tickets|ticket-types)')
 (cd visual && pnpm verify --grep '@feature/(tickets|ticket-types)')
 ```
@@ -92,12 +92,14 @@ A test declares one or more features: every one whose change should run it, and 
 | Framework  | Declaration                                                                             |
 | ---------- | --------------------------------------------------------------------------------------- |
 | JUnit 5    | `@Tag("feature/tickets")` on the top-level test class, once for each feature            |
-| Vitest     | `// @module-tag feature/tickets` at the top of the file                                 |
+| Vitest     | `{ tags: [Features.Tickets] }` on `describe()` or `test()`                              |
 | Playwright | `{ tag: "@feature/tickets" }` on `test.describe()` or `test()`, or an array for several |
+
+Vitest tags go on the test or group itself, features first, as the constants of [`client/test/tags.ts`](../../../client/test/tags.ts), so that a misspelled tag does not type check. Never use `@module-tag`: it tags every test of a file at once, so it hides which test needs a tag, and client lint rejects it.
 
 Tests of the tooling that Node runs (`*.test.mjs`, and in `visual/` the `*.test.ts` files outside `visual/screens/`), Storybook stories and discovery fixtures declare no feature. Run them by their directory or project.
 
-A new feature needs an entry in `testing/features.json`. No name may start another one, so that a filter selects exactly one feature.
+A new feature needs an entry in `testing/features.json`, and in `Features` once a Vitest test declares it. No name may start another one, so that a filter selects exactly one feature.
 
 ## Choose the layer
 
@@ -105,6 +107,32 @@ A new feature needs an entry in `testing/features.json`. No name may start anoth
 - **The test only calls the API:** it is an integration test. Keep it end-to-end only when it needs the deployed system, such as concurrent requests to several pods, or the BFF itself.
 - **The test operates one shared component:** write it beside that component, even if only one screen uses it.
 - **A visual test needs an interaction** to reach the state it captures: perform the interaction and wait for that state. Assert the outcome of the interaction in a browser test.
+
+### Browser profiles
+
+The browser layer runs each engine with a mouse (`chromium-fine`, `firefox-fine`, `webkit-fine`) and with touch (`chromium-touch`, `firefox-touch`, `webkit-touch`), in the modern and the oldest supported versions. The tags of a test say which of them run it:
+
+| Tag             | Runs on   | For a test of                                                                                               |
+| --------------- | --------- | ----------------------------------------------------------------------------------------------------------- |
+| `browser:fine`  | `*-fine`  | What the application shows, sends and keeps: rules, permissions, journeys, keyboard, hover and wide screens |
+| `browser:touch` | `*-touch` | What exists only with touch or on a small screen: taps and gestures, coarse-pointer sizes, narrow layouts   |
+| both            | both      | One observation that has to be made with both                                                               |
+
+Write each test for one profile, so that it runs once in each engine. When a behaviour can fail in one way with a mouse and in another with touch, write a test for each, as QC writes a [case](../../../testing/cases/README.md#schema) for each. A test carries both tags only when two tests would repeat each other.
+
+Every test that a browser runs declares a profile, after its features, as `Browsers.Fine` or `Browsers.Touch` of [`client/test/tags.ts`](../../../client/test/tags.ts), on the test or on a group whose tests all share it:
+
+```ts
+test("the organizations stay reachable on a small screen", { tags: [Features.Organizations, Browsers.Touch] }, fn);
+describe("saving", { tags: [Features.General, Browsers.Fine] }, () => {});
+```
+
+- A test has the tags of its groups too, so a group whose tests differ declares no profile.
+- A test of a browser case declares the profiles of that case. The `Traceability` job rejects a browser test without a profile, and one whose profiles differ from its case.
+- A pull request runs every profile on every file, in the oldest supported versions only. A push to `next` runs the current versions as well.
+- A profile reports the tests of the other one as skipped.
+- Playwright cannot emulate a mobile page in Firefox, so `firefox-touch` only has a touch screen.
+- A `--tags-filter` on the command line narrows the selection further.
 
 ### Older browsers
 

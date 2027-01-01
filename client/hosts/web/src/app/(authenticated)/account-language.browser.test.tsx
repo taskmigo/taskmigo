@@ -1,5 +1,3 @@
-// @module-tag feature/general
-
 import type { LocalePreference } from "@taskmigo/foundation/locale";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -10,6 +8,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { LanguageSetting } from "#/features/account/LanguageSetting.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AccountSettingsSync } from "./AccountSettingsSync.tsx";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -76,7 +75,10 @@ async function choose(name: string) {
 
 test(
   "[#665] a chosen language stays, also when the user chooses again",
-  { meta: { requirement: ["GENERAL-AC-0003"], testcase: ["GENERAL-TC-0003:VOJLoOKn"] } },
+  {
+    tags: [Features.General, Browsers.Fine],
+    meta: { requirement: ["GENERAL-AC-0003"], testcase: ["GENERAL-TC-0003:VOJLoOKn"] },
+  },
   async () => {
     const { get } = open({ account: "provider" });
     await vi.waitFor(() => expect(get).toHaveBeenCalled());
@@ -95,7 +97,10 @@ test(
 
 test(
   "[#665] a slow first read of the account does not undo the choice",
-  { meta: { requirement: ["GENERAL-AC-0003"], testcase: ["GENERAL-TC-0003:VOJLoOKn"] } },
+  {
+    tags: [Features.General, Browsers.Fine],
+    meta: { requirement: ["GENERAL-AC-0003"], testcase: ["GENERAL-TC-0003:VOJLoOKn"] },
+  },
   async () => {
     const first = Promise.withResolvers<object>();
     open({ account: "provider", firstRead: first.promise });
@@ -112,7 +117,10 @@ test(
 
 test(
   "the language of the account applies on a device that shows another one",
-  { meta: { requirement: ["GENERAL-FR-0002"], testcase: ["GENERAL-TC-0004:sG9acz_u"] } },
+  {
+    tags: [Features.General, Browsers.Fine],
+    meta: { requirement: ["GENERAL-FR-0002"], testcase: ["GENERAL-TC-0004:sG9acz_u"] },
+  },
   async () => {
     open({ account: "ja", cookie: "provider" });
 
@@ -123,7 +131,7 @@ test(
 
 test(
   "a refused change is explained and keeps the language",
-  { meta: { requirement: ["GENERAL-FR-0002"] } },
+  { tags: [Features.General, Browsers.Fine], meta: { requirement: ["GENERAL-FR-0002"] } },
   async () => {
     const { change } = open({ account: "ja" });
     change.mockResolvedValueOnce({ ok: false, status: 500 });

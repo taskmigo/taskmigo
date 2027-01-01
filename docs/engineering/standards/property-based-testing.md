@@ -15,7 +15,7 @@ A property states what holds for every input, and the library searches for one t
 - Take it from a product requirement or a documented guarantee, never from how the code works. A property that repeats the implementation proves nothing.
 - Build the generator around what the rule looks for, mixed with arbitrary text. Purely random strings rarely reach the interesting paths.
 - Keep the default of 100 runs. Raise it only for a cheap function guarding a security boundary, and keep the file under a second.
-- Put it in a `*.property.unit.test.ts` file with its `@module-tag`, as any unit test.
+- Put it in a `*.property.unit.test.ts` file with the [feature tags](test-layers.md#declare-the-feature) on each test or group, as any unit test.
 
 | Property                                            | Source of the rule                                                 |
 | --------------------------------------------------- | ------------------------------------------------------------------ |

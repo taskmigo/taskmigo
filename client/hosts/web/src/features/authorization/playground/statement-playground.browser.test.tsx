@@ -1,6 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PlaygroundDraft, PlaygroundInput } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
@@ -12,6 +9,7 @@ import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { fields, operations } from "./playground-fixtures.ts";
 import { StatementPlayground } from "./StatementPlayground.tsx";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -181,6 +179,7 @@ const partsOfBothScopes = async ({ organizationId }: { organizationId?: string }
 describe(
   "[#651] Statement playground",
   {
+    tags: [Features.Access, Features.Organizations, Browsers.Fine],
     meta: {
       requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"],
     },
@@ -313,6 +312,76 @@ describe(
         await userEvent.click(place);
         await userEvent.click(page.getByRole("option", { name: "Everywhere" }));
         expect(await lookedUpIn("tickets.page", "e")).toEqual({ organizationId: standard.id });
+      },
+    );
+
+    test(
+      "lists the deciding Statement first and marked, and shows all about the one that is selected",
+      { meta: { testcase: ["ACCESS-DIAGNOSTICS-TC-0001:Vvd9wPFL"] } },
+      async () => {
+        const api = open();
+        const evaluation = { outcome: "ALLOWS", comparesAbsent: false, decidesWithDraft: false };
+
+        // The server lists the Statement that did not decide first, and its code sorts first too.
+        api.run.mockImplementation(async () =>
+          ok({
+            draftError: undefined,
+            statements: [
+              { ...allowUpdate, policy: 'object.severity == "critical"' },
+              { ...allowUpdate, id: "s2", code: "ticket_call" },
+            ],
+            results: [
+              {
+                problems: [],
+                principal: { id: "0198b1c2-0000-7000-8000-000000000001", username: "linh.tran" },
+                current: { allowed: true, decidedIn: "OBJECT" },
+                objectEvaluated: true,
+                statements: [
+                  { ...evaluation, statementId: "s2", decidesCurrent: false, sources: [] },
+                  {
+                    ...evaluation,
+                    statementId: "s1",
+                    decidesCurrent: true,
+                    sources: [
+                      { role, groups: [] },
+                      { role, groups: [{ id: "g1", name: "Operations" }] },
+                    ],
+                  },
+                ],
+              },
+            ],
+          }),
+        );
+
+        await writeDraft();
+        await runAll();
+
+        const result = page.getByRole("region", { name: "Result: Input 1" });
+
+        await expect
+          .element(result.getByRole("row", { name: /ticket_update/ }))
+          .toHaveTextContent("ticket_updateDecides the resultAllow2Allowed");
+
+        await expect
+          .element(result.getByRole("row", { name: /ticket_call/ }))
+          .toHaveTextContent("ticket_callAllow0Allowed");
+
+        expect(
+          result
+            .getByRole("button", { name: /^ticket_/ })
+            .elements()
+            .map(({ textContent }) => textContent),
+        ).toEqual(["ticket_update", "ticket_call"]);
+
+        await userEvent.click(page.getByRole("button", { name: "ticket_update" }));
+        const dialog = page.getByRole("dialog", { name: "ticket_update" });
+        await expect.element(dialog).toMatchTextContent("Allows updates.");
+        await expect.element(dialog).toMatchTextContent('object.severity == "critical"');
+        await expect.element(dialog.getByRole("row", { name: /^object\.severity / })).toMatchTextContent(/critical$/);
+        await expect.element(dialog).toMatchTextContent("Received from (2)");
+        await expect.element(dialog).toMatchTextContent("Role Administrator");
+        await expect.element(dialog).toMatchTextContent("Assigned directly");
+        await expect.element(dialog).toMatchTextContent("Group Operations");
       },
     );
 

@@ -1,7 +1,3 @@
-// @module-tag feature/general
-// @module-tag feature/platform
-// @module-tag feature/ticket-fields
-
 import { describe, expect, it } from "vitest";
 import {
   isLocale,
@@ -12,8 +8,9 @@ import {
   resolveText,
   translationLanguages,
 } from "./locale";
+import { Features } from "../../../test/tags";
 
-describe("resolveLocale", () => {
+describe("resolveLocale", { tags: [Features.General, Features.Platform, Features.TicketFields] }, () => {
   it(
     "uses a specific preference over the provider and the browser",
     { meta: { requirement: ["GENERAL-AC-0003"] } },
@@ -41,7 +38,7 @@ describe("resolveLocale", () => {
   );
 });
 
-describe("tag matching", () => {
+describe("tag matching", { tags: [Features.General, Features.Platform, Features.TicketFields] }, () => {
   it("maps regional tags to supported languages", { meta: { requirement: ["GENERAL-FR-0002"] } }, () => {
     expect(matchLocale("vi_VN")).toBe("vi");
     expect(matchLocale("JA-jp")).toBe("ja");
@@ -58,7 +55,7 @@ describe("tag matching", () => {
   );
 });
 
-describe("stored values", () => {
+describe("stored values", { tags: [Features.General, Features.Platform, Features.TicketFields] }, () => {
   it(
     "accepts only supported languages and the provider setting",
     { meta: { requirement: ["GENERAL-FR-0002"] } },
@@ -73,22 +70,29 @@ describe("stored values", () => {
   );
 });
 
-describe("resolveText", { meta: { requirement: ["TICKET-FIELD-FR-0007"] } }, () => {
-  it("falls back to the text's own English when the viewer's translation is missing or blank", () => {
-    const hours = { en: "Estimated hours", vi: "Số giờ ước tính", ja: " " };
+describe(
+  "resolveText",
+  {
+    tags: [Features.General, Features.Platform, Features.TicketFields],
+    meta: { requirement: ["TICKET-FIELD-FR-0007"] },
+  },
+  () => {
+    it("falls back to the text's own English when the viewer's translation is missing or blank", () => {
+      const hours = { en: "Estimated hours", vi: "Số giờ ước tính", ja: " " };
 
-    expect(["en", "vi", "ja", "fr"].map((locale) => resolveText(hours, locale))).toEqual([
-      "Estimated hours",
-      "Số giờ ước tính",
-      "Estimated hours",
-      "Estimated hours",
-    ]);
-  });
+      expect(["en", "vi", "ja", "fr"].map((locale) => resolveText(hours, locale))).toEqual([
+        "Estimated hours",
+        "Số giờ ước tính",
+        "Estimated hours",
+        "Estimated hours",
+      ]);
+    });
 
-  it("offers every supported language except English by its own name", () => {
-    expect(translationLanguages).toEqual([
-      { id: "vi", name: "Tiếng Việt" },
-      { id: "ja", name: "日本語" },
-    ]);
-  });
-});
+    it("offers every supported language except English by its own name", () => {
+      expect(translationLanguages).toEqual([
+        { id: "vi", name: "Tiếng Việt" },
+        { id: "ja", name: "日本語" },
+      ]);
+    });
+  },
+);

@@ -1,9 +1,9 @@
-// @module-tag feature/general
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { localPreference } from "./local-preference";
+import { Features } from "../../../../../../test/tags";
 
 /** Newer Node runtimes expose an unusable `localStorage` global, so the test supplies its own. */
 beforeEach(() => {
@@ -21,7 +21,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 test(
   "reads the stored choice, falls back for unknown values and notifies subscribers",
-  { meta: { requirement: ["WORKSPACE-UI-0002"] } },
+  { tags: [Features.General], meta: { requirement: ["WORKSPACE-UI-0002"] } },
   () => {
     const preference = localPreference("page-width", "container", ["container", "fluid"]);
     const listener = vi.fn();

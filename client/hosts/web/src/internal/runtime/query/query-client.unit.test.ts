@@ -1,14 +1,12 @@
-// @module-tag feature/authentication
-// @module-tag feature/platform
-
 import { onlineManager } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { createAppQueryClient } from "./query-client";
+import { Features } from "../../../../../../test/tags";
 
 const send = async (_input?: unknown) => "sent";
 
-describe("Application query client", () => {
+describe("Application query client", { tags: [Features.Authentication, Features.Platform] }, () => {
   it("does not share cached data between application instances", () => {
     const previous = createAppQueryClient();
     const next = createAppQueryClient();

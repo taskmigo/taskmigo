@@ -19,17 +19,28 @@ export const checkResults = {
   server: { source: "junit", variants: ["build", "web-tests"] },
   client: {
     source: "vitest",
-    variants: ["node", "modern-chromium", "modern-firefox-webkit", "chromium-125", "firefox-137", "webkit-17.4"],
+    variants: [
+      "node",
+      "modern-chromium",
+      "modern-firefox",
+      "modern-webkit",
+      "chromium-125",
+      "firefox-137",
+      "webkit-17.4",
+    ],
   },
   kubernetes_integration: { source: "playwright-e2e", variants: ["production"] },
   kubernetes_sandbox: { source: "playwright-e2e", variants: ["sandbox"] },
   ui_visual: { source: "playwright-visual", variants: ["capture", "compare"] },
 };
 
-export function expectedResults(selected) {
+/** @param pullRequest a pull request runs the component tests of the oldest supported browsers only */
+export function expectedResults(selected, { pullRequest = false } = {}) {
   return selected.flatMap((check) => {
     const { source, variants = [] } = checkResults[check] ?? {};
-    return variants.map((variant) => ({ source, variant }));
+    return variants
+      .filter((variant) => !pullRequest || !variant.startsWith("modern-"))
+      .map((variant) => ({ source, variant }));
   });
 }
 const statuses = new Set(["passed", "failed", "broken", "skipped", "unknown"]);

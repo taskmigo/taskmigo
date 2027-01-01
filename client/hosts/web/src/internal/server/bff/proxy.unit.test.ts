@@ -1,6 +1,3 @@
-// @module-tag feature/authentication
-// @module-tag feature/platform
-
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -12,6 +9,7 @@ import {
   BrowserApiProxy,
   type BrowserApiRequestPolicy,
 } from "./proxy";
+import { Features } from "../../../../../../test/tags";
 
 const policy: BrowserApiRequestPolicy = {
   allows: vi.fn(),
@@ -50,7 +48,7 @@ beforeEach(() => {
   vi.mocked(backend.forward).mockResolvedValue(new NextResponse(undefined, { status: 204 }));
 });
 
-describe("BrowserApiProxy", () => {
+describe("BrowserApiProxy", { tags: [Features.Authentication, Features.Platform] }, () => {
   test("orchestrates an authorized backend request", async () => {
     const response = await createProxy().handle(request(), context());
 

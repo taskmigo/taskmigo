@@ -1,5 +1,3 @@
-// @module-tag feature/platform
-
 import { createCipheriv, createHash } from "node:crypto";
 
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -8,6 +6,7 @@ import { SealedValue } from "./node/sealed-value";
 import { globalSingleton, systemClock } from "./runtime";
 import { CookieState, type StringCodec } from "./state";
 import { OriginScope } from "./url";
+import { Features } from "../../../test/tags";
 
 const secret = "01234567890123456789012345678901";
 const context = "feature-state:v1";
@@ -42,7 +41,7 @@ afterEach(() => {
   Reflect.deleteProperty(globalThis, singletonKey);
 });
 
-describe("runtime primitives", () => {
+describe("runtime primitives", { tags: [Features.Platform] }, () => {
   test("uses the system clock and memoizes global values by symbol", () => {
     const before = Date.now();
     expect(systemClock()).toBeGreaterThanOrEqual(before);
@@ -56,7 +55,7 @@ describe("runtime primitives", () => {
   });
 });
 
-describe("OriginScope", () => {
+describe("OriginScope", { tags: [Features.Platform] }, () => {
   const scope = new OriginScope(new URL("https://app.example/base/"));
 
   test("resolves only URLs inside its origin and returns defensive base copies", () => {
@@ -79,7 +78,7 @@ describe("OriginScope", () => {
   });
 });
 
-describe("SealedValue", () => {
+describe("SealedValue", { tags: [Features.Platform] }, () => {
   test("round-trips typed JSON state", () => {
     const codec = sealed();
     expect(codec.decode(codec.encode({ subject: "developer" }))).toEqual({ subject: "developer" });
@@ -120,7 +119,7 @@ describe("SealedValue", () => {
   });
 });
 
-describe("CookieState", () => {
+describe("CookieState", { tags: [Features.Platform] }, () => {
   const attributes = { httpOnly: true, sameSite: "lax" as const, secure: true, path: "/", maxAge: 60 };
 
   test("composes a string codec with cookie storage without owning the transport", () => {

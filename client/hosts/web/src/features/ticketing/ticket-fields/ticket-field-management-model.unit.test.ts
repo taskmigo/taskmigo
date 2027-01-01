@@ -1,11 +1,10 @@
-// @module-tag feature/ticket-fields
-
 import { SdkError } from "@taskmigo/sdk";
 import { describe, expect, it } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
 import { fieldDataType, fieldDetails, fieldMutationFailure, validFieldKey } from "./ticket-field-management-model";
+import { Features } from "../../../../../../test/tags";
 
-describe("Ticket Field Registry management", () => {
+describe("Ticket Field Registry management", { tags: [Features.TicketFields] }, () => {
   it("accepts all seven supported types and rejects unknown types", () => {
     expect(fieldDataType.options).toEqual(["STRING", "NUMBER", "BOOLEAN", "DATE", "DATETIME", "UUID", "ENUM"]);
     expect(fieldDataType.safeParse("TEXT").success).toBe(false);

@@ -1,5 +1,3 @@
-// @module-tag feature/ui-kit
-
 import { formatHex, oklch, rgb } from "culori";
 import { describe, expect, it } from "vitest";
 
@@ -9,6 +7,7 @@ import {
   hexToAppearanceColor,
   roundWire,
 } from "./appearance-color-conversion";
+import { Features } from "../../../../test/tags";
 
 function roundReference(value: number) {
   return Number(value.toFixed(6));
@@ -26,7 +25,7 @@ function assertMatchesReference(hex: string) {
   expect(appearanceColorToHex(wire)).toBe(formatHex(rgb(wire)));
 }
 
-describe("six-decimal wire rounding", () => {
+describe("six-decimal wire rounding", { tags: [Features.UiKit] }, () => {
   it.each([
     0,
     -0,
@@ -62,7 +61,7 @@ describe("six-decimal wire rounding", () => {
   });
 });
 
-describe("opaque HEX conversion", () => {
+describe("opaque HEX conversion", { tags: [Features.UiKit] }, () => {
   it("converts primary colors to the expected OKLCH coordinates", () => {
     const red = hexToAppearanceColor("#ff0000");
     expect(red).toBe("oklch(0.627955 0.257683 29.23388)");

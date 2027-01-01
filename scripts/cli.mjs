@@ -322,7 +322,9 @@ const cli = yargs(hideBin(process.argv))
         (args) => {
           const selected = args.selection ? JSON.parse(args.selection).selected : [];
           const named = args.expected.map((source) => ({ source }));
-          const merged = merge({ ...args, expected: [...named, ...expectedResults(selected)] });
+          // Only a pull request has a head of its own.
+          const required = expectedResults(selected, { pullRequest: Boolean(args.headSha) });
+          const merged = merge({ ...args, expected: [...named, ...required] });
           const reused = args.selection ? (JSON.parse(args.selection).reused ?? []) : [];
           const text = summarizeResults({ ...merged, reused });
           if (args.summary) writeFileSync(args.summary, text);

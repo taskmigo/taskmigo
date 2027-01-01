@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import type { AvailableProject, Project } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -14,6 +10,7 @@ import { WorkOrganizationContext } from "#/internal/runtime/organization/work-or
 import { DecidedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { ProjectList } from "./ProjectList.tsx";
+import { Browsers, Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -138,7 +135,10 @@ const meta = { requirement: ["WORKSPACE-FR-0002"] };
 
 test(
   "creating suggests the key and the creator, and only a project with access can be opened",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0284:BWVFT1Pe"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0284:BWVFT1Pe"] },
+  },
   async () => {
     const server = open();
     await expect.element(row("Website")).toBeVisible();
@@ -169,7 +169,10 @@ test(
 
 test(
   "somebody who may not list people names another administrator by the exact username",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0290:OlFsG9i9"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0290:OlFsG9i9"] },
+  },
   async () => {
     const server = open({ mayListPeople: false });
     await userEvent.click(page.getByRole("button", { name: "New project" }));
@@ -190,7 +193,10 @@ test(
 
 test(
   "a refused change keeps every value and tells the reason",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0285:OLZN5Kdr"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0285:OLZN5Kdr"] },
+  },
   async () => {
     const server = createServer();
     server.create.mockResolvedValueOnce(refused(409)).mockResolvedValueOnce(refused(403));
@@ -224,7 +230,10 @@ test(
 
 test(
   "archiving asks first, and only the actions that the user may use are offered",
-  { meta: { ...meta, testcase: ["WORKSPACE-TC-0286:a6KWJsg-"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0286:a6KWJsg-"] },
+  },
   async () => {
     const server = open();
     await choose("Website", "Archive");
@@ -259,20 +268,28 @@ test(
   },
 );
 
-test("a list of openable projects that cannot be read says so and can be read again", { meta }, async () => {
-  const server = createServer();
-  server.available.mockResolvedValueOnce(refused(500) as never);
-  open({ server });
+test(
+  "a list of openable projects that cannot be read says so and can be read again",
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta },
+  async () => {
+    const server = createServer();
+    server.available.mockResolvedValueOnce(refused(500) as never);
+    open({ server });
 
-  await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to load your projects");
-  await userEvent.click(page.getByRole("button", { name: "Try again" }));
-  await expect.element(page.getByRole("link", { name: "Website" })).toBeVisible();
-});
+    await expect.element(page.getByRole("alert")).toMatchTextContent("Unable to load your projects");
+    await userEvent.click(page.getByRole("button", { name: "Try again" }));
+    await expect.element(page.getByRole("link", { name: "Website" })).toBeVisible();
+  },
+);
 
-test("the history does not show the identity of the organization", { meta }, async () => {
-  open();
-  await choose("Website", "View history");
+test(
+  "the history does not show the identity of the organization",
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta },
+  async () => {
+    open();
+    await choose("Website", "View history");
 
-  await expect.element(dialog.getByText("Website")).toBeVisible();
-  await expect.element(dialog.getByText(acme, { exact: false })).not.toBeInTheDocument();
-});
+    await expect.element(dialog.getByText("Website")).toBeVisible();
+    await expect.element(dialog.getByText(acme, { exact: false })).not.toBeInTheDocument();
+  },
+);

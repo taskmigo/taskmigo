@@ -1,10 +1,9 @@
-// @module-tag feature/ticket-types
-
 import { describe, expect, it } from "vitest";
 import { ticketType } from "#/features/ticketing/model.ts";
 import { defaultTicketTypeAppearance, resolveTicketTypeAppearance } from "./TicketTypeBadge";
+import { Features } from "../../../../../../test/tags";
 
-describe("Ticket Type appearance", () => {
+describe("Ticket Type appearance", { tags: [Features.TicketTypes] }, () => {
   it("keeps recognized metadata independently of the type name", () => {
     expect(resolveTicketTypeAppearance({ color: "oklch(0.637 0.237 25.331)", icon: "BUG" })).toEqual({
       color: "oklch(0.637 0.237 25.331)",

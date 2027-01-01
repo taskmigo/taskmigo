@@ -1,8 +1,7 @@
-// @module-tag feature/general
-
 import { describe, expect, test } from "vitest";
 import { matchesTimeZone, timeZonesByName } from "./time-zone-options.ts";
 import { localTime, offsetAt, offsetText, utc } from "./time-zone-rules.ts";
+import { Features } from "../../../../../../test/tags";
 
 const hour = 3600;
 const at = (instant: string) => Date.parse(instant) / 1000;
@@ -17,7 +16,7 @@ const newYork = {
   ],
 };
 
-describe("time zone rules", { meta: { requirement: ["GENERAL-FR-0004"] } }, () => {
+describe("time zone rules", { tags: [Features.General], meta: { requirement: ["GENERAL-FR-0004"] } }, () => {
   test.each([
     ["1883-11-18T16:59:59Z", -17_762],
     ["1883-11-18T17:00:00Z", -5 * hour],
@@ -49,7 +48,7 @@ describe("time zone rules", { meta: { requirement: ["GENERAL-FR-0004"] } }, () =
   });
 });
 
-describe("time zone search", { meta: { requirement: ["WORKSPACE-UI-0004"] } }, () => {
+describe("time zone search", { tags: [Features.General], meta: { requirement: ["WORKSPACE-UI-0004"] } }, () => {
   const saigon = { name: "Asia/Ho_Chi_Minh", formerNames: ["Asia/Saigon"], offset: 7 * hour };
   const tokyo = { name: "Asia/Tokyo", formerNames: ["Japan"], offset: 9 * hour };
   const portAuPrince = { name: "America/Port-au-Prince", formerNames: [], offset: -5 * hour };

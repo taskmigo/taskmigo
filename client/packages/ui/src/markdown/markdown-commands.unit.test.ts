@@ -1,5 +1,3 @@
-// @module-tag feature/ui-kit
-
 import {
   $createParagraphNode,
   $getRoot,
@@ -16,6 +14,7 @@ import {
   markdownCommands,
   searchMarkdownCommands,
 } from "./markdown-commands";
+import { Features } from "../../../../test/tags";
 
 function execute(source: string, id: string, index = 0, selectText = false) {
   const editor = createEditor({
@@ -45,7 +44,7 @@ function execute(source: string, id: string, index = 0, selectText = false) {
   return editor.getEditorState().read($exportMarkdown);
 }
 
-describe("Markdown command capabilities", () => {
+describe("Markdown command capabilities", { tags: [Features.UiKit] }, () => {
   it.each([
     ["heading-1", "# Text"],
     ["heading-2", "## Text"],

@@ -1,15 +1,8 @@
-// @module-tag feature/access
-// @module-tag feature/audit
-// @module-tag feature/organizations
-// @module-tag feature/search
-// @module-tag feature/ticket-fields
-// @module-tag feature/ticket-types
-// @module-tag feature/tickets
-
 import { createClient, withOrganization, withProject } from "@taskmigo/sdk";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { connectKernel } from "#/index.ts";
 import manifest from "../../../../../../server/apps/web/src/main/resources/ui/ui-resources.json";
+import { Features } from "../../../../../test/tags";
 
 const cleanups: (() => void)[] = [];
 
@@ -67,6 +60,15 @@ function open(respond: (path: string, method: string) => unknown) {
 test(
   "managing organizations uses only their own routes",
   {
+    tags: [
+      Features.Access,
+      Features.Audit,
+      Features.Organizations,
+      Features.Search,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
     meta: {
       requirement: ["WORKSPACE-FR-0003", "WORKSPACE-FR-0004", "AUDIT-FR-0015"],
     },
@@ -119,6 +121,15 @@ test(
 test(
   "every request for work and access rules names the selected organization, and only in its address",
   {
+    tags: [
+      Features.Access,
+      Features.Audit,
+      Features.Organizations,
+      Features.Search,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
     meta: {
       testcase: ["ACCESS-TC-0170:RjWeF-Ll"],
       requirement: ["WORKSPACE-FR-0005", "AUTHORIZATION-FR-0018"],
@@ -195,7 +206,18 @@ test(
 
 test(
   "every request for the work of a project names it and its organization, and only in its address",
-  { meta: { testcase: ["WORKSPACE-TC-0275:L27EB1Ho"], requirement: ["WORKSPACE-FR-0001"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.Audit,
+      Features.Organizations,
+      Features.Search,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { testcase: ["WORKSPACE-TC-0275:L27EB1Ho"], requirement: ["WORKSPACE-FR-0001"] },
+  },
   async () => {
     const { sdk, requests } = open(() => 403);
     // On a page of a Project, its selection wraps that of the Organization.
@@ -255,7 +277,18 @@ test(
 
 test(
   "every part that the server lists for an organization, those of its work included, reaches the screens",
-  { meta: { testcase: ["ACCESS-TC-0268:-kxkTOeB"], requirement: ["AUTHORIZATION-FR-0021", "AUTHORIZATION-UI-0006"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.Audit,
+      Features.Organizations,
+      Features.Search,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { testcase: ["ACCESS-TC-0268:-kxkTOeB"], requirement: ["AUTHORIZATION-FR-0021", "AUTHORIZATION-UI-0006"] },
+  },
   async () => {
     // The server lists these contexts for an Organization. The manifest is the one that it serves.
     const listed = manifest.resources.filter(({ context }) => context === "organization" || context === "work");
@@ -271,7 +304,18 @@ test(
 
 test(
   "without a selection no request names an organization, and shared services never do",
-  { meta: { requirement: ["WORKSPACE-FR-0005"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.Audit,
+      Features.Organizations,
+      Features.Search,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-FR-0005"] },
+  },
   async () => {
     const { sdk, requests } = open(() => 403);
 
@@ -287,7 +331,18 @@ test(
 
 test(
   "a change that an archived organization refuses is reported once and still returned",
-  { meta: { requirement: ["WORKSPACE-UI-0010"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.Audit,
+      Features.Organizations,
+      Features.Search,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0010"] },
+  },
   async () => {
     const answers = [409, 403, 403, 409];
     const { sdk } = open(() => answers.shift());

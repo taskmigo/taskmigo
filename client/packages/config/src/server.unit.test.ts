@@ -1,9 +1,8 @@
-// @module-tag feature/platform
-
 import { describe, expect, test } from "vitest";
 import { ZodError } from "zod";
 
 import { getConfig, parseConfig } from "./server";
+import { Features } from "../../../test/tags";
 
 const validEnvironment = {
   TM_BROWSER_HOST_NAME: "https://app.example",
@@ -38,7 +37,7 @@ const validEnvironment = {
   TASKMIGO_AUTH_TRANSACTION_MAX_AGE_SECONDS: "300",
 } as const;
 
-describe("server configuration", () => {
+describe("server configuration", { tags: [Features.Platform] }, () => {
   test("maps every environment setting into immutable typed configuration", () => {
     const config = parseConfig(validEnvironment);
 

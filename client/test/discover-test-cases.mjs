@@ -43,12 +43,16 @@ async function collect(specifications) {
       const valid = declared === undefined || Array.isArray(declared);
       const aliases = Object.keys(meta).filter((key) => isAlias(key));
       const features = testCase.tags.filter((tag) => tag.startsWith("feature/")).map((tag) => tag.slice(8));
+      const profiles = testCase.tags.filter((tag) => tag.startsWith("browser:")).map((tag) => tag.slice(8));
+      const browser = testModule.project.config.browser.enabled;
 
       tagged.push({
         name: `${file} › ${testCase.fullName}`,
         file,
         line: testCase.location?.line,
         features,
+        browser,
+        profiles,
         references: valid ? (declared ?? []) : [],
       });
 

@@ -1,9 +1,3 @@
-// @module-tag feature/organizations
-// @module-tag feature/search
-// @module-tag feature/ticket-fields
-// @module-tag feature/ticket-types
-// @module-tag feature/tickets
-
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -22,6 +16,7 @@ import { WorkOrganizationContext } from "#/internal/runtime/organization/work-or
 import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { OrganizationScope } from "./OrganizationScope.tsx";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -180,7 +175,17 @@ const lastList = () => listTickets.mock.lastCall![0];
 
 test(
   "a filter, its counts and the page of the Ticket list do not carry over to another organization",
-  { meta: { requirement: ["WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0152:0Acol7Xy"] } },
+  {
+    tags: [
+      Features.Organizations,
+      Features.Search,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0152:0Acol7Xy"] },
+  },
   async () => {
     open(<Tickets userId="ada" />);
     await userEvent.click(button("Filter"));
@@ -224,7 +229,17 @@ test.each([
   ],
 ])(
   "a save on a %s page stays in the organization",
-  { meta: { requirement: ["WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0156:aC4x8xAR"] } },
+  {
+    tags: [
+      Features.Organizations,
+      Features.Search,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0156:aC4x8xAR"] },
+  },
   async (_, screen, save, update) => {
     open(screen);
 
@@ -251,7 +266,17 @@ test.each([
   ["Ticket field", <TicketFieldDetails key="field" id="severity" />, "Severity"],
 ])(
   "the %s page of an archived organization says that it is read-only and offers no change",
-  { meta: { requirement: ["WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0161:G88fkhNN"] } },
+  {
+    tags: [
+      Features.Organizations,
+      Features.Search,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0161:G88fkhNN"] },
+  },
   async (_, screen, content) => {
     open(screen);
     await expect.element(page.getByText(content).first()).toBeVisible();
@@ -267,7 +292,17 @@ test.each([
 
 test(
   "a form that was open when its organization was archived keeps its input and says why",
-  { meta: { requirement: ["WORKSPACE-FR-0004", "WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0162:3BUyPqW9"] } },
+  {
+    tags: [
+      Features.Organizations,
+      Features.Search,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
+    meta: { requirement: ["WORKSPACE-FR-0004", "WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0162:3BUyPqW9"] },
+  },
   async () => {
     updateTicket.mockResolvedValue({ ok: false, status: 409 });
     open(<TicketDetail id="vpn" />);

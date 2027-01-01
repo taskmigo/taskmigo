@@ -1,5 +1,3 @@
-// @module-tag feature/authentication
-
 import {
   AuthNavigation,
   DefaultAuthManager,
@@ -17,6 +15,7 @@ import { SessionBrowserApiAuthorizer } from "../bff/auth/session-authorizer";
 import { BrowserApiProxy } from "../bff/proxy";
 import { redisRenewalLock } from "./renewal-lock";
 import { RedisSessionStore } from "./session-store";
+import { Features } from "../../../../../../test/tags";
 
 const skew = 30_000;
 const connections: RedisConnection[] = [];
@@ -127,7 +126,7 @@ afterEach(() => {
   }
 });
 
-describe("renewal across instances", () => {
+describe("renewal across instances", { tags: [Features.Authentication] }, () => {
   test("rotates once while many requests reach two instances", async () => {
     const [first, second] = [instance(provider), instance(provider)];
     await first.sessions.create(reference, sessionWith("R0", 0));
@@ -206,7 +205,7 @@ describe("renewal across instances", () => {
   });
 });
 
-describe("failures", () => {
+describe("failures", { tags: [Features.Authentication] }, () => {
   test("an instance paused beyond its lease cannot undo its successor's renewal", async () => {
     const [stale, successor] = [instance(provider, { lease: 100 }), instance(provider)];
     const paused = barrier();
@@ -295,7 +294,7 @@ describe("failures", () => {
   });
 });
 
-describe("RedisSessionStore", () => {
+describe("RedisSessionStore", { tags: [Features.Authentication] }, () => {
   beforeEach(async () => {
     await connect().run((client) => client.flushAll());
   });

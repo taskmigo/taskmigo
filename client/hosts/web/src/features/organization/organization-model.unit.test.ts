@@ -1,5 +1,3 @@
-// @module-tag feature/organizations
-
 import type { Organization } from "@taskmigo/protocol";
 import { expect, test } from "vitest";
 import { SdkRequestError } from "#/internal/shared/resources/sdk-result.ts";
@@ -11,6 +9,7 @@ import {
   possibleParents,
   validKey,
 } from "./organization-model.ts";
+import { Features } from "../../../../../test/tags";
 
 const organization = (id: string, parentId?: string, change: Partial<Organization> = {}): Organization => ({
   id,
@@ -25,7 +24,7 @@ const ids = (nodes: readonly { organization: Organization }[]) => nodes.map((nod
 
 test(
   "organizations follow their parent and are ordered by name below it",
-  { meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-UI-0011"] } },
+  { tags: [Features.Organizations], meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-UI-0011"] } },
   () => {
     const tree = organizationTree(
       [
@@ -52,7 +51,7 @@ test(
 
 test(
   "a name is found with and without accents, and a key by any part",
-  { meta: { requirement: ["WORKSPACE-UI-0010"] } },
+  { tags: [Features.Organizations], meta: { requirement: ["WORKSPACE-UI-0010"] } },
   () => {
     const found = organization("dn-01", undefined, { name: "Đà Nẵng" });
 
@@ -66,18 +65,29 @@ test.each([
   ["  R&D -- 2026! ", "r-d-2026"],
   ["日本", ""],
   [`${"a".repeat(99)} b`, "a".repeat(99)],
-])("the name %j suggests the key %j", { meta: { requirement: ["WORKSPACE-UI-0011"] } }, (name, key) => {
-  expect(keyFromName(name)).toBe(key);
-});
+])(
+  "the name %j suggests the key %j",
+  { tags: [Features.Organizations], meta: { requirement: ["WORKSPACE-UI-0011"] } },
+  (name, key) => {
+    expect(keyFromName(name)).toBe(key);
+  },
+);
 
-test("a key is accepted as the server would normalize it", { meta: { requirement: ["WORKSPACE-BR-0001"] } }, () => {
-  expect(["acme", " ACME-1 ", "a".repeat(100)].map((key) => validKey(key))).toEqual([true, true, true]);
-  expect(["", "a--b", "-a", "a b", "đ", "a".repeat(101)].some((key) => validKey(key))).toBe(false);
-});
+test(
+  "a key is accepted as the server would normalize it",
+  { tags: [Features.Organizations], meta: { requirement: ["WORKSPACE-BR-0001"] } },
+  () => {
+    expect(["acme", " ACME-1 ", "a".repeat(100)].map((key) => validKey(key))).toEqual([true, true, true]);
+    expect(["", "a--b", "-a", "a b", "đ", "a".repeat(101)].some((key) => validKey(key))).toBe(false);
+  },
+);
 
 test(
   "only organizations that can become the parent are offered",
-  { meta: { testcase: ["WORKSPACE-TC-0181:-9pzrv9Z"], requirement: ["WORKSPACE-UI-0011", "WORKSPACE-BR-0003"] } },
+  {
+    tags: [Features.Organizations],
+    meta: { testcase: ["WORKSPACE-TC-0181:-9pzrv9Z"], requirement: ["WORKSPACE-UI-0011", "WORKSPACE-BR-0003"] },
+  },
   () => {
     const group = organization("group");
 
@@ -104,7 +114,7 @@ test(
 
 test(
   "a refused change is explained by the organizations as they are now",
-  { meta: { requirement: ["WORKSPACE-UI-0011"] } },
+  { tags: [Features.Organizations], meta: { requirement: ["WORKSPACE-UI-0011"] } },
   () => {
     const conflict = new SdkRequestError(409);
     const all = [organization("acme"), organization("old", undefined, { status: "ARCHIVED" })];

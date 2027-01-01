@@ -8,16 +8,23 @@ import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
 import { configDefaults, defineConfig } from "vitest/config";
 
+import { Browsers, type TagName } from "./test/tags";
+
 // Lower CSS for the minimum browsers, as both hosts do in production.
 const cssTargets = browserslistToTargets(browserslist(undefined, { path: import.meta.dirname }));
 
-// The features that a test file declares with `// @module-tag feature/<name>`. Vitest rejects a name that is not here.
+// The features that a test declares with `Features` of ./test/tags.ts. Vitest rejects a tag name that is not configured.
 const features = JSON.parse(readFileSync(`${import.meta.dirname}/../testing/features.json`, "utf8")) as Record<
   string,
   string
 >;
 
 const colorRoundTrips = "test/appearance-color-roundtrip-*.unit.test.ts";
+
+// A profile runs only the tests tagged for it. Vitest applies a tag filter to one instance, but leaves it out of the types.
+const onlyFineTests = { tagsFilter: [Browsers.Fine] } as object;
+const onlyTouchTests = { tagsFilter: [Browsers.Touch] } as object;
+const touch = { hasTouch: true, isMobile: true };
 
 // CI sets the directory to collect execution evidence. See docs/engineering/standards/test-reporting.md.
 const allureResults = process.env["ALLURE_RESULTS_DIR"];
@@ -40,7 +47,12 @@ export default defineConfig({
         : []),
     ],
     environment: "node",
-    tags: Object.entries(features).map(([name, description]) => ({ name: `feature/${name}`, description })),
+    tags: [
+      ...Object.entries(features).map(([name, description]) => ({ name: `feature/${name}` as TagName, description })),
+      // See docs/engineering/standards/test-layers.md#browser-profiles.
+      { name: Browsers.Fine, description: "Runs in a browser with a mouse" },
+      { name: Browsers.Touch, description: "Runs in a browser with touch: taps, coarse pointers and small screens" },
+    ],
     projects: [
       {
         test: {
@@ -99,13 +111,27 @@ export default defineConfig({
               },
             ],
             instances: [
-              { browser: "chromium", name: "chromium-fine" },
-              { browser: "firefox", name: "firefox-fine" },
-              { browser: "webkit", name: "webkit-fine" },
+              { browser: "chromium", name: "chromium-fine", ...onlyFineTests },
+              { browser: "firefox", name: "firefox-fine", ...onlyFineTests },
+              { browser: "webkit", name: "webkit-fine", ...onlyFineTests },
               {
                 browser: "chromium",
                 name: "chromium-touch",
-                provider: playwright({ contextOptions: { hasTouch: true, isMobile: true } }),
+                provider: playwright({ contextOptions: touch }),
+                ...onlyTouchTests,
+              },
+              {
+                browser: "firefox",
+                name: "firefox-touch",
+                // Playwright cannot emulate a mobile page in Firefox.
+                provider: playwright({ contextOptions: { hasTouch: true } }),
+                ...onlyTouchTests,
+              },
+              {
+                browser: "webkit",
+                name: "webkit-touch",
+                provider: playwright({ contextOptions: touch }),
+                ...onlyTouchTests,
               },
             ],
           },

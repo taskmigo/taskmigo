@@ -1,11 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/general
-// @module-tag feature/organizations
-// @module-tag feature/people
-// @module-tag feature/ticket-fields
-// @module-tag feature/ticket-types
-// @module-tag feature/tickets
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogOutlet, DialogProvider } from "@taskmigo/ui/Dialogs";
@@ -22,6 +14,7 @@ import { CreateTicket } from "#/features/ticketing/tickets/CreateTicket.tsx";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { UnsavedChangesProvider } from "./UnsavedChangesProvider.tsx";
+import { Browsers, Features } from "../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -130,7 +123,19 @@ describe.for([
   { name: "Group", screen: <EditAccessResource kind="groups" id="g1" />, field: /^Name/ },
 ])(
   "saving a $name",
-  { meta: { requirement: ["USER-UI-0005", "GROUP-UI-0002", "WORKSPACE-UI-0007"] } },
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.People,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
+    meta: { requirement: ["USER-UI-0005", "GROUP-UI-0002", "WORKSPACE-UI-0007"] },
+  },
   ({ screen, field }) => {
     test(
       "keeps the confirmation until the answer is there",
@@ -233,79 +238,95 @@ describe.for([
       await choose("Ticket type", "Incident");
     },
   },
-])("creating a $name", { meta: { requirement: ["WORKSPACE-UI-0007"] } }, ({ screen, submit, locked, enter }) => {
-  /** Enters and submits the form, and returns the request and the function that answers it. */
-  async function send() {
-    const answer = Promise.withResolvers<unknown>();
-    const create = vi.fn(async () => answer.promise);
+])(
+  "creating a $name",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.People,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0007"] },
+  },
+  ({ screen, submit, locked, enter }) => {
+    /** Enters and submits the form, and returns the request and the function that answers it. */
+    async function send() {
+      const answer = Promise.withResolvers<unknown>();
+      const create = vi.fn(async () => answer.promise);
 
-    show(screen, {
-      users: { create },
-      groups: { create },
-      roles: { list: async () => ok([support]) },
-      ticketFields: { create },
-      language: {},
-      tickets: { create },
-      ticketTypes: { list: async () => ok([type]) },
-    });
+      show(screen, {
+        users: { create },
+        groups: { create },
+        roles: { list: async () => ok([support]) },
+        ticketFields: { create },
+        language: {},
+        tickets: { create },
+        ticketTypes: { list: async () => ok([type]) },
+      });
 
-    await enter();
-    const button = page.getByRole("button", { name: submit }).element() as HTMLElement;
-    // Both clicks arrive before the page renders again, like a double click on a busy page.
-    button.click();
-    button.click();
-    await expect.poll(() => create.mock.calls.length).toBe(1);
-
-    return { button, create, answer: () => answer.resolve({ ok: true, value: { id: "created" } }) };
-  }
-
-  /** What is already on its way can no longer be changed. */
-  async function expectLocked() {
-    for (const name of locked) {
-      await expect.element(page.getByRole("button", { name })).toBeDisabled();
-    }
-  }
-
-  test(
-    "sends it once, also while the next page is still opening",
-    {
-      meta: {
-        testcase: [
-          "PEOPLE-TC-0008:77aAHyXk",
-          "PEOPLE-TC-0009:0O5rOkL4",
-          "PEOPLE-TC-0049:7Jj7N80f",
-          "PEOPLE-TC-0050:XTErVGzN",
-          "TICKET-SCREENS-TC-0019:2zx-vkeM",
-          "TICKET-SCREENS-TC-0128:5SvVYUWz",
-        ],
-      },
-    },
-    async () => {
-      const { button, create, answer } = await send();
-      await expectLocked();
-
-      answer();
-      await expect.poll(() => push.mock.calls.length).toBe(1);
-      await settle();
-      await expectLocked();
-      expect(button).toHaveProperty("disabled", true);
+      await enter();
+      const button = page.getByRole("button", { name: submit }).element() as HTMLElement;
+      // Both clicks arrive before the page renders again, like a double click on a busy page.
       button.click();
-      await settle();
-      expect(create).toHaveBeenCalledOnce();
-    },
-  );
+      button.click();
+      await expect.poll(() => create.mock.calls.length).toBe(1);
 
-  test(
-    "does not disturb the page the user left for",
-    { meta: { testcase: ["WORKSPACE-TC-0074:SlrQ55q5", "WORKSPACE-TC-0153:TbFV-h_N"] } },
-    async () => {
-      const { answer } = await send();
-      await leave();
+      return { button, create, answer: () => answer.resolve({ ok: true, value: { id: "created" } }) };
+    }
 
-      answer();
-      await settle();
-      expect(push).not.toHaveBeenCalled();
-      expect(asksToClose()).toBe(true);
-    },
-  );
-});
+    /** What is already on its way can no longer be changed. */
+    async function expectLocked() {
+      for (const name of locked) {
+        await expect.element(page.getByRole("button", { name })).toBeDisabled();
+      }
+    }
+
+    test(
+      "sends it once, also while the next page is still opening",
+      {
+        meta: {
+          testcase: [
+            "PEOPLE-TC-0008:77aAHyXk",
+            "PEOPLE-TC-0009:0O5rOkL4",
+            "PEOPLE-TC-0049:7Jj7N80f",
+            "PEOPLE-TC-0050:XTErVGzN",
+            "TICKET-SCREENS-TC-0019:2zx-vkeM",
+            "TICKET-SCREENS-TC-0128:5SvVYUWz",
+          ],
+        },
+      },
+      async () => {
+        const { button, create, answer } = await send();
+        await expectLocked();
+
+        answer();
+        await expect.poll(() => push.mock.calls.length).toBe(1);
+        await settle();
+        await expectLocked();
+        expect(button).toHaveProperty("disabled", true);
+        button.click();
+        await settle();
+        expect(create).toHaveBeenCalledOnce();
+      },
+    );
+
+    test(
+      "does not disturb the page the user left for",
+      { meta: { testcase: ["WORKSPACE-TC-0074:SlrQ55q5", "WORKSPACE-TC-0153:TbFV-h_N"] } },
+      async () => {
+        const { answer } = await send();
+        await leave();
+
+        answer();
+        await settle();
+        expect(push).not.toHaveBeenCalled();
+        expect(asksToClose()).toBe(true);
+      },
+    );
+  },
+);

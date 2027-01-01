@@ -1,6 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/people
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -9,6 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { CreatePerson } from "./CreatePerson.tsx";
+import { Browsers, Features } from "../../../../../test/tags";
 
 vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -22,7 +20,10 @@ afterEach(cleanup);
 
 test(
   "a person that may not be added keeps what was entered and says why",
-  { meta: { requirement: ["AUTHORIZATION-FR-0017"], testcase: ["ACCESS-TC-0040:4LFKme9D"] } },
+  {
+    tags: [Features.Access, Features.People, Browsers.Fine],
+    meta: { requirement: ["AUTHORIZATION-FR-0017"], testcase: ["ACCESS-TC-0040:4LFKme9D"] },
+  },
   async () => {
     render(
       <IntlTestProvider>
@@ -51,7 +52,10 @@ test(
 
 test(
   "a new person is shown in the Group everyone belongs to, which is neither removable nor sent",
-  { meta: { requirement: ["USER-UI-0001", "USER-FR-0004"], testcase: ["PEOPLE-TC-0073:S9PgAwsL"] } },
+  {
+    tags: [Features.Access, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0001", "USER-FR-0004"], testcase: ["PEOPLE-TC-0073:S9PgAwsL"] },
+  },
   async () => {
     const global = { id: "g1", code: "global", displayName: "Global", mandatory: true };
     const create = vi.fn(async (_input: unknown) => ({ ok: true, value: { success: true, data: { id: "p1" } } }));
@@ -88,7 +92,10 @@ test(
 
 test(
   "the Group picker shows the Group everyone belongs to as chosen and not to be unchecked",
-  { meta: { requirement: ["USER-UI-0001", "USER-BR-0005"], testcase: ["PEOPLE-TC-0074:SvFXVvAr"] } },
+  {
+    tags: [Features.Access, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0001", "USER-BR-0005"], testcase: ["PEOPLE-TC-0074:SvFXVvAr"] },
+  },
   async () => {
     const global = { id: "g1", code: "global", displayName: "Global", mandatory: true };
 

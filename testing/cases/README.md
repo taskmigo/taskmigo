@@ -1,10 +1,10 @@
 # Test cases
 
-This catalogue states what users can rely on and where automated proof exists. Keep one `.feature` file for each [Product Specification](../../docs/index.md#product-specification). Independent QC owns case design and the `@automated` tag.
+This catalogue states what users can rely on and where automated proof exists. Each `.feature` file holds the cases of one area, such as sign-in or Groups, so that it stays small enough to read whole. A [Product Specification](../../docs/index.md#product-specification) has one file or more, and each file names one specification. Independent QC owns case design and the `@automated` tag.
 
 ## Schema
 
-A file is one Gherkin `Feature`. Its description names the specification. A `Rule` groups the cases of one topic, and every case stands under one. Each case is a `Scenario` or a `Scenario Outline`.
+A file is one Gherkin `Feature`, named after its area. Its description starts with `Requirements: docs/product/<name>.md.` and so names the specification. A `Rule` groups the cases of one topic, and every case stands under one. Each case is a `Scenario` or a `Scenario Outline`.
 
 ```gherkin
 Feature: Ticket requirements
@@ -26,7 +26,9 @@ The tags of a case start with what selects it to run, then hold the rest:
 
 Neither features, `@smoke` nor `@automated` are part of a fingerprint. The tests that prove a case [declare all of its features](../../docs/engineering/standards/test-layers.md#declare-the-feature), and at least one of them carries `@smoke` when the case does.
 
-Each case has one or more active requirement IDs, or the explicit tag `@none`, exactly one layer and exactly one risk. `@none` cannot appear with a requirement. Allowed layers are `@unit`, `@integration`, `@browser`, `@visual` and `@e2e`; risks are `@high`, `@medium` and `@low`.
+Each case has one or more active requirement IDs, or the explicit tag `@none`, exactly one layer and exactly one risk. `@none` cannot appear with a requirement. Allowed layers are `@unit`, `@integration`, `@browser:fine` or `@browser:touch`, `@visual` and `@e2e`; risks are `@high`, `@medium` and `@low`.
+
+The browser layer is written with the [profile](../../docs/engineering/standards/test-layers.md#browser-profiles) that runs the test: `@browser:fine` with a mouse, `@browser:touch` with touch. A case names one, so that it runs once in each engine, and both only when two cases would repeat each other. The tests of the case declare the same tags. A fingerprint and `--layer` name the layer `browser`, so a changed profile does not outdate a reference.
 
 IDs are unique across catalogue files. A new case takes the prefix of its own file; a case keeps its ID when it is reworded or moved. Retire an ID only when a case is removed intentionally: add it under `ids` in [retired-ids.json](retired-ids.json), in a group with its issue and reason, mapped to its replacement IDs or `[]`. The policy compares the registry with the base revision and rejects reuse or removal of retired identities.
 

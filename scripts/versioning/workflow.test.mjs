@@ -55,10 +55,11 @@ test("[#745] the component test job limits its browser workers in a way that Vit
       [...text.split(/\n    env:/)[0].matchAll(/(chromium|firefox|webkit)-\*/g)].map(([project]) => project),
     ]);
   assert.deepEqual(parts, [
-    ["modern Chromium", 4, ["chromium-*"]],
-    ["modern Firefox and WebKit", 4, ["firefox-*", "webkit-*"]],
     ["Chromium 125", 4, ["chromium-*"]],
-    ["Firefox 137", 2, ["firefox-*"]],
-    ["WebKit 17.4", 2, ["webkit-*"]],
+    ["Firefox 137", 4, ["firefox-*"]],
+    ["WebKit 17.4", 4, ["webkit-*"]],
+    ["modern Chromium", 4, ["chromium-*"]],
+    ["modern Firefox", 4, ["firefox-*"]],
+    ["modern WebKit", 4, ["webkit-*"]],
   ]);
 });

@@ -1,9 +1,8 @@
-// @module-tag feature/platform
-
 import { defineService, runtimeContract } from "@taskmigo/protocol";
 import { createClient, createContractClient, type OperationOptions, type SdkClient } from "@taskmigo/sdk";
 import { expectTypeOf, test } from "vitest";
 import { defineContractHandler, type ContractHandler, type ContractHandlers } from "#/index.ts";
+import { Features } from "../../../test/tags";
 
 const ready = runtimeContract.ping.output;
 
@@ -16,7 +15,7 @@ const definitions = { runtime: runtimeContract, echo };
 
 type ExtendedSdk = ReturnType<typeof createContractClient<typeof definitions>>["sdk"];
 
-test("public SDK signatures are inferred without widening", () => {
+test("public SDK signatures are inferred without widening", { tags: [Features.Platform] }, () => {
   expectTypeOf<ReturnType<typeof createClient>["sdk"]>().toEqualTypeOf<SdkClient>();
 
   expectTypeOf<keyof SdkClient>().toEqualTypeOf<

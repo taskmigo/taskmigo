@@ -27,7 +27,7 @@ Read [examples](references/examples.md) when exploring unfamiliar failure modes 
 
 ## 3. Write the catalogue
 
-Use the active [catalogue schema](../../../testing/cases/README.md) as the sole format authority. Keep one `.feature` file per Product Specification, and put each case under the `Rule` of its topic.
+Use the active [catalogue schema](../../../testing/cases/README.md) as the sole format authority. Put each case in the `.feature` file of its area and under the `Rule` of its topic. Start a new file for a new area instead of widening a file beyond one subject.
 
 Write Gherkin that a person understands without the source code:
 
@@ -40,6 +40,17 @@ Write Gherkin that a person understands without the source code:
 Start the tags with every feature whose change should run the case, such as `@feature/ticket-fields`, from [features.json](../../../testing/features.json). A case that crosses features names each. `@smoke` follows the features, as the [schema](../../../testing/cases/README.md#schema) says.
 
 Choose the lowest sufficient [test layer](../../../docs/engineering/standards/test-layers.md), and name the layer of the test that proves the case: a test at another layer cannot implement it. Follow [traceability](../../../docs/engineering/standards/test-traceability.md).
+
+### Browser profiles
+
+A `@browser` case names the profile that its test runs on: `@browser:fine` (mouse and keyboard, `*-fine`) or `@browser:touch` (finger, `*-touch`). Write each case for one profile, so that it runs once in each engine. [Browser profiles](../../../docs/engineering/standards/test-layers.md#browser-profiles) owns the rule for the tests.
+
+- **`@browser:touch`:** what can fail exists only for a person who touches or holds a small screen: taps and gestures, touch pointer events, sizes and targets for a coarse pointer, and the layout, navigation or controls of a narrow screen.
+- **`@browser:fine`:** everything else: what the application shows, sends and keeps, rules, permissions, journeys, keyboard, focus, hover, accessibility and wide-screen layout. A behaviour that does not depend on the pointer or the screen size is fine.
+- **One behaviour, two ways to fail:** write two cases, one for each profile, and say in each title what is particular to it, such as "on a narrow screen" or "with touch". The existing case keeps its ID and one profile, and the other takes a new ID.
+- **Both tags:** only when one observation has to be made with both and two cases would repeat each other word for word. Such a case runs twice, so give the reason in your report.
+- **Design both sides:** for every requirement with an interface, ask what a person with a mouse and a person with a finger on a small screen can each lose. For touch, check that every action is reachable without hover or keyboard, that targets are large enough to tap, that the compact layout shows the same information and actions, that drawers and sheets open, close and give focus back, that nothing forces horizontal scrolling and that what a tap reveals stays readable. Take the sizes and compact behavior from the [design system](../../../DESIGN.md). Write a touch case where this can fail on its own; leave how a layout looks to the visual layer.
+- In review, a test declares the [tags](../../../docs/engineering/standards/test-layers.md#browser-profiles) of the cases it proves. A difference is a blocking finding.
 
 Risk: high for data, privacy, access or blocked main tasks; medium for wrong or confusing results with a workaround; low for appearance or convenience.
 

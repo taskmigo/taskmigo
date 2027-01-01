@@ -1,5 +1,3 @@
-// @module-tag feature/access
-
 import { describe, expect, it } from "vitest";
 import type { NamedTemplate } from "./attributes.ts";
 import {
@@ -12,6 +10,7 @@ import {
 } from "./input-document.ts";
 import { policyUse } from "./policy-assist.ts";
 import { catalogOf, incident2, operations } from "./playground-fixtures.ts";
+import { Features } from "../../../../../../test/tags";
 
 const meta = { requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"] };
 const linh = { id: "0198b1c2-0000-7000-8000-000000000001", username: "linh.tran", name: "Linh Trần" };
@@ -118,7 +117,7 @@ const createdByMadeUp = (createdBy: string) =>
 
 const sends = (body: string) => `{"user": "linh.tran", "request": "PATCH /api/v0/tickets/t-42", "body": ${body}}`;
 
-describe("Playground input", { meta }, () => {
+describe("Playground input", { tags: [Features.Access], meta }, () => {
   it("reads who does what to which resource", () => {
     expect(readInput(ticket('"title": "VPN", "customerImpact": null')).input).toEqual({
       user: "linh.tran",
@@ -242,30 +241,34 @@ describe("Playground input", { meta }, () => {
   });
 });
 
-describe("Playground input about a part of the interface", { meta: { requirement: ["AUTHORIZATION-FR-0021"] } }, () => {
-  const asks = '{"user": "ann", "resource": "tickets.page"}';
+describe(
+  "Playground input about a part of the interface",
+  { tags: [Features.Access], meta: { requirement: ["AUTHORIZATION-FR-0021"] } },
+  () => {
+    const asks = '{"user": "ann", "resource": "tickets.page"}';
 
-  it("asks about the part instead of an API", () => {
-    expect(readInput(asks).input).toEqual({ user: "ann", resource: "tickets.page" });
-    expect(issues(asks)).toEqual([]);
-  });
+    it("asks about the part instead of an API", () => {
+      expect(readInput(asks).input).toEqual({ user: "ann", resource: "tickets.page" });
+      expect(issues(asks)).toEqual([]);
+    });
 
-  it("refuses the parts of an API input beside it", () => {
-    const both = '{"user": "ann", "resource": "tickets.page", "request": "GET /api/v0/users"}';
+    it("refuses the parts of an API input beside it", () => {
+      const both = '{"user": "ann", "resource": "tickets.page", "request": "GET /api/v0/users"}';
 
-    expect(readInput(both).input).toBeUndefined();
-    expect(issues(both)).toEqual([{ text: '"request"', code: "notWithResource", name: "request" }]);
-  });
+      expect(readInput(both).input).toBeUndefined();
+      expect(issues(both)).toEqual([{ text: '"request"', code: "notWithResource", name: "request" }]);
+    });
 
-  it("places a part that the server does not know", () => {
-    const document = readInput(asks);
-    const { from, to, code } = locateProblem(document, { code: "RESOURCE_NOT_FOUND" });
+    it("places a part that the server does not know", () => {
+      const document = readInput(asks);
+      const { from, to, code } = locateProblem(document, { code: "RESOURCE_NOT_FOUND" });
 
-    expect([document.source.slice(from, to), code]).toEqual(['"tickets.page"', "resourceNotFound"]);
-  });
-});
+      expect([document.source.slice(from, to), code]).toEqual(['"tickets.page"', "resourceNotFound"]);
+    });
+  },
+);
 
-describe("Playground input suggestions", { meta }, () => {
+describe("Playground input suggestions", { tags: [Features.Access], meta }, () => {
   it("starts an input and offers only the parts that are missing", async () => {
     expect(await choose("{ }", "|")).toBe("{\n  \n}");
     expect(await labels("{|}")).toEqual(["user", "request", "body", "template", "object"]);

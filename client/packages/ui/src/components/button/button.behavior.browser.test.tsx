@@ -1,5 +1,3 @@
-// @module-tag feature/ui-kit
-
 import type { SubmitEvent } from "react";
 
 import { cleanup, render } from "@testing-library/react";
@@ -7,10 +5,11 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Button } from "./index";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
-test("forwards native props and submits the form exactly once", async () => {
+test("forwards native props and submits the form exactly once", { tags: [Features.UiKit, Browsers.Fine] }, async () => {
   const submit = vi.fn((event: SubmitEvent<HTMLFormElement>) => event.preventDefault());
   const click = vi.fn();
 
@@ -34,25 +33,29 @@ test("forwards native props and submits the form exactly once", async () => {
   expect(submit).toHaveBeenCalledTimes(1);
 });
 
-test("pending state prevents activation and allows retry after failure", async () => {
-  const click = vi.fn();
+test(
+  "pending state prevents activation and allows retry after failure",
+  { tags: [Features.UiKit, Browsers.Fine] },
+  async () => {
+    const click = vi.fn();
 
-  const { rerender } = render(
-    <Button disabled onClick={click}>
-      Saving
-    </Button>,
-  );
+    const { rerender } = render(
+      <Button disabled onClick={click}>
+        Saving
+      </Button>,
+    );
 
-  await expect.element(page.getByRole("button", { name: "Saving" })).toBeDisabled();
-  await userEvent.tab();
-  await userEvent.keyboard("{Enter} ");
-  expect(click).not.toHaveBeenCalled();
-  rerender(<Button onClick={click}>Retry</Button>);
-  await page.getByRole("button", { name: "Retry" }).click();
-  expect(click).toHaveBeenCalledTimes(1);
-});
+    await expect.element(page.getByRole("button", { name: "Saving" })).toBeDisabled();
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter} ");
+    expect(click).not.toHaveBeenCalled();
+    rerender(<Button onClick={click}>Retry</Button>);
+    await page.getByRole("button", { name: "Retry" }).click();
+    expect(click).toHaveBeenCalledTimes(1);
+  },
+);
 
-test("a click outside the visible button does not activate it", async () => {
+test("a click outside the visible button does not activate it", { tags: [Features.UiKit, Browsers.Fine] }, async () => {
   const click = vi.fn();
 
   render(

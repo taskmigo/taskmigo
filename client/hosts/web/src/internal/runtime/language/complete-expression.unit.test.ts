@@ -1,10 +1,9 @@
-// @module-tag feature/search
-
 import { expect, test } from "vitest";
 import { checkSyntax } from "@taskmigo/language";
 import type { LanguageField } from "@taskmigo/protocol";
 import { completeExpression } from "./complete-expression";
 import { offsetAt, positionAt } from "./positions";
+import { Features } from "../../../../../../test/tags";
 
 const fields: LanguageField[] = [
   {
@@ -35,7 +34,7 @@ function complete(source: string, cursor = source.length) {
 
 test(
   "matches the backend completion fixtures for field names, operators and replacement ranges",
-  { meta: { testcase: ["SEARCH-TC-0013:pE7evQty"] } },
+  { tags: [Features.Search], meta: { testcase: ["SEARCH-TC-0013:pE7evQty"] } },
   () => {
     expect(complete("object.sc")).toEqual([{ label: "object.score", insertText: "object.score", start: 0, end: 9 }]);
     expect(complete("object.score ").map(({ label }) => label)).toEqual(["==", ">="]);
@@ -47,16 +46,20 @@ test(
   },
 );
 
-test("uses UTF-16 replacement ranges inside nested expressions and never rewrites the suffix", () => {
-  const source = "/* 🐱 */\n(object.score == 3)";
-  const range = { start: source.indexOf("object"), end: source.indexOf(" == ") };
+test(
+  "uses UTF-16 replacement ranges inside nested expressions and never rewrites the suffix",
+  { tags: [Features.Search] },
+  () => {
+    const source = "/* 🐱 */\n(object.score == 3)";
+    const range = { start: source.indexOf("object"), end: source.indexOf(" == ") };
 
-  expect(complete(source, range.end - 2)).toEqual([{ label: "object.score", insertText: "object.score", ...range }]);
-  expect(positionAt(source, range.start)).toEqual({ line: 1, character: 1 });
-  expect(positionAt(source, 7)).toEqual({ line: 0, character: 7 });
-});
+    expect(complete(source, range.end - 2)).toEqual([{ label: "object.score", insertText: "object.score", ...range }]);
+    expect(positionAt(source, range.start)).toEqual({ line: 1, character: 1 });
+    expect(positionAt(source, 7)).toEqual({ line: 0, character: 7 });
+  },
+);
 
-test("uses only declared types and nullability for literal suggestions", () => {
+test("uses only declared types and nullability for literal suggestions", { tags: [Features.Search] }, () => {
   expect(complete("object.flag == ").map(({ label }) => label)).toEqual(["true", "false"]);
   expect(complete("object.score == ").map(({ label }) => label)).toEqual(["null"]);
   expect(complete("object.score > ")).toEqual([]);

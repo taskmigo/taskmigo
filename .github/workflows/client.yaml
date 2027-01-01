@@ -242,6 +242,8 @@ jobs:
       - name: Build Storybook
         run: pnpm storybook:build
 
+  # A pull request runs the component tests on the oldest supported browsers only, every file on every profile. The
+  # current browsers, in modern-component-tests, run outside pull requests, so that a push to next runs both.
   component-tests:
     name: Component tests (${{ matrix.browsers }})
     runs-on: ubuntu-latest
@@ -255,18 +257,7 @@ jobs:
         include:
           # Divided by project: a Vitest shard does not promise the same order of projects on every runner, so shards
           # could run one browser of a file twice and another never. No part runs more than two browsers at once.
-          - browsers: modern Chromium
-            variant: modern-chromium
-            workers: 4
-            playwright: 1.65.2
-            project: chromium-*
-            options: --project storybook
-          - browsers: modern Firefox and WebKit
-            variant: modern-firefox-webkit
-            workers: 4
-            playwright: 1.65.2
-            project: firefox-*
-            options: --project 'webkit-*'
+          #
           # The Browserslist minimums, each from the Playwright release that bundles it or the closest older version.
           - browsers: Chromium 125
             variant: chromium-125
@@ -274,26 +265,27 @@ jobs:
             playwright: 1.44.1
             ubuntu: jammy
             project: chromium-*
+            options: --project storybook
           - browsers: Firefox 137
             variant: firefox-137
-            workers: 2
+            workers: 4
             playwright: 1.52.0
             project: firefox-*
             # This release reports that a page has no focus while another page is active.
             options: --no-file-parallelism
           - browsers: WebKit 17.4
             variant: webkit-17.4
-            workers: 2
+            workers: 4
             playwright: 1.45.3
             project: webkit-*
-    env:
+    env: &component-test-env
       MISE_ENABLE_TOOLS: node,pnpm
 
-    defaults:
+    defaults: &component-test-defaults
       run:
         working-directory: client
 
-    steps:
+    steps: &component-test-steps
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
@@ -326,7 +318,8 @@ jobs:
 
       # #781: A limit on the step too, so that it fails, and the screenshots of earlier failures are still uploaded.
       - name: Run component tests
-        timeout-minutes: 10
+        # Firefox runs one file at a time, and on the oldest version every file takes it about 10 minutes.
+        timeout-minutes: 15
         env:
           # Firefox refuses to start when another user owns the home directory.
           HOME: /root
@@ -354,3 +347,33 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 7
+
+  modern-component-tests:
+    name: Component tests (${{ matrix.browsers }})
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: mcr.microsoft.com/playwright:v${{ matrix.playwright }}-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browsers: modern Chromium
+            variant: modern-chromium
+            workers: 4
+            playwright: 1.65.2
+            project: chromium-*
+            options: --project storybook
+          - browsers: modern Firefox
+            variant: modern-firefox
+            workers: 4
+            playwright: 1.65.2
+            project: firefox-*
+          - browsers: modern WebKit
+            variant: modern-webkit
+            workers: 4
+            playwright: 1.65.2
+            project: webkit-*
+    env: *component-test-env
+    defaults: *component-test-defaults
+    steps: *component-test-steps

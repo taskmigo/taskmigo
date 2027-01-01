@@ -1,10 +1,8 @@
-// @module-tag feature/audit
-// @module-tag feature/tickets
-
 import { describe, expect, it } from "vitest";
 import { compareText, describeValue, isLongText, maxDiffCells, pageItems } from "./ticket-history-model";
+import { Features } from "../../../../../../test/tags";
 
-describe("ticket history model", () => {
+describe("ticket history model", { tags: [Features.Audit, Features.Tickets] }, () => {
   it(
     "keeps absent values distinct from empty text, zero and false",
     { meta: { requirement: ["AUDIT-FR-0011"], testcase: ["TICKET-SCREENS-TC-0083:ytCccJru"] } },

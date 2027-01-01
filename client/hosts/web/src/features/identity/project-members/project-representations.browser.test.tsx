@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import type { ProjectMemberOrganization, ProjectMembership, ProjectRepresentation } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -18,6 +14,7 @@ import english from "../../../../messages/en.json";
 import { ProjectMemberPage } from "./ProjectMemberPage.tsx";
 import { ProjectMembers } from "./ProjectMembers.tsx";
 import { ProjectPlaceContext } from "./project-place.ts";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -206,7 +203,10 @@ const closed = () => expect.element(page.getByRole("dialog")).not.toBeInTheDocum
 
 test(
   "a representation is added, changed, ended and removed, and a refused one stays in the dialog",
-  { meta: { requirement: ["USER-UI-0009", "USER-FR-0013"], testcase: ["PEOPLE-TC-0202:Lv0HSqxY"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009", "USER-FR-0013"], testcase: ["PEOPLE-TC-0202:Lv0HSqxY"] },
+  },
   async () => {
     const server = open(member);
     server.addRepresentation.mockResolvedValueOnce(refused(403));
@@ -276,7 +276,10 @@ const causes = [
 
 test(
   "a refused representation names the rule that it breaks and keeps what was entered",
-  { meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0203:CZ-cDNFk"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0203:CZ-cDNFk"] },
+  },
   async () => {
     for (const { cause, change } of causes) {
       const server = createServer();
@@ -344,7 +347,10 @@ test.each([
   ["America/Los_Angeles", "2026-12-31T02:00:00Z"],
 ])(
   "in %s only organizations that take part and are not archived are offered, from today in UTC",
-  { meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0204:RIy2v_v7"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0204:RIy2v_v7"] },
+  },
   async (timeZone, now) => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(now));
@@ -379,7 +385,10 @@ test.each([
 
 test(
   "the card lists what is recorded and says that a member without any takes part independently",
-  { meta: { requirement: ["USER-UI-0009", "USER-BR-0008"], testcase: ["PEOPLE-TC-0205:opfNGtq1"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009", "USER-BR-0008"], testcase: ["PEOPLE-TC-0205:opfNGtq1"] },
+  },
   async () => {
     const independent = "This person takes part independently.";
 
@@ -420,7 +429,10 @@ test(
 
 test(
   "somebody without a membership is told to add one first and can then be recorded without a reload",
-  { meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0206:9t-ZDOLI"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0206:9t-ZDOLI"] },
+  },
   async () => {
     open(member, { server: createServer({ memberships: [] }) });
 
@@ -436,7 +448,10 @@ test(
 
 test(
   "ending a membership says that a representation ends with it only for somebody who has one",
-  { meta: { requirement: ["USER-UI-0009", "USER-AC-0021"], testcase: ["PEOPLE-TC-0207:JP3aKqGr"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009", "USER-AC-0021"], testcase: ["PEOPLE-TC-0207:JP3aKqGr"] },
+  },
   async () => {
     const warning = "The representation of this person ends with the membership.";
     const memberships = page.getByRole("region", { name: "Membership" });
@@ -471,7 +486,10 @@ test(
 
 test(
   "each action is offered only to who may use it, and none in an archived project",
-  { meta: { requirement: ["USER-UI-0009", "USER-UI-0008"], testcase: ["PEOPLE-TC-0208:Grt5WRt7"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009", "USER-UI-0008"], testcase: ["PEOPLE-TC-0208:Grt5WRt7"] },
+  },
   async () => {
     const action = () => card.getByRole("button");
 
@@ -494,7 +512,10 @@ test(
 
 test(
   "the list names the organizations that each member represents today",
-  { meta: { requirement: ["USER-UI-0008", "USER-BR-0008"], testcase: ["PEOPLE-TC-0214:eflow_UH"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0008", "USER-BR-0008"], testcase: ["PEOPLE-TC-0214:eflow_UH"] },
+  },
   async () => {
     const server = createServer();
 
@@ -514,7 +535,10 @@ test(
 
 test(
   "a save without an answer does not report success and never records twice",
-  { meta: { requirement: ["USER-UI-0009", "USER-BR-0007"], testcase: ["PEOPLE-TC-0210:SHwxqHqS"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009", "USER-BR-0007"], testcase: ["PEOPLE-TC-0210:SHwxqHqS"] },
+  },
   async () => {
     const server = createServer();
     open(member, { server });
@@ -556,7 +580,10 @@ async function focusOn(target: ReturnType<typeof button>) {
 
 test(
   "the dialogs of a representation work by keyboard alone and return the focus",
-  { meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0211:d62PoonK"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0211:d62PoonK"] },
+  },
   async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
@@ -631,5 +658,144 @@ test(
     // The removed record took its buttons along, so the focus goes to a control that is still on the card.
     await expect.poll(() => card.element().contains(document.activeElement)).toBe(true);
     expect(document.activeElement?.tagName).toBe("BUTTON");
+  },
+);
+
+test(
+  "on a narrow screen each member's row shows the membership and every represented Organization",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Touch],
+    meta: { requirement: ["USER-UI-0008", "USER-UI-0009"], testcase: ["REPRESENTATION-TC-0001:5pZmsGiK"] },
+  },
+  async () => {
+    await page.viewport(390, 844);
+
+    const represents = [
+      organization("long-words", "Northern " + "International ".repeat(12) + "Holdings"),
+      organization("one-word", "W".repeat(200)),
+    ];
+
+    const server = createServer();
+    server.list.mockResolvedValue(ok([{ ...ada, membership: "CURRENT", represents }]) as never);
+
+    try {
+      open(<ProjectMembers mayFindPeople />, { server });
+
+      const row = page.getByRole("listitem").filter({ hasText: "Ada Lovelace" });
+      await expect.element(row).toBeVisible();
+      await expect.element(row.getByText("Member", { exact: true })).toBeVisible();
+
+      const organizations = row.getByText("Represents", { exact: false }).first().element().closest("p")!;
+
+      for (const { name } of represents) {
+        expect(organizations.textContent).toContain(name);
+      }
+
+      expect(organizations.scrollWidth).toBeLessThanOrEqual(organizations.clientWidth);
+      expect(organizations.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    } finally {
+      await page.viewport(1024, 768);
+    }
+  },
+);
+
+const membershipCard = page.getByRole("region", { name: "Membership" });
+
+async function changeMembership(button: RegExp, fields: Record<string, string>) {
+  await userEvent.click(membershipCard.getByRole("button", { name: button }));
+
+  for (const [label, value] of Object.entries(fields)) {
+    await userEvent.fill(dialog.getByLabelText(label), value);
+  }
+}
+
+test.each([
+  {
+    given: "a Current representation",
+    representations: [representation()],
+    button: /^Edit dates: /,
+    fields: { "End date (optional)": day(10) },
+    says: "The representation of this person is shortened to the new dates.",
+    saves: true,
+  },
+  {
+    given: "an Upcoming representation",
+    representations: [representation({ startDate: day(5), state: "UPCOMING" })],
+    button: /^End: /,
+    fields: {},
+    says: "A representation that has not started is removed.",
+    saves: true,
+  },
+  {
+    given: "an Ended representation",
+    representations: [representation({ startDate: day(-30), endDate: day(-20), state: "ENDED" })],
+    button: /^Edit dates: /,
+    fields: { "Start date": day(-5) },
+    says: "A representation that has started would have no day left.",
+    saves: false,
+  },
+  {
+    given: "no representation",
+    representations: [],
+    button: /^Edit dates: /,
+    fields: { "End date (optional)": day(10) },
+    says: undefined,
+    saves: true,
+  },
+])(
+  "the dialog of a membership says what happens to $given before anything is saved",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009", "USER-BR-0008"], testcase: ["REPRESENTATION-TC-0003:p0_OVryF"] },
+  },
+  async ({ representations, button, fields, says, saves }) => {
+    const server = createServer({ representations });
+    open(member, { server });
+    await changeMembership(button, fields as Record<string, string>);
+
+    const confirm = dialog.getByRole("button", { name: /^(Save|End)$/ });
+
+    if (says) {
+      await expect.element(dialog).toMatchTextContent(says);
+    } else {
+      await expect.element(confirm).toBeEnabled();
+      await expect.element(dialog).not.toMatchTextContent(/representation/i);
+    }
+
+    await (saves ? expect.element(confirm).toBeEnabled() : expect.element(confirm).toBeDisabled());
+
+    expect(server.updateMembership).not.toHaveBeenCalled();
+  },
+);
+
+test(
+  "removing an Upcoming membership says that its representations go too, and Cancel keeps both",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009"], testcase: ["REPRESENTATION-TC-0004:xLZps394"] },
+  },
+  async () => {
+    const removeMembership = vi.fn();
+
+    const server = Object.assign(
+      createServer({
+        memberships: [membership({ startDate: day(10), state: "UPCOMING" })],
+        representations: [representation({ startDate: day(10), state: "UPCOMING" })],
+      }),
+      { removeMembership },
+    );
+
+    open(member, { server });
+    await userEvent.click(membershipCard.getByRole("button", { name: /^Remove: / }));
+
+    const confirmation = page.getByRole("alertdialog");
+    await expect.element(confirmation).toMatchTextContent("Its representations are removed too.");
+    await userEvent.click(confirmation.getByRole("button", { name: "Cancel" }));
+
+    await expect.element(confirmation).not.toBeInTheDocument();
+    await expect.element(membershipCard.getByRole("listitem")).toMatchTextContent("Upcoming");
+    await expect.element(card.getByRole("listitem")).toMatchTextContent("North");
+    expect(removeMembership).not.toHaveBeenCalled();
   },
 );

@@ -1,12 +1,12 @@
-// @module-tag feature/ui-kit
 // @vitest-environment jsdom
 
 import { render, screen } from "@testing-library/react";
 import { expect, expectTypeOf, test } from "vitest";
 
 import { Button, buttonVariants, linkButtonVariants, type ButtonSize } from "./index";
+import { Features } from "../../../../../test/tags";
 
-test("md is the default and the size API has exactly four values", () => {
+test("md is the default and the size API has exactly four values", { tags: [Features.UiKit] }, () => {
   expectTypeOf<ButtonSize>().toEqualTypeOf<"xs" | "sm" | "md" | "lg">();
 
   render(
@@ -22,7 +22,7 @@ test("md is the default and the size API has exactly four values", () => {
   expect(linkButtonVariants()).toBe(linkButtonVariants("default", undefined, "md"));
 });
 
-test("icon-only and text controls share the four size levels", () => {
+test("icon-only and text controls share the four size levels", { tags: [Features.UiKit] }, () => {
   const sizes = ["xs", "sm", "md", "lg"] as const;
   const heights = ["h-6", "h-8", "h-9", "h-11"];
   const squares = ["size-6", "size-8", "size-9", "size-11"];

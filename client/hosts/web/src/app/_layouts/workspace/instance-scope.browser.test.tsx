@@ -1,7 +1,3 @@
-// @module-tag feature/access
-// @module-tag feature/organizations
-// @module-tag feature/people
-
 import type { Organization } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
@@ -31,6 +27,7 @@ import { OrganizationProvider } from "./OrganizationProvider.tsx";
 import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { useWorkspaceScope } from "./use-destinations.ts";
 import { WorkspaceUIAccess } from "./WorkspaceUiAccess.tsx";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const address = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -314,7 +311,10 @@ const instanceEntry = (options?: { exact: boolean }) =>
 
 test(
   "with an organization selected, neither the navigation nor Settings offers a page of the Instance",
-  { meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0005"], testcase: ["WORKSPACE-TC-0216:7v0KmozK"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0005"], testcase: ["WORKSPACE-TC-0216:7v0KmozK"] },
+  },
   async () => {
     open("/org/acme/settings");
     await expect.poll(() => hrefsOfMain().length).toBeGreaterThan(0);
@@ -328,7 +328,10 @@ test(
 
 test.each(["/instance/groups", "/instance/roles", "/instance/settings"])(
   "somebody shown no page of the Instance is refused %s and reads nothing there",
-  { meta: { testcase: ["WORKSPACE-TC-0235:Y7yCsXD8"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { testcase: ["WORKSPACE-TC-0235:Y7yCsXD8"] },
+  },
   async (path) => {
     decide.mockImplementation(async ({ organizationId }) => decisions(organizationId ? partsOf(organizationId) : []));
 
@@ -343,7 +346,10 @@ test.each(["/instance/groups", "/instance/roles", "/instance/settings"])(
 
 test(
   "somebody shown only some pages of the Instance finds exactly those",
-  { meta: { requirement: ["AUTHORIZATION-BR-0039", "WORKSPACE-UI-0002"], testcase: ["WORKSPACE-TC-0217:slsNfRDb"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["AUTHORIZATION-BR-0039", "WORKSPACE-UI-0002"], testcase: ["WORKSPACE-TC-0217:slsNfRDb"] },
+  },
   async () => {
     decide.mockImplementation(async ({ organizationId }) =>
       decisions(organizationId ? ["tickets.page"] : ["people.page", "groups.page"]),
@@ -365,6 +371,7 @@ test(
 test(
   "no page of the Instance is offered while decisions are read or cannot be read, and a retry offers them",
   {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"], testcase: ["WORKSPACE-TC-0220:O637QUCi"] },
   },
   async () => {
@@ -413,187 +420,197 @@ async function search(path: string) {
 
 const mixing = { meta: { testcase: ["WORKSPACE-TC-0223:UT6DPg6t"] } };
 
-describe("nothing of one scope appears in the other", { meta: { requirement: ["WORKSPACE-UI-0010"] } }, () => {
-  test.each([
-    ["/instance/groups", "Instance group", "/org/acme/groups", "Acme group"],
-    ["/org/acme/groups", "Acme group", "/instance/groups", "Instance group"],
-  ])("from %s: no row or selection, also while loading", mixing, async (from, before, to, after) => {
-    open(from);
-    await userEvent.click(page.getByRole("checkbox", { name: "Select " + before }));
-    await expect.element(text("1 selected")).toBeVisible();
-    const next = later();
-    listGroups.mockImplementation(() => next.promise);
-
-    go(to);
-
-    await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
-    await expect.element(text("1 selected", { exact: false })).not.toBeInTheDocument();
-    act(() => next.answer(ok([groupOf(to.startsWith("/org/") ? acme.id : undefined)])));
-    await expect.element(row(after)).toBeVisible();
-    await expect.element(text("0 selected")).toBeVisible();
-    await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
-  });
-
-  test.each([
-    ["/instance/roles", "Instance role", "/org/acme/roles", "Acme role"],
-    ["/org/acme/roles", "Acme role", "/instance/roles", "Instance role"],
-  ])("from %s: no Role of the other scope", mixing, async (from, before, to, after) => {
-    open(from);
-    await expect.element(row(before)).toBeVisible();
-
-    go(to);
-
-    await expect.element(row(after)).toBeVisible();
-    await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
-  });
-
-  test.each([
-    ["/instance/users", "Ida Instance", "/org/acme/members", "Oren Acme"],
-    ["/org/acme/members", "Oren Acme", "/instance/users", "Ida Instance"],
-  ])("from %s: none of its people, also when their answer arrives late", mixing, async (from, before, to, after) => {
-    const old = later();
-    const answerOfFrom = from.startsWith("/instance/") ? listUsers : listMembers;
-    answerOfFrom.mockImplementationOnce(() => old.promise);
-
-    open(from);
-    await expect.poll(() => answerOfFrom.mock.calls.length).toBe(1);
-    go(to);
-    await expect.element(text(after).first()).toBeVisible();
-    await act(async () => old.answer(ok(from.startsWith("/instance/") ? instancePeople : members)));
-
-    await expect.element(text(after).first()).toBeVisible();
-    await expect.element(text(before, { exact: false })).not.toBeInTheDocument();
-  });
-
-  test("a selection and a count of the Users are gone among the members", mixing, async () => {
-    open("/instance/users");
-    await userEvent.click(page.getByRole("checkbox", { name: "Select Ida Instance" }));
-    await expect.element(text("1 selected")).toBeVisible();
-
-    go("/org/acme/members");
-    await expect.element(text("Oren Acme").first()).toBeVisible();
-
-    await expect.element(text("Ida Instance", { exact: false })).not.toBeInTheDocument();
-    await expect.element(text("1 selected", { exact: false })).not.toBeInTheDocument();
-    go("/instance/users");
-    await expect.element(text("0 selected")).toBeVisible();
-  });
-
-  test.each([
-    ["/instance/users", "/org/acme/members"],
-    ["/org/acme/members", "/instance/users"],
-  ])("from %s: its search is not carried to %s", mixing, async (from, to) => {
-    const reads = [listUsers, listMembers];
-
-    const searched = () =>
-      reads.flatMap(({ mock }) => mock.calls).filter((call) => JSON.stringify(call).includes("zed"));
-
-    open(from);
-    await search(from);
-
-    await expect.poll(() => searched().length).toBeGreaterThan(0);
-
-    for (const read of reads) {
-      read.mockClear();
-    }
-
-    go(to);
-    await expect.poll(() => reads.some(({ mock }) => mock.calls.length > 0)).toBe(true);
-    go(from);
-    await expect.poll(() => reads.filter(({ mock }) => mock.calls.length > 0).length).toBeGreaterThan(0);
-
-    expect(searched()).toEqual([]);
-  });
-
-  test.each([["/org/acme/groups", "Acme group", "/instance/groups", "Instance group"]])(
-    "an old answer of %s that arrives late is not shown",
-    mixing,
-    async (from, before, to, after) => {
-      const old = later();
-
-      listGroups.mockImplementation(async ({ accessScope }) => (accessScope ? old.promise : ok([groupOf("")])));
-
+describe(
+  "nothing of one scope appears in the other",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0010"] },
+  },
+  () => {
+    test.each([
+      ["/instance/groups", "Instance group", "/org/acme/groups", "Acme group"],
+      ["/org/acme/groups", "Acme group", "/instance/groups", "Instance group"],
+    ])("from %s: no row or selection, also while loading", mixing, async (from, before, to, after) => {
       open(from);
-      await expect.poll(() => listGroups.mock.calls.length).toBe(1);
+      await userEvent.click(page.getByRole("checkbox", { name: "Select " + before }));
+      await expect.element(text("1 selected")).toBeVisible();
+      const next = later();
+      listGroups.mockImplementation(() => next.promise);
+
       go(to);
+
+      await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
+      await expect.element(text("1 selected", { exact: false })).not.toBeInTheDocument();
+      act(() => next.answer(ok([groupOf(to.startsWith("/org/") ? acme.id : undefined)])));
       await expect.element(row(after)).toBeVisible();
-      await act(async () => old.answer(ok([groupOf(acme.id)])));
+      await expect.element(text("0 selected")).toBeVisible();
+      await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
+    });
+
+    test.each([
+      ["/instance/roles", "Instance role", "/org/acme/roles", "Acme role"],
+      ["/org/acme/roles", "Acme role", "/instance/roles", "Instance role"],
+    ])("from %s: no Role of the other scope", mixing, async (from, before, to, after) => {
+      open(from);
+      await expect.element(row(before)).toBeVisible();
+
+      go(to);
 
       await expect.element(row(after)).toBeVisible();
       await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
-    },
-  );
+    });
 
-  test("an old answer that arrives late is not shown", mixing, async () => {
-    const old = later();
+    test.each([
+      ["/instance/users", "Ida Instance", "/org/acme/members", "Oren Acme"],
+      ["/org/acme/members", "Oren Acme", "/instance/users", "Ida Instance"],
+    ])("from %s: none of its people, also when their answer arrives late", mixing, async (from, before, to, after) => {
+      const old = later();
+      const answerOfFrom = from.startsWith("/instance/") ? listUsers : listMembers;
+      answerOfFrom.mockImplementationOnce(() => old.promise);
 
-    listGroups.mockImplementation(async ({ accessScope }) =>
-      accessScope ? ok([groupOf(accessScope.organizationId)]) : old.promise,
+      open(from);
+      await expect.poll(() => answerOfFrom.mock.calls.length).toBe(1);
+      go(to);
+      await expect.element(text(after).first()).toBeVisible();
+      await act(async () => old.answer(ok(from.startsWith("/instance/") ? instancePeople : members)));
+
+      await expect.element(text(after).first()).toBeVisible();
+      await expect.element(text(before, { exact: false })).not.toBeInTheDocument();
+    });
+
+    test("a selection and a count of the Users are gone among the members", mixing, async () => {
+      open("/instance/users");
+      await userEvent.click(page.getByRole("checkbox", { name: "Select Ida Instance" }));
+      await expect.element(text("1 selected")).toBeVisible();
+
+      go("/org/acme/members");
+      await expect.element(text("Oren Acme").first()).toBeVisible();
+
+      await expect.element(text("Ida Instance", { exact: false })).not.toBeInTheDocument();
+      await expect.element(text("1 selected", { exact: false })).not.toBeInTheDocument();
+      go("/instance/users");
+      await expect.element(text("0 selected")).toBeVisible();
+    });
+
+    test.each([
+      ["/instance/users", "/org/acme/members"],
+      ["/org/acme/members", "/instance/users"],
+    ])("from %s: its search is not carried to %s", mixing, async (from, to) => {
+      const reads = [listUsers, listMembers];
+
+      const searched = () =>
+        reads.flatMap(({ mock }) => mock.calls).filter((call) => JSON.stringify(call).includes("zed"));
+
+      open(from);
+      await search(from);
+
+      await expect.poll(() => searched().length).toBeGreaterThan(0);
+
+      for (const read of reads) {
+        read.mockClear();
+      }
+
+      go(to);
+      await expect.poll(() => reads.some(({ mock }) => mock.calls.length > 0)).toBe(true);
+      go(from);
+      await expect.poll(() => reads.filter(({ mock }) => mock.calls.length > 0).length).toBeGreaterThan(0);
+
+      expect(searched()).toEqual([]);
+    });
+
+    test.each([["/org/acme/groups", "Acme group", "/instance/groups", "Instance group"]])(
+      "an old answer of %s that arrives late is not shown",
+      mixing,
+      async (from, before, to, after) => {
+        const old = later();
+
+        listGroups.mockImplementation(async ({ accessScope }) => (accessScope ? old.promise : ok([groupOf("")])));
+
+        open(from);
+        await expect.poll(() => listGroups.mock.calls.length).toBe(1);
+        go(to);
+        await expect.element(row(after)).toBeVisible();
+        await act(async () => old.answer(ok([groupOf(acme.id)])));
+
+        await expect.element(row(after)).toBeVisible();
+        await expect.element(row(before, { exact: false })).not.toBeInTheDocument();
+      },
     );
 
-    open();
-    await expect.poll(() => listGroups.mock.calls.length).toBe(1);
+    test("an old answer that arrives late is not shown", mixing, async () => {
+      const old = later();
 
-    go("/org/acme/groups");
-    await expect.element(row("Acme group")).toBeVisible();
-    await act(async () => old.answer(ok([groupOf("")])));
+      listGroups.mockImplementation(async ({ accessScope }) =>
+        accessScope ? ok([groupOf(accessScope.organizationId)]) : old.promise,
+      );
 
-    await expect.element(row("Acme group")).toBeVisible();
-    await expect.element(row("Instance group", { exact: false })).not.toBeInTheDocument();
-  });
+      open();
+      await expect.poll(() => listGroups.mock.calls.length).toBe(1);
 
-  test.each([
-    ["/instance/groups", "Instance group", "/org/acme/groups"],
-    ["/org/acme/groups", "Acme group", "/instance/groups"],
-  ])(
-    "a dialog that was open on %s closes and changes nothing",
-    { meta: { testcase: ["WORKSPACE-TC-0224:RW1Prgdn"] } },
-    async (from, name, to) => {
-      open(from);
-      await userEvent.click(page.getByRole("checkbox", { name: "Select " + name }));
-      await userEvent.click(button("Delete"));
-      const dialog = page.getByRole("alertdialog");
-      await expect.element(dialog).toBeVisible();
+      go("/org/acme/groups");
+      await expect.element(row("Acme group")).toBeVisible();
+      await act(async () => old.answer(ok([groupOf("")])));
 
-      // Back and Forward change the address without a click.
-      go(to);
+      await expect.element(row("Acme group")).toBeVisible();
+      await expect.element(row("Instance group", { exact: false })).not.toBeInTheDocument();
+    });
 
-      await expect.element(dialog).not.toBeInTheDocument();
-      expect(deleteGroup).not.toHaveBeenCalled();
-    },
-  );
+    test.each([
+      ["/instance/groups", "Instance group", "/org/acme/groups"],
+      ["/org/acme/groups", "Acme group", "/instance/groups"],
+    ])(
+      "a dialog that was open on %s closes and changes nothing",
+      { meta: { testcase: ["WORKSPACE-TC-0224:RW1Prgdn"] } },
+      async (from, name, to) => {
+        open(from);
+        await userEvent.click(page.getByRole("checkbox", { name: "Select " + name }));
+        await userEvent.click(button("Delete"));
+        const dialog = page.getByRole("alertdialog");
+        await expect.element(dialog).toBeVisible();
 
-  const late = { meta: { testcase: ["WORKSPACE-TC-0225:XdFaQfiU"] } };
+        // Back and Forward change the address without a click.
+        go(to);
 
-  test(
-    "a change that was sent before switching is stored where it was entered and moves nobody back",
-    late,
-    async () => {
-      const saved = later();
-      createGroup.mockImplementation(() => saved.promise);
-      open("/org/acme/groups/new");
-      await userEvent.fill(page.getByRole("textbox", { name: /^Name/ }), "Support");
-      await userEvent.fill(page.getByRole("textbox", { name: /^Code/ }), "support");
-      await userEvent.click(button("Add group"));
-      await expect.poll(() => createGroup.mock.calls.length).toBe(1);
+        await expect.element(dialog).not.toBeInTheDocument();
+        expect(deleteGroup).not.toHaveBeenCalled();
+      },
+    );
 
-      go("/instance/groups");
-      await expect.element(row("Instance group")).toBeVisible();
-      await act(async () => saved.answer(ok({ id: "support" })));
+    const late = { meta: { testcase: ["WORKSPACE-TC-0225:XdFaQfiU"] } };
 
-      expect(createGroup.mock.lastCall![0].accessScope).toEqual({ organizationId: acme.id });
-      expect(address.current).toBe("/instance/groups");
-      expect(push).not.toHaveBeenCalled();
-    },
-  );
-});
+    test(
+      "a change that was sent before switching is stored where it was entered and moves nobody back",
+      late,
+      async () => {
+        const saved = later();
+        createGroup.mockImplementation(() => saved.promise);
+        open("/org/acme/groups/new");
+        await userEvent.fill(page.getByRole("textbox", { name: /^Name/ }), "Support");
+        await userEvent.fill(page.getByRole("textbox", { name: /^Code/ }), "support");
+        await userEvent.click(button("Add group"));
+        await expect.poll(() => createGroup.mock.calls.length).toBe(1);
+
+        go("/instance/groups");
+        await expect.element(row("Instance group")).toBeVisible();
+        await act(async () => saved.answer(ok({ id: "support" })));
+
+        expect(createGroup.mock.lastCall![0].accessScope).toEqual({ organizationId: acme.id });
+        expect(address.current).toBe("/instance/groups");
+        expect(push).not.toHaveBeenCalled();
+      },
+    );
+  },
+);
 
 test.each([
   ["/org/acme/groups/new", "Organization: Acme", "Instance administration", "/instance/groups"],
   ["/instance/groups/new", "Instance administration", "Acme", "/org/acme/groups"],
 ])(
   "switching away from unsaved changes on %s asks first, and Keep editing keeps them",
-  { meta: { requirement: ["WORKSPACE-UI-0007"], testcase: ["WORKSPACE-TC-0227:3taLytEI"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0007"], testcase: ["WORKSPACE-TC-0227:3taLytEI"] },
+  },
   async (from, switcher, choice) => {
     open(from, (children) => <UnsavedChangesProvider>{children}</UnsavedChangesProvider>);
     const name = page.getByRole("textbox", { name: /^Name/ });
@@ -615,7 +632,10 @@ test.each([
   ["/org/nope/groups", "Organization: Unknown organization"],
 ])(
   "from %s the Instance can be entered, where nothing is read-only",
-  { meta: { requirement: ["WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0229:b4cbWKBW"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0229:b4cbWKBW"] },
+  },
   async (from, switcher) => {
     open(from);
     await userEvent.click(button(switcher));
@@ -632,6 +652,7 @@ test.each([
 test(
   "while the decisions of the Organization cannot be read, the Instance keeps its pages and offers none of the Organization",
   {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"], testcase: ["WORKSPACE-TC-0234:mziIXepW"] },
   },
   async () => {

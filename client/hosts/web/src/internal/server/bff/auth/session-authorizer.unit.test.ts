@@ -1,12 +1,10 @@
-// @module-tag feature/authentication
-// @module-tag feature/platform
-
 import { InvalidSessionError, SessionRenewalError } from "#/internal/server/auth/index.ts";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 import { BrowserApiAuthorizationUnavailableError } from "../proxy";
 import { SessionBrowserApiAuthorizer } from "./session-authorizer";
+import { Features } from "../../../../../../../test/tags";
 
 const manager = { authorize: vi.fn() };
 const sessions = { read: vi.fn() };
@@ -19,7 +17,7 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-describe("SessionBrowserApiAuthorizer", () => {
+describe("SessionBrowserApiAuthorizer", { tags: [Features.Authentication, Features.Platform] }, () => {
   test("returns no authorization when the browser session is missing", async () => {
     const authorizer = new SessionBrowserApiAuthorizer(manager, sessions);
 

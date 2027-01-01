@@ -1,7 +1,3 @@
-// @module-tag feature/general
-// @module-tag feature/ticket-fields
-// @module-tag feature/ticket-types
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { TemplateVersion } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
@@ -17,6 +13,7 @@ import { typePlainly } from "#/test/type-plainly.ts";
 import { TicketTemplateActivation } from "./TicketTemplateActivation.tsx";
 import { TicketTemplateHistory } from "./TicketTemplateHistory.tsx";
 import { TicketTypesManagement } from "./TicketTypesManagement.tsx";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -141,13 +138,82 @@ async function review() {
 
 const constraints = () => activate.mock.calls.map(([{ fields }]) => fields);
 
+/** The ways to close the sheet of a Field on a compact screen. */
+const sheetClosers = [
+  { control: "Done", close: () => userEvent.click(button("Done")) },
+  { control: "Close", close: () => userEvent.click(page.getByRole("button", { name: "Close", exact: true })) },
+  {
+    control: "the page outside it",
+    close: () =>
+      userEvent.click(document.querySelector('[data-slot="sheet-overlay"]')!, { position: { x: 10, y: 10 } }),
+  },
+];
+
+test.each(sheetClosers)(
+  "on a compact screen, the sheet of a Field closed by $control keeps its draft",
+  {
+    tags: [Features.TicketFields, Features.TicketTypes, Browsers.Touch],
+    meta: { requirement: ["TICKET-FIELD-UI-0001"], testcase: ["TICKET-ADMINISTRATION-TC-0006:acCPBCer"] },
+  },
+  async ({ close }) => {
+    const { innerWidth, innerHeight } = globalThis;
+    const label = page.getByRole("textbox", { name: /^Field label/ });
+    const required = page.getByRole("switch", { name: "Required" });
+    await page.viewport(390, 844);
+
+    try {
+      open("Asia/Ho_Chi_Minh");
+      await userEvent.click(button("Edit due"));
+      await userEvent.fill(label, "Deadline");
+      await userEvent.click(required);
+
+      await close();
+
+      await expect.element(label).not.toBeInTheDocument();
+      await expect.element(page.getByText("0 added · 1 modified · 0 removed")).toBeVisible();
+
+      await expect.element(button("Edit Deadline")).toMatchTextContent("Modified");
+      await userEvent.click(button("Edit Deadline"));
+
+      await expect.element(label).toHaveValue("Deadline");
+      await expect.element(required).toBeChecked();
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
+  },
+);
+
+/** Opens the Template and leaves a maximum of which only a part is typed, with `key` as the last key. */
+async function typeHalfMaximum(key: string) {
+  const typed = await typePlainly("date", "", "12/31");
+  open("America/New_York");
+  await edit("due");
+  await userEvent.click(page.getByRole("switch", { name: "Required" }));
+  await expect.element(input("Maximum, date")).toBeVisible();
+  (input("Maximum, date").element() as HTMLElement).focus();
+  await userEvent.keyboard("12/31" + key);
+
+  return typed;
+}
+
+const expectReview = async (blocked: boolean) => {
+  const review = button("Review changes");
+  await (blocked ? expect.element(review).toBeDisabled() : expect.element(review).toBeEnabled());
+};
+
 describe(
   "date and time limits of a Template",
-  { meta: { requirement: ["TICKET-FIELD-UI-0001", "GENERAL-FR-0005"] } },
+  {
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes],
+    meta: { requirement: ["TICKET-FIELD-UI-0001", "GENERAL-FR-0005"] },
+  },
   () => {
     test(
       "are entered, reviewed and stored in the time zone of the account",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0139:M0_dUJTJ", "TICKET-SCREENS-TC-0141:q8qRqZjZ"] } },
+      {
+        tags: [Browsers.Fine],
+        meta: { testcase: ["TICKET-SCREENS-TC-0139:M0_dUJTJ", "TICKET-SCREENS-TC-0141:q8qRqZjZ"] },
+      },
       async () => {
         open("Asia/Ho_Chi_Minh");
         await edit("due");
@@ -173,7 +239,7 @@ describe(
 
     test(
       "keep a stored limit exactly when the same moment is entered again",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0141:q8qRqZjZ"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0141:q8qRqZjZ"] } },
       async () => {
         open("Asia/Ho_Chi_Minh");
         await edit("due");
@@ -190,7 +256,7 @@ describe(
       },
     );
 
-    test("keep what was entered when the review is left for more editing", async () => {
+    test("keep what was entered when the review is left for more editing", { tags: [Browsers.Fine] }, async () => {
       open("Asia/Ho_Chi_Minh");
       await edit("due");
       await enter("Maximum", "2026-12-31", "18:30");
@@ -206,7 +272,7 @@ describe(
 
     test(
       "keep one time zone when the account changes, also in the review",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0142:4BILpgxI"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0142:4BILpgxI"] } },
       async () => {
         open("Asia/Ho_Chi_Minh");
         await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
@@ -223,6 +289,7 @@ describe(
     test(
       "block the review while one is unfinished, and keep it while another Field is edited",
       {
+        tags: [Browsers.Fine],
         meta: {
           testcase: [
             "TICKET-SCREENS-TC-0144:oBzX-oSX",
@@ -252,30 +319,59 @@ describe(
       },
     );
 
-    test.each(["{Escape}", "{Tab}"])(
-      "block the review while only a part of one is typed, then %s",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0145:RRCR6F6p", "TICKET-SCREENS-TC-0146:fB6Ov4o3"] } },
-      async (key) => {
-        const { halfTyped } = await typePlainly("date", "", "12/31");
-        open("America/New_York");
-        await edit("due");
-        await userEvent.click(page.getByRole("switch", { name: "Required" }));
-        await expect.element(input("Maximum, date")).toBeVisible();
-        (input("Maximum, date").element() as HTMLElement).focus();
-        await userEvent.keyboard("12/31" + key);
-        if (key === "{Tab}") {
-          await edit("day");
-          await closeSheet();
-        }
+    test(
+      "block the review while only a part of one is typed, and another Field is opened",
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0145:RRCR6F6p"] } },
+      async () => {
+        const { halfTyped } = await typeHalfMaximum("{Tab}");
+        await edit("day");
+        await closeSheet();
 
-        const review = button("Review changes");
-        await (halfTyped ? expect.element(review).toBeDisabled() : expect.element(review).toBeEnabled());
+        await expectReview(halfTyped);
+      },
+    );
+
+    test(
+      "block the review while only a part of one is typed, and Escape closes the sheet",
+      { tags: [Browsers.Touch], meta: { testcase: ["TICKET-SCREENS-TC-0146:fB6Ov4o3"] } },
+      async () => {
+        const { innerWidth, innerHeight } = globalThis;
+        await page.viewport(390, 844);
+
+        try {
+          const { halfTyped } = await typeHalfMaximum("{Escape}");
+          await expect.element(input("Maximum, date")).not.toBeInTheDocument();
+
+          await expectReview(halfTyped);
+        } finally {
+          await page.viewport(innerWidth, innerHeight);
+        }
+      },
+    );
+
+    // Close is left out: leaving a partly typed date shows its problem, the sheet grows and Close moves from under the tap.
+    test.each(sheetClosers.filter(({ control }) => control !== "Close"))(
+      "block the review while only a part of one is typed, and $control closes the sheet",
+      { tags: [Browsers.Touch] },
+      async ({ close }) => {
+        const { innerWidth, innerHeight } = globalThis;
+        await page.viewport(390, 844);
+
+        try {
+          const { halfTyped } = await typeHalfMaximum("{Tab}");
+          await close();
+          await expect.element(input("Maximum, date")).not.toBeInTheDocument();
+
+          await expectReview(halfTyped);
+        } finally {
+          await page.viewport(innerWidth, innerHeight);
+        }
       },
     );
 
     test(
       "refuse a minimum after the maximum, but not the same moment",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0149:Fqp2xLtw"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0149:Fqp2xLtw"] } },
       async () => {
         open("America/New_York");
         await edit("due");
@@ -291,7 +387,7 @@ describe(
 
     test(
       "stay as they are while the time zone cannot be read",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0148:9MowzBCR"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0148:9MowzBCR"] } },
       async () => {
         open();
         await edit("due");
@@ -307,7 +403,10 @@ describe(
 
     test(
       "work the same in the first Template of a new Type, and an emptied one is removed",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0140:CuBk4pYo", "TICKET-SCREENS-TC-0151:DpysX07I"] } },
+      {
+        tags: [Browsers.Fine],
+        meta: { testcase: ["TICKET-SCREENS-TC-0140:CuBk4pYo", "TICKET-SCREENS-TC-0151:DpysX07I"] },
+      },
       async () => {
         open("Asia/Ho_Chi_Minh", "type");
         await userEvent.click(button("Create ticket type"));
@@ -337,7 +436,10 @@ describe(
 
 describe(
   "labels of a new Template version",
-  { meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] } },
+  {
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Browsers.Fine],
+    meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] },
+  },
   () => {
     const label = page.getByRole("textbox", { name: /^Field label/ });
 
@@ -370,7 +472,10 @@ describe(
 
 describe(
   "an activated Template version",
-  { meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] } },
+  {
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Browsers.Fine],
+    meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] },
+  },
   () => {
     test("shows its labels as stored", { meta: { testcase: ["TICKETS-TC-0099:WMB5J3UR"] } }, async () => {
       const first = { ...version, activatedAt: "2026-12-20T00:00:00Z" };

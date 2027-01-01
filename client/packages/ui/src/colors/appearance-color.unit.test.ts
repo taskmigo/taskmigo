@@ -1,10 +1,9 @@
-// @module-tag feature/ui-kit
-
 import { describe, expect, it } from "vitest";
 
 import { appearanceColorStyle, DEFAULT_APPEARANCE_COLOR } from "./appearance-color";
+import { Features } from "../../../../test/tags";
 
-describe("appearance color input", () => {
+describe("appearance color input", { tags: [Features.UiKit] }, () => {
   it.each(["oklch(0.55 0 0)", "oklch(0.637 0.237 25.331)", "oklch(1.000000 0.400000 359.999999)"])(
     "preserves valid opaque OKLCH %s",
     (color) => {

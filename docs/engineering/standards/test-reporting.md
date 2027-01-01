@@ -24,7 +24,7 @@ Allure Report 3 presents what CI ran. It is a reporting layer: the runners still
 | `playwright-e2e`    | The report job of each E2E environment, from the merged blobs    |
 | `playwright-visual` | The screen tests of the capture shards, and the comparison       |
 
-The component tests of the oldest supported browsers run without the reporter, so that it cannot change their result. Each job reports only its status: a failed one makes the evidence of `vitest` incomplete, and its failures stay in the job log and screenshots.
+The component tests of the oldest supported browsers run without the reporter, so that it cannot change their result. Each job reports only its status: a failed one makes the evidence of `vitest` incomplete, and its failures stay in the job log and screenshots. A pull request runs no other component tests, so its report lists no browser test; a run of `next` does.
 
 Tests declare nothing new. Requirement and Test Case IDs, features and the `[#123]` bug prefix are read from the metadata that [traceability](test-traceability.md) already requires, and the layer from the file or class name.
 

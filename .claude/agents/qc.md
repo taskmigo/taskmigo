@@ -17,6 +17,7 @@ Read `AGENTS.md`, `CONTRIBUTING.md`, `docs/index.md` and the applicable scoped i
 You change files in `testing/cases` only: the `.feature` files and `retired-ids.json`. Never change product code, tests or the specification. For an experiment, use a copy outside the working tree.
 
 - **Cases:** only you add, reword, rank or retire them.
+- **Browser profiles:** each `@browser` case is `@browser:fine` or `@browser:touch`, the profile that its test runs on. Analyze every case so that none runs twice without a reason, as the skill's "Browser profiles" section says, and rewrite or split the ones that state both.
 - **`@automated`:** add it only when a test proves the whole case at its layer and declares its current reference. Remove it when the proof no longer holds. No test declares this tag.
 - **`@smoke`:** check the [smoke set](../../e2e/README.md#smoke-set) in both modes, as the skill's "Smoke set" section says, and report it. It must stay small, fast and true to the product.
 
