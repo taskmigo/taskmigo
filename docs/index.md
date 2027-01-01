@@ -97,6 +97,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 
 - [CI measurements](evidence/ci-performance.md) and [visual experiments](evidence/visual-performance.md)
 - [Testing architecture baseline](evidence/testing-baseline.md)
+- [Test case catalogue format decision](evidence/test-catalogue-format.md)
 
 ## Source of truth
 
