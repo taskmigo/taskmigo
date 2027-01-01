@@ -21,10 +21,12 @@ const jobs = read(".github/workflows/client.yaml")
     };
   });
 
-test("the parts of the modern component tests run every browser project once", () => {
+test("the parts of the modern and of the minimum component tests each run every browser project once", () => {
   assert.ok(instances.length > 1 && instances.includes("storybook"));
-  const modern = jobs.filter(({ name }) => name.startsWith("modern "));
-  assert.deepEqual(modern.flatMap(({ selected }) => selected).sort(), [...instances].sort());
+  for (const modern of [true, false]) {
+    const parts = jobs.filter(({ name }) => name.startsWith("modern ") === modern);
+    assert.deepEqual(parts.flatMap(({ selected }) => selected).sort(), [...instances].sort());
+  }
 });
 
 test("no component test job runs more than two browsers at once", () => {

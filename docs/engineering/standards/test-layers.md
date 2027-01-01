@@ -129,7 +129,7 @@ describe("saving", { tags: [Features.General, Browsers.Fine] }, () => {});
 
 - A test has the tags of its groups too, so a group whose tests differ declares no profile.
 - A test of a browser case declares the profiles of that case. The `Traceability` job rejects a browser test without a profile, and one whose profiles differ from its case.
-- A pull request runs both Chromium profiles, and `firefox-fine` and `webkit-fine` on one half of the files each. A push to `next` runs every profile on every file, so a `browser:touch` test runs in Firefox and WebKit only there.
+- A pull request runs every profile on every file, in the oldest supported versions only. A push to `next` runs the current versions as well.
 - A profile reports the tests of the other one as skipped.
 - Playwright cannot emulate a mobile page in Firefox, so `firefox-touch` only has a touch screen.
 - A `--tags-filter` on the command line narrows the selection further.
