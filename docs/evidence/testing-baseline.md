@@ -87,3 +87,32 @@ Proposed from the baseline, for maintainers to confirm. None of them is a CI gat
 - Execution evidence is collected from the runners, not from a new store, so history is limited to what artifacts and the cache keep.
 - Case retrieval reads the existing catalogue rather than a generated index: a second copy could go stale.
 - Serialization is kept wherever isolation would need a server or database for each worker and the measured time does not justify it.
+
+## Results
+
+Measured on the same hardware on 2027-01-01, after the phases of #862, as the mean of three runs.
+
+| Measure                              | Before             | After                                | Target             |
+| ------------------------------------ | ------------------ | ------------------------------------ | ------------------ |
+| Retrieve one case (`cases show`)     | a whole file       | 934 bytes, 0.27 s                    | 2 KB, 1 s: met     |
+| Discovery: Vitest                    | 16.2 s             | 17.4 s (7% slower)                   | 10% slower: met    |
+| Discovery: JUnit, warm               | 14.2 s             | 14.3 s                               | 10% slower: met    |
+| Discovery: Playwright E2E / visual   | 0.8 s / 0.6 s      | 0.5 s / 0.4 s                        | 10% slower: met    |
+| Client `unit` project                | 9.9 s, 1,670 tests | 9.5 s, 1,674 tests                   | 10 s added: met    |
+| Client `unit` project with reporting | not reported       | 11.8 s                               | part of CI time    |
+| Mutation analysis                    | none               | under 1 min                          | 30 min a week: met |
+| CI added by reporting                | none               | not measured until the workflows run | 2 min, 5%          |
+| Report artifacts of one run          | none               | not measured until the workflows run | 100 MB             |
+
+Turning reporting on first failed two runs, and both causes are fixed: a traceability test also snapshotted the linked root packages, and Vite found the Allure client during a browser run and reloaded the page.
+
+## Deferred and limits
+
+- The workflow changes were not run on GitHub Actions before the pull request. The Kubernetes end-to-end, sandbox, visual comparison and minimum-browser jobs were not run with reporting at all.
+- The component tests on the oldest supported browsers are not in the report or in case evidence. Maintainers have not approved this.
+- Execution history is the Allure history cache of `next`. Nothing counts flakiness or duration over a longer time.
+- QC verification is recorded only when QC supplies its record; nothing stores earlier records.
+- Client integration files, server database tests and end-to-end suites stay serialized, for the reasons in [test determinism](../engineering/standards/test-determinism.md).
+- Mutation testing covers three modules and has no threshold. Their survivors are not all classified.
+- Java has no property-based library; see [the decision](../engineering/standards/property-based-testing.md#java).
+- No obsolete tool was found to remove: Allure only adds a report, and each runner keeps its native output for diagnostics.
