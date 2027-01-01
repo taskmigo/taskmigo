@@ -119,9 +119,10 @@ class UserApplicationConfiguration {
     UserCredentialService userCredentialService(
         UserQueryRepository queries,
         UserCommandService users,
-        UserCredentialMutationService mutations
+        UserCredentialMutationService mutations,
+        AccessInventory access
     ) {
-        return new DefaultUserCredentialService(queries, users, mutations);
+        return new DefaultUserCredentialService(queries, users, mutations, access);
     }
 
     @Bean

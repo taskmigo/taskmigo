@@ -96,11 +96,11 @@ A representation follows what it depends on:
 
 ### USER-FR-0009 — Set a person's password
 
-**Actor:** An authorized manager.
+**Actor:** A System Operator.
 
-**Preconditions:** The target is another ACTIVE human User. The signed-in User, the protected System User and inactive Users cannot be targeted. Request and Object Statements decide eligibility, including other Administrators; no additional Role hierarchy is imposed.
+**Preconditions:** The actor has the System Operator Role, directly or through a Group or a Role. The target is another ACTIVE human User. The signed-in User, the protected System User and inactive Users cannot be targeted. Nobody else may set another User's password, whatever Allows they have: an installed Deny covers every other User ([installed access defaults](access.md#installed-access-defaults)). A System Operator still needs the Request and Object Allows, and any Deny applies. When the password is stored, the actor's Role and account are checked again: the change is refused if the Role was taken away meanwhile, or if the actor's account can no longer sign in (deleted, suspended, disabled, password replaced or required to change). No other Role hierarchy is imposed.
 
-**Business rules (USER-FR-0009):** The manager enters only the new password and its confirmation, never the User's current password or their own. The new password follows the [shared policy](workspace.md#authentication-fr-0006--mandatory-password-change). A temporary password must be replaced before normal sign-in; a permanent password clears that requirement. Profile, Roles, Groups and state do not change. The password, the end of all previous interactive sessions and grants, and the audit entry succeed or fail together. Password values and hashes are never returned, audited, logged or available to rules.
+**Business rules (USER-FR-0009):** The System Operator enters only the new password and its confirmation, never the User's current password or their own. The new password follows the [shared policy](workspace.md#authentication-fr-0006--mandatory-password-change). A temporary password must be replaced before normal sign-in; a permanent password clears that requirement. Profile, Roles, Groups and state do not change. The password, the end of all previous interactive sessions and grants, and the audit entry succeed or fail together. Password values and hashes are never returned, audited, logged or available to rules.
 
 **Expected outcome:** Only the new password works, and history records that the password changed, never its value.
 
@@ -302,7 +302,7 @@ USER-AC-0002, USER-AC-0003, USER-AC-0004, USER-AC-0005, USER-AC-0006, USER-AC-00
 
 ### USER-AC-0012 — Set another person's password
 
-**Given** a manager and an ACTIVE person, **when** the manager sets a valid new password, **then** the person's old password, sessions and grants stop working and the new password signs in, after a mandatory change if it was temporary. **Given** an invalid new password, a denied or ineligible target, or a failed audit, **when** the change is requested by any route, **then** the person's credentials stay as they were. No response, history entry or log contains a password.
+**Given** a System Operator and another ACTIVE person, **when** the System Operator sets a valid new password, **then** the person's old password, sessions and grants stop working and the new password signs in, after a mandatory change if it was temporary. **Given** an actor without the System Operator Role, even one with an Allow for it, an invalid new password, a denied or ineligible target, or a failed audit, **when** the change is requested by any route, **then** the person's credentials stay as they were. No response, history entry or log contains a password.
 
 ### GROUP-AC-0001 — Save a Group's changes
 

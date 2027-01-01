@@ -370,7 +370,7 @@
   absent: false
 
 - code: user_password_request_allow
-  description: Allows authorized managers to replace another User's password.
+  description: Allows System Operators to replace another User's password.
   effect: allow
   scope: request
   target:
@@ -392,7 +392,7 @@
   absent: false
 
 - code: user_password_object_allow
-  description: Allows authorized managers to replace eligible User credentials.
+  description: Allows System Operators to replace eligible User credentials.
   effect: allow
   scope: object
   target:
@@ -411,6 +411,17 @@
       method: POST
       path: /api/v0/users/[^/]+/password
   policy: object.id == principal.id || object.username == "system" || object.status != "ACTIVE"
+  absent: false
+
+- code: user_password_deny_non_system_operator
+  description: Lets only a System Operator set the password of another User, or ask whether they may.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: "*"
+      path: /api/v0/users/[^/]+/password
+  policy: return !("system-operator" in rolesOfUsers([principal.id]));
   absent: false
 
 - code: system_operator_role_deny_create

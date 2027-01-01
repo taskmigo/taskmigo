@@ -150,6 +150,132 @@ Feature: People, groups and retention
     @feature/people @USER-UI-0006 @browser @medium @automated
     Scenario: PEOPLE-TC-0028: After a refusal, the choice for Temporary password stays as the manager left it.
 
+    @feature/people @feature/access @USER-FR-0009 @USER-AC-0012 @integration @high @automated
+    Scenario Outline: PEOPLE-TC-0232: [#737] An Administrator cannot set another person's password by a direct request.
+      Given an Administrator without the System Operator Role
+      And an ACTIVE <target> with <credential> and, where it can sign in, an open session
+      When the Administrator asks whether they may set the password and then sends a new <kind> password
+      Then both are refused for lack of permission
+      And the person's password, required change and session stay as they were
+      And no password change is recorded in the history
+
+      Examples:
+        | target          | credential           | kind      |
+        | System Operator | a permanent password | permanent |
+        | System Operator | a permanent password | temporary |
+        | Administrator   | a temporary password | permanent |
+        | Administrator   | a temporary password | temporary |
+        | ordinary User   | no password          | temporary |
+        | ordinary User   | no password          | permanent |
+
+    @feature/people @feature/access @USER-FR-0009 @USER-AC-0012 @integration @high @automated
+    Scenario: PEOPLE-TC-0233: [#737] A custom Role with password Allows lets nobody but a System Operator set a password.
+      Given a manager without the System Operator Role whose own Role allows the permission check, the change and the target records
+      When they check and set the password of a System Operator, an Administrator and an ordinary User
+      Then every request is refused for lack of permission
+      And no credential changes
+
+    @feature/people @feature/access @USER-FR-0009 @USER-AC-0012 @integration @high @automated
+    Scenario Outline: PEOPLE-TC-0234: [#737] A System Operator sets passwords however they got the Role.
+      Given a person who has the System Operator Role <source>
+      When they set a temporary and then a permanent password for another System Operator, an Administrator and an ordinary User
+      Then each change succeeds and only the latest password of each target works
+
+      Examples:
+        | source                           |
+        | directly                         |
+        | through a Group                  |
+        | through a child Group of a Group |
+        | through a parent Role            |
+
+    @feature/people @feature/access @USER-FR-0009 @USER-AC-0012 @integration @high @automated
+    Scenario Outline: PEOPLE-TC-0235: [#737] A System Operator whom a Deny covers cannot set the password.
+      Given a System Operator with a <deny> that covers setting the password of one person
+      When they check and set that person's password
+      Then both are refused and the credential stays as it was
+
+      Examples:
+        | deny         |
+        | Request Deny |
+        | Object Deny  |
+
+    @feature/people @feature/access @USER-FR-0009 @USER-AC-0012 @integration @high @automated
+    Scenario: PEOPLE-TC-0236: [#737] A System Operator cannot set the password of the System User or of a suspended or disabled person.
+
+    @feature/people @feature/access @USER-FR-0009 @AUTHORIZATION-BR-0016 @integration @high @automated
+    Scenario Outline: PEOPLE-TC-0237: [#737] Who loses the System Operator Role cannot set a password with the sign-in they still have.
+      Given a signed-in Administrator who also has the System Operator Role <source> and has just set a person's password
+      When <loss> and the same sign-in then sets another password for that person
+      Then it is refused and the earlier new password still works
+
+      Examples:
+        | source          | loss                                |
+        | directly        | the Role is removed from them       |
+        | through a Group | they are removed from the Group     |
+        | through a Group | the Role is removed from the Group  |
+        | through a Group | the Group is deleted                |
+
+    @feature/people @feature/access @USER-FR-0009 @USER-AC-0012 @integration @high @automated
+    Scenario Outline: PEOPLE-TC-0238: [#737] A password set while the System Operator Role is being taken away never takes effect after the removal.
+      Given a System Operator who has the Role <source>
+      And <loss> is under way and not yet completed
+      When the System Operator sets a person's password and the removal completes first
+      Then the password change is refused
+      And the person's credential and sessions stay as they were
+
+      Examples:
+        | source          | loss                               |
+        | directly        | the removal of the Role from them  |
+        | through a Group | their removal from the Group       |
+        | through a Group | the removal of the Role from Group |
+        | through a Group | the deletion of the Group          |
+
+    @feature/people @feature/access @USER-FR-0009 @USER-AC-0012 @integration @high @automated
+    Scenario Outline: PEOPLE-TC-0242: [#737] A password never takes effect once the System Operator who sets it can no longer authenticate.
+      Given a System Operator whose request to set a person's password has been accepted
+      And <change> of the System Operator's own account is under way and not yet completed, with the Role still there
+      When the password is about to be stored and that change completes first
+      Then the password change is refused
+      And the person's password, required change and sessions stay as they were
+      And no password change of the person is recorded in the history
+
+      Examples:
+        | change                                     |
+        | deletion with retention                    |
+        | immediate deletion                         |
+        | suspension                                 |
+        | disabling                                  |
+        | replacement by a new permanent password    |
+        | replacement by a new temporary password    |
+        | the marking that the password must change  |
+
+    @feature/people @feature/access @USER-FR-0009 @USER-AC-0012 @integration @high @automated
+    Scenario: PEOPLE-TC-0243: [#737] Of two System Operators who set each other's password at once, only one succeeds.
+      Given two signed-in System Operators whose requests have both been accepted
+      When each sets a new password for the other
+      Then one change succeeds and the other is refused
+      And the only password that changed is that of the System Operator who was refused
+
+    @feature/people @feature/access @USER-FR-0009 @AUTHORIZATION-BR-0035 @integration @high @automated
+    Scenario: PEOPLE-TC-0239: [#737] A Role with the code system-operator in an Organization or a Project lets nobody set a password.
+      Given a manager whose own Role of the Instance allows the permission check, the change and the target records
+      And who has a Role with the code system-operator in an Organization and in a Project but not in the Instance
+      When they check and set a person's password
+      Then both are refused and the credential stays as it was
+
+    @feature/people @feature/access @USER-UI-0006 @e2e @medium @automated
+    Scenario: PEOPLE-TC-0240: [#737] Set password is offered to a System Operator and not to an Administrator.
+      Given an ordinary User, another Administrator and another System Operator
+      When an Administrator and then a System Operator open the page of each of them
+      Then the Administrator is offered no Set password on any of the pages
+      And the System Operator is offered it on each and the password they set works
+
+    @feature/people @feature/access @AUTHORIZATION-FR-0017 @AUTHORIZATION-BR-0037 @integration @medium @automated
+    Scenario: PEOPLE-TC-0241: [#737] The password restriction does not stop an Administrator from managing other access.
+      Given an Administrator without the System Operator Role
+      When they give the Administrator Role to a person and to a Group, change that person's Groups and delete a Group that has no Role
+      Then each change succeeds as it did before
+
   Rule: Delete and retain
 
     @feature/people @USER-RETENTION-FR-0002 @integration @high @automated

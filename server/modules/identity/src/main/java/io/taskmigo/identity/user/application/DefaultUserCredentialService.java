@@ -1,5 +1,7 @@
 package io.taskmigo.identity.user.application;
 
+import io.taskmigo.authorization.core.AccessScope;
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.UserInfo;
@@ -8,6 +10,7 @@ import io.taskmigo.identity.user.application.api.UserCredentialService;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.domain.User;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.springframework.transaction.annotation.Transactional;
 
 /// Resolves eligible password targets and fences replacement against the observed credential revision.
@@ -17,15 +20,18 @@ public class DefaultUserCredentialService implements UserCredentialService {
     private final UserQueryRepository queries;
     private final UserCommandService users;
     private final UserCredentialMutationService mutations;
+    private final AccessInventory access;
 
     public DefaultUserCredentialService(
         UserQueryRepository queries,
         UserCommandService users,
-        UserCredentialMutationService mutations
+        UserCredentialMutationService mutations,
+        AccessInventory access
     ) {
         this.queries = queries;
         this.users = users;
         this.mutations = mutations;
+        this.access = access;
     }
 
     @Override
@@ -34,14 +40,30 @@ public class DefaultUserCredentialService implements UserCredentialService {
     }
 
     @Override
+    public boolean holdAuthenticatingActor(UUID actorId, long credentialRevision) {
+        // #737: A deletion does not take the access lock, so only the row lock makes this read wait for it. The read
+        // below reuses the locked row, which keeps the check at one query.
+        return (
+            this.users.lock(actorId) &&
+            this.queries
+                .findForAuthentication(actorId)
+                .filter(actor -> actor.permitsNormalAuthentication(credentialRevision))
+                .isPresent()
+        );
+    }
+
+    @Override
     public void setPassword(
         UUID actorId,
         UUID userId,
-        ObjectAuthorizationPredicate<UserInfo> authorization,
+        Supplier<ObjectAuthorizationPredicate<UserInfo>> authorization,
         String encodedPassword,
         boolean changeRequired
     ) {
-        User target = this.target(actorId, userId, authorization);
+        // #737: The actor can lose System Operator after the request was let in. The lock that the writers of Roles and
+        // Groups take keeps what is decided now true until the password is stored.
+        this.access.lock(AccessScope.INSTANCE);
+        User target = this.target(actorId, userId, authorization.get());
         this.mutations.replace(userId, target.credential().revision(), encodedPassword, changeRequired);
     }
 
