@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Add property-based testing with fast-check to broaden character count coverage.
+time: 2026-12-31T08:50:18.501833714Z
