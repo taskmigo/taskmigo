@@ -314,6 +314,7 @@ const cli = yargs(hideBin(process.argv))
             .option("sha", sha)
             .option("head-sha", { type: "string", describe: "Pull request head that the tested commit merges" })
             .option("run-id", { type: "string", demandOption: true })
+            .option("run-attempt", { type: "string", demandOption: true, describe: "Attempt that builds the report" })
             .option("expected", { type: "array", string: true, default: [], choices: sources })
             .option("selection", { type: "string", describe: "CI selection JSON, which adds expected sources" })
             .option("summary", { type: "string", describe: "Write the Markdown summary" })
@@ -333,6 +334,7 @@ const cli = yargs(hideBin(process.argv))
               JSON.stringify({
                 schema: 1,
                 ...rest,
+                runAttempt: args.runAttempt,
                 ...(args.headSha ? { headSha: args.headSha } : {}),
                 // Their tests did not run again, so their cases have no result here.
                 ...(reused.length ? { reused } : {}),

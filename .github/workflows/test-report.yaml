@@ -17,6 +17,11 @@ jobs:
     name: Allure
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # A push to next restores the history and saves it again, so only one at a time does. Nothing is cancelled.
+    concurrency:
+      group: allure-history-${{ github.event_name == 'push' && 'next' || github.run_id }}
+      cancel-in-progress: false
+      queue: max
     outputs:
       report_url: ${{ steps.upload.outputs.artifact-url }}
     env:
@@ -58,12 +63,14 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           node scripts/cli.mjs report merge --input allure-artifacts --output allure-results \
-            --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --selection "$SELECTION" \
+            --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" --selection "$SELECTION" \
             ${HEAD_SHA:+--head-sha "$HEAD_SHA"} \
             --summary report-summary.md --evidence allure-evidence.json
           cat report-summary.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Generate the Allure report
+        env:
+          CI_SELECTION: ${{ inputs.selection }}
         run: pnpm exec allure generate allure-results --config allurerc.mjs --output allure-report
 
       # Allure's report loads Google Analytics and offers no option to leave it out.

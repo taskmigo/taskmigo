@@ -10,6 +10,14 @@ const expression = (value) => "$" + "{{ " + value + " }}";
 const calls = (workflow) => [...workflow.matchAll(/^\s+uses: \.\/\.github\/workflows\/([^\s]+\.ya?ml)\s*$/gm)];
 const jobs = (workflow) => [...workflow.matchAll(/^  ([a-z_-]+):\n    name: (.+)$/gm)];
 
+const historyLock = [
+  "    concurrency:",
+  "      group: allure-history-" + expression("github.event_name == 'push' && 'next' || github.run_id"),
+  "      cancel-in-progress: false",
+  "      queue: max",
+  "",
+].join("\n");
+
 test("real CI and retarget share supersession, metadata edits never cancel verification", () => {
   assert.ok(ci.includes("  group: ci-" + expression("github.event.pull_request.number || github.run_id")));
   assert.ok(ci.includes("  cancel-in-progress: " + expression("github.event_name == 'pull_request'")));
@@ -29,7 +37,10 @@ test("real CI and retarget share supersession, metadata edits never cancel verif
       if (seen.has(filename)) continue;
       seen.add(filename);
       const called = readWorkflow(filename);
-      assert.doesNotMatch(called, /^\s*["']?concurrency["']?\s*:/m, filename);
+      // The history lock of the test report is the only group below a caller, and it cancels nothing.
+      if (filename === "test-report.yaml") assert.ok(called.includes(historyLock), "the history lock");
+      const locked = filename === "test-report.yaml" ? called.replace(historyLock, "") : called;
+      assert.doesNotMatch(locked, /^\s*["']?concurrency["']?\s*:/m, filename);
       visit(called);
     }
   }
