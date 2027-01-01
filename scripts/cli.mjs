@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import yargs from "yargs/yargs";
@@ -25,6 +25,7 @@ import {
   summarize as summarizeResults,
   totals,
 } from "./test-report/results.mjs";
+import { readReports as readMutationReports, summarize as summarizeMutation } from "./mutation/summary.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const sha = { type: "string", demandOption: true, describe: "Full immutable Git commit SHA" };
@@ -322,6 +323,19 @@ const cli = yargs(hideBin(process.argv))
       const base = resolveBase(root, args.baseRef);
       const checks = preflightChecks(root, { base, baseRef: args.baseRef }, versionPolicy);
       if (!(await preflight(checks))) throw new Error("CI would reject this commit");
+    },
+  )
+  .command(
+    "mutation",
+    "Summarize the mutation reports that Stryker and PIT left in the checkout",
+    (args) => args.option("summary", { type: "string", describe: "Append the Markdown summary to this file" }),
+    (args) => {
+      const reports = readMutationReports(repositoryRoot);
+      // A run that wrote nothing must not read as a run that found nothing.
+      if (!reports.length) throw new Error("No mutation report found; run the mutation tests first");
+      const summary = summarizeMutation(reports);
+      if (args.summary) appendFileSync(args.summary, summary);
+      process.stdout.write(summary);
     },
   )
   .command(

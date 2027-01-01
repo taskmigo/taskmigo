@@ -1,5 +1,21 @@
 plugins {
     `java-library`
+    alias(libs.plugins.pitest)
+}
+
+// Mutation testing runs only when asked (`pitest`); see docs/engineering/standards/mutation-testing.md.
+pitest {
+    pitestVersion = libs.versions.pitest.asProvider().get()
+    junit5PluginVersion = libs.versions.pitest.junit5.plugin.get()
+    targetClasses = listOf("io.taskmigo.foundation.redaction.*")
+    targetTests = listOf("io.taskmigo.foundation.redaction.*UnitTest")
+    threads = 2
+    outputFormats = listOf("HTML", "XML")
+    timestampedReports = false
+    // The cases are shared with the client tests and located by this property.
+    jvmArgs = listOf(
+        "-Dtaskmigo.redaction.cases=${layout.projectDirectory.file("../../../../testing/redaction/cases.json").asFile.absolutePath}",
+    )
 }
 
 description = "Masks sensitive data before Taskmigo stores or sends it"

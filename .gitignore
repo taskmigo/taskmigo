@@ -32,3 +32,4 @@ allure-capture/
 allure-upload/
 allure-report/
 allure-history.jsonl
+.stryker-tmp/
