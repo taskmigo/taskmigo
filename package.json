@@ -16,7 +16,7 @@
     "@commitlint/cli": "20.3.0",
     "@commitlint/config-conventional": "20.3.0",
     "@commitlint/lint": "20.5.3",
-    "@commitlint/load": "20.5.3",
+    "@commitlint/load": "21.3.0",
     "@cucumber/gherkin": "43.1.2",
     "@cucumber/messages": "35.0.0",
     "allure": "3.34.1",
