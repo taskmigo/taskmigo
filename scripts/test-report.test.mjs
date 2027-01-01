@@ -369,7 +369,6 @@ test("only a push to next of this repository can deploy, without installing anyt
     "workflow_run.head_branch == 'next'",
     "workflow_run.head_repository.full_name == github.repository",
     "workflow_run.conclusion != 'cancelled'",
-    "vars.PUBLISH_ALLURE_REPORT == 'true'",
   ]) {
     assert.ok(workflow.includes(condition), condition);
   }

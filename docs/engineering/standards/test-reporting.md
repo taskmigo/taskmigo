@@ -59,12 +59,13 @@ After the `CI` workflow of a push to `next` ends, the [`Publish report`](../../.
 
 The repository is public, so the site is readable by **anyone, without signing in**, unlike the artifacts. It holds only what [`collect` keeps](#what-may-be-uploaded), and it shares the `taskmigo.github.io` origin with the other sites of the organization.
 
-### Enable it
+### Set up
+
+Every eligible push publishes. The repository needs these settings:
 
 1. In **Settings > Environments > github-pages**, create the environment if it is absent and allow deployments from `next` only. This rule alone stops a workflow of another branch from deploying once step 2 is done.
 2. In **Settings > Pages**, set **Source** to **GitHub Actions**. Each deployment replaces the whole project site, so nothing else may be published from this repository. This ends a build from a branch, such as the Jekyll build of `next`; check first that nothing it served is still needed.
 3. Add a tag ruleset that forbids a tag named `next`.
-4. Check that everyone may read the report, then set the repository variable `PUBLISH_ALLURE_REPORT` to `true` under **Settings > Secrets and variables > Actions**.
 
 ### What gets published
 
@@ -86,15 +87,15 @@ The summary of the `Publish report` run links the site after it checked that the
 
 | Symptom                             | Action                                                                                            |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------- |
-| The job is skipped                  | The run was no push to `next`, was cancelled, or `PUBLISH_ALLURE_REPORT` is not `true`.           |
-| `Set Settings > Pages > Source`     | Do step 2 of [Enable it](#enable-it).                                                             |
+| The job is skipped                  | The run was no push to `next`, or was cancelled.                                                  |
+| `Set Settings > Pages > Source`     | Do step 2 of [Set up](#set-up).                                                                   |
 | The published report stays          | The summary says which newer run is published, or that this run had no result.                    |
 | The report artifact cannot be found | The `Test report` job failed, or the artifact expired or was cleaned up. The next push publishes. |
 | The site does not serve the report  | Run the failed job again, and check the `github-pages` deployment.                                |
 
-To stop publishing, remove the variable. The site keeps its last report until you unpublish it under **Settings > Pages**.
+To stop publishing, disable the `Publish report` workflow under **Actions**. The site keeps its last report until you unpublish it under **Settings > Pages**.
 
-If the site shows a secret, revoke the secret first. Then remove the variable, unpublish the site, and delete the `allure-history-*` caches and the artifacts of the runs that hold it: the history would bring it into later reports.
+If the site shows a secret, revoke the secret first. Then disable the workflow, unpublish the site, and delete the `allure-history-*` caches and the artifacts of the runs that hold it: the history would bring it into later reports.
 
 ## Read it locally
 

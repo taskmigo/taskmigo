@@ -14,13 +14,11 @@ permissions: {}
 jobs:
   publish:
     name: GitHub Pages
-    # A maintainer opts in, after checking who can read the site.
     if: >-
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'next' &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.conclusion != 'cancelled' &&
-      vars.PUBLISH_ALLURE_REPORT == 'true'
+      github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # One publication at a time, so that none reads the site while another replaces it.
