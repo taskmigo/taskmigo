@@ -60,6 +60,35 @@ redis:
     caSecret: ""
     caKey: ca.crt
 
+# External RabbitMQ 4.3 or newer that carries email work. Without a host, email is not set up. See
+# docs/runbooks/rabbitmq.md.
+rabbitmq:
+  host: ""
+  port: 5672
+  virtualHost: /
+  username: taskmigo
+  existingSecret: taskmigo-secrets
+  passwordKey: rabbitmq-password
+  tls:
+    enabled: false
+    # Secret with the certificate authority of a privately issued server certificate.
+    caSecret: ""
+    caKey: ca.crt
+
+email:
+  # Keys that encrypt the stored mail password, each written as <identifier>:<Base64 of 32 bytes>. Without an active key
+  # no password can be saved. See docs/runbooks/secret-keys.md.
+  secretKeys:
+    # Secret that holds the keys. Empty when there are none.
+    existingSecret: ""
+    activeKey: secret-key
+    # Key of the Secret with the previous keys, separated by commas. Empty when there are none.
+    previousKeys: ""
+  # Private certificate authorities that the mail server's certificate may come from, in addition to the public ones.
+  certificateAuthorities:
+    secret: ""
+    secretKey: ca.crt
+
 # Applies to each of web, worker and client that runs more than one replica.
 podDisruptionBudget:
   enabled: true

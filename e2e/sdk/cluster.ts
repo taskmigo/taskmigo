@@ -66,6 +66,14 @@ export class Cluster {
     await this.kubectl("rollout", "status", "deployment/redis", "--timeout=120s");
   }
 
+  /** Counts the messages that the mail server of the cluster holds for an address. */
+  async inbox(address: string): Promise<number> {
+    const url = "http://127.0.0.1:8025/api/v1/search?query=" + encodeURIComponent(`to:"${address}"`);
+    const found = await this.kubectl("exec", "deployment/mailpit", "--", "wget", "-qO-", url);
+
+    return (JSON.parse(found) as { messages: unknown[] }).messages.length;
+  }
+
   /** Counts session renewals of the client by outcome. */
   async renewals(since: Date): Promise<Record<string, number>> {
     return this.outcomes("client", since, /"event":"taskmigo\.session\.renewal","outcome":"(\w+)"/g);

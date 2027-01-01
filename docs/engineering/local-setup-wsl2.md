@@ -345,6 +345,27 @@ pnpm dev
 The dev server touches `client/hosts/web/next-env.d.ts`; do not commit that change. It also keeps the managed blocks of the
 [Web agent instructions](../../client/hosts/web/AGENTS.md) current; commit those when `next` changes them.
 
+### Email (optional)
+
+Email needs RabbitMQ, a key that encrypts the mail password and a mail server. `docker compose up -d` starts RabbitMQ
+and [Mailpit](https://mailpit.axllent.org/docs/), which only catches mail and shows it at <http://localhost:8025>. Before
+you start `web` and `worker`, export the same values for both:
+
+```bash
+export SPRING_RABBITMQ_HOST=localhost
+export TASKMIGO_SECRET_KEY="dev:$(openssl rand -base64 32)"   # keep it: a new key cannot read a saved password
+```
+
+The Worker also has to trust the certificate that compose wrote for Mailpit:
+
+```bash
+export TASKMIGO_EMAIL_CA_FILE="$(git rev-parse --show-toplevel)/.dev/mail/ca.crt"
+./gradlew :apps:worker:bootRun
+```
+
+Under **System settings → Email** save host `localhost`, port `1025`, STARTTLS and, under Authentication, user name and
+password `taskmigo`.
+
 ### B6. Verify
 
 Open <http://localhost:3000> in a Windows browser and choose **Open workspace**. It redirects to the server's login page

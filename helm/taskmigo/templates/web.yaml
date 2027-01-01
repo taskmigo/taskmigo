@@ -78,6 +78,9 @@ spec:
           env:
             {{- include "taskmigo.databaseEnv" . | nindent 12 }}
             {{- include "taskmigo.redisEnv" (list . "web") | nindent 12 }}
+            {{- with include "taskmigo.emailEnv" . }}
+            {{- . | trim | nindent 12 }}
+            {{- end }}
             - name: SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER
               value: {{ include "taskmigo.webUrl" . | quote }}
             - name: TASKMIGO_OAUTH_SIGNING_KEY_FILE
@@ -115,6 +118,9 @@ spec:
             {{- with include "taskmigo.redisCaMount" . }}
             {{- . | trim | nindent 12 }}
             {{- end }}
+            {{- with include "taskmigo.rabbitmqCaMount" . }}
+            {{- . | trim | nindent 12 }}
+            {{- end }}
           resources:
             {{- toYaml .Values.web.resources | nindent 12 }}
       volumes:
@@ -132,6 +138,9 @@ spec:
           emptyDir: {}
           {{- end }}
         {{- with include "taskmigo.redisCaVolume" . }}
+        {{- . | trim | nindent 8 }}
+        {{- end }}
+        {{- with include "taskmigo.rabbitmqCaVolume" . }}
         {{- . | trim | nindent 8 }}
         {{- end }}
 ---

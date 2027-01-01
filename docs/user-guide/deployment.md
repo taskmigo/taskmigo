@@ -159,6 +159,25 @@ kubectl -n taskmigo create secret generic redis-ca --from-file=ca.crt=./ca.crt
 
 With Sentinel, this encrypts the connections to the Sentinels as well. Every certificate must be valid for the address in the values and for the address that the Sentinels announce.
 
+## Email
+
+Taskmigo runs without email. To send mail, provide RabbitMQ as described in the
+[RabbitMQ runbook](../runbooks/rabbitmq.md), create a key as described in the [keys runbook](../runbooks/secret-keys.md),
+add the broker password to `taskmigo-secrets` as `rabbitmq-password`, and add the values:
+
+```yaml
+rabbitmq:
+  host: rabbitmq.example.internal
+email:
+  secretKeys:
+    existingSecret: taskmigo-email-keys
+  # Only for a mail server certificate from a private authority:
+  certificateAuthorities:
+    secret: mail-ca
+```
+
+Then save the mail server under **System settings → Email** and send a test.
+
 ## 4. Install and check
 
 ```bash

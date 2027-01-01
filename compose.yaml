@@ -18,5 +18,36 @@ services:
     ports:
       - 6379:6379
 
+  # Carries email work to the Worker. Development and testing only: a deployment brings its own broker.
+  rabbitmq:
+    image: rabbitmq:4.3-alpine
+    ports:
+      - 5672:5672
+
+  # Writes a certificate authority and a certificate for the development mail server into .dev/mail.
+  mail-certificates:
+    image: rabbitmq:4.3-alpine
+    entrypoint: ["sh", "/certificates.sh", "/mail"]
+    volumes:
+      - ./deploy/mail/certificates.sh:/certificates.sh:ro
+      - ./.dev/mail:/mail
+
+  # Catches every email that Taskmigo sends, at http://localhost:8025. Development and testing only.
+  mailpit:
+    image: axllent/mailpit:v1.31.0
+    depends_on:
+      mail-certificates:
+        condition: service_completed_successfully
+    environment:
+      MP_SMTP_TLS_CERT: /mail/server.crt
+      MP_SMTP_TLS_KEY: /mail/server.key
+      MP_SMTP_REQUIRE_STARTTLS: "true"
+      MP_SMTP_AUTH: "taskmigo:taskmigo"
+    volumes:
+      - ./.dev/mail:/mail:ro
+    ports:
+      - 1025:1025
+      - 8025:8025
+
 volumes:
   taskmigo-postgres:

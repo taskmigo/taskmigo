@@ -1,0 +1,4 @@
+---
+kind: added
+body: System Operators can configure the mail server of the Instance under System settings, Email, and send a test email. To send mail, provide RabbitMQ 4.3 or newer and a key that encrypts the mail password; without them Taskmigo runs as before. Existing development databases need a reset, because the schema changed in place.
+time: 2027-01-01T17:30:47.417154111Z
