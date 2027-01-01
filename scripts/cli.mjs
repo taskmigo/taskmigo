@@ -1,5 +1,5 @@
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import yargs from "yargs/yargs";
@@ -16,6 +16,18 @@ import { createFragment, renderChangelog, renderPRChangelog } from "./versioning
 import { prepareRelease, verifyMergedRelease, verifyReleasePR } from "./versioning/release-plan.mjs";
 import { ensureReleasePR } from "./versioning/prepare-remote.mjs";
 import { preflight, preflightChecks, resolveBase } from "./preflight.mjs";
+import { findTests, impact, listCases, loadCatalogue, runCases, showCase } from "./cases/cases.mjs";
+import { caseEvidence, requirementCoverage } from "./cases/evidence.mjs";
+import {
+  collect,
+  executions,
+  expectedResults,
+  merge,
+  sources,
+  summarize as summarizeResults,
+  totals,
+} from "./test-report/results.mjs";
+import { readReports as readMutationReports, summarize as summarizeMutation } from "./mutation/summary.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const sha = { type: "string", demandOption: true, describe: "Full immutable Git commit SHA" };
@@ -32,6 +44,21 @@ function versionRange(args) {
 
 function rootOf(args) {
   return resolve(args.root);
+}
+
+const print = (value) => process.stdout.write(JSON.stringify(value) + "\n");
+const runners = ["vitest", "junit", "playwright-e2e", "playwright-visual"];
+const ids = (cmd) => cmd.positional("ids", { type: "string", array: true, describe: "Test Case IDs" });
+const source = (cmd) =>
+  cmd.option("source", { type: "array", string: true, choices: runners, describe: "Limit discovery to these runners" });
+
+// Build output of the runners goes to stderr, so that stdout holds only the JSON answer.
+function spawnRunner({ command, args, cwd, environment }, root) {
+  return spawnSync(command, args, {
+    cwd: resolve(root, cwd),
+    env: { ...process.env, ...environment },
+    stdio: ["ignore", 2, 2],
+  }).status;
 }
 
 function emit(value, path) {
@@ -177,6 +204,148 @@ const cli = yargs(hideBin(process.argv))
       .demandCommand(1)
       .strict(),
   )
+  .command("cases <command>", "Query Test Cases with JSON output", (args) =>
+    args
+      .command(
+        "list",
+        "List cases that match every given filter",
+        (cmd) =>
+          cmd
+            .option("requirement", { type: "string" })
+            .option("feature", { type: "string" })
+            .option("layer", { type: "string", choices: ["unit", "integration", "browser", "visual", "e2e"] })
+            .option("risk", { type: "string", choices: ["high", "medium", "low"] })
+            .option("status", { type: "string", choices: ["automated", "missing"], describe: "By @automated" })
+            .option("rule", { type: "string" })
+            .option("file", { type: "string", describe: "Catalogue name, such as tickets" })
+            .option("limit", { type: "number", default: 50 }),
+        (args) => print(listCases(loadCatalogue(rootOf(args)), args)),
+      )
+      .command("show <ids..>", "Show whole cases with their fingerprint", ids, (args) => {
+        const catalogue = loadCatalogue(rootOf(args));
+        for (const id of args.ids) print(showCase(catalogue, id));
+      })
+      .command(
+        "tests <ids..>",
+        "Find the tests that declare cases, through native discovery",
+        (cmd) => source(ids(cmd)),
+        async (args) => {
+          const root = rootOf(args);
+          const found = await findTests(loadCatalogue(root), root, args.ids, { requested: args.source });
+          for (const item of found) print(item);
+        },
+      )
+      .command(
+        "evidence [ids..]",
+        "Join the catalogue, native discovery, one run's results and QC for cases",
+        (cmd) =>
+          source(ids(cmd))
+            .option("requirement", { type: "string", describe: "Every case of this requirement, with its coverage" })
+            .option("results", { type: "string", describe: "allure-evidence.json of a run of this revision" })
+            .option("qc", { type: "string", describe: "QC's record of the cases it verified" }),
+        async (args) => {
+          const root = rootOf(args);
+          const catalogue = loadCatalogue(root);
+          const selected = args.requirement
+            ? listCases(catalogue, { requirement: args.requirement }).cases.map((item) => item.id)
+            : (args.ids ?? []);
+          if (!selected.length) throw new Error("Name Test Case IDs, or a requirement that has cases.");
+          const read = (file) => (file ? JSON.parse(readFileSync(file, "utf8")) : undefined);
+          const options = { requested: args.source, results: read(args.results), qc: read(args.qc) };
+          const entries = await caseEvidence(catalogue, root, selected, options);
+          for (const entry of entries) print(entry);
+          if (args.requirement) for (const line of requirementCoverage(entries, [args.requirement])) print(line);
+        },
+      )
+      .command(
+        "impact",
+        "List cases that the changes since a base commit can affect",
+        (cmd) => source(cmd.option("base", sha)),
+        async (args) => {
+          const root = rootOf(args);
+          print(await impact(loadCatalogue(root), root, args.base, { requested: args.source }));
+        },
+      )
+      .command(
+        "run <ids..>",
+        "Run the tests that declare cases and fail when none ran",
+        (cmd) =>
+          source(ids(cmd)).option("red", { type: "boolean", describe: "Expect the tests to run and fail, as RED" }),
+        async (args) => {
+          const root = rootOf(args);
+          const options = { requested: args.source, spawn: spawnRunner, red: args.red };
+          const results = await runCases(loadCatalogue(root), root, args.ids, options);
+          for (const item of results) print(item);
+          if (results.some((item) => item.outcome !== (args.red ? "red" : "passed"))) process.exitCode = 1;
+        },
+      )
+      .demandCommand(1)
+      .strict(),
+  )
+  .command("report <command>", "Collect and merge test execution results", (args) =>
+    args
+      .command(
+        "collect",
+        "Keep only the uploadable fields of one job's raw Allure results",
+        (cmd) =>
+          cmd
+            .option("input", { type: "string", demandOption: true, describe: "Raw Allure results directory" })
+            .option("output", { type: "string", demandOption: true, describe: "Directory to upload" })
+            .option("source", { type: "string", choices: sources, demandOption: true })
+            .option("variant", { type: "string", demandOption: true, describe: "Job or browser variant" })
+            .option("job-status", { type: "string", demandOption: true, describe: "success, failure or cancelled" })
+            .option("sha", sha)
+            .option("run-id", { type: "string", demandOption: true })
+            .option("run-attempt", { type: "string", default: "1" })
+            .option("pull-request", { type: "string" })
+            .option("status-only", { type: "boolean", describe: "Report the job status of tests without a reporter" }),
+        (args) => {
+          const manifest = collect(args);
+          console.log(args.source + " (" + args.variant + "): " + manifest.results + " results");
+        },
+      )
+      .command(
+        "merge",
+        "Join the uploaded results of one run for Allure",
+        (cmd) =>
+          cmd
+            .option("input", { type: "string", demandOption: true, describe: "Downloaded artifacts" })
+            .option("output", { type: "string", demandOption: true, describe: "Joined Allure results" })
+            .option("sha", sha)
+            .option("head-sha", { type: "string", describe: "Pull request head that the tested commit merges" })
+            .option("run-id", { type: "string", demandOption: true })
+            .option("expected", { type: "array", string: true, default: [], choices: sources })
+            .option("selection", { type: "string", describe: "CI selection JSON, which adds expected sources" })
+            .option("summary", { type: "string", describe: "Write the Markdown summary" })
+            .option("evidence", { type: "string", describe: "Write the machine-readable evidence" }),
+        (args) => {
+          const selected = args.selection ? JSON.parse(args.selection).selected : [];
+          const named = args.expected.map((source) => ({ source }));
+          const merged = merge({ ...args, expected: [...named, ...expectedResults(selected)] });
+          const reused = args.selection ? (JSON.parse(args.selection).reused ?? []) : [];
+          const text = summarizeResults({ ...merged, reused });
+          if (args.summary) writeFileSync(args.summary, text);
+          else process.stdout.write(text);
+          if (args.evidence) {
+            const { results, ...rest } = merged;
+            writeFileSync(
+              args.evidence,
+              JSON.stringify({
+                schema: 1,
+                ...rest,
+                ...(args.headSha ? { headSha: args.headSha } : {}),
+                // Their tests did not run again, so their cases have no result here.
+                ...(reused.length ? { reused } : {}),
+                totals: totals(results),
+                executions: executions(results),
+              }) + "\n",
+            );
+          }
+        },
+      )
+      .demandCommand(1)
+      .strict(),
+  )
   .command(
     "preflight",
     "Run the quick CI checks on the current commit before pushing it",
@@ -190,6 +359,19 @@ const cli = yargs(hideBin(process.argv))
       const base = resolveBase(root, args.baseRef);
       const checks = preflightChecks(root, { base, baseRef: args.baseRef }, versionPolicy);
       if (!(await preflight(checks))) throw new Error("CI would reject this commit");
+    },
+  )
+  .command(
+    "mutation",
+    "Summarize the mutation reports that Stryker and PIT left in the checkout",
+    (args) => args.option("summary", { type: "string", describe: "Append the Markdown summary to this file" }),
+    (args) => {
+      const reports = readMutationReports(repositoryRoot);
+      // A run that wrote nothing must not read as a run that found nothing.
+      if (!reports.length) throw new Error("No mutation report found; run the mutation tests first");
+      const summary = summarizeMutation(reports);
+      if (args.summary) appendFileSync(args.summary, summary);
+      process.stdout.write(summary);
     },
   )
   .command(

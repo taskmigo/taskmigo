@@ -73,3 +73,19 @@ node .github/policy/test-cases.mjs --trace                # list every runner's 
 ```
 
 `--mode=agent` writes one JSON object per result and one summary object. Requirement coverage totals and gaps are derived from the cases. Active requirements with no case appear in the summary for QC; they are not an automated proof claim.
+
+## Query cases
+
+Ask for what you need instead of reading a whole file. Every command prints JSON.
+
+```bash
+pnpm -s run repo cases list --feature tickets --status missing   # also --requirement, --layer, --risk, --rule, --file
+pnpm -s run repo cases show TICKETS-TC-0001                      # whole case, fingerprint and reference
+pnpm -s run repo cases tests TICKETS-TC-0001                     # the tests that declare it, by native discovery
+pnpm -s run repo cases run TICKETS-TC-0001                       # run them; no executed test is a failure
+pnpm -s run repo cases run --red TICKETS-TC-0001                 # passes only when they ran and failed
+pnpm -s run repo cases evidence TICKETS-TC-0001                 # implementation, execution and QC, kept apart
+pnpm -s run repo cases impact --base "$(git merge-base origin/next HEAD)"
+```
+
+`tests` answers `implemented`, `outdated`, `missing` or `incomplete-discovery`; only the last one says nothing about the case. `impact` separates `confirmed` cases, whose case, requirement or test file changed, from `inferred` features, taken from the tests nearest to a changed source file. It is a starting point: for `unexplained` files, and for [shared code](../../docs/engineering/standards/test-layers.md#run-the-tests-of-a-feature-first), run the whole suite. `run` of a Playwright case needs the system that its layer needs. `evidence` can also join the results of a run and QC's record, as [test reporting](../../docs/engineering/standards/test-reporting.md#evidence-of-a-test-case) describes. Discovery needs the dependencies named in [traceability](../../docs/engineering/standards/test-traceability.md#how-references-are-listed); `--source` limits it.

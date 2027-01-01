@@ -1,0 +1,11 @@
+---
+kind: maintenance
+body: |-
+  Modernized how tests are written, run and proven, mainly for coding agents.
+
+  - Agents can list, show, run and check the evidence of single test cases instead of reading whole catalogue files.
+  - CI publishes an Allure Report of every runner; missing or foreign results never read as passing.
+  - Property-based tests cover masking and return targets, and a weekly mutation run reports rules that no test checks.
+  - Test-first evidence and a weekly random-order run are now part of the workflow.
+  - Security: a crafted return address can no longer send a User to another site after sign-in.
+time: 2027-01-01T06:52:51.102712618Z

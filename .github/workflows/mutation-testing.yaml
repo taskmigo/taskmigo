@@ -1,0 +1,62 @@
+---
+name: Mutation testing
+
+# Finds tests that still pass when the code they cover is wrong. It gates no change and has no score threshold.
+on:
+  schedule:
+    - cron: "41 2 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-testing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: Mutate security-relevant rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      MISE_ENABLE_TOOLS: java,node,pnpm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          version: 2026.12.16
+          cache_key_prefix: mise-java-node-pnpm
+          working_directory: client
+
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm --dir client install --frozen-lockfile
+
+      - name: Mutate client rules
+        run: pnpm --dir client test:mutation
+
+      - name: Mutate server rules
+        if: ${{ !cancelled() }}
+        working-directory: server
+        run: ./gradlew --console=plain --continue pitest
+
+      - name: Summarize survivors
+        if: ${{ !cancelled() }}
+        run: node scripts/cli.mjs mutation --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload mutation reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: mutation-reports
+          path: |
+            client/build/mutation
+            server/modules/**/build/reports/pitest
+          retention-days: 7

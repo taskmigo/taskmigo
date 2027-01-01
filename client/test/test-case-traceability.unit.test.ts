@@ -108,10 +108,11 @@ function copyPolicy(root: string) {
 const fingerprints = (root: string): Record<string, string> =>
   Object.fromEntries((catalogue.readCatalogue(root).cases as Case[]).map((item) => [item.id, item.fingerprint]));
 
-/** Every file below a directory with its content, without Git's own files. */
+/** Every file below a directory with its content, without Git's own files and the linked root packages. */
 const snapshot = (root: string) =>
   (readdirSync(root, { recursive: true }) as string[])
-    .filter((file) => !file.startsWith(".git" + path.sep) && statSync(path.join(root, file)).isFile())
+    .filter((file) => ![".git", "node_modules"].includes(file.split(path.sep)[0] ?? ""))
+    .filter((file) => statSync(path.join(root, file)).isFile())
     .toSorted()
     .map((file) => [file, readFileSync(path.join(root, file), "utf8")]);
 

@@ -1,0 +1,55 @@
+---
+name: Collect test results
+description: "Upload the uploadable fields of this job's Allure results. Call it with if: always()."
+
+inputs:
+  source:
+    description: junit, vitest, playwright-e2e or playwright-visual
+    required: true
+  variant:
+    description: The job or browser that ran the tests, which keeps their results apart
+    required: true
+  input:
+    description: The raw Allure results directory, from the repository root
+    required: true
+  job-status:
+    description: The status of the job, usually `job.status`
+    required: true
+  status-only:
+    description: Set to true for a job that runs tests without the Allure reporter
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Install tooling dependencies
+      # A failed or cancelled job must not turn into a second failure here.
+      continue-on-error: true
+      shell: bash
+      run: pnpm install --frozen-lockfile --ignore-scripts
+
+    - name: Collect the results
+      continue-on-error: true
+      shell: bash
+      env:
+        SOURCE: ${{ inputs.source }}
+        VARIANT: ${{ inputs.variant }}
+        INPUT: ${{ inputs.input }}
+        JOB_STATUS: ${{ inputs.job-status }}
+        PULL_REQUEST: ${{ github.event.pull_request.number }}
+        STATUS_ONLY: ${{ inputs.status-only }}
+      run: |
+        node scripts/cli.mjs report collect --input "$INPUT" --output "allure-upload/$SOURCE" \
+          --source "$SOURCE" --variant "$VARIANT" --job-status "$JOB_STATUS" \
+          --sha "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+          --status-only="$STATUS_ONLY" ${PULL_REQUEST:+--pull-request "$PULL_REQUEST"}
+
+    - name: Upload the results
+      continue-on-error: true
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: test-results-${{ inputs.source }}-${{ inputs.variant }}
+        path: allure-upload/${{ inputs.source }}
+        overwrite: true
+        if-no-files-found: ignore
+        retention-days: 1

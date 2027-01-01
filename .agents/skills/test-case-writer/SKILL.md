@@ -18,6 +18,7 @@ Design before implementation; leave new cases without `@automated`. In review, d
 - Cover observable outcomes, shared writers/readers, repeated actions, concurrency, out-of-order responses, other tabs or servers, intermediate states and persistence across reloads or sessions.
 - Consider realistic boundary data, Unicode and input methods, empty/missing values, zero and false; enumerate independently failing combinations.
 - Check authorization through UI and direct requests, failure/retry/lost responses, production builds, browsers and time zones where relevant.
+- Where the inputs are too many to list, state the invariant as the case, such as "every return target stays on the application origin", so that it can be proven by a [property test](../../../docs/engineering/standards/property-based-testing.md). Keep an example case for each input that matters on its own.
 - Stop when another case would fail for the same reason. Combine noninteracting values; keep independent failure modes separate.
 - Derive expected results from specification. If silent or contradictory, report the question, options and user impact instead of inventing a case.
 - For bugs, add the regression case and inspect analogous failure paths. Prefix each regression case title with `[#123]` using the bug issue number, or the fixing PR number only if no issue exists. Never use both for one bug. Finalize missing numbers before readiness; preserve existing prefixes and review affected fingerprints.
@@ -48,6 +49,8 @@ Risk: high for data, privacy, access or blocked main tasks; medium for wrong or 
 - Read assertions before naming proof. A matching title is not proof. Split partially proven cases; tag only proven cases `@automated` and remove the tag from invalidated proof.
 - Run new regression tests against base product code where possible; verify they fail for the intended reason. If unavailable, disclose and explain from code. Repeat time/order-sensitive tests.
 - Never infer coverage from likelihood, test existence or a green CI alone.
+- A weakened or removed assertion, a narrower generator, a skip or a longer timeout needs a reason from the specification. Without one it is a blocking finding.
+- For a changed rule in the [mutation scope](../../../docs/engineering/standards/mutation-testing.md#scope), a survivor in that rule shows a missing or weak proof.
 - Check that each new or changed test declares the [features](../../../docs/engineering/standards/test-layers.md#declare-the-feature) whose changes should run it. A missing feature hides the test from the fast run.
 
 ## Smoke set (both modes)
@@ -69,3 +72,4 @@ Run `node .github/policy/test-cases.mjs --gaps` and `node .github/policy/test-ca
 4. Smoke set: unchanged and why, or what has to change.
 5. Unanswered specification questions.
 6. Unchecked areas and reasons.
+7. In review mode, the record of verified cases for [evidence](../../../docs/engineering/standards/test-reporting.md#evidence-of-a-test-case): `{"sha": "<reviewed head>", "verified": ["<ID>:<fingerprint>"]}`, listing only cases whose proof you checked at that revision.

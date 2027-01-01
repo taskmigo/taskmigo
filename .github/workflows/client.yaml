@@ -214,11 +214,24 @@ jobs:
         run: pnpm test:sdk-dx
 
       - name: Test with coverage
+        env:
+          ALLURE_RESULTS_DIR: ../allure-results
         run: pnpm test --coverage --project unit --project integration --maxWorkers=2
 
       # Exhaustive color conversion is outside the coverage gate's scope.
       - name: Test without coverage
+        env:
+          ALLURE_RESULTS_DIR: ../allure-results
         run: pnpm test --project color --maxWorkers=2
+
+      - name: Collect test results
+        if: ${{ always() }}
+        uses: ./.github/actions/collect-test-results
+        with:
+          source: vitest
+          variant: node
+          input: allure-results
+          job-status: ${{ job.status }}
 
       - name: Build
         run: pnpm build
@@ -243,28 +256,33 @@ jobs:
           # Divided by project: a Vitest shard does not promise the same order of projects on every runner, so shards
           # could run one browser of a file twice and another never. No part runs more than two browsers at once.
           - browsers: modern Chromium
+            variant: modern-chromium
             workers: 4
             playwright: 1.65.2
             project: chromium-*
             options: --project storybook
           - browsers: modern Firefox and WebKit
+            variant: modern-firefox-webkit
             workers: 4
             playwright: 1.65.2
             project: firefox-*
             options: --project 'webkit-*'
           # The Browserslist minimums, each from the Playwright release that bundles it or the closest older version.
           - browsers: Chromium 125
+            variant: chromium-125
             workers: 4
             playwright: 1.44.1
             ubuntu: jammy
             project: chromium-*
           - browsers: Firefox 137
+            variant: firefox-137
             workers: 2
             playwright: 1.52.0
             project: firefox-*
             # This release reports that a page has no focus while another page is active.
             options: --no-file-parallelism
           - browsers: WebKit 17.4
+            variant: webkit-17.4
             workers: 2
             playwright: 1.45.3
             project: webkit-*
@@ -312,8 +330,20 @@ jobs:
         env:
           # Firefox refuses to start when another user owns the home directory.
           HOME: /root
+          # The oldest supported browsers run without the reporter, so that it cannot change their result.
+          ALLURE_RESULTS_DIR: ${{ startsWith(matrix.browsers, 'modern') && '../allure-results' || '' }}
         # #745: The browsers that run at once share --maxWorkers pages, so a part with two of them gets twice as many.
         run: pnpm test --project '${{ matrix.project }}' ${{ matrix.options }} --maxWorkers=${{ matrix.workers }}
+
+      - name: Collect test results
+        if: ${{ always() }}
+        uses: ./.github/actions/collect-test-results
+        with:
+          source: vitest
+          variant: ${{ matrix.variant }}
+          status-only: ${{ !startsWith(matrix.browsers, 'modern') }}
+          input: allure-results
+          job-status: ${{ job.status }}
 
       - name: Upload browser failure screenshots
         if: ${{ failure() }}

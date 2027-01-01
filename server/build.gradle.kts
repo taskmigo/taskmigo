@@ -49,6 +49,10 @@ subprojects {
         dependencies {
             add("testRuntimeOnly", libs.junit.platform.launcher)
             add("testRuntimeOnly", libs.junit.platform.reporting)
+            // Present only when CI collects execution evidence, so that no other run writes it.
+            if (providers.gradleProperty("allureResults").isPresent) {
+                add("testRuntimeOnly", libs.allure.junit.platform)
+            }
             add("errorprone", libs.errorprone.core)
             add("errorprone", libs.nullaway)
         }
@@ -101,6 +105,13 @@ subprojects {
             }
             testLogging {
                 exceptionFormat = TestExceptionFormat.FULL
+            }
+        }
+
+        // CI sets the directory to collect execution evidence. See docs/engineering/standards/test-reporting.md.
+        providers.gradleProperty("allureResults").orNull?.let { results ->
+            tasks.withType<Test>().matching { it.name != "testCaseDiscovery" }.configureEach {
+                systemProperty("allure.results.directory", rootProject.file(results).absolutePath)
             }
         }
 
