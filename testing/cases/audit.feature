@@ -85,8 +85,8 @@ Feature: Audit history
     @feature/audit @feature/tickets @AUDIT-FR-0012 @integration @medium @automated
     Scenario: AUDIT-TC-0017: An unknown Ticket's history reads as not found.
 
-    @feature/audit @feature/people @feature/general @AUDIT-UI-0001 @GENERAL-FR-0004 @browser @low @automated
+    @feature/audit @feature/people @feature/general @AUDIT-UI-0001 @GENERAL-FR-0004 @browser:fine @low @automated
     Scenario: AUDIT-TC-0018: The User history page shows each time in the account's time zone with its offset.
 
-    @feature/audit @feature/people @AUDIT-UI-0001 @browser @low
+    @feature/audit @feature/people @AUDIT-UI-0001 @browser:fine @low
     Scenario: AUDIT-TC-0019: The User history page tells loading, empty, denied and failed apart.

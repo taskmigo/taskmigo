@@ -9,7 +9,7 @@ import { TicketTypeSettings } from "#/features/ticketing/ticket-types/TicketType
 import { createAppQueryClient } from "#/internal/runtime/query/query-client.ts";
 import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -45,7 +45,7 @@ function Page() {
 test(
   "a save without a connection fails at once and is not sent later",
   {
-    tags: [Features.General, Features.TicketTypes],
+    tags: [Features.General, Features.TicketTypes, Browsers.Fine],
     meta: { requirement: ["TICKET-TYPE-UI-0001", "WORKSPACE-UI-0007"], testcase: ["TICKET-SCREENS-TC-0121:6I6ub3ez"] },
   },
   async () => {

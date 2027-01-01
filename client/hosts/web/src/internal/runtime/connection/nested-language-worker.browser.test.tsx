@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import type { SdkClient } from "@taskmigo/sdk";
 import { LocalLanguageClient } from "#/internal/runtime/language/local-language-client.ts";
 import { connectWorker, createKernelWorker } from "./worker-connection";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 function connect(worker: Worker) {
   const ready = Promise.withResolvers<SdkClient>();
@@ -13,7 +13,7 @@ function connect(worker: Worker) {
 
 test(
   "a production Kernel connection mediates LSP sessions on a nested module Worker",
-  { tags: [Features.Authentication], timeout: 20_000 },
+  { tags: [Features.Authentication, Browsers.Fine], timeout: 20_000 },
   async () => {
     const parent = createKernelWorker();
     const first = connect(parent);
@@ -78,7 +78,7 @@ test(
 
 test(
   "real child sessions enforce connection limits, isolation and release",
-  { tags: [Features.Authentication], timeout: 20_000 },
+  { tags: [Features.Authentication, Browsers.Fine], timeout: 20_000 },
   async () => {
     const parent = createKernelWorker();
     const first = connect(parent);

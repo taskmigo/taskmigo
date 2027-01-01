@@ -11,7 +11,7 @@ import { typePlainly } from "#/test/type-plainly.ts";
 import { TimeZoneSetting } from "../TimeZoneSetting.tsx";
 import { DateTimeInput } from "./DateTimeInput.tsx";
 import { FormTimeZoneContext, useFormTimeZone } from "./use-time-zone.ts";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -87,7 +87,10 @@ const type = async (input: Locator, keys: string) => {
 
 describe(
   "a date and time input",
-  { tags: [Features.General, Features.TicketFields, Features.Tickets], meta: { requirement: ["GENERAL-FR-0005"] } },
+  {
+    tags: [Features.General, Features.TicketFields, Features.Tickets, Browsers.Fine],
+    meta: { requirement: ["GENERAL-FR-0005"] },
+  },
   () => {
     test(
       "reads the entry in the account's time zone and names it with the offset of that date",
@@ -322,7 +325,10 @@ describe(
 
 describe(
   "the time zone of an open form",
-  { tags: [Features.General, Features.TicketFields, Features.Tickets], meta: { requirement: ["GENERAL-FR-0005"] } },
+  {
+    tags: [Features.General, Features.TicketFields, Features.Tickets, Browsers.Fine],
+    meta: { requirement: ["GENERAL-FR-0005"] },
+  },
   () => {
     test(
       "stays when the account changes",

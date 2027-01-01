@@ -14,7 +14,7 @@ import english from "../../../../messages/en.json";
 import { ProjectMemberPage } from "./ProjectMemberPage.tsx";
 import { ProjectMembers } from "./ProjectMembers.tsx";
 import { ProjectPlaceContext } from "./project-place.ts";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -204,7 +204,7 @@ const closed = () => expect.element(page.getByRole("dialog")).not.toBeInTheDocum
 test(
   "a representation is added, changed, ended and removed, and a refused one stays in the dialog",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0009", "USER-FR-0013"], testcase: ["PEOPLE-TC-0202:Lv0HSqxY"] },
   },
   async () => {
@@ -277,7 +277,7 @@ const causes = [
 test(
   "a refused representation names the rule that it breaks and keeps what was entered",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0203:CZ-cDNFk"] },
   },
   async () => {
@@ -348,7 +348,7 @@ test.each([
 ])(
   "in %s only organizations that take part and are not archived are offered, from today in UTC",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0204:RIy2v_v7"] },
   },
   async (timeZone, now) => {
@@ -386,7 +386,7 @@ test.each([
 test(
   "the card lists what is recorded and says that a member without any takes part independently",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0009", "USER-BR-0008"], testcase: ["PEOPLE-TC-0205:opfNGtq1"] },
   },
   async () => {
@@ -430,7 +430,7 @@ test(
 test(
   "somebody without a membership is told to add one first and can then be recorded without a reload",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0206:9t-ZDOLI"] },
   },
   async () => {
@@ -449,7 +449,7 @@ test(
 test(
   "ending a membership says that a representation ends with it only for somebody who has one",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0009", "USER-AC-0021"], testcase: ["PEOPLE-TC-0207:JP3aKqGr"] },
   },
   async () => {
@@ -487,7 +487,7 @@ test(
 test(
   "each action is offered only to who may use it, and none in an archived project",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0009", "USER-UI-0008"], testcase: ["PEOPLE-TC-0208:Grt5WRt7"] },
   },
   async () => {
@@ -513,7 +513,7 @@ test(
 test(
   "the list names the organizations that each member represents today",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-BR-0008"], testcase: ["PEOPLE-TC-0214:eflow_UH"] },
   },
   async () => {
@@ -536,7 +536,7 @@ test(
 test(
   "a save without an answer does not report success and never records twice",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0009", "USER-BR-0007"], testcase: ["PEOPLE-TC-0210:SHwxqHqS"] },
   },
   async () => {
@@ -581,7 +581,7 @@ async function focusOn(target: ReturnType<typeof button>) {
 test(
   "the dialogs of a representation work by keyboard alone and return the focus",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0009"], testcase: ["PEOPLE-TC-0211:d62PoonK"] },
   },
   async () => {

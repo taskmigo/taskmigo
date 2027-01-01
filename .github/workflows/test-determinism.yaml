@@ -46,7 +46,7 @@ jobs:
         working-directory: client
         run: |
           echo "Seed: $SEED" >> "$GITHUB_STEP_SUMMARY"
-          pnpm test --project unit --project chromium-fine --sequence.shuffle --sequence.seed="$SEED" --maxWorkers=2
+          pnpm test --project unit --project chromium-fine --project chromium-touch --sequence.shuffle --sequence.seed="$SEED" --maxWorkers=2
 
   server:
     name: Server in random order

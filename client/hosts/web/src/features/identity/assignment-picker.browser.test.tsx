@@ -11,7 +11,7 @@ import japanese from "../../../messages/ja.json";
 import vietnamese from "../../../messages/vi.json";
 import "#/test/application-styles.ts";
 import { AssignmentPicker, type Choice } from "./AssignmentPicker.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 const messages = { en: english, ja: japanese, vi: vietnamese };
 
@@ -100,7 +100,10 @@ const ids = (picked: ReturnType<typeof vi.fn>) => picked.mock.lastCall?.[0]?.map
 
 test(
   "a Group cannot be put inside itself or a Group it is already in",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: { requirement: ["GROUP-UI-0002"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["GROUP-UI-0002"] },
+  },
   async () => {
     // Group 3 already contains Group 2, which contains Group 1.
     const groups = [group(0), group(1), group(2, [group(1)]), group(3, [group(2, [group(1)])])];
@@ -112,7 +115,7 @@ test(
   },
 );
 
-describe("[#807] requests", { tags: [Features.Access, Features.Organizations, Features.People] }, () => {
+describe("[#807] requests", { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine] }, () => {
   test.each(["groups", "roles", "statements", "people"] as const)(
     "[#807] typing quickly in the picker of %s asks once, for the last text and its first page",
     { meta: { requirement: ["AUTHORIZATION-UI-0002", "USER-UI-0001"], testcase: ["ACCESS-TC-0231:SdW3_fql"] } },
@@ -285,7 +288,7 @@ describe("[#807] requests", { tags: [Features.Access, Features.Organizations, Fe
   );
 });
 
-describe("[#807] states", { tags: [Features.Access, Features.Organizations, Features.People] }, () => {
+describe("[#807] states", { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine] }, () => {
   test.each([
     ["entries", "", "Page 1 of 3"],
     ["nothing", "zzz", "No statements found."],
@@ -446,9 +449,7 @@ describe("[#807] states", { tags: [Features.Access, Features.Organizations, Feat
 describe("[#807] pages", { tags: [Features.Access, Features.Organizations, Features.People] }, () => {
   test(
     "[#807] the page and the number of pages belong together",
-    {
-      meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0239:dKRzqXPs"] },
-    },
+    { tags: [Browsers.Fine], meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0239:dKRzqXPs"] } },
     async () => {
       const server = statements();
       await open(server);
@@ -474,7 +475,7 @@ describe("[#807] pages", { tags: [Features.Access, Features.Organizations, Featu
 
   test(
     "[#807] every answer opens at its start, and a choice leaves the results where they are",
-    { tags: ["touch"], meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0259:9_KEbM0z"] } },
+    { tags: [Browsers.Fine], meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0259:9_KEbM0z"] } },
     async () => {
       await page.viewport(1024, 600);
       await open(statements());
@@ -504,9 +505,7 @@ describe("[#807] pages", { tags: [Features.Access, Features.Organizations, Featu
 
   test(
     "[#807] nothing leads beyond the first and the last page",
-    {
-      meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0240:cWoqSctr"] },
-    },
+    { tags: [Browsers.Fine], meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0240:cWoqSctr"] } },
     async () => {
       const server = statements();
       await open(server);
@@ -539,9 +538,7 @@ describe("[#807] pages", { tags: [Features.Access, Features.Organizations, Featu
 
   test(
     "[#807] pages are offered only when there are several",
-    {
-      meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0241:bcd1QlMD"] },
-    },
+    { tags: [Browsers.Fine], meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0241:bcd1QlMD"] } },
     async () => {
       await open(statements());
       await expect.element(next).toBeVisible();
@@ -566,7 +563,7 @@ describe("[#807] pages", { tags: [Features.Access, Features.Organizations, Featu
     [5, "", "organization_rule_0"],
   ])(
     "[#807] a page that others emptied leads back to the last one, with %i entries left",
-    { meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0242:zQoX7M-L"] } },
+    { tags: [Browsers.Fine], meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0242:zQoX7M-L"] } },
     async (left, summary, first) => {
       const server = statements();
       await open(server);
@@ -637,91 +634,129 @@ function linesOf(element: Element) {
   return [...lines.values()];
 }
 
-describe("[#807] layout", { tags: [Features.Access, Features.Organizations, Features.People, "touch"] }, () => {
-  test.each([
-    [1280, 800],
-    [390, 844],
-  ])(
-    "[#807] the picker stays in place in every state at %i x %i",
-    { meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0243:Qql42Cjj"] } },
-    async (width, height) => {
-      await page.viewport(width, height);
-      const server = statements();
-      const held = server.hold();
-      await open(server);
-      await animationsEnd();
+async function expectPickerInPlace(width: number, height: number) {
+  await page.viewport(width, height);
+  const server = statements();
+  const held = server.hold();
+  await open(server);
+  await animationsEnd();
 
-      const boxes = () =>
-        [
-          dialog,
-          field,
-          dialog.getByRole("button", { name: "Cancel" }),
-          dialog.getByRole("button", { name: "Done" }),
-        ].map((part) => box(part.element()));
+  const boxes = () =>
+    [dialog, field, dialog.getByRole("button", { name: "Cancel" }), dialog.getByRole("button", { name: "Done" })].map(
+      (part) => box(part.element()),
+    );
 
-      const loading = boxes();
+  const loading = boxes();
 
-      held.answer();
-      await expect.element(status).toHaveTextContent("Page 1 of 3");
-      expect(boxes()).toEqual(loading);
-      search("group");
-      expect(boxes()).toEqual(loading);
-      await expect.element(entry("organization_rule_0")).not.toBeInTheDocument();
-      expect(boxes()).toEqual(loading);
-      search("zzz");
-      await expect.element(dialog.getByText("No statements found.")).toBeVisible();
-      expect(boxes()).toEqual(loading);
-      server.failing = true;
-      search("org");
-      await expect.element(dialog.getByRole("alert")).toBeVisible();
-      expect(boxes()).toEqual(loading);
-      server.failing = false;
-      search("");
-      await expect.element(status).toHaveTextContent("Page 1 of 3");
-      expect(boxes()).toEqual(loading);
-    },
+  held.answer();
+  await expect.element(status).toHaveTextContent("Page 1 of 3");
+  expect(boxes()).toEqual(loading);
+  search("group");
+  expect(boxes()).toEqual(loading);
+  await expect.element(entry("organization_rule_0")).not.toBeInTheDocument();
+  expect(boxes()).toEqual(loading);
+  search("zzz");
+  await expect.element(dialog.getByText("No statements found.")).toBeVisible();
+  expect(boxes()).toEqual(loading);
+  server.failing = true;
+  search("org");
+  await expect.element(dialog.getByRole("alert")).toBeVisible();
+  expect(boxes()).toEqual(loading);
+  server.failing = false;
+  search("");
+  await expect.element(status).toHaveTextContent("Page 1 of 3");
+  expect(boxes()).toEqual(loading);
+}
+
+async function expectOnlyResultsScroll(width: number, height: number, locale: keyof typeof messages, count: number) {
+  await page.viewport(width, height);
+  const items = Array.from({ length: 50 }, (_, index) => item(index, longCode(index)));
+  const selected = items.slice(10, 10 + count).map(({ id, code }) => ({ id, code, displayName: code }));
+  await open(statements(items), { locale, selected });
+  const rows = dialog.getByRole("checkbox");
+  await vi.waitFor(() => expect(rows.elements()).toHaveLength(10));
+  await animationsEnd();
+
+  const last = rows.last().element().closest("li");
+  last?.scrollIntoView({ block: "nearest" });
+  expectInReach(last as Element);
+  const { count: selectedText, cancel, done: doneText } = messages[locale].people.picker;
+
+  const fixed = [
+    dialog.getByRole("heading"),
+    field,
+    dialog.getByText(selectedText.replace("{count}", String(count))),
+    dialog.getByRole("button", { name: cancel }),
+    dialog.getByRole("button", { name: doneText }),
+  ];
+
+  for (const part of fixed) {
+    expectInReach(part.element());
+  }
+
+  const scrolling = scrollable(document.documentElement);
+  expect(scrolling).toHaveLength(1);
+  expect(scrolling[0]?.contains(last)).toBe(true);
+  expect(scrolling[0]?.scrollWidth).toBe(scrolling[0]?.clientWidth);
+  expect(dialog.element().scrollTop).toBe(0);
+}
+
+async function expectEveryResultInReach(width: number, height: number) {
+  await page.viewport(width, height);
+  await open(statements());
+  await expect.element(status).toHaveTextContent("Page 1 of 3");
+  await animationsEnd();
+
+  for (const checkbox of dialog.getByRole("checkbox").elements()) {
+    const row = checkbox.closest("li");
+    reach(row as Element);
+    fireEvent.click(checkbox);
+  }
+  await expect.element(dialog.getByText("10 selected")).toBeInTheDocument();
+  reach(dialog.getByRole("button", { name: "Cancel" }).element());
+  reach(dialog.getByRole("button", { name: "Done" }).element());
+  // What scrolls must also scroll for a pointer, which excludes hidden overflow.
+  for (let parent = field.element().parentElement; parent; parent = parent.parentElement) {
+    if (parent.scrollHeight > parent.clientHeight + 1 && dialog.element().contains(parent)) {
+      expect(getComputedStyle(parent).overflowY).toBe("auto");
+    }
+  }
+}
+
+describe("[#807] layout", { tags: [Features.Access, Features.Organizations, Features.People] }, () => {
+  const inPlace = "[#807] the picker stays in place in every state at %i x %i";
+  const pickerRequirement = ["AUTHORIZATION-UI-0002"];
+
+  test.each([[1280, 800]])(
+    inPlace,
+    { tags: [Browsers.Fine], meta: { requirement: pickerRequirement, testcase: ["ACCESS-TC-0243:aBXeT8wu"] } },
+    expectPickerInPlace,
   );
+
+  test.each([[390, 844]])(
+    inPlace,
+    { tags: [Browsers.Touch], meta: { requirement: pickerRequirement, testcase: ["ACCESS-TC-0270:6okHn7PR"] } },
+    expectPickerInPlace,
+  );
+
+  const onlyResults = "[#807] only the results scroll at %i x %i in %s with %i choices";
 
   test.each([
     [1280, 600, "en", 0],
     [1280, 600, "en", 40],
+  ] as const)(
+    onlyResults,
+    { tags: [Browsers.Fine], meta: { requirement: pickerRequirement, testcase: ["ACCESS-TC-0244:kFh7DbTY"] } },
+    expectOnlyResultsScroll,
+  );
+
+  test.each([
     [390, 664, "vi", 40],
     [320, 568, "ja", 40],
   ] as const)(
-    "[#807] only the results scroll at %i x %i in %s with %i choices",
-    { meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0244:-5vpwuWZ"] } },
-    async (width, height, locale, count) => {
-      await page.viewport(width, height);
-      const items = Array.from({ length: 50 }, (_, index) => item(index, longCode(index)));
-      const selected = items.slice(10, 10 + count).map(({ id, code }) => ({ id, code, displayName: code }));
-      await open(statements(items), { locale, selected });
-      const rows = dialog.getByRole("checkbox");
-      await vi.waitFor(() => expect(rows.elements()).toHaveLength(10));
-      await animationsEnd();
-
-      const last = rows.last().element().closest("li");
-      last?.scrollIntoView({ block: "nearest" });
-      expectInReach(last as Element);
-      const { count: selectedText, cancel, done: doneText } = messages[locale].people.picker;
-
-      const fixed = [
-        dialog.getByRole("heading"),
-        field,
-        dialog.getByText(selectedText.replace("{count}", String(count))),
-        dialog.getByRole("button", { name: cancel }),
-        dialog.getByRole("button", { name: doneText }),
-      ];
-
-      for (const part of fixed) {
-        expectInReach(part.element());
-      }
-
-      const scrolling = scrollable(document.documentElement);
-      expect(scrolling).toHaveLength(1);
-      expect(scrolling[0]?.contains(last)).toBe(true);
-      expect(scrolling[0]?.scrollWidth).toBe(scrolling[0]?.clientWidth);
-      expect(dialog.element().scrollTop).toBe(0);
-    },
+    onlyResults,
+    { tags: [Browsers.Touch], meta: { requirement: pickerRequirement, testcase: ["ACCESS-TC-0271:EuxEpRV5"] } },
+    expectOnlyResultsScroll,
   );
 
   test.each([
@@ -729,7 +764,7 @@ describe("[#807] layout", { tags: [Features.Access, Features.Organizations, Feat
     ["x".repeat(100), /x$/],
   ])(
     "[#807] the whole code %s can be read at 320 pixels",
-    { meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0245:zbjyaSY6"] } },
+    { tags: [Browsers.Touch], meta: { requirement: pickerRequirement, testcase: ["ACCESS-TC-0245:zbjyaSY6"] } },
     async (code, end) => {
       await page.viewport(320, 568);
       await open(statements([item(0, code)]));
@@ -754,39 +789,29 @@ describe("[#807] layout", { tags: [Features.Access, Features.Organizations, Feat
     },
   );
 
+  const inReach = "[#807] every result and the buttons can be reached in a low window of %i x %i";
+
   test.each([
     [844, 390],
     [667, 375],
     [640, 360],
+  ])(
+    inReach,
+    { tags: [Browsers.Touch], meta: { requirement: pickerRequirement, testcase: ["ACCESS-TC-0258:HbRi72iG"] } },
+    expectEveryResultInReach,
+  );
+
+  test.each([
+    [640, 360],
     [320, 256],
   ])(
-    "[#807] every result and the buttons can be reached in a low window of %i x %i",
-    { meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0258:j_wzjYVv"] } },
-    async (width, height) => {
-      await page.viewport(width, height);
-      await open(statements());
-      await expect.element(status).toHaveTextContent("Page 1 of 3");
-      await animationsEnd();
-
-      for (const checkbox of dialog.getByRole("checkbox").elements()) {
-        const row = checkbox.closest("li");
-        reach(row as Element);
-        fireEvent.click(checkbox);
-      }
-      await expect.element(dialog.getByText("10 selected")).toBeInTheDocument();
-      reach(dialog.getByRole("button", { name: "Cancel" }).element());
-      reach(dialog.getByRole("button", { name: "Done" }).element());
-      // What scrolls must also scroll for a pointer, which excludes hidden overflow.
-      for (let parent = field.element().parentElement; parent; parent = parent.parentElement) {
-        if (parent.scrollHeight > parent.clientHeight + 1 && dialog.element().contains(parent)) {
-          expect(getComputedStyle(parent).overflowY).toBe("auto");
-        }
-      }
-    },
+    inReach,
+    { tags: [Browsers.Fine], meta: { requirement: pickerRequirement, testcase: ["ACCESS-TC-0273:F8XY63Iq"] } },
+    expectEveryResultInReach,
   );
 });
 
-describe("choices", { tags: [Features.Access, Features.Organizations, Features.People] }, () => {
+describe("choices", { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine] }, () => {
   test(
     "Done while a search waits or loads returns every choice",
     {

@@ -5,13 +5,13 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Button, type ButtonVariant } from "./index";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
 test(
   "keyboard traversal skips disabled buttons and activates enabled buttons once",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     const activate = vi.fn();
     const disabled = vi.fn();
@@ -41,31 +41,35 @@ test(
   },
 );
 
-test("focusable disabled buttons retain focus without activation", { tags: [Features.UiKit, "touch"] }, async () => {
-  const activate = vi.fn();
+test(
+  "focusable disabled buttons retain focus without activation",
+  { tags: [Features.UiKit, Browsers.Fine] },
+  async () => {
+    const activate = vi.fn();
 
-  render(
-    <>
-      <Button>First</Button>
-      <Button disabled focusableWhenDisabled onClick={activate}>
-        Unavailable
-      </Button>
-    </>,
-  );
+    render(
+      <>
+        <Button>First</Button>
+        <Button disabled focusableWhenDisabled onClick={activate}>
+          Unavailable
+        </Button>
+      </>,
+    );
 
-  const first = page.getByRole("button", { name: "First" });
-  const unavailable = page.getByRole("button", { name: "Unavailable" });
-  (first.element() as HTMLElement).focus();
-  await userEvent.tab();
-  await expect.element(unavailable).toHaveFocus();
-  await expect.element(unavailable).toHaveAttribute("aria-disabled", "true");
-  await userEvent.keyboard("{Enter} ");
-  expect(activate).not.toHaveBeenCalled();
-});
+    const first = page.getByRole("button", { name: "First" });
+    const unavailable = page.getByRole("button", { name: "Unavailable" });
+    (first.element() as HTMLElement).focus();
+    await userEvent.tab();
+    await expect.element(unavailable).toHaveFocus();
+    await expect.element(unavailable).toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard("{Enter} ");
+    expect(activate).not.toHaveBeenCalled();
+  },
+);
 
 test.each(["light", "dark"])(
   "accessible names and automated WCAG checks in %s theme",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async (theme) => {
     const root = document.documentElement;
     const previousClass = root.className;
@@ -101,7 +105,7 @@ test.each(["light", "dark"])(
 
 test(
   "referenced accessible name, description, expanded and pressed states",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     render(
       <>
@@ -127,20 +131,24 @@ test(
   },
 );
 
-test("axe detects a missing accessible name on an icon-only button", { tags: [Features.UiKit, "touch"] }, async () => {
-  const { container } = render(
-    <Button iconOnly>
-      <span aria-hidden="true">+</span>
-    </Button>,
-  );
+test(
+  "axe detects a missing accessible name on an icon-only button",
+  { tags: [Features.UiKit, Browsers.Fine] },
+  async () => {
+    const { container } = render(
+      <Button iconOnly>
+        <span aria-hidden="true">+</span>
+      </Button>,
+    );
 
-  const report = await axe.run(container, { runOnly: ["button-name"] });
-  expect(report.violations.map(({ id }) => id)).toEqual(["button-name"]);
-});
+    const report = await axe.run(container, { runOnly: ["button-name"] });
+    expect(report.violations.map(({ id }) => id)).toEqual(["button-name"]);
+  },
+);
 
 test(
   "disabled controls do not activate when clicked inside their visible bounds",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     const activate = vi.fn();
     for (const focusableWhenDisabled of [false, true]) {
@@ -191,7 +199,7 @@ function renderedColor(foreground: string, background: string) {
 
 test.each(["light", "dark"])(
   "visible keyboard focus has 3:1 surface contrast across variants in %s theme",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async (theme) => {
     const root = document.documentElement;
     const previousClass = root.className;

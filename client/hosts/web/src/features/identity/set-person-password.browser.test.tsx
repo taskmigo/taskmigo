@@ -6,7 +6,7 @@ import { page, userEvent } from "vitest/browser";
 import { afterEach, expect, test, vi } from "vitest";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { SetPersonPassword } from "./SetPersonPassword.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -42,16 +42,20 @@ async function submit(password: string, confirmation: string) {
   await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Set password" }));
 }
 
-test("the action is absent when the viewer may not set this password", { tags: [Features.People], meta }, async () => {
-  const { passwordPermission } = open({ permission: refused });
+test(
+  "the action is absent when the viewer may not set this password",
+  { tags: [Features.People, Browsers.Fine], meta },
+  async () => {
+    const { passwordPermission } = open({ permission: refused });
 
-  await vi.waitFor(() => expect(passwordPermission).toHaveBeenCalled());
-  await expect.element(page.getByRole("button", { name: "Set password", exact: false })).not.toBeInTheDocument();
-});
+    await vi.waitFor(() => expect(passwordPermission).toHaveBeenCalled());
+    await expect.element(page.getByRole("button", { name: "Set password", exact: false })).not.toBeInTheDocument();
+  },
+);
 
 test(
   "a mismatch or a weak password is explained without sending anything",
-  { tags: [Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0025:9eY2I5tE"] } },
+  { tags: [Features.People, Browsers.Fine], meta: { ...meta, testcase: ["PEOPLE-TC-0025:9eY2I5tE"] } },
   async () => {
     const { setPassword } = open();
     await userEvent.click(page.getByRole("button", { name: "Set password" }));
@@ -67,7 +71,10 @@ test(
 
 test(
   "a refused change keeps the dialog open and clears the passwords",
-  { tags: [Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0024:g1k79zH8", "PEOPLE-TC-0028:AKwk7RAT"] } },
+  {
+    tags: [Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["PEOPLE-TC-0024:g1k79zH8", "PEOPLE-TC-0028:AKwk7RAT"] },
+  },
   async () => {
     open({ result: refused });
     await userEvent.click(page.getByRole("button", { name: "Set password" }));
@@ -84,7 +91,7 @@ test(
 
 test(
   "after Cancel the dialog opens again as it was at first",
-  { tags: [Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0026:f3OuUZT1"] } },
+  { tags: [Features.People, Browsers.Fine], meta: { ...meta, testcase: ["PEOPLE-TC-0026:f3OuUZT1"] } },
   async () => {
     open();
     await userEvent.click(page.getByRole("button", { name: "Set password" }));
@@ -104,7 +111,7 @@ test(
 
 test(
   "a temporary password is the default and success closes the dialog",
-  { tags: [Features.People], meta },
+  { tags: [Features.People, Browsers.Fine], meta },
   async () => {
     const { setPassword } = open();
     await userEvent.click(page.getByRole("button", { name: "Set password" }));

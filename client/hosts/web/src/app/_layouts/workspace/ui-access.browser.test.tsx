@@ -13,7 +13,7 @@ import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.ge
 import { UIResource } from "#/internal/shared/ui-access/UiResource.tsx";
 import { UIAccessNotice } from "#/features/shared/ui-access/UiAccessNotice.tsx";
 import { UIPageGuard } from "#/features/shared/ui-access/UiPageGuard.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 interface Answer {
   ok: boolean;
@@ -182,7 +182,7 @@ const denied = (options?: { exact: boolean }) => page.getByText("You do not have
 test(
   "shows only what the answers list",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0021"] },
   },
   async () => {
@@ -201,7 +201,7 @@ test(
 test(
   "shows loading and nothing protected while the decisions are read",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"], testcase: ["ACCESS-TC-0199:fZ-68XtL"] },
   },
   async () => {
@@ -227,7 +227,7 @@ test(
 test(
   "shows the missing access of a page that is not listed",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-UI-0007"] },
   },
   async () => {
@@ -241,7 +241,7 @@ test(
 test(
   "shows nothing of the previous Organization after a switch, also when its answer arrives late",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0196:Rw00F2yD"] },
   },
   async () => {
@@ -269,7 +269,7 @@ test(
 test(
   "shows the next User nothing of the one before, also while their decisions are read",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0197:rpOFaiZV"] },
   },
   async () => {
@@ -302,7 +302,7 @@ test(
 test(
   "leaves to sign-in when the session ended while the decisions were read",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-UI-0007"], testcase: ["ACCESS-TC-0198:6rl66wpl"] },
   },
   async () => {
@@ -324,7 +324,7 @@ test(
 test(
   "hides protected parts when the decisions cannot be read and reads them again on request",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"] },
   },
   async () => {
@@ -348,7 +348,7 @@ test(
 test(
   "removes a revoked part when the person returns to the window or opens another page",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0021"] },
   },
   async () => {
@@ -396,7 +396,7 @@ function Work() {
 test(
   "keeps a typed filter, a selection, a half-filled form and an open dialog while unchanged access is read again",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: {
       requirement: ["AUTHORIZATION-FR-0021", "AUTHORIZATION-UI-0007"],
       testcase: ["ACCESS-TC-0195:qopaKa0L"],
@@ -445,7 +445,7 @@ test(
 test(
   "keeps the entered values when a save is refused and the decisions are read again",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: {
       requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-FR-0021"],
       testcase: ["ACCESS-TC-0221:steGAD-m"],
@@ -480,7 +480,7 @@ test(
 test(
   "reads the decisions again after a change made through the cache of one Organization",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0021"] },
   },
   async () => {
@@ -513,7 +513,7 @@ test(
 test(
   "offers a reload for another version without reloading or losing entered values",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0201:xpa5UDm3"] },
   },
   async () => {
@@ -535,7 +535,7 @@ test(
 test(
   "answers for each member of a family with its own name",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0022"] },
   },
   async () => {
@@ -549,7 +549,7 @@ test(
 test(
   "keeps answering for an Organization that refuses the person while its decisions are read again",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"] },
   },
   async () => {
@@ -582,7 +582,7 @@ test(
 test(
   "keeps a revoked part hidden when the read after a refusal fails",
   {
-    tags: [Features.Access, Features.Organizations, Features.Search],
+    tags: [Features.Access, Features.Organizations, Features.Search, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0021"] },
   },
   async () => {

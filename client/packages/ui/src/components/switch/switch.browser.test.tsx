@@ -4,26 +4,30 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Switch } from "./Switch";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
-test("keyboard activation changes the labelled switch exactly once", { tags: [Features.UiKit, "touch"] }, async () => {
-  const changed = vi.fn();
-  render(<Switch aria-label="Required" defaultChecked={false} onCheckedChange={changed} />);
-  const control = page.getByRole("switch", { name: "Required" });
-  (control.element() as HTMLElement).focus();
-  await expect.element(control).toHaveFocus();
-  await expect.element(control).toHaveAttribute("aria-checked", "false");
-  await userEvent.keyboard(" ");
-  await expect.element(control).toHaveAttribute("aria-checked", "true");
-  expect(changed).toHaveBeenCalledTimes(1);
-  expect(changed.mock.calls[0]?.[0]).toBe(true);
-});
+test(
+  "keyboard activation changes the labelled switch exactly once",
+  { tags: [Features.UiKit, Browsers.Fine] },
+  async () => {
+    const changed = vi.fn();
+    render(<Switch aria-label="Required" defaultChecked={false} onCheckedChange={changed} />);
+    const control = page.getByRole("switch", { name: "Required" });
+    (control.element() as HTMLElement).focus();
+    await expect.element(control).toHaveFocus();
+    await expect.element(control).toHaveAttribute("aria-checked", "false");
+    await userEvent.keyboard(" ");
+    await expect.element(control).toHaveAttribute("aria-checked", "true");
+    expect(changed).toHaveBeenCalledTimes(1);
+    expect(changed.mock.calls[0]?.[0]).toBe(true);
+  },
+);
 
 test.each(["light", "dark"])(
   "labelled switch has a touch target and passes WCAG checks in %s theme",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Touch] },
   async (theme) => {
     const root = document.documentElement;
     const previousClass = root.className;

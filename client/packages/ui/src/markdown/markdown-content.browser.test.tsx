@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { MarkdownContent } from "./MarkdownContent";
 import { MarkdownEditor } from "./MarkdownEditor";
-import { Features } from "../../../../test/tags";
+import { Browsers, Features } from "../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -30,7 +30,7 @@ function visibleMarkup(root: Element) {
 
 describe(
   "a document that Visual mode can edit",
-  { tags: [Features.Tickets, Features.UiKit, "touch"], meta: { requirement: ["TICKET-UI-0003"] } },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine], meta: { requirement: ["TICKET-UI-0003"] } },
   () => {
     it.each([
       ["headings", "# One\n\n## Two\n\n### Three\n\n#### Four\n\n##### Five\n\n###### Six"],
@@ -61,7 +61,7 @@ describe.each([
   ["the read-only view", (source: string) => <MarkdownContent value={source} />],
 ])(
   "code in %s",
-  { tags: [Features.Tickets, Features.UiKit, "touch"], meta: { requirement: ["TICKET-UI-0003"] } },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine], meta: { requirement: ["TICKET-UI-0003"] } },
   (_, show) => {
     it.each([
       ["ts", 'const name = "a";', "const", "TypeScript"],
@@ -108,7 +108,7 @@ describe.each([
 
 it(
   "colors a whole line when compiling the grammar takes longer than Shiki allows",
-  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     // Loading the theme would color the code again and hide an incomplete first run.
     const { rerender } = render(<MarkdownContent value={'```json\n"theme"\n```'} />);
@@ -128,7 +128,7 @@ it(
 
 it(
   "keeps the source of a highlighted code block that is edited",
-  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     const onChange = vi.fn<(value: string) => void>();
 
@@ -149,7 +149,7 @@ it(
 
 it(
   "copies code with the keyboard without editing it",
-  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     const onChange = vi.fn<(value: string) => void>();
@@ -175,7 +175,7 @@ it(
 
 describe(
   "the read-only view",
-  { tags: [Features.Tickets, Features.UiKit, "touch"], meta: { requirement: ["TICKET-UI-0003"] } },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine], meta: { requirement: ["TICKET-UI-0003"] } },
   () => {
     it("has no editing surface and follows a changed value", async () => {
       const { container, rerender } = render(<MarkdownContent value="First" />);

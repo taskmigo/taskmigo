@@ -7,7 +7,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { CreateStatementDialog } from "./CreateStatementDialog.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -15,7 +15,7 @@ const draft: PlaygroundDraft = { effect: "deny", scope: "object", method: "GET",
 
 test(
   "a refused built-in Role keeps the entries, the trimmed values are sent, and the dialog waits for the answer",
-  { tags: [Features.Access], meta: { testcase: ["ACCESS-TC-0063:Nh4A1hDY"] } },
+  { tags: [Features.Access, Browsers.Fine], meta: { testcase: ["ACCESS-TC-0063:Nh4A1hDY"] } },
   async () => {
     const created = Promise.withResolvers<unknown>();
 

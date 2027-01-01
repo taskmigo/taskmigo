@@ -7,7 +7,7 @@ import { page, userEvent } from "vitest/browser";
 import { SetPersonPassword } from "#/features/identity/SetPersonPassword.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { UnsavedChangesProvider } from "./UnsavedChangesProvider.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
@@ -54,7 +54,10 @@ afterEach(() => {
 
 test(
   "leaving the page asks first and keeps the password dialog with its entry",
-  { tags: [Features.General, Features.People], meta: { ...meta, testcase: ["WORKSPACE-TC-0072:8xWCFtyW"] } },
+  {
+    tags: [Features.General, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0072:8xWCFtyW"] },
+  },
   async () => {
     await openDialog();
     expect(asksToClose()).toBe(false);
@@ -83,7 +86,7 @@ test(
 
 test(
   "nothing is asked after the dialog is cancelled or the password is set",
-  { tags: [Features.General, Features.People], meta },
+  { tags: [Features.General, Features.People, Browsers.Fine], meta },
   async () => {
     await openDialog();
     await userEvent.click(page.getByRole("checkbox", { name: "Temporary password" }));

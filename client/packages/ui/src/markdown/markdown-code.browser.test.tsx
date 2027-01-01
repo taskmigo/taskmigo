@@ -3,7 +3,7 @@ import { bundledThemesInfo } from "shiki/themes";
 import { afterEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { MarkdownContent } from "./MarkdownContent";
-import { Features } from "../../../../test/tags";
+import { Browsers, Features } from "../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -11,7 +11,7 @@ afterEach(cleanup);
 // when the failed request is left unhandled.
 it(
   "keeps code readable when its colors fail to load, and tries again on the next change",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     const theme = bundledThemesInfo.find(({ id }) => id === "github-light")!;
     const load = vi.spyOn(theme, "import").mockRejectedValueOnce(new Error("offline"));

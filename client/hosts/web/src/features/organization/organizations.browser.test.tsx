@@ -9,7 +9,7 @@ import { page, userEvent } from "vitest/browser";
 import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { OrganizationList } from "./OrganizationList.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -103,7 +103,10 @@ const hierarchy = { meta: { ...meta, testcase: ["WORKSPACE-TC-0165:HUmgzWWR"] } 
 
 test(
   "the page shows every organization below its parent with key and status",
-  { ...hierarchy, tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets] },
+  {
+    ...hierarchy,
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     const server = createServer();
     const answer = Promise.withResolvers<object>();
@@ -130,7 +133,10 @@ test(
 
 test(
   "a failed load offers a retry",
-  { ...hierarchy, tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets] },
+  {
+    ...hierarchy,
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     const server = createServer();
     server.list.mockResolvedValueOnce(refused(500));
@@ -147,7 +153,7 @@ test(
 test(
   "the key follows the name until it is edited, and a taken key keeps every value",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: {
       ...meta,
       testcase: ["WORKSPACE-TC-0166:QH5Z9NpR", "WORKSPACE-TC-0167:83pOReaW", "WORKSPACE-TC-0171:GKrh0myS"],
@@ -189,7 +195,7 @@ test(
 test(
   "a new organization needs an administrator, who can be somebody else than its creator",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { testcase: ["WORKSPACE-TC-0142:FM25aY96"], requirement: ["WORKSPACE-FR-0003", "WORKSPACE-UI-0011"] },
   },
   async () => {
@@ -231,7 +237,7 @@ test.each([
 ])(
   "no administrator is suggested to %s",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { testcase: ["WORKSPACE-TC-0182:rzIVnCS-"], requirement: ["WORKSPACE-UI-0011"] },
   },
   async (_, viewer) => {
@@ -249,7 +255,7 @@ test.each([
 test(
   "a rename shows at once and gives the focus back to the menu",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { ...meta, testcase: ["WORKSPACE-TC-0171:GKrh0myS"] },
   },
   async () => {
@@ -267,7 +273,7 @@ test(
 test(
   "move offers only possible parents, and a refused one stays chosen until it succeeds",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: {
       ...meta,
       testcase: ["WORKSPACE-TC-0167:83pOReaW", "WORKSPACE-TC-0169:xwvsBOo9", "WORKSPACE-TC-0171:GKrh0myS"],
@@ -297,7 +303,7 @@ test(
 test(
   "a parent that was archived meanwhile stays shown after the refusal",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { ...meta, testcase: ["WORKSPACE-TC-0168:phUK3Mk7"] },
   },
   async () => {
@@ -327,7 +333,7 @@ test(
 test(
   "archive asks first and explains a refusal, and the default organization offers none",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { ...meta, testcase: ["WORKSPACE-TC-0170:AhAGsPO4", "WORKSPACE-TC-0171:GKrh0myS"] },
   },
   async () => {
@@ -356,7 +362,7 @@ test(
 test(
   "tickets open only from an organization in which the user has access",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { ...meta, testcase: ["WORKSPACE-TC-0141:aqJoNLJV"] },
   },
   async () => {
@@ -374,7 +380,7 @@ test(
 test(
   "an archived organization can only be opened, read and restored",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { ...meta, testcase: ["WORKSPACE-TC-0171:GKrh0myS"] },
   },
   async () => {
@@ -393,7 +399,7 @@ test(
 test(
   "the history names who changed what, with parents as they are called now",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0011", "AUDIT-FR-0015"], testcase: ["WORKSPACE-TC-0173:XKesMou-"] },
   },
   async () => {
@@ -463,7 +469,7 @@ test(
   "a refused rename keeps the dialog and the name, and can be sent again",
   {
     ...refusedChanges,
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
   },
   async () => {
     const server = createServer();
@@ -488,7 +494,7 @@ test.each([
   "a refused %s keeps the question and can be sent again",
   {
     ...refusedChanges,
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
   },
   async (...values) => {
     const [change, name, action, confirm, status] = values;
@@ -509,7 +515,7 @@ test.each([
 test(
   "the actions of an organization work with the keyboard, and a closed dialog gives the focus back",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { ...meta, testcase: ["WORKSPACE-TC-0175:SO_OMCsr"] },
   },
   async () => {
@@ -533,7 +539,7 @@ test(
 test(
   "a name refused for its characters stays in the dialog, and a saved name shows as it was stored",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0011", "WORKSPACE-FR-0003"], testcase: ["WORKSPACE-TC-0205:LVv3My4j"] },
   },
   async () => {
@@ -562,7 +568,7 @@ test(
 test(
   "a refused new organization keeps every value, and a saved name shows as it was stored",
   {
-    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0011", "WORKSPACE-FR-0003"], testcase: ["WORKSPACE-TC-0213:uGbL7CMF"] },
   },
   async () => {

@@ -6,7 +6,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { Label } from "../label";
 import { MultiSelect } from "./MultiSelect";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -44,7 +44,7 @@ function renderField(initial: string[] = []) {
 
 test(
   "the keyboard filters, selects and removes options, and each change reports the selected values",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     const { onChange } = renderField(["api"]);
     const input = page.getByLabelText("Components");
@@ -64,7 +64,7 @@ test(
   },
 );
 
-test("a chip's own button removes its option", { tags: [Features.UiKit, "touch"] }, async () => {
+test("a chip's own button removes its option", { tags: [Features.UiKit, Browsers.Fine] }, async () => {
   const { onChange } = renderField(["web", "api"]);
   await page.getByRole("button", { name: "Remove Web application" }).click();
   expect(onChange).toHaveBeenLastCalledWith(["api"]);
@@ -72,7 +72,7 @@ test("a chip's own button removes its option", { tags: [Features.UiKit, "touch"]
 
 test.each(["light", "dark"])(
   "closed and open fields pass WCAG checks in %s theme",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async (theme) => {
     const root = document.documentElement;
     const previousClass = root.className;

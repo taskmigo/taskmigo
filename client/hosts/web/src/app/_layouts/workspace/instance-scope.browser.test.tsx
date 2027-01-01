@@ -27,7 +27,7 @@ import { OrganizationProvider } from "./OrganizationProvider.tsx";
 import { OrganizationSwitcher } from "./OrganizationSwitcher.tsx";
 import { useWorkspaceScope } from "./use-destinations.ts";
 import { WorkspaceUIAccess } from "./WorkspaceUiAccess.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const address = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -312,7 +312,7 @@ const instanceEntry = (options?: { exact: boolean }) =>
 test(
   "with an organization selected, neither the navigation nor Settings offers a page of the Instance",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0005"], testcase: ["WORKSPACE-TC-0216:7v0KmozK"] },
   },
   async () => {
@@ -329,7 +329,7 @@ test(
 test.each(["/instance/groups", "/instance/roles", "/instance/settings"])(
   "somebody shown no page of the Instance is refused %s and reads nothing there",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { testcase: ["WORKSPACE-TC-0235:Y7yCsXD8"] },
   },
   async (path) => {
@@ -347,7 +347,7 @@ test.each(["/instance/groups", "/instance/roles", "/instance/settings"])(
 test(
   "somebody shown only some pages of the Instance finds exactly those",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "WORKSPACE-UI-0002"], testcase: ["WORKSPACE-TC-0217:slsNfRDb"] },
   },
   async () => {
@@ -371,7 +371,7 @@ test(
 test(
   "no page of the Instance is offered while decisions are read or cannot be read, and a retry offers them",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"], testcase: ["WORKSPACE-TC-0220:O637QUCi"] },
   },
   async () => {
@@ -422,7 +422,10 @@ const mixing = { meta: { testcase: ["WORKSPACE-TC-0223:UT6DPg6t"] } };
 
 describe(
   "nothing of one scope appears in the other",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: { requirement: ["WORKSPACE-UI-0010"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0010"] },
+  },
   () => {
     test.each([
       ["/instance/groups", "Instance group", "/org/acme/groups", "Acme group"],
@@ -605,7 +608,7 @@ test.each([
 ])(
   "switching away from unsaved changes on %s asks first, and Keep editing keeps them",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0007"], testcase: ["WORKSPACE-TC-0227:3taLytEI"] },
   },
   async (from, switcher, choice) => {
@@ -630,7 +633,7 @@ test.each([
 ])(
   "from %s the Instance can be entered, where nothing is read-only",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0229:b4cbWKBW"] },
   },
   async (from, switcher) => {
@@ -649,7 +652,7 @@ test.each([
 test(
   "while the decisions of the Organization cannot be read, the Instance keeps its pages and offers none of the Organization",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"], testcase: ["WORKSPACE-TC-0234:mziIXepW"] },
   },
   async () => {

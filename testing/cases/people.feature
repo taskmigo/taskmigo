@@ -18,16 +18,16 @@ Feature: People, groups and retention
     @feature/people @USER-UI-0001 @e2e @medium @automated
     Scenario: PEOPLE-TC-0005: A username that exists keeps everything entered.
 
-    @feature/people @USER-UI-0001 @browser @medium
+    @feature/people @USER-UI-0001 @browser:fine @medium
     Scenario: PEOPLE-TC-0006: The form keeps its Groups and Roles when saving fails.
 
-    @feature/people @USER-UI-0001 @GROUP-UI-0002 @browser @medium @automated
+    @feature/people @USER-UI-0001 @GROUP-UI-0002 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0007: A form that is submitted again while it is saving sends once.
 
-    @feature/people @USER-UI-0001 @browser @low @automated
+    @feature/people @USER-UI-0001 @browser:fine @low @automated
     Scenario: PEOPLE-TC-0008: After a person is added, another click before the list opens sends nothing.
 
-    @feature/people @USER-UI-0001 @browser @medium @automated
+    @feature/people @USER-UI-0001 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0009: Groups and Roles cannot be changed on the screen while a new person is sent, so that it never shows other access than the person gets.
 
     @feature/people @USER-BR-0005 @USER-FR-0004 @integration @high @automated
@@ -39,10 +39,10 @@ Feature: People, groups and retention
     @feature/people @feature/audit @USER-FR-0004 @integration @medium @automated
     Scenario: PEOPLE-TC-0065: The audit entry of a registration lists the Global Group, also when it was not selected.
 
-    @feature/people @USER-UI-0001 @USER-FR-0004 @browser @medium @automated
+    @feature/people @USER-UI-0001 @USER-FR-0004 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0073: Add person shows Global as assigned, offers no button to remove it and sends no Group for it.
 
-    @feature/people @USER-UI-0001 @USER-BR-0005 @browser @medium @automated
+    @feature/people @USER-UI-0001 @USER-BR-0005 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0074: The Group picker of Add person shows Global as chosen and does not allow unchecking it.
 
     @feature/people @USER-UI-0001 @USER-BR-0005 @integration @high @automated
@@ -91,16 +91,16 @@ Feature: People, groups and retention
     @feature/people @USER-FR-0008 @unit @low @automated
     Scenario: PEOPLE-TC-0014: Saving without a change records nothing.
 
-    @feature/people @USER-UI-0005 @browser @high
+    @feature/people @USER-UI-0005 @browser:fine @high
     Scenario: PEOPLE-TC-0015: The confirmation lists each changed value, assignment and lost inherited entry.
 
-    @feature/people @USER-AC-0011 @browser @high
+    @feature/people @USER-AC-0011 @browser:fine @high
     Scenario: PEOPLE-TC-0016: A refused save keeps every entered value and says why.
 
-    @feature/people @USER-UI-0005 @browser @low @automated
+    @feature/people @USER-UI-0005 @browser:fine @low @automated
     Scenario: PEOPLE-TC-0017: With nothing changed, or every change undone, Save changes returns to the details without a question.
 
-    @feature/people @USER-UI-0005 @GROUP-UI-0002 @browser @low @automated
+    @feature/people @USER-UI-0005 @GROUP-UI-0002 @browser:fine @low @automated
     Scenario: PEOPLE-TC-0018: After a person, Group or Role is saved, another click on Save changes before the details open does nothing.
 
     @feature/people @USER-UI-0005 @e2e @medium @automated
@@ -115,10 +115,10 @@ Feature: People, groups and retention
     @feature/people @feature/access @feature/organizations @USER-FR-0008 @AUTHORIZATION-FR-0018 @integration @medium
     Scenario: PEOPLE-TC-0068: Replacing a User's Groups in an Organization or a Project keeps their Global membership.
 
-    @feature/people @USER-UI-0005 @GROUP-FR-0003 @browser @high @automated
+    @feature/people @USER-UI-0005 @GROUP-FR-0003 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0069: Editing a person offers no way to remove Global or its Basic User, and saving other changes to their Groups and Roles succeeds.
 
-    @feature/people @GROUP-UI-0002 @browser @medium
+    @feature/people @GROUP-UI-0002 @browser:fine @medium
     Scenario: PEOPLE-TC-0076: A Group that has Global as a child Group offers to remove it on its edit page, without saying that everyone belongs to that Group.
 
   Rule: Password
@@ -135,19 +135,19 @@ Feature: People, groups and retention
     @feature/people @feature/audit @USER-AC-0012 @integration @high @automated
     Scenario: PEOPLE-TC-0023: No audit entry or log holds a password.
 
-    @feature/people @USER-UI-0006 @browser @medium @automated
+    @feature/people @USER-UI-0006 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0024: The dialog explains a failure, stays open and clears the passwords.
 
-    @feature/people @USER-UI-0006 @browser @medium @automated
+    @feature/people @USER-UI-0006 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0025: A mismatch and a weak password are explained, and nothing is sent.
 
-    @feature/people @USER-UI-0006 @browser @medium @automated
+    @feature/people @USER-UI-0006 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0026: After Cancel, the dialog opens again empty, with Temporary password checked.
 
-    @feature/people @USER-UI-0006 @browser @medium
+    @feature/people @USER-UI-0006 @browser:fine @medium
     Scenario: PEOPLE-TC-0027: After a success, the dialog opens again empty, with Temporary password checked.
 
-    @feature/people @USER-UI-0006 @browser @medium @automated
+    @feature/people @USER-UI-0006 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0028: After a refusal, the choice for Temporary password stays as the manager left it.
 
     @feature/people @feature/access @USER-FR-0009 @USER-AC-0012 @integration @high @automated
@@ -322,7 +322,7 @@ Feature: People, groups and retention
     @feature/people @USER-RETENTION-BR-0008 @integration @high @automated
     Scenario: PEOPLE-TC-0041: A negative, fractional or unknown setting is refused.
 
-    @feature/people @USER-RETENTION-UI-0001 @browser @low
+    @feature/people @USER-RETENTION-UI-0001 @browser:fine @low
     Scenario: PEOPLE-TC-0042: The Configuration page shows the period in force, and offers a retry when loading fails.
 
   Rule: Groups
@@ -339,16 +339,16 @@ Feature: People, groups and retention
     @feature/people @GROUP-AC-0002 @integration @high @automated
     Scenario: PEOPLE-TC-0046: Deleting removes the Group, its links and the access its members had through it. An installed Group is refused.
 
-    @feature/people @GROUP-UI-0001 @browser @medium @automated
+    @feature/people @GROUP-UI-0001 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0047: Select all skips built-in Groups, and a failed deletion stays selected.
 
-    @feature/people @GROUP-UI-0002 @browser @medium @automated
+    @feature/people @GROUP-UI-0002 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0048: A refused save keeps the form, and a hidden Group reads the same as a missing one.
 
-    @feature/people @GROUP-UI-0002 @browser @medium @automated
+    @feature/people @GROUP-UI-0002 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0049: After a Group is added, another click before the list opens sends nothing.
 
-    @feature/people @feature/access @GROUP-UI-0002 @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/people @feature/access @GROUP-UI-0002 @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0050: The access of a new Group or Role cannot be changed while it is sent and before the list opens, and the list opens.
 
     @feature/people @GROUP-FR-0003 @GROUP-AC-0002 @integration @high @automated
@@ -356,16 +356,16 @@ Feature: People, groups and retention
 
   Rule: Delete from a details page
 
-    @feature/people @USER-UI-0003 @GROUP-UI-0002 @browser @medium @automated
+    @feature/people @USER-UI-0003 @GROUP-UI-0002 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0085: A person's page offers Delete for an active, suspended or disabled person, and a Group's page offers it for a Group that is not Built-in.
 
-    @feature/people @USER-BR-0003 @USER-RETENTION-FR-0002 @USER-UI-0003 @browser @high @automated
+    @feature/people @USER-BR-0003 @USER-RETENTION-FR-0002 @USER-UI-0003 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0086: A person's page offers no Delete for a retained person or the signed-in User, also to a System Operator and when UI Statements hide the username and status.
 
-    @feature/people @GROUP-FR-0003 @GROUP-UI-0002 @browser @medium @automated
+    @feature/people @GROUP-FR-0003 @GROUP-UI-0002 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0087: A Built-in Group's page offers no Delete, also to a System Operator.
 
-    @feature/people @USER-UI-0001 @GROUP-UI-0001 @browser @high @automated
+    @feature/people @USER-UI-0001 @GROUP-UI-0001 @browser:fine @high @automated
     Scenario Outline: PEOPLE-TC-0088: Delete on a person's or Group's page first shows the confirmation of the list, naming only that item, and Cancel or Escape sends nothing and leaves the User on the page.
       Given a manager on the page of <item> "<name>"
       When they choose Delete
@@ -378,7 +378,7 @@ Feature: People, groups and retention
         | a User  | Nguyễn Ánh  | access is lost immediately, there is no restore and identifying data is erased after the retention period |
         | a Group | Engineering | people stay but lose the Roles they only have through it, and it cannot be undone                       |
 
-    @feature/people @USER-UI-0001 @GROUP-UI-0001 @browser @high @automated
+    @feature/people @USER-UI-0001 @GROUP-UI-0001 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0089: Confirming a deletion again while it is sent requests it once, only for the item of the page, and it cannot be cancelled meanwhile.
 
     @feature/people @USER-UI-0003 @USER-RETENTION-FR-0002 @e2e @medium
@@ -387,19 +387,19 @@ Feature: People, groups and retention
     @feature/people @GROUP-UI-0001 @GROUP-AC-0002 @e2e @medium
     Scenario: PEOPLE-TC-0091: After a Group is deleted from its page, the User is on the Groups list, is told that the deletion succeeded, and the list no longer has the Group.
 
-    @feature/people @USER-UI-0001 @GROUP-UI-0001 @browser @high @automated
+    @feature/people @USER-UI-0001 @GROUP-UI-0001 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0092: A deletion from a person's or Group's page that is refused, fails on the server or gets no answer keeps the User on the page, names the item with the reason, and can be tried again without reloading.
 
-    @feature/people @USER-RETENTION-FR-0002 @GROUP-FR-0003 @browser @medium @automated
+    @feature/people @USER-RETENTION-FR-0002 @GROUP-FR-0003 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0093: Deleting from a page that is out of date, because the person or Group was deleted in another tab meanwhile, reports that it was not deleted, with the reason, and never reports success.
 
-    @feature/people @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser @medium @automated
+    @feature/people @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0094: The delete confirmation and result on a person's page show no name, username or other value of the person that UI Statements hide there.
 
-    @feature/people @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser @high @automated
+    @feature/people @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0095: A User whom UI Statements do not let delete people or Groups is offered no Delete on their pages, also when they may edit them.
 
-    @feature/people @USER-UI-0007 @browser @medium @automated
+    @feature/people @USER-UI-0007 @browser:fine @medium @automated
     Scenario Outline: PEOPLE-TC-0096: The result of a deletion from a person's, Group's or Role's page stays until the User closes it, also when the permission to delete was taken away or lost through the deletion itself.
       Given a manager on the page of <item>
       And <change>
@@ -423,13 +423,13 @@ Feature: People, groups and retention
     @feature/people @USER-UI-0001 @unit @high @automated
     Scenario: PEOPLE-TC-0052: Retained people and the signed-in person cannot be selected.
 
-    @feature/people @USER-UI-0001 @browser @high
+    @feature/people @USER-UI-0001 @browser:fine @high
     Scenario: PEOPLE-TC-0053: When some deletions fail, each failure is named, and only those people stay selected.
 
-    @feature/people @USER-UI-0001 @browser @high
+    @feature/people @USER-UI-0001 @browser:fine @high
     Scenario: PEOPLE-TC-0054: Changing the page clears the selection, so nobody out of sight is deleted.
 
-    @feature/people @USER-UI-0001 @browser @medium
+    @feature/people @USER-UI-0001 @browser:fine @medium
     Scenario: PEOPLE-TC-0055: After the last people of the last page are deleted, the list offers a page that has people.
 
     @feature/people @USER-UI-0002 @visual @low @automated
@@ -437,7 +437,7 @@ Feature: People, groups and retention
 
   Rule: Person details
 
-    @feature/people @feature/general @USER-UI-0001 @USER-UI-0003 @GENERAL-FR-0004 @browser @low @automated
+    @feature/people @feature/general @USER-UI-0001 @USER-UI-0003 @GENERAL-FR-0004 @browser:fine @low @automated
     Scenario: PEOPLE-TC-0057: The retention time shows in the account's time zone with its offset, in the list and on the page.
 
     @feature/people @USER-UI-0003 @USER-AC-0008 @e2e @medium @automated
@@ -452,7 +452,7 @@ Feature: People, groups and retention
     @feature/people @USER-AC-0009 @integration @high
     Scenario: PEOPLE-TC-0061: An Administrator sees no Effective Statements section and gets no Statement data by a direct request.
 
-    @feature/people @USER-UI-0004 @browser @medium
+    @feature/people @USER-UI-0004 @browser:fine @medium
     Scenario: PEOPLE-TC-0062: After an edit, the same person opened again shows the new access, not the earlier one.
 
     @feature/people @USER-UI-0003 @USER-AC-0010 @e2e @medium
@@ -644,7 +644,7 @@ Feature: People, groups and retention
     @feature/people @feature/organizations @USER-FR-0011 @integration @medium @automated
     Scenario: PEOPLE-TC-0132: A person's page has every membership and engagement, newest first, also when there are more than one page of a list holds.
 
-    @feature/people @feature/organizations @USER-UI-0008 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @browser:fine @medium @automated
     Scenario Outline: PEOPLE-TC-0133: The list shows Member, Upcoming, Former member or none, and only the types of engagement that are Current.
       Given a person whose only membership is <membership>
       And whose engagements are <engagements>
@@ -659,10 +659,10 @@ Feature: People, groups and retention
         | Ended      | an Ended Employee and a Current Partner  | Former member | Partner               |
         | none       | a Current Contractor and a Current Guest | none          | Contractor and Guest  |
 
-    @feature/people @feature/access @feature/organizations @USER-UI-0008 @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/people @feature/access @feature/organizations @USER-UI-0008 @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0134: Memberships, engagements, Groups and Roles are shown only to a viewer to whom UI Statements show them, in the list and on the person's page, and the actions only to one who may use them.
 
-    @feature/people @feature/organizations @USER-UI-0008 @USER-FR-0011 @browser @high @automated
+    @feature/people @feature/organizations @USER-UI-0008 @USER-FR-0011 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0135: After switching the Organization, the list and an open person's page never show records of the earlier one, also when its answer arrives late.
 
     @feature/people @feature/access @feature/organizations @USER-UI-0008 @AUTHORIZATION-UI-0006 @WORKSPACE-UI-0002 @visual @low @automated
@@ -691,13 +691,13 @@ Feature: People, groups and retention
     @feature/people @feature/organizations @USER-FR-0011 @integration @medium
     Scenario: PEOPLE-TC-0164: Somebody who has nothing in the Project opens for a manager who may list People, also without permission to find people by username, and reads as unknown to a viewer who may do neither.
 
-    @feature/people @feature/organizations @USER-FR-0010 @browser @high @automated
+    @feature/people @feature/organizations @USER-FR-0010 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0165: Ending the membership of somebody who has, or may have, Groups or Roles in the Project says that they keep that access until it is removed.
 
-    @feature/people @feature/organizations @USER-FR-0010 @USER-FR-0011 @USER-FR-0012 @browser @high @automated
+    @feature/people @feature/organizations @USER-FR-0010 @USER-FR-0011 @USER-FR-0012 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0166: The Members page of a Project finds and adds a person, and a membership is added, changed, ended and removed in dialogs that keep the entered values and say why when refused; an archived Project offers none of it.
 
-    @feature/people @feature/organizations @USER-FR-0011 @browser @medium @automated
+    @feature/people @feature/organizations @USER-FR-0011 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0167: The Members page of a Project does not claim to show people who have access in the Project but no membership.
 
   Rule: Representation of Organizations in a Project
@@ -976,10 +976,10 @@ Feature: People, groups and retention
 
   Rule: Representation on the page of a member
 
-    @feature/people @feature/organizations @USER-UI-0009 @USER-FR-0013 @browser @high @automated
+    @feature/people @feature/organizations @USER-UI-0009 @USER-FR-0013 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0202: A manager adds a representation, changes its dates, ends it and removes an Upcoming one in dialogs, and a refused one keeps the dialog open with every entered value and the reason; after a correction it is saved once.
 
-    @feature/people @feature/organizations @USER-UI-0009 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0009 @browser:fine @medium @automated
     Scenario Outline: PEOPLE-TC-0203: A refused representation says which rule it breaks.
       Given a manager entered a representation of "west" for a member
       When saving is refused because <cause>
@@ -993,31 +993,31 @@ Feature: People, groups and retention
         | "west" left the Project meanwhile                      |
         | somebody else changed the representation meanwhile     |
 
-    @feature/people @feature/organizations @USER-UI-0009 @browser @high @automated
+    @feature/people @feature/organizations @USER-UI-0009 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0204: Add representation offers exactly the Organizations that take part in the Project and are not archived, also those that the manager cannot open, and starts with today in UTC in every time zone of account and browser.
 
-    @feature/people @feature/organizations @USER-UI-0009 @USER-BR-0008 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0009 @USER-BR-0008 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0205: The Representation card lists Organization, dates and state with the newest start first, and says that a member without any representation takes part independently, which it does not say while loading or after a failure.
 
-    @feature/people @feature/organizations @USER-UI-0009 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0009 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0206: Somebody without a membership in the Project is told to add one first, and after it is added on the page a representation can be added without a reload.
 
-    @feature/people @feature/organizations @USER-UI-0009 @USER-AC-0021 @browser @high @automated
+    @feature/people @feature/organizations @USER-UI-0009 @USER-AC-0021 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0207: The dialog that ends a membership says that the representation ends with it only for somebody who has one, and after it is confirmed the card shows the new end date without a reload.
 
-    @feature/people @feature/organizations @feature/access @USER-UI-0009 @USER-UI-0008 @browser @high @automated
+    @feature/people @feature/organizations @feature/access @USER-UI-0009 @USER-UI-0008 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0208: Each representation action is offered only to a manager who may use it, no action is offered in an archived Project, and a viewer who may view the members sees the representations without actions.
 
     @feature/people @feature/organizations @USER-UI-0008 @USER-BR-0008 @integration @medium @automated
     Scenario: PEOPLE-TC-0209: The list of the members of a Project gives for each member the Organizations that they represent today in UTC, and neither one whose representation ended yesterday nor one whose representation starts tomorrow.
 
-    @feature/people @feature/organizations @USER-UI-0008 @USER-UI-0009 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @USER-UI-0009 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0214: The Members page names every Organization that a member represents today beside that member, and none beside a member who represents nobody.
 
-    @feature/people @feature/organizations @USER-UI-0009 @USER-BR-0007 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0009 @USER-BR-0007 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0210: When saving a representation gets no answer, the dialog does not report success, and trying again or pressing Save twice never leaves it twice.
 
-    @feature/people @feature/organizations @USER-UI-0009 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0009 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0211: The dialogs of a representation can be used by keyboard alone and return the focus when they close.
 
     @feature/people @feature/organizations @USER-UI-0009 @USER-UI-0008 @visual @low @automated
@@ -1037,10 +1037,10 @@ Feature: People, groups and retention
     @feature/people @feature/organizations @feature/audit @USER-FR-0012 @USER-AC-0018 @integration @medium @automated
     Scenario: PEOPLE-TC-0139: Finding a person by username stores no record, grant, account or audit event about them, and sends no message.
 
-    @feature/people @feature/organizations @USER-UI-0008 @USER-AC-0018 @browser @high @automated
+    @feature/people @feature/organizations @USER-UI-0008 @USER-AC-0018 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0140: Add person offers the list of People to a manager who may list them and the username field to one who may not, and either way opens the page of the chosen person in the same Organization.
 
-    @feature/people @feature/organizations @USER-UI-0008 @USER-FR-0012 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @USER-FR-0012 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0141: A username that is not found keeps what was entered and says so without a reason, and a failed request is told apart from it and can be tried again.
 
     @feature/people @feature/organizations @USER-AC-0014 @USER-AC-0017 @USER-AC-0018 @e2e @high @automated
@@ -1048,19 +1048,19 @@ Feature: People, groups and retention
 
   Rule: Page of a person in an Organization
 
-    @feature/people @feature/organizations @USER-UI-0008 @browser @high @automated
+    @feature/people @feature/organizations @USER-UI-0008 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0143: A refused record, such as one that overlaps, keeps the dialog open with every entered value and the reason; after a correction it is saved once.
 
-    @feature/people @feature/organizations @USER-UI-0008 @USER-BR-0007 @browser @high @automated
+    @feature/people @feature/organizations @USER-UI-0008 @USER-BR-0007 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0144: When saving a record gets no answer, the dialog does not report success, and trying again never leaves the record twice.
 
-    @feature/people @feature/organizations @USER-UI-0008 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0145: Pressing Save twice quickly in a dialog of a record sends one request.
 
-    @feature/people @feature/organizations @USER-UI-0008 @USER-AC-0017 @browser @high @automated
+    @feature/people @feature/organizations @USER-UI-0008 @USER-AC-0017 @browser:fine @high @automated
     Scenario: PEOPLE-TC-0146: Ending the membership of somebody who has Groups or Roles there says before it is confirmed that they keep that access, and the person's page still says so afterwards.
 
-    @feature/people @feature/organizations @USER-UI-0008 @USER-BR-0007 @browser @high @automated
+    @feature/people @feature/organizations @USER-UI-0008 @USER-BR-0007 @browser:fine @high @automated
     Scenario Outline: PEOPLE-TC-0147: The cards show the dates that were chosen and the state by the date in UTC, whatever the time zone of the account and of the browser.
       Given an account and a browser in the time zone <zone>
       And the time is <now>
@@ -1075,28 +1075,28 @@ Feature: People, groups and retention
         | America/Los_Angeles | 2026-12-31T02:00:00Z | 2026-12-31 | Current  |
         | America/Los_Angeles | 2026-12-31T02:00:00Z | 2027-01-01 | Upcoming |
 
-    @feature/people @feature/organizations @USER-UI-0008 @USER-BR-0007 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @USER-BR-0007 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0148: Remove is offered only for an Upcoming record, and when the record has started meanwhile the refusal is explained and the record stays shown.
 
-    @feature/people @feature/organizations @USER-UI-0008 @WORKSPACE-FR-0004 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @WORKSPACE-FR-0004 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0149: In an archived Organization the list and the cards are shown without any action, and a dialog that was open when it was archived keeps its values and says why the save is refused.
 
-    @feature/people @feature/organizations @USER-UI-0008 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0150: Loading, no record, refused and failed are told apart in each card, and one failing card leaves the others usable.
 
-    @feature/people @feature/organizations @USER-UI-0008 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0151: The dialogs of a record can be used by keyboard alone and return the focus when they close.
 
-    @feature/people @feature/organizations @USER-UI-0008 @USER-BR-0007 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @USER-BR-0007 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0155: A change of dates that is refused because the record has started or has Ended says so, and does not blame an overlap or another manager.
 
-    @feature/people @feature/organizations @USER-UI-0008 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0156: When reading the records again fails after they were shown, the person's page has one Membership card and one Engagements card.
 
-    @feature/people @feature/organizations @USER-UI-0008 @WORKSPACE-UI-0007 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @WORKSPACE-UI-0007 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0157: Reading the records again after they failed to load keeps the Groups and Roles that were added or removed on the page but not saved yet.
 
-    @feature/people @feature/organizations @USER-UI-0008 @browser @medium @automated
+    @feature/people @feature/organizations @USER-UI-0008 @browser:fine @medium @automated
     Scenario: PEOPLE-TC-0158: A viewer who may see the people but not their access is told that reading the records failed and can try again, and is not told that the person is unavailable.
 
   Rule: Consolidated People of an Organization and its descendants

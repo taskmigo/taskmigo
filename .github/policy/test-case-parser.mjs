@@ -8,12 +8,15 @@ import { caseIdSource } from "./test-case-traceability.mjs";
 
 export const layers = ["unit", "integration", "browser", "visual", "e2e"];
 export const risks = ["high", "medium", "low"];
+/** The browser profiles that the test of a browser case can run on: with a mouse, and with touch. */
+export const profiles = ["fine", "touch"];
 export const prefixOf = (file) => `${basename(file, ".feature").toUpperCase()}-TC-`;
 export const diagnostic = (code, file, line, values = {}) => ({ code, file, line, ...values });
 const message = (item) => `${item.code}${item.id ? ` ${item.id}` : ""} at ${item.file}:${item.line}`;
 const caseStart = new RegExp(`^${caseIdSource}`);
 const caseNamePattern = new RegExp(`^(${caseIdSource}): (.+)$`);
 const featureTag = /^@feature\/([a-z]+(?:-[a-z]+)*)$/;
+const profileTag = /^@browser:([a-z]+)$/;
 const requirementPattern = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-(?:BR|FR|UI|AC)-\d{4}$/;
 
 function parseDocument(source) {
@@ -126,7 +129,8 @@ function readTags(item, tags, diagnostics) {
     const selection = feature !== undefined || tag === "@smoke";
     if (selection && (others || (feature !== undefined && item.smoke))) report("TC_METADATA_ORDER", { actual: tag });
     others ||= !selection;
-    if (!selection && !/^@[A-Za-z0-9-]+$/.test(tag)) {
+    const profile = profileTag.exec(tag)?.[1];
+    if (!selection && !profiles.includes(profile) && !/^@[A-Za-z0-9-]+$/.test(tag)) {
       report("TC_METADATA_UNKNOWN", { actual: tag });
       continue;
     }
@@ -137,10 +141,16 @@ function readTags(item, tags, diagnostics) {
     else if (tag === "@smoke") item.smoke = true;
     else if (tag === "@automated") item.automated = true;
     else if (value === "none" || requirementPattern.test(value)) reqs.push(value);
+    else if (profile !== undefined) item.profiles.push(profile);
     else if (layers.includes(value)) layerTags.push(value);
     else if (risks.includes(value)) riskTags.push(value);
     else report("TC_METADATA_UNKNOWN", { actual: tag });
   }
+
+  // A profile tag names the browser layer as well. The layer alone would not say which profile runs the test.
+  if (layerTags.includes("browser")) {
+    report("TC_METADATA_UNKNOWN", { actual: "@browser", expected: "@browser:fine or @browser:touch" });
+  } else if (item.profiles.length > 0) layerTags.push("browser");
 
   if (reqs.length === 0) report("TC_METADATA_MISSING", { field: "requirement" });
   if (reqs.includes("none") && reqs.length > 1) {
@@ -223,6 +233,7 @@ export function parseCases(file, text) {
       id,
       layer: undefined,
       line,
+      profiles: [],
       tagLine: node.tags[0]?.location.line ?? line,
       requirements: [],
       risk: undefined,

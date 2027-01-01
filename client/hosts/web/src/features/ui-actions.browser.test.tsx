@@ -24,7 +24,7 @@ import { TicketTypesManagement } from "#/features/ticketing/ticket-types/TicketT
 import { UIAccessProvider } from "#/internal/shared/ui-access/UiAccessProvider.tsx";
 import { UI_MANIFEST_VERSION, type UIResourceId } from "#/internal/shared/ui-access/ui-resources.generated.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
-import { Features } from "../../../../test/tags";
+import { Browsers, Features } from "../../../../test/tags";
 
 const server = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -419,7 +419,7 @@ async function expectShown(control: Control) {
 describe(
   "actions that change data",
   {
-    tags: [Features.Access, Features.Organizations, Features.Tickets],
+    tags: [Features.Access, Features.Organizations, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0022"] },
   },
   () => {
@@ -463,7 +463,7 @@ describe(
 test(
   "an action of the Instance shows nothing on the page of an Organization, and the other way round",
   {
-    tags: [Features.Access, Features.Organizations, Features.Tickets],
+    tags: [Features.Access, Features.Organizations, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0220:VRyV1Asu"] },
   },
   async () => {
@@ -512,7 +512,7 @@ test(
 test(
   "an allowed action never shows what a product rule withholds",
   {
-    tags: [Features.Access, Features.Organizations, Features.Tickets],
+    tags: [Features.Access, Features.Organizations, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-BR-0040"], testcase: ["ACCESS-TC-0206:Uf5zl_Tv"] },
   },
   async () => {
@@ -570,7 +570,7 @@ const checkboxCount = () => document.querySelectorAll("[role=checkbox]").length;
 describe(
   "sections and fields",
   {
-    tags: [Features.Access, Features.Organizations, Features.Tickets],
+    tags: [Features.Access, Features.Organizations, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-UI-0007"] },
   },
   () => {

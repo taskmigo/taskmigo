@@ -8,7 +8,7 @@ import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
 import { configDefaults, defineConfig } from "vitest/config";
 
-import type { TagName } from "./test/tags";
+import { Browsers, type TagName } from "./test/tags";
 
 // Lower CSS for the minimum browsers, as both hosts do in production.
 const cssTargets = browserslistToTargets(browserslist(undefined, { path: import.meta.dirname }));
@@ -21,8 +21,9 @@ const features = JSON.parse(readFileSync(`${import.meta.dirname}/../testing/feat
 
 const colorRoundTrips = "test/appearance-color-roundtrip-*.unit.test.ts";
 
-// A touch profile runs only the tests tagged touch. Vitest applies a tag filter to one instance, but leaves it out of the types.
-const onlyTouchTests = { tagsFilter: ["touch"] } as object;
+// A profile runs only the tests tagged for it. Vitest applies a tag filter to one instance, but leaves it out of the types.
+const onlyFineTests = { tagsFilter: [Browsers.Fine] } as object;
+const onlyTouchTests = { tagsFilter: [Browsers.Touch] } as object;
 const touch = { hasTouch: true, isMobile: true };
 
 // CI sets the directory to collect execution evidence. See docs/engineering/standards/test-reporting.md.
@@ -48,11 +49,9 @@ export default defineConfig({
     environment: "node",
     tags: [
       ...Object.entries(features).map(([name, description]) => ({ name: `feature/${name}` as TagName, description })),
-      // See docs/engineering/standards/test-layers.md#touch-tests.
-      {
-        name: "touch" as TagName,
-        description: "Looks at sizes, positions, narrow screens or pointers, and so also runs on touch",
-      },
+      // See docs/engineering/standards/test-layers.md#browser-profiles.
+      { name: Browsers.Fine, description: "Runs in a browser with a mouse" },
+      { name: Browsers.Touch, description: "Runs in a browser with touch: taps, coarse pointers and small screens" },
     ],
     projects: [
       {
@@ -112,9 +111,9 @@ export default defineConfig({
               },
             ],
             instances: [
-              { browser: "chromium", name: "chromium-fine" },
-              { browser: "firefox", name: "firefox-fine" },
-              { browser: "webkit", name: "webkit-fine" },
+              { browser: "chromium", name: "chromium-fine", ...onlyFineTests },
+              { browser: "firefox", name: "firefox-fine", ...onlyFineTests },
+              { browser: "webkit", name: "webkit-fine", ...onlyFineTests },
               {
                 browser: "chromium",
                 name: "chromium-touch",

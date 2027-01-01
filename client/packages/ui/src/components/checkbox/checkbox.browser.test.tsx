@@ -5,13 +5,13 @@ import { page, userEvent } from "vitest/browser";
 
 import { Checkbox } from "./index";
 import { Label } from "../label";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
 test(
   "label and keyboard toggle a checkbox exactly once while the locked choice stays checked",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     const changed = vi.fn();
 
@@ -43,7 +43,7 @@ test(
 
 test.each(["light", "dark"])(
   "labelled checkbox passes automated WCAG checks in %s theme",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async (theme) => {
     const root = document.documentElement;
     const previousClass = root.className;

@@ -114,10 +114,10 @@ Feature: Workspace, authentication and installation
     @feature/authentication @AUTHENTICATION-FR-0006 @unit @medium @automated
     Scenario: WORKSPACE-TC-0018: A short, blank or oversized password is refused.
 
-    @feature/authentication @AUTHENTICATION-UI-0002 @browser @low @automated
+    @feature/authentication @AUTHENTICATION-UI-0002 @browser:fine @low @automated
     Scenario: WORKSPACE-TC-0019: The browser asks before an entered new password is lost.
 
-    @feature/authentication @AUTHENTICATION-UI-0002 @browser @medium
+    @feature/authentication @AUTHENTICATION-UI-0002 @browser:fine @medium
     Scenario: WORKSPACE-TC-0020: A refused change clears the fields and names no cause that reveals the account.
 
     @feature/authentication @AUTHENTICATION-AC-0009 @e2e @high @automated
@@ -199,7 +199,7 @@ Feature: Workspace, authentication and installation
     @feature/organizations @WORKSPACE-FR-0001 @WORKSPACE-AC-0004 @integration @high @automated
     Scenario: WORKSPACE-TC-0041: An existing unscoped workspace operation continues to use the default Organization.
 
-    @feature/organizations @WORKSPACE-FR-0001 @browser @high
+    @feature/organizations @WORKSPACE-FR-0001 @browser:fine @high
     Scenario: WORKSPACE-TC-0042: A direct link or in-workspace navigation stays in the selected Organization or Project and does not show data from another or previously selected scope.
 
     @feature/organizations @feature/audit @WORKSPACE-FR-0002 @WORKSPACE-AC-0005 @integration @high @automated
@@ -460,7 +460,7 @@ Feature: Workspace, authentication and installation
       When they send a request to rename it to "Việt", U+200B, "Nam"
       Then the request is refused as invalid input and the name stays
 
-    @feature/organizations @WORKSPACE-UI-0011 @WORKSPACE-FR-0003 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0011 @WORKSPACE-FR-0003 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0205: A name refused for its characters keeps the Rename dialog open with the typed name and a reason that does not call it empty, and a saved name appears normalized without a reload.
 
     @feature/organizations @WORKSPACE-FR-0003 @unit @medium @automated
@@ -546,7 +546,7 @@ Feature: Workspace, authentication and installation
         | Phòng, U+200B, Kỹ thuật, as copied from a web page |
         | Hạ followed by another dot below U+0323            |
 
-    @feature/organizations @WORKSPACE-UI-0011 @WORKSPACE-FR-0003 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0011 @WORKSPACE-FR-0003 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0213: A name refused for its characters keeps the Create dialog open with every entered value and a reason that does not call it empty, and a saved name appears normalized without a reload.
 
     @feature/organizations @feature/tickets @WORKSPACE-FR-0005 @integration @high @automated
@@ -694,13 +694,13 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/access @WORKSPACE-FR-0003 @AUTHORIZATION-FR-0019 @integration @high @automated
     Scenario: WORKSPACE-TC-0140: Without an administrator, or with one who is unknown, not ACTIVE or the System User, nothing is created, and the reason never tells which it was.
 
-    @feature/organizations @feature/access @feature/tickets @WORKSPACE-UI-0011 @WORKSPACE-FR-0006 @browser @medium @automated
+    @feature/organizations @feature/access @feature/tickets @WORKSPACE-UI-0011 @WORKSPACE-FR-0006 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0141: The list of Organizations opens the Tickets only of those in which the User has access.
 
-    @feature/organizations @feature/access @feature/people @WORKSPACE-UI-0011 @browser @high @automated
+    @feature/organizations @feature/access @feature/people @WORKSPACE-UI-0011 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0142: The dialog suggests the creator as administrator, offers only active people instead, and needs at least one.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0011 @browser @high @automated
+    @feature/organizations @feature/access @WORKSPACE-UI-0011 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0182: A creator who cannot be an administrator, as the System User, is not suggested, and the dialog creates nothing until someone is chosen.
 
     @feature/organizations @feature/access @WORKSPACE-UI-0011 @unit @high @automated
@@ -715,10 +715,10 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/access @feature/ticket-fields @WORKSPACE-FR-0005 @integration @medium @automated
     Scenario: WORKSPACE-TC-0145: Expression suggestions describe only lists that the User may open, with the Fields of the selected Organization.
 
-    @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0002 @WORKSPACE-UI-0005 @browser @high @automated
+    @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0002 @WORKSPACE-UI-0005 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0146: The navigation and Settings show only the pages of the current scope that the User can open, and links to the pages of an Organization name it by its key.
 
-    @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0010 @browser @high @automated
+    @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0010 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0147: A User without access to the default Organization starts in one that they can open.
 
   Rule: Projects of an Organization
@@ -744,22 +744,22 @@ Feature: Workspace, authentication and installation
     @feature/organizations @WORKSPACE-FR-0001 @WORKSPACE-AC-0003 @integration @high @automated
     Scenario: WORKSPACE-TC-0248: The Projects that somebody is shown in an Organization never include one in which it takes no part, and their number does not count it.
 
-    @feature/organizations @WORKSPACE-FR-0002 @WORKSPACE-UI-0010 @browser @high @automated
+    @feature/organizations @WORKSPACE-FR-0002 @WORKSPACE-UI-0010 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0282: A User who may see the Projects page reaches it from the navigation of the Organization without typing its address.
 
-    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-FR-0001 @browser @high @automated
+    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-FR-0001 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0283: An Organization with the key "project" opens its Tickets, People and settings like any other one, with its name in the switcher and its own navigation.
 
-    @feature/organizations @WORKSPACE-FR-0002 @browser @high @automated
+    @feature/organizations @WORKSPACE-FR-0002 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0284: Creating a Project in the dialog suggests the key and the creator as administrator, and the new Project can be opened from the list only by somebody who has access in it.
 
-    @feature/organizations @feature/people @WORKSPACE-FR-0002 @USER-FR-0012 @browser @high @automated
+    @feature/organizations @feature/people @WORKSPACE-FR-0002 @USER-FR-0012 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0290: An Organization Administrator who may not list the People of the Instance can name another person as the administrator of a new Project.
 
-    @feature/organizations @WORKSPACE-FR-0002 @browser @high @automated
+    @feature/organizations @WORKSPACE-FR-0002 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0285: When creating or renaming a Project is refused, the dialog stays open with the reason and the entered values; a used key and an archived Project each have their own reason, and a refusal for missing permission or an archived Organization names both.
 
-    @feature/organizations @feature/access @WORKSPACE-FR-0002 @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/organizations @feature/access @WORKSPACE-FR-0002 @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0286: Archiving a Project asks first and says that it becomes read-only, the list then shows it as Archived with Restore in place of Rename and Archive, and a User sees only the actions that they may use.
 
     @feature/organizations @feature/access @WORKSPACE-FR-0002 @WORKSPACE-FR-0004 @integration @high
@@ -887,10 +887,10 @@ Feature: Workspace, authentication and installation
 
   Rule: Project in the workspace
 
-    @feature/organizations @feature/tickets @feature/ticket-fields @feature/ticket-types @WORKSPACE-FR-0001 @browser @high @automated
+    @feature/organizations @feature/tickets @feature/ticket-fields @feature/ticket-types @WORKSPACE-FR-0001 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0273: After switching between an Organization, its Project and a sibling Project, no Ticket, Field, Type, count, filter or selection of the previous scope appears, also while loading and when an old answer arrives late.
 
-    @feature/organizations @feature/tickets @WORKSPACE-FR-0001 @browser @high @automated
+    @feature/organizations @feature/tickets @WORKSPACE-FR-0001 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0274: A change that was sent before switching between an Organization and its Project is stored where it was entered, and its late answer does not move the user back.
 
     @feature/organizations @feature/tickets @feature/ticket-fields @feature/ticket-types @feature/search @WORKSPACE-FR-0001 @unit @high @automated
@@ -902,16 +902,16 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/tickets @WORKSPACE-FR-0001 @WORKSPACE-BR-0002 @e2e @high @automated
     Scenario: WORKSPACE-TC-0277: With one tab in an Organization and one in its Project, a Ticket saved in each is found after a reload only where it was entered.
 
-    @feature/organizations @WORKSPACE-FR-0001 @browser @high @automated
+    @feature/organizations @WORKSPACE-FR-0001 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0278: The address of an unknown Project, of one without access and of one under another Organization's address show the same message as a page that the user may not see, and no data of the Organization.
 
-    @feature/organizations @feature/ticket-fields @feature/ticket-types @WORKSPACE-UI-0005 @browser @medium @automated
+    @feature/organizations @feature/ticket-fields @feature/ticket-types @WORKSPACE-UI-0005 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0292: Project settings names the Project and offers its Ticket types and Ticket fields only, and the settings address of an unknown Project shows the same message as a page that the user may not see.
 
-    @feature/organizations @feature/general @WORKSPACE-UI-0007 @browser @high @automated
+    @feature/organizations @feature/general @WORKSPACE-UI-0007 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0279: Leaving a Project with unsaved changes for its Organization or another Project asks first, and Keep editing keeps the Project and the entered values.
 
-    @feature/organizations @WORKSPACE-FR-0002 @browser @medium @automated
+    @feature/organizations @WORKSPACE-FR-0002 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0280: A form that was open when its Project was archived keeps every entered value when the save is refused and says why.
 
     @feature/organizations @feature/ticket-types @feature/tickets @WORKSPACE-FR-0002 @WORKSPACE-AC-0005 @e2e @high @automated
@@ -1141,43 +1141,43 @@ Feature: Workspace, authentication and installation
 
   Rule: Shared Project in the workspace
 
-    @feature/organizations @WORKSPACE-UI-0012 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0012 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0331: The Projects page marks its Organization as Owner or Contributor of each Project, names the other Organizations of a shared one, also those that the User cannot open and without a link to them, and names none for a Project that is not shared.
 
-    @feature/organizations @WORKSPACE-UI-0012 @browser @medium
+    @feature/organizations @WORKSPACE-UI-0012 @browser:fine @medium
     Scenario: WORKSPACE-TC-0332: Open invitations stand above the Projects with the Project, the offered role and the owners; after Accept the Project is in the list and in the switcher of a User who can open it, and after Decline the invitation is gone, both without a reload.
 
-    @feature/organizations @WORKSPACE-UI-0012 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0012 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0333: A refused Accept or Decline keeps the invitation with the reason, and a second attempt can succeed.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0012 @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/organizations @feature/access @WORKSPACE-UI-0012 @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0334: The Organizations of a Project offer an owner Invite, Withdraw, Make contributor and Leave for itself and Remove for contributors only, a contributor nothing but Leave, and somebody whom the UI Statements do not allow it nothing.
 
-    @feature/organizations @WORKSPACE-UI-0012 @WORKSPACE-FR-0007 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0012 @WORKSPACE-FR-0007 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0335: A refused invitation keeps the dialog open with the entered key, the chosen role and the reason, and the dialog offers no list of Organizations.
 
-    @feature/organizations @WORKSPACE-UI-0012 @WORKSPACE-FR-0007 @browser @medium
+    @feature/organizations @WORKSPACE-UI-0012 @WORKSPACE-FR-0007 @browser:fine @medium
     Scenario: WORKSPACE-TC-0346: After an owner invites, the dialog says that the Organization was invited, also when it is a contributor that is offered the role of an owner, and says that it takes part at once only when it was added without an invitation.
 
-    @feature/organizations @WORKSPACE-UI-0012 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0012 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0336: Leave and Remove ask first and say that members and their access in the Project stay, and cancelling changes nothing.
 
-    @feature/organizations @feature/people @WORKSPACE-UI-0012 @USER-UI-0009 @browser @medium @automated
+    @feature/organizations @feature/people @WORKSPACE-UI-0012 @USER-UI-0009 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0347: Leave and Remove say before they are confirmed that members stop representing the Organization, also to somebody who may not view the members of the Project and without telling whether there are any.
 
-    @feature/organizations @WORKSPACE-UI-0012 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0012 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0337: An owner that may not leave is told that another owner is needed first.
 
-    @feature/organizations @WORKSPACE-UI-0012 @WORKSPACE-UI-0010 @browser @medium
+    @feature/organizations @WORKSPACE-UI-0012 @WORKSPACE-UI-0010 @browser:fine @medium
     Scenario: WORKSPACE-TC-0338: A User who can open a shared Project finds it once below each of its Organizations in the switcher, also after a search, and only the one of the current address is marked.
 
-    @feature/organizations @feature/tickets @WORKSPACE-UI-0012 @WORKSPACE-FR-0001 @browser @high
+    @feature/organizations @feature/tickets @WORKSPACE-UI-0012 @WORKSPACE-FR-0001 @browser:fine @high
     Scenario: WORKSPACE-TC-0339: After switching from a shared Project under one Organization to the same Project under another, the address, links, breadcrumb and requests name the new Organization, and a change saved before is shown.
 
-    @feature/organizations @feature/tickets @WORKSPACE-FR-0001 @WORKSPACE-AC-0013 @browser @high
+    @feature/organizations @feature/tickets @WORKSPACE-FR-0001 @WORKSPACE-AC-0013 @browser:fine @high
     Scenario: WORKSPACE-TC-0340: When the Organization in the address leaves the Project, an open page shows no further data and falls back to no other scope, and a form keeps the entered values when the save is refused.
 
-    @feature/organizations @feature/tickets @feature/people @WORKSPACE-BR-0005 @WORKSPACE-UI-0010 @browser @medium
+    @feature/organizations @feature/tickets @feature/people @WORKSPACE-BR-0005 @WORKSPACE-UI-0010 @browser:fine @medium
     Scenario: WORKSPACE-TC-0345: A Project with an active owner that is opened under an archived Organization offers the same changes of work and members as under the active one, and no page of it says that it is read-only.
 
     @feature/organizations @WORKSPACE-UI-0012 @visual @low
@@ -1202,22 +1202,22 @@ Feature: Workspace, authentication and installation
 
   Rule: Organization switcher
 
-    @feature/organizations @WORKSPACE-FR-0006 @WORKSPACE-UI-0010 @browser @high @automated
+    @feature/organizations @WORKSPACE-FR-0006 @WORKSPACE-UI-0010 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0148: For a User without any Instance page who can open only one active Organization, also beside archived ones, there is no switcher, and it appears without a reload once there is a second active one.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0149: In an archived or unknown Organization the switcher leads back to the default one, even if that is the only choice.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @high @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0150: After switching, work of the previous Organization does not appear, also while loading and when an old answer arrives late.
 
     @feature/organizations @feature/tickets @WORKSPACE-UI-0010 @e2e @high @automated
     Scenario: WORKSPACE-TC-0151: After switching and going Back, the Ticket list and the Create ticket form show only what belongs to the Organization in the address.
 
-    @feature/organizations @feature/tickets @feature/search @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @feature/tickets @feature/search @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0152: A filter, its counts and the page of the Ticket list do not carry over to another Organization.
 
-    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-FR-0005 @browser @high @automated
+    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-FR-0005 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0153: A change that was sent before switching is stored in the Organization in which it was entered, and its late answer does not move the user back.
 
     @feature/organizations @feature/tickets @WORKSPACE-UI-0010 @e2e @high @automated
@@ -1226,7 +1226,7 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/tickets @feature/ticket-types @feature/ticket-fields @WORKSPACE-UI-0010 @e2e @high @automated
     Scenario: WORKSPACE-TC-0155: Links, breadcrumbs, Back and a reload on Ticket type pages, and Ticket fields opened from Settings, stay in the Organization.
 
-    @feature/organizations @feature/tickets @feature/ticket-types @feature/ticket-fields @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @feature/tickets @feature/ticket-types @feature/ticket-fields @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0156: A save on a Ticket type or Ticket field page stays in the Organization.
 
     @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-FR-0005 @e2e @high @automated
@@ -1238,16 +1238,16 @@ Feature: Workspace, authentication and installation
     @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-UI-0007 @e2e @high @automated
     Scenario: WORKSPACE-TC-0159: Switching with unsaved changes asks first, and Keep editing keeps the Organization and the entered values.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0160: The list shows active Organizations in their hierarchy with the selected one marked, a search finds them by name or key, and an archived one shows only when it is selected or found, marked Archived.
 
-    @feature/organizations @feature/ticket-types @feature/ticket-fields @feature/tickets @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @feature/ticket-types @feature/ticket-fields @feature/tickets @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0161: An archived Organization says that it is read-only above its Tickets, Types and Fields, and no page offers to create, edit, comment, archive, retire or activate.
 
-    @feature/organizations @WORKSPACE-FR-0004 @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @WORKSPACE-FR-0004 @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0162: A form that was open when its Organization was archived keeps its input when the save is refused and says why.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @high @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0163: An address with an unknown Organization shows the message of a page that the User may not see, and no data of the default Organization.
 
     @feature/organizations @feature/tickets @WORKSPACE-FR-0005 @WORKSPACE-AC-0009 @e2e @high @automated
@@ -1255,123 +1255,123 @@ Feature: Workspace, authentication and installation
 
   Rule: Organizations page
 
-    @feature/organizations @WORKSPACE-UI-0011 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0011 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0165: The page shows every Organization in its hierarchy with name, key and status, and tells loading and a failure with a retry apart.
 
-    @feature/organizations @WORKSPACE-UI-0011 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0011 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0166: The key follows the name until the user edits it, and later changes of the name leave the edited key alone.
 
-    @feature/organizations @WORKSPACE-UI-0011 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0011 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0167: A refused create, rename, move, archive or restore keeps the dialog open with the reason and every entered value, and a second attempt can succeed.
 
-    @feature/organizations @WORKSPACE-UI-0011 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0011 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0168: When the chosen parent can no longer be used, for example because it was archived meanwhile, the refused dialog still shows that parent and not No parent.
 
-    @feature/organizations @WORKSPACE-UI-0011 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0011 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0169: Move offers No parent and only Organizations that can become the parent: not itself, a descendant or an archived one.
 
     @feature/organizations @WORKSPACE-UI-0011 @WORKSPACE-BR-0003 @unit @medium @automated
     Scenario: WORKSPACE-TC-0181: No parent is offered that leads to a sixth level, neither for a new Organization nor for one that takes others along, archived ones included.
 
-    @feature/organizations @WORKSPACE-UI-0011 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0011 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0170: The default Organization offers no Archive, and Archive of another one asks first and says that the work becomes read-only.
 
-    @feature/organizations @WORKSPACE-UI-0011 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0011 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0171: After a create, rename, move, archive or restore, the page shows the new state without a reload.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0172: After a rename or an archive on the page, the switcher shows the new state without a reload.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0190: After a create, a move or a restore on the page, the switcher shows the new state without a reload.
 
-    @feature/organizations @feature/audit @WORKSPACE-UI-0011 @AUDIT-FR-0015 @browser @medium @automated
+    @feature/organizations @feature/audit @WORKSPACE-UI-0011 @AUDIT-FR-0015 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0173: View history shows who changed which name, parent or status and when, newest first and only for that Organization.
 
     @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-UI-0011 @visual @medium @automated
     Scenario: WORKSPACE-TC-0174: The switcher, the compact rail with the icon alone, the page and its dialogs look as approved in both themes and all sizes, with five levels and the longest name and without horizontal scrolling on a phone.
 
-    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-UI-0011 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-UI-0011 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0175: The switcher and the actions of an Organization work with the keyboard, the icon on the compact rail is read out with the Organization's name, and a closed dialog gives the focus back.
 
   Rule: Instance Administration
 
-    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-UI-0002 @browser @high @automated
+    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-UI-0002 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0215: An Instance administrator finds Instance Administration above the Organizations and set apart from them, and choosing it shows only the Instance pages, none of an Organization.
 
-    @feature/organizations @feature/people @WORKSPACE-UI-0002 @WORKSPACE-UI-0005 @browser @medium @automated
+    @feature/organizations @feature/people @WORKSPACE-UI-0002 @WORKSPACE-UI-0005 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0216: With an Organization selected, the navigation and Settings offer no page of the Instance, such as Users, Global Groups, Global Roles or Organizations.
 
-    @feature/organizations @feature/access @AUTHORIZATION-BR-0039 @WORKSPACE-UI-0002 @browser @high @automated
+    @feature/organizations @feature/access @AUTHORIZATION-BR-0039 @WORKSPACE-UI-0002 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0217: A User who is shown only some Instance pages finds exactly those in Instance Administration, also when they may call the operations of the others.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @high @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0218: With only one Organization to open, an Instance administrator can still switch to Instance Administration and back.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0010 @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/organizations @feature/access @WORKSPACE-UI-0010 @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0219: An Administrator who can open no Organization reaches Instance Administration, and no Organization or its data is shown to them.
 
-    @feature/organizations @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser @high @automated
+    @feature/organizations @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0220: While UI decisions are being read or cannot be read, no Instance page is offered, and a successful retry offers the permitted ones.
 
     @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-FR-0001 @e2e @high @automated
     Scenario: WORKSPACE-TC-0221: Reload, a copied link, Back and Forward between Instance and Organization pages restore the scope of the address in the switcher, navigation, breadcrumb and data.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @medium
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @medium
     Scenario: WORKSPACE-TC-0222: The switcher and breadcrumb tell Instance Administration from an Organization, also from one that is named Instance Administration.
 
-    @feature/organizations @feature/access @feature/people @WORKSPACE-UI-0010 @AUTHORIZATION-UI-0006 @browser @high @automated
+    @feature/organizations @feature/access @feature/people @WORKSPACE-UI-0010 @AUTHORIZATION-UI-0006 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0223: After switching between the Groups, Roles or people of the Instance and of an Organization, no row, count, search or selection of the previous one appears, also while loading and when an old answer arrives late.
 
-    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-FR-0001 @browser @high @automated
+    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-FR-0001 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0224: A dialog that is open when Back or Forward changes between Instance and Organization never changes anything in the other scope.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @high @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0225: A change that was sent before switching between Instance and Organization is stored where it was entered, and its late answer does not move the User back.
 
     @feature/organizations @feature/people @WORKSPACE-UI-0010 @WORKSPACE-FR-0001 @e2e @high @automated
     Scenario: WORKSPACE-TC-0226: With one tab in Instance Administration and one in an Organization, a Group saved in each is stored in its own scope.
 
-    @feature/organizations @WORKSPACE-UI-0007 @browser @high @automated
+    @feature/organizations @WORKSPACE-UI-0007 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0227: Switching between Instance Administration and an Organization with unsaved changes asks first, and Keep editing keeps the scope and the entered values.
 
     @feature/organizations @feature/access @smoke @AUTHORIZATION-BR-0039 @AUTHORIZATION-BR-0040 @e2e @high @automated
     Scenario: WORKSPACE-TC-0228: When a User loses their access to the Instance while in Instance Administration, its pages close with the next reading and later changes are refused.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0229: From an archived or unknown Organization, Instance Administration can be entered, and its pages carry no read-only notice and offer their permitted actions.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0230: Manage organizations opens the Organizations page in Instance Administration, and is missing for a User to whom that page is not shown.
 
     @feature/organizations @feature/access @feature/people @AUTHORIZATION-FR-0018 @integration @high @automated
     Scenario: WORKSPACE-TC-0231: Changing or removing what a person has in an Organization leaves their account, its status and its access in the Instance and elsewhere unchanged.
 
-    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-UI-0002 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0010 @WORKSPACE-UI-0002 @browser:touch @medium @automated
     Scenario: WORKSPACE-TC-0232: Instance Administration can be chosen with the keyboard and from the mobile drawer, is announced as selected, and the drawer closes.
 
     @feature/organizations @WORKSPACE-UI-0002 @WORKSPACE-UI-0010 @visual @medium
     Scenario: WORKSPACE-TC-0233: The switcher with Instance Administration and the navigation of both scopes look as approved in both themes, on the compact rail and on a phone, without horizontal scrolling.
 
-    @feature/organizations @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser @medium @automated
+    @feature/organizations @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0234: When the UI decisions of the selected Organization cannot be read, the permitted Instance pages stay available and no Organization page is offered.
 
-    @feature/organizations @feature/access @AUTHORIZATION-BR-0039 @WORKSPACE-UI-0005 @browser @medium @automated
+    @feature/organizations @feature/access @AUTHORIZATION-BR-0039 @WORKSPACE-UI-0005 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0235: A User without any Instance page who opens the address of Instance settings or of another Instance page is refused there and is shown no settings or data of an Organization under that address.
 
-    @feature/organizations @WORKSPACE-UI-0003 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0003 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0237: A User who is shown only one page of a scope, such as Roles of an Organization or Organizations of the Instance, finds a way to it on Overview and is not shown a blank page.
 
-    @feature/organizations @WORKSPACE-UI-0010 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0010 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0238: When the list of Organizations cannot be read, a User who is shown Instance pages can still reach Instance Administration, and the navigation does not stay loading.
 
-    @feature/organizations @WORKSPACE-UI-0003 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0003 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0239: After signing in, a User who is shown Instance pages and can open an Organization that shows them none of its pages is not told on Overview that no workspace resources are available.
 
-    @feature/organizations @WORKSPACE-UI-0003 @browser @medium @automated
+    @feature/organizations @WORKSPACE-UI-0003 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0240: Every page that Overview offers, also the Users and Global groups of the Instance to a User whose Organization shows them none, has a title and a description in words in each language.
 
-    @feature/organizations @feature/tickets @feature/people @WORKSPACE-UI-0003 @browser @medium @automated
+    @feature/organizations @feature/tickets @feature/people @WORKSPACE-UI-0003 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0241: A User who is shown Roles of a scope beside other pages, such as Tickets, but no people or Groups of it, finds a way to Roles on Overview.
 
   Rule: Shell and navigation
@@ -1379,49 +1379,52 @@ Feature: Workspace, authentication and installation
     @feature/general @WORKSPACE-UI-0002 @WORKSPACE-UI-0003 @WORKSPACE-UI-0005 @visual @medium @automated
     Scenario: WORKSPACE-TC-0045: Overview, Settings, navigation and account menu look as approved.
 
-    @feature/general @WORKSPACE-UI-0002 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0002 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0046: A failed discovery says so and offers a retry.
 
-    @feature/general @feature/access @WORKSPACE-UI-0002 @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/general @feature/access @WORKSPACE-UI-0002 @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0047: A User to whom no UI Allow shows a destination sees no link to it, also when they may call its operations, and its address shows no data.
 
-    @feature/general @WORKSPACE-UI-0003 @browser @medium
+    @feature/general @WORKSPACE-UI-0003 @browser:fine @medium
     Scenario: WORKSPACE-TC-0048: Overview and Settings tell a User without any access apart from a failed discovery.
 
-    @feature/general @WORKSPACE-UI-0004 @browser @medium @automated
-    Scenario: WORKSPACE-TC-0049: My account opens over the page, on a phone in place of the drawer, and gives focus back when it closes.
+    @feature/general @WORKSPACE-UI-0004 @browser:fine @medium @automated
+    Scenario: WORKSPACE-TC-0049: My account opens over the page and gives focus back to the account menu when it closes.
 
-    @feature/general @WORKSPACE-UI-0004 @browser @medium
+    @feature/general @WORKSPACE-UI-0004 @browser:touch @medium @automated
+    Scenario: WORKSPACE-TC-0366: On a narrow screen, My account opened from the navigation drawer takes the place of the drawer, and closing it gives the focus back to the button that opens the navigation.
+
+    @feature/general @WORKSPACE-UI-0004 @browser:fine @medium
     Scenario: WORKSPACE-TC-0050: Text that is entered but not saved is still there after Account was opened and closed.
 
     @feature/general @WORKSPACE-UI-0004 @unit @medium @automated
     Scenario: WORKSPACE-TC-0051: Searching the time zones by city, region, current or old name, or offset finds the place.
 
-    @feature/general @WORKSPACE-UI-0004 @browser @high @automated
+    @feature/general @WORKSPACE-UI-0004 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0052: A time zone chosen in Account applies to every time at once and says saved, and the list loads again at each opening but not for a search.
 
-    @feature/general @WORKSPACE-UI-0004 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0004 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0053: A list of time zones that cannot be loaded says so, offers a retry and leaves the time zone alone.
 
-    @feature/general @WORKSPACE-UI-0004 @GENERAL-AC-0008 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0004 @GENERAL-AC-0008 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0054: A time zone that could not be saved is explained, and the earlier one stays.
 
-    @feature/general @WORKSPACE-UI-0004 @browser @low @automated
+    @feature/general @WORKSPACE-UI-0004 @browser:fine @low @automated
     Scenario: WORKSPACE-TC-0055: The time shown beside the time zone stays the current time while Account is open.
 
-    @feature/general @WORKSPACE-UI-0004 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0004 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0056: After a time zone was chosen with the keyboard, the focus is on the field again, also while it is saved.
 
-    @feature/general @WORKSPACE-UI-0004 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0004 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0057: A long list is searched and chosen from with the keyboard, and leaving it or typing on the closed field changes nothing.
 
-    @feature/general @WORKSPACE-UI-0004 @browser @low @automated
+    @feature/general @WORKSPACE-UI-0004 @browser:fine @low @automated
     Scenario: WORKSPACE-TC-0058: What is typed on the closed field or right after opening a long list reaches the search, in every supported browser.
 
-    @feature/general @WORKSPACE-UI-0004 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0004 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0059: Enter chooses the first match of a long list, also when the search was typed before the search box or the options were ready.
 
-    @feature/general @WORKSPACE-UI-0004 @browser @low @automated
+    @feature/general @WORKSPACE-UI-0004 @browser:fine @low @automated
     Scenario: WORKSPACE-TC-0060: A long list opens at the current choice.
 
     @feature/general @WORKSPACE-UI-0004 @unit @low @automated
@@ -1435,16 +1438,16 @@ Feature: Workspace, authentication and installation
 
   Rule: Time zone suggestion
 
-    @feature/general @WORKSPACE-UI-0009 @GENERAL-AC-0007 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0009 @GENERAL-AC-0007 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0064: The device's time zone is offered under its current name, and either answer is saved and ends the question.
 
-    @feature/general @WORKSPACE-UI-0009 @GENERAL-FR-0004 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0009 @GENERAL-FR-0004 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0065: Choosing UTC in Account also ends the question, and ends the warning about a time zone that is no longer supported.
 
-    @feature/general @WORKSPACE-UI-0009 @browser @low @automated
+    @feature/general @WORKSPACE-UI-0009 @browser:fine @low @automated
     Scenario: WORKSPACE-TC-0066: A device in UTC or with a technical name gets no question.
 
-    @feature/general @WORKSPACE-UI-0009 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0009 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0067: An answer that could not be saved keeps the question and says so.
 
     @feature/general @WORKSPACE-UI-0009 @visual @medium
@@ -1452,68 +1455,71 @@ Feature: Workspace, authentication and installation
 
   Rule: Unsaved changes
 
-    @feature/general @WORKSPACE-AC-0001 @browser @high @automated
+    @feature/general @WORKSPACE-AC-0001 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0069: A link, Back, Forward and sign-out ask first, and Keep editing keeps every value.
 
-    @feature/general @WORKSPACE-UI-0007 @browser @high @automated
+    @feature/general @WORKSPACE-UI-0007 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0070: [#663] Pressing Back several times quickly keeps address and page together.
 
-    @feature/general @feature/tickets @WORKSPACE-UI-0007 @browser @high @automated
+    @feature/general @feature/tickets @WORKSPACE-UI-0007 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0071: Creating and editing a Ticket ask only while a value differs.
 
-    @feature/general @WORKSPACE-UI-0007 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0007 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0072: The Set password dialog asks before its entry is lost.
 
-    @feature/general @feature/ticket-types @feature/ticket-fields @WORKSPACE-UI-0007 @browser @high @automated
+    @feature/general @feature/ticket-types @feature/ticket-fields @WORKSPACE-UI-0007 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0073: Creating and editing a Type or a Field ask only while something is not saved, and not after a save.
 
-    @feature/general @feature/ticket-fields @feature/tickets @feature/people @WORKSPACE-UI-0007 @browser @high @automated
+    @feature/general @feature/ticket-fields @feature/tickets @feature/people @WORKSPACE-UI-0007 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0074: Leaving while a new person, Group, Ticket Field or Ticket is sent does not pull the user back or drop what they enter on the next page.
 
-    @feature/general @feature/ticket-types @feature/people @WORKSPACE-UI-0007 @browser @high
+    @feature/general @feature/ticket-types @feature/people @WORKSPACE-UI-0007 @browser:fine @high
     Scenario: WORKSPACE-TC-0075: The forms for people and Templates and the playground ask before their entries are lost, and not after a save.
 
   Rule: Connecting
 
-    @feature/authentication @WORKSPACE-UI-0008 @browser @high @automated
+    @feature/authentication @WORKSPACE-UI-0008 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0076: The page is covered until it is ready, and a failure offers a retry and sign-out.
 
-    @feature/authentication @WORKSPACE-UI-0008 @browser @high @automated
+    @feature/authentication @WORKSPACE-UI-0008 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0077: A Worker that dies reports it and can be replaced.
 
   Rule: Appearance
 
-    @feature/general @WORKSPACE-UI-0002 @browser @medium
-    Scenario: WORKSPACE-TC-0078: [#637] On desktop and compact screens, either available appearance control changes Light to Dark and Dark to Light together across the workspace, including the Statement playground's table and editors, sidebar, content cards and open account popup, without flicker or inconsistent intermediate colors.
+    @feature/general @WORKSPACE-UI-0002 @browser:fine @medium
+    Scenario: WORKSPACE-TC-0078: [#637] On a wide screen, either appearance control changes Light to Dark and Dark to Light together across the workspace, including the Statement playground's table and editors, sidebar, content cards and open account popup, without flicker or inconsistent intermediate colors.
 
-    @feature/general @WORKSPACE-UI-0002 @browser @medium
+    @feature/general @WORKSPACE-UI-0002 @browser:touch @medium
+    Scenario: WORKSPACE-TC-0367: [#637] On a narrow screen, choosing Light or Dark in the account menu changes the whole workspace together, including the Statement playground's table and editors, the content cards, the open navigation drawer and the open account popup, without flicker or inconsistent intermediate colors.
+
+    @feature/general @WORKSPACE-UI-0002 @browser:fine @medium
     Scenario: WORKSPACE-TC-0079: Rapid repeated header toggles and direct account-menu choices, including switching from one control to the other before the preceding change finishes, follow the last choice in both the menu and the whole page.
 
-    @feature/general @WORKSPACE-UI-0002 @GENERAL-FR-0003 @browser @medium
+    @feature/general @WORKSPACE-UI-0002 @GENERAL-FR-0003 @browser:fine @medium
     Scenario: WORKSPACE-TC-0080: An appearance change does not discard a theme-color choice that is still being applied, and a theme-color update does not discard an appearance choice.
 
-    @feature/general @WORKSPACE-UI-0002 @browser @medium
+    @feature/general @WORKSPACE-UI-0002 @browser:fine @medium
     Scenario: WORKSPACE-TC-0081: The latest appearance remains selected and applies on the first visible page after reload or workspace re-entry; restoring it does not cause a flash or an unnecessary transition.
 
-    @feature/general @WORKSPACE-UI-0002 @browser @medium
+    @feature/general @WORKSPACE-UI-0002 @browser:fine @medium
     Scenario: WORKSPACE-TC-0082: System appearance follows the device's light or dark setting, including changes while the workspace is open, while explicit Light or Dark overrides it.
 
-    @feature/general @WORKSPACE-UI-0002 @browser @medium
+    @feature/general @WORKSPACE-UI-0002 @browser:fine @medium
     Scenario: WORKSPACE-TC-0083: With reduced motion, changing appearance through either control changes the visible interface immediately and coherently, and browsers without an appearance animation still switch coherently.
 
-    @feature/general @WORKSPACE-UI-0002 @WORKSPACE-UI-0007 @browser @high
+    @feature/general @WORKSPACE-UI-0002 @WORKSPACE-UI-0007 @browser:fine @high
     Scenario: WORKSPACE-TC-0084: Changing appearance repeatedly leaves unsaved playground editor contents, selection, and typed input intact.
 
-    @feature/general @WORKSPACE-UI-0002 @browser @medium
+    @feature/general @WORKSPACE-UI-0002 @browser:fine @medium
     Scenario: WORKSPACE-TC-0085: During appearance switching the page layout and focus remain stable apart from ordinary interaction with the chosen control, and menus and other controls keep responding.
 
-    @feature/general @WORKSPACE-UI-0002 @browser @low
+    @feature/general @WORKSPACE-UI-0002 @browser:fine @low
     Scenario: WORKSPACE-TC-0086: Choosing the already-selected appearance leaves it unchanged without an unnecessary flash, animation, or disruption to the page.
 
     @feature/general @WORKSPACE-UI-0002 @GENERAL-FR-0003 @e2e @medium
     Scenario: WORKSPACE-TC-0087: A click, key press or typed text during an appearance or theme color change, also while it is being prepared, takes effect once, on the control the user aimed at.
 
-    @feature/general @WORKSPACE-UI-0002 @GENERAL-FR-0003 @browser @medium
+    @feature/general @WORKSPACE-UI-0002 @GENERAL-FR-0003 @browser:fine @medium
     Scenario: WORKSPACE-TC-0088: After an appearance or theme color change ends, is replaced by another one or cannot animate, hover effects, menus, loading indicators and other motion on the page work as before it, and nothing stays frozen or hidden.
 
     @feature/general @WORKSPACE-UI-0002 @GENERAL-FR-0003 @e2e @medium
@@ -1528,10 +1534,10 @@ Feature: Workspace, authentication and installation
     @feature/general @WORKSPACE-UI-0002 @e2e @medium
     Scenario: WORKSPACE-TC-0092: An appearance change, in either direction and with either control, never holds the page still for more than 50 ms, on the Statement playground and on workspace pages full of long content.
 
-    @feature/general @WORKSPACE-UI-0002 @GENERAL-FR-0003 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0002 @GENERAL-FR-0003 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0093: Midway through an appearance or theme color crossfade, every part of the page shows a color between its old and its new one, without a bright flash and without jumping to the new page at once.
 
-    @feature/general @WORKSPACE-UI-0002 @GENERAL-FR-0003 @browser @medium @automated
+    @feature/general @WORKSPACE-UI-0002 @GENERAL-FR-0003 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0094: While an appearance or theme color change fades, elements take their new colors at once, and their own color transitions work again afterwards.
 
   Rule: Saved order of discussions and comments
@@ -1539,7 +1545,7 @@ Feature: Workspace, authentication and installation
     @feature/tickets @feature/general @none @e2e @medium
     Scenario: WORKSPACE-TC-0095: Account saves each order, which applies after a reload and on another device, and the next User of the browser gets their own.
 
-    @feature/tickets @feature/general @WORKSPACE-UI-0004 @browser @medium
+    @feature/tickets @feature/general @WORKSPACE-UI-0004 @browser:fine @medium
     Scenario: WORKSPACE-TC-0096: A saved order applies at once to an open page without a temporary order, and a failed save keeps the earlier one and says so.
 
     @feature/tickets @feature/general @none @e2e @medium
@@ -1574,25 +1580,25 @@ Feature: Workspace, authentication and installation
     @feature/organizations @feature/access @WORKSPACE-BR-0006 @WORKSPACE-AC-0016 @WORKSPACE-AC-0017 @integration @medium @automated
     Scenario: WORKSPACE-TC-0353: The Project directory follows a moved Organization, an accepted or ended participation and a changed permission with the next request, and the Project keeps its identity, key and name.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0354: Directory is offered in the navigation only when UI Statements show it, its address is refused otherwise like that of an unknown Organization, and it offers no action that changes anything.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @high @automated
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser:fine @high @automated
     Scenario: WORKSPACE-TC-0355: The directory never shows results of another Organization, User, view, switch setting or hierarchy, also while loading, when an old answer arrives late and after signing in as somebody else in the same tab.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0356: The switch is off at first, and changing it, the search, the source or the kind of relationship updates the number of results and starts again on the first page.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0357: The directory shows Direct or Indirect, every relationship with its Organization or Project, the participating Organizations with their roles and a mark on archived ones.
 
-    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser @medium @automated
+    @feature/organizations @feature/access @WORKSPACE-UI-0013 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0358: The directory tells loading, no result and failure with a retry apart, and a failure never appears as a shorter list with a smaller number.
 
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @WORKSPACE-FR-0006 @e2e @high @automated
     Scenario: WORKSPACE-TC-0359: A manager opens the directory of a parent Organization, includes those below, finds a contractor of a child's Project once as Indirect with its source, and the same after a reload.
 
-    @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0013 @browser @medium @automated
+    @feature/organizations @feature/access @WORKSPACE-FR-0006 @WORKSPACE-UI-0013 @browser:fine @medium @automated
     Scenario: WORKSPACE-TC-0360: In a workspace with only the default Organization, its directory lists its people and its Projects with that Organization as their source.
 
     @feature/organizations @feature/access @WORKSPACE-UI-0013 @visual @low @automated

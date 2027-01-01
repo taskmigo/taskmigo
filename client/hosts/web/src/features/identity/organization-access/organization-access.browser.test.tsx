@@ -18,7 +18,7 @@ import { EditAccessResource } from "../access-resource/EditAccessResource.tsx";
 import { AccessResourceList } from "../access-resource/AccessResourceList.tsx";
 import { OrganizationPeople } from "./OrganizationPeople.tsx";
 import { PersonAccess } from "./PersonAccess.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -118,7 +118,7 @@ function open(children: ReactNode, sdk: Record<string, unknown>, readOnly = fals
 test(
   "people with access are listed with what they have, and one without access can be added",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["ACCESS-TC-0171:Rls2XOQa"] },
   },
   async () => {
@@ -159,7 +159,7 @@ const later = async () => new Promise((resolve) => setTimeout(resolve, 400));
 test(
   "[#807] people are searched once for quickly typed text, and only the latest text counts",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0254:ZiEeEwm6"] },
   },
   async () => {
@@ -207,7 +207,7 @@ test.each([
 ])(
   "[#807] while people are searched after %s were shown, the earlier answer does not pass for the new one",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0255:YipjxQ5o"] },
   },
   async (_, before, shown) => {
@@ -237,7 +237,7 @@ test.each([
 test(
   "nobody can be added in an archived organization",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["ACCESS-TC-0171:Rls2XOQa"] },
   },
   async () => {
@@ -251,7 +251,7 @@ test(
 test(
   "only the changed part of what a person has is saved, after it was confirmed",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["ACCESS-TC-0172:blBomAyV"] },
   },
   async () => {
@@ -289,7 +289,7 @@ test.each([
 ])(
   "%s can be read but not changed",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["ACCESS-TC-0173:bJB3ckDQ"] },
   },
   async (_, userId, readOnly, own) => {
@@ -309,7 +309,7 @@ test.each([
 test(
   "a person whose name is not known is still shown, and a missing one is not confirmed",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["ACCESS-TC-0174:JLj5EM_g"] },
   },
   async () => {
@@ -337,7 +337,7 @@ test(
 test(
   "groups of an organization link to their own pages, and an archived one offers no change",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["ACCESS-TC-0173:bJB3ckDQ"] },
   },
   async () => {
@@ -382,7 +382,7 @@ test(
 test(
   "an access rule is added to the organization, and a refused one keeps every value",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { testcase: ["ACCESS-TC-0175:v7zpWiN2"], requirement: ["AUTHORIZATION-FR-0018", "AUTHORIZATION-BR-0030"] },
   },
   async () => {
@@ -434,7 +434,7 @@ const parts = {
 test(
   "a UI rule is added with a picked part or a typed pattern, and a refused one keeps every value",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { testcase: ["ACCESS-TC-0184:OIqDDWE_"], requirement: ["AUTHORIZATION-FR-0021", "AUTHORIZATION-UI-0006"] },
   },
   async () => {
@@ -486,7 +486,7 @@ test(
 test(
   "the rules list shows what each rule targets and marks a UI target that matches nothing",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0021"] },
   },
   async () => {
@@ -513,7 +513,7 @@ test(
 test(
   "a refused access rule keeps what was entered when the organization turns out to be archived",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] },
   },
   async () => {
@@ -535,7 +535,7 @@ test(
 test(
   "a refused new group keeps what was entered when the organization turns out to be archived",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] },
   },
   async () => {
@@ -556,7 +556,7 @@ test(
 test(
   "a refused edit of a role keeps what was entered when the organization turns out to be archived",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { testcase: ["ACCESS-TC-0165:VSIinBkO"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] },
   },
   async () => {
@@ -582,7 +582,7 @@ test.each([
 ])(
   "the address for a new %s of an archived organization offers no way to add one",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { testcase: ["ACCESS-TC-0166:Q0StBkwG"], requirement: ["AUTHORIZATION-UI-0006", "WORKSPACE-FR-0004"] },
   },
   async (_, screen) => {
@@ -597,7 +597,7 @@ test.each([
 test(
   "a change while an access rule is being saved keeps the running save and its answer",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { testcase: ["ACCESS-TC-0168:5tgnjRhn"], requirement: ["AUTHORIZATION-UI-0006"] },
   },
   async () => {
@@ -634,7 +634,7 @@ test(
 test(
   "the rules of an organization offer the playground only to those who may use it",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["ACCESS-TC-0176:myeBzrHF"] },
   },
   async () => {
@@ -659,7 +659,7 @@ test(
 test(
   "the rules of an organization offer the playground to a user who may use it",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-UI-0006"], testcase: ["ACCESS-TC-0163:s2JRlS4f"] },
   },
   async () => {

@@ -10,7 +10,7 @@ import { WorkOrganizationContext } from "#/internal/runtime/organization/work-or
 import { DecidedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { ProjectList } from "./ProjectList.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -136,7 +136,7 @@ const meta = { requirement: ["WORKSPACE-FR-0002"] };
 test(
   "creating suggests the key and the creator, and only a project with access can be opened",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["WORKSPACE-TC-0284:BWVFT1Pe"] },
   },
   async () => {
@@ -170,7 +170,7 @@ test(
 test(
   "somebody who may not list people names another administrator by the exact username",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["WORKSPACE-TC-0290:OlFsG9i9"] },
   },
   async () => {
@@ -194,7 +194,7 @@ test(
 test(
   "a refused change keeps every value and tells the reason",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["WORKSPACE-TC-0285:OLZN5Kdr"] },
   },
   async () => {
@@ -231,7 +231,7 @@ test(
 test(
   "archiving asks first, and only the actions that the user may use are offered",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...meta, testcase: ["WORKSPACE-TC-0286:a6KWJsg-"] },
   },
   async () => {
@@ -270,7 +270,7 @@ test(
 
 test(
   "a list of openable projects that cannot be read says so and can be read again",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta },
   async () => {
     const server = createServer();
     server.available.mockResolvedValueOnce(refused(500) as never);
@@ -284,7 +284,7 @@ test(
 
 test(
   "the history does not show the identity of the organization",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta },
   async () => {
     open();
     await choose("Website", "View history");

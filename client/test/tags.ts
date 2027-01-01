@@ -23,4 +23,4 @@ export const Features = {
 /** The browser profiles, see docs/engineering/standards/test-layers.md#browser-profiles. */
 export const Browsers = { Fine: "browser:fine", Touch: "browser:touch" } as const;
 
-export type TagName = (typeof Features)[keyof typeof Features] | (typeof Browsers)[keyof typeof Browsers] | "touch";
+export type TagName = (typeof Features)[keyof typeof Features] | (typeof Browsers)[keyof typeof Browsers];

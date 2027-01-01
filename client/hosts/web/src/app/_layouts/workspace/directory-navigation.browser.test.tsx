@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { DecidedUi } from "#/test/AllowedUi.tsx";
 import { useDestinations } from "./use-destinations.ts";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -23,7 +23,7 @@ function Destinations() {
 test(
   "Directory is in the navigation only when UI Statements show it",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: {
       requirement: ["WORKSPACE-UI-0013", "AUTHORIZATION-BR-0039"],
       testcase: ["WORKSPACE-TC-0354:RtJI7gtR"],

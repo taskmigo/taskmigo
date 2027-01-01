@@ -7,7 +7,7 @@ import { page, userEvent } from "vitest/browser";
 import { Badge } from "../badge/Badge";
 import { Progress } from "../progress/Progress";
 import { ToggleGroup, ToggleGroupItem } from "./ToggleGroup";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -31,7 +31,7 @@ function Filter({ onChange }: { onChange?: (value: string) => void }) {
 
 test(
   "the arrow keys move between items and exactly one item stays pressed",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     const changed = vi.fn();
     render(<Filter onChange={changed} />);
@@ -51,7 +51,7 @@ test(
 
 test.each(["light", "dark"])(
   "filter, progress and outcome badges pass WCAG checks in %s theme",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async (theme) => {
     const root = document.documentElement;
     const previousClass = root.className;

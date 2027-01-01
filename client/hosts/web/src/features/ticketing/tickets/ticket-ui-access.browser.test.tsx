@@ -8,7 +8,7 @@ import { settingsIn } from "#/test/time-zones.ts";
 import { CreateTicket } from "./CreateTicket.tsx";
 import { TicketDetail } from "./TicketDetail.tsx";
 import { Tickets } from "./Tickets.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -271,7 +271,7 @@ const checks: Record<Screen, { open: ReactNode; uses: () => Promise<boolean> }> 
 test.each(screens)(
   "a custom Field is decided for the %s screen on its own",
   {
-    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0208:U6MQvkLl"] },
   },
   async (screen) => {
@@ -289,7 +289,7 @@ test.each(screens)(
 test.each(screens)(
   "a Field that is hidden on all six screens is hidden on the %s one, and no other Field is",
   {
-    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0208:U6MQvkLl"] },
   },
   async (screen) => {
@@ -303,7 +303,7 @@ test.each(screens)(
 test(
   "history shows neither the values nor the name of a hidden Field",
   {
-    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0209:hFcUZhzb"] },
   },
   async () => {
@@ -323,7 +323,7 @@ test(
 test(
   "saving with a hidden Field sends nothing for it",
   {
-    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0210:Mx157Tzz"] },
   },
   async () => {
@@ -341,7 +341,7 @@ test(
 test(
   "saving keeps the stored 0, No, several options and date and time of hidden Fields",
   {
-    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0210:Mx157Tzz"] },
   },
   async () => {
@@ -370,7 +370,7 @@ test(
 test(
   "a Field that becomes hidden after a value was typed is not sent",
   {
-    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0022", "AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0211:H4HCpzsB"] },
   },
   async () => {
@@ -397,7 +397,10 @@ const required = {
 
 test(
   "a hidden required Field blocks creating and says why",
-  { ...required, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  {
+    ...required,
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     server.salaryRequired = true;
     show(<CreateTicket />, { denied: [member("create")] });
@@ -410,7 +413,10 @@ test(
 
 test(
   "a hidden optional Field does not block creating",
-  { ...required, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  {
+    ...required,
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     show(<CreateTicket />, { denied: [member("create")] });
     await chooseType();
@@ -422,7 +428,10 @@ test(
 
 test(
   "a hidden required Field without a value blocks editing and says why",
-  { ...required, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  {
+    ...required,
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     server.salaryRequired = true;
     server.customFields = { team: "Network" };
@@ -450,7 +459,10 @@ function answerByQuery() {
 // The list from before the filter or sort may still be at hand, so showing it need not read it again.
 test(
   "a filter applied earlier on a Field that is now hidden is left out",
-  { ...leftOut, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  {
+    ...leftOut,
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     answerByQuery();
     const screen = show(<Tickets userId="ada" />);
@@ -470,7 +482,10 @@ test(
 
 test(
   "a sort applied earlier on a Field that is now hidden is left out",
-  { ...leftOut, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  {
+    ...leftOut,
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     answerByQuery();
     const screen = show(<Tickets userId="ada" />);
@@ -490,7 +505,10 @@ test(
 
 test(
   "the list is not read again before the decisions about its filter are known",
-  { ...leftOut, tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets] },
+  {
+    ...leftOut,
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     const screen = show(<Tickets userId="ada" />);
     await filterBy("object.salary > 1");
@@ -507,7 +525,7 @@ test(
 test(
   "the actions and sections of a Ticket follow their resources",
   {
-    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0204:y_QJUgA2"] },
   },
   async () => {
@@ -535,7 +553,7 @@ test(
 test(
   "the list offers to create a Ticket only to a User who may",
   {
-    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets],
+    tags: [Features.Access, Features.Audit, Features.Search, Features.TicketFields, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0022"], testcase: ["ACCESS-TC-0204:y_QJUgA2"] },
   },
   async () => {

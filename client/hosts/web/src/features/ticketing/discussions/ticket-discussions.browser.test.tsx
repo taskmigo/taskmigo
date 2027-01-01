@@ -11,7 +11,7 @@ import { ticketParts } from "#/features/ticketing/tickets/ticket-parts.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { TicketActivity } from "../tickets/TicketActivity.tsx";
 import { initialDiscussions } from "./discussion-state.ts";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -273,7 +273,14 @@ const meta = { requirement: ["TICKET-UI-0006"] };
 test(
   "an empty Ticket invites the first discussion, which opens once it is created",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0086:zk_uOs8a", "TICKET-SCREENS-TC-0099:vIcnyR_8"] },
   },
   async () => {
@@ -315,7 +322,14 @@ test(
 test(
   "a new comment is shown on its page, and a refused one keeps its text",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0088:vSkhGtwE", "TICKET-SCREENS-TC-0101:UizRY4Uo"] },
   },
   async () => {
@@ -351,7 +365,14 @@ test(
 test(
   "an unsent comment survives other views and is dropped only when confirmed",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0089:W8yb3WiE", "TICKET-SCREENS-TC-0106:oluyyiyl"] },
   },
   async () => {
@@ -381,7 +402,14 @@ test(
 test(
   "a late answer clears only the text that was sent",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0093:tabM5oX-"] },
   },
   async () => {
@@ -409,7 +437,14 @@ test(
 test(
   "a comment is sent once, and its answer is shown after coming back",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: {
       ...meta,
       testcase: [
@@ -446,7 +481,14 @@ test(
 test(
   "an answer that arrives behind an open question leaves the focus in the question",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0104:wzzXZeSq", "TICKET-SCREENS-TC-0105:X2M949za"] },
   },
   async () => {
@@ -483,7 +525,14 @@ test(
 test(
   "a refusal is explained to a user who left while the comment was sent",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0094:9IuZf5aK"] },
   },
   async () => {
@@ -512,7 +561,14 @@ test(
 test(
   "too long texts name the field and the limit before they are sent",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0099:vIcnyR_8", "TICKET-SCREENS-TC-0106:oluyyiyl"] },
   },
   async () => {
@@ -550,7 +606,14 @@ test(
 test(
   "the next page of discussions is reached without losing focus",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0101:UizRY4Uo"] },
   },
   async () => {
@@ -567,7 +630,14 @@ test(
 test(
   "a failed load offers a retry, and a refused one says that there is no access",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0102:EzJzu1rU", "TICKET-SCREENS-TC-0103:xVGiaJ2z"] },
   },
   async () => {
@@ -606,7 +676,14 @@ async function sortByOption(name: string) {
 test(
   "a temporary order reorders all pages, saves nothing and ends with the discussion",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { ...meta, testcase: ["TICKET-SCREENS-TC-0165:XluTQmlA"] },
   },
   async () => {
@@ -632,7 +709,14 @@ test(
 test(
   "an archived organization shows its comments without offering a change",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0004"], testcase: ["WORKSPACE-TC-0161:G88fkhNN"] },
   },
   async () => {
@@ -654,7 +738,14 @@ test(
 test(
   "an edited comment is marked and shows what changed",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { requirement: ["TICKET-UI-0007"], testcase: ["TICKET-SCREENS-TC-0155:Kr0nzjUb"] },
   },
   async () => {
@@ -684,7 +775,14 @@ test(
 test(
   "a comment is deleted once confirmed, and restored",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { requirement: ["TICKET-UI-0007"], testcase: ["TICKET-SCREENS-TC-0158:1V9njdHC"] },
   },
   async () => {
@@ -709,7 +807,14 @@ test(
 test(
   "an edit of a comment deleted meanwhile is kept and explained",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { requirement: ["TICKET-UI-0007"], testcase: ["TICKET-SCREENS-TC-0168:IfE02HT2"] },
   },
   async () => {
@@ -741,7 +846,14 @@ test.each([
 ])(
   "$part hides its control and no other",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { requirement: ["AUTHORIZATION-FR-0022"] },
   },
   async ({ part, control }) => {
@@ -763,7 +875,14 @@ test.each([
 test(
   "an open comment editor closes when writing or editing comments is hidden",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0222:OFUmIy9n"] },
   },
   async () => {
@@ -810,7 +929,14 @@ const changes = [
 test(
   "a change to a discussion is offered only for the allowed action, and each action offers exactly its own",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { requirement: ["AUTHORIZATION-BR-0039"], testcase: ["ACCESS-TC-0204:y_QJUgA2"] },
   },
   async () => {
@@ -838,7 +964,14 @@ test(
 test(
   "a UI Allow of editing and deleting offers neither for another person's comment",
   {
-    tags: [Features.Access, Features.Organizations, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [
+      Features.Access,
+      Features.Organizations,
+      Features.TicketFields,
+      Features.TicketTypes,
+      Features.Tickets,
+      Browsers.Fine,
+    ],
     meta: { requirement: ["AUTHORIZATION-BR-0040"], testcase: ["ACCESS-TC-0206:Uf5zl_Tv"] },
   },
   async () => {

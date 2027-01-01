@@ -6,7 +6,7 @@ import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { BreadcrumbSlot } from "#/app/_layouts/workspace/PageTitle.tsx";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { TicketPageContent } from "./TicketPageContent.tsx";
-import { Features } from "../../../../../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -49,7 +49,7 @@ const loading = { meta: { requirement: ["TICKET-UI-0003"], testcase: ["TICKET-SC
 
 test(
   "the breadcrumb shows a skeleton until the Ticket title is loaded",
-  { ...loading, tags: [Features.Tickets] },
+  { ...loading, tags: [Features.Tickets, Browsers.Fine] },
   async () => {
     const response = Promise.withResolvers<unknown>();
     render(<Page get={() => response.promise} />);
@@ -69,7 +69,7 @@ const failing = { meta: { requirement: ["TICKET-UI-0003"], testcase: ["TICKET-SC
 
 test(
   "a Ticket that failed to load appears after an explicit retry",
-  { ...failing, tags: [Features.Tickets] },
+  { ...failing, tags: [Features.Tickets, Browsers.Fine] },
   async () => {
     const get = vi.fn().mockResolvedValueOnce({ ok: false, status: 503 });
     get.mockResolvedValue(success({ ticket, template }));
@@ -99,7 +99,7 @@ const editing = { meta: { requirement: ["TICKET-UI-0003"], testcase: ["TICKET-SC
 
 test(
   "the breadcrumb keeps the saved title while another one is entered",
-  { ...editing, tags: [Features.Tickets] },
+  { ...editing, tags: [Features.Tickets, Browsers.Fine] },
   async () => {
     render(<Page get={async () => success({ ticket, template })} />);
     await userEvent.click(page.getByRole("button", { name: "Edit ticket" }));

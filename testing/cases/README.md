@@ -26,7 +26,9 @@ The tags of a case start with what selects it to run, then hold the rest:
 
 Neither features, `@smoke` nor `@automated` are part of a fingerprint. The tests that prove a case [declare all of its features](../../docs/engineering/standards/test-layers.md#declare-the-feature), and at least one of them carries `@smoke` when the case does.
 
-Each case has one or more active requirement IDs, or the explicit tag `@none`, exactly one layer and exactly one risk. `@none` cannot appear with a requirement. Allowed layers are `@unit`, `@integration`, `@browser`, `@visual` and `@e2e`; risks are `@high`, `@medium` and `@low`.
+Each case has one or more active requirement IDs, or the explicit tag `@none`, exactly one layer and exactly one risk. `@none` cannot appear with a requirement. Allowed layers are `@unit`, `@integration`, `@browser:fine` or `@browser:touch`, `@visual` and `@e2e`; risks are `@high`, `@medium` and `@low`.
+
+The browser layer is written with the [profile](../../docs/engineering/standards/test-layers.md#browser-profiles) that runs the test: `@browser:fine` with a mouse, `@browser:touch` with touch. A case names one, so that it runs once in each engine, and both only when two cases would repeat each other. The tests of the case declare the same tags. A fingerprint and `--layer` name the layer `browser`, so a changed profile does not outdate a reference.
 
 IDs are unique across catalogue files. A new case takes the prefix of its own file; a case keeps its ID when it is reworded or moved. Retire an ID only when a case is removed intentionally: add it under `ids` in [retired-ids.json](retired-ids.json), in a group with its issue and reason, mapped to its replacement IDs or `[]`. The policy compares the registry with the base revision and rejects reuse or removal of retired identities.
 

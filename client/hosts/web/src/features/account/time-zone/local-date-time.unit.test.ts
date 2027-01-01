@@ -47,7 +47,10 @@ const newYork = zone("America/New_York");
 
 describe(
   "an entered date and time",
-  { tags: [Features.General, Features.TicketFields, Features.TicketTypes], meta: { requirement: ["GENERAL-FR-0005"] } },
+  {
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes],
+    meta: { requirement: ["GENERAL-FR-0005"] },
+  },
   () => {
     test.each([
       ["America/New_York", "2026-07-01T09:30", "2026-07-01T13:30:00.000Z"],
@@ -168,7 +171,10 @@ describe(
 
 describe(
   "changing a date and time",
-  { tags: [Features.General, Features.TicketFields, Features.TicketTypes], meta: { requirement: ["GENERAL-FR-0005"] } },
+  {
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes],
+    meta: { requirement: ["GENERAL-FR-0005"] },
+  },
   () => {
     const later = "2026-11-01T06:30:00.000Z";
 

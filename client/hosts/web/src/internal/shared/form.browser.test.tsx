@@ -3,7 +3,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { Form } from "./Form.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -21,7 +21,7 @@ function Editor({ send }: { send: (name: string) => Promise<void> }) {
 
 test(
   "a second submission is ignored until the first one has settled",
-  { tags: [Features.People, Features.Platform], meta: { testcase: ["PEOPLE-TC-0007:NwovASty"] } },
+  { tags: [Features.People, Features.Platform, Browsers.Fine], meta: { testcase: ["PEOPLE-TC-0007:NwovASty"] } },
   async () => {
     const answers: (() => void)[] = [];
     const send = vi.fn(() => new Promise<void>((resolve) => void answers.push(resolve)));

@@ -12,7 +12,7 @@ import english from "../../../../messages/en.json";
 import { AccessPlaceContext } from "../access-resource/access-place.ts";
 import { OrganizationPeople } from "./OrganizationPeople.tsx";
 import { PersonAccess } from "./PersonAccess.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -143,7 +143,7 @@ test.each([
 ])(
   "the list shows membership %s with engagements %s",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0133:qFvBuR7X"] },
   },
   async (membership, types, shown, shownTypes) => {
@@ -178,7 +178,7 @@ test.each([
   ["access", /Groups|Roles/, /Support team|Writer/],
 ] as const)(
   "%s that UI Statements do not show are neither in the list nor on the page",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: meta0134 },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta: meta0134 },
   async (part, header, value) => {
     const sdk = {
       grants: grantsOf(),
@@ -208,7 +208,7 @@ test.each([
 
 test(
   "actions that UI Statements do not show are not offered",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: meta0134 },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta: meta0134 },
   async () => {
     const sdk = {
       grants: grantsOf(),
@@ -235,7 +235,7 @@ test(
 test(
   "nothing of the earlier Organization is shown after switching, also when its answer is late",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-FR-0011"], testcase: ["PEOPLE-TC-0135:Py3jbB5-"] },
   },
   async () => {
@@ -281,7 +281,7 @@ test.each([
 ])(
   "Add person opens the chosen person's page for a manager who %s",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-AC-0018"], testcase: ["PEOPLE-TC-0140:ouvIJugp"] },
   },
   async (_, mayFindPeople) => {
@@ -311,7 +311,7 @@ test.each([
 test(
   "a username that is not found is kept, and a failed request is told apart and can be tried again",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-FR-0012"], testcase: ["PEOPLE-TC-0141:JCWgxQDK"] },
   },
   async () => {
@@ -351,7 +351,7 @@ const submitAdd = () => addDialog().getByRole("button", { name: "Add" });
 test(
   "a refused record keeps every entered value and the reason, and is saved once after a correction",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0143:3ozsurC7"] },
   },
   async () => {
@@ -381,7 +381,7 @@ test(
 test(
   "a save without an answer is not reported as done, and trying again never shows the record twice",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0144:6afTu-ts"] },
   },
   async () => {
@@ -417,7 +417,7 @@ test(
 test(
   "pressing Save twice quickly sends one request",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0145:wre5hNfK"] },
   },
   async () => {
@@ -446,7 +446,7 @@ test.each([
 ])(
   "ending a membership on %s says that the access stays, before and after",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-AC-0017"], testcase: ["PEOPLE-TC-0146:G46KDU56"] },
   },
   async (_, lastDay, state, afterwards) => {
@@ -488,7 +488,7 @@ test.each([
 ])(
   "in %s at %s a membership from %s is sent and shown with that date",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0147:2jIgialO"] },
   },
   async (timeZone, now, start, state, label, shown) => {
@@ -524,7 +524,7 @@ test.each([
 test(
   "Remove is offered for an Upcoming record only, and explains when the record has started meanwhile",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0148:3A6_SuDZ"] },
   },
   async () => {
@@ -562,7 +562,7 @@ test(
 test(
   "an archived Organization offers no action, and an open dialog keeps its values and says why",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "WORKSPACE-FR-0004"], testcase: ["PEOPLE-TC-0149:fgfgW5t6"] },
   },
   async () => {
@@ -605,7 +605,7 @@ const meta0150 = { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0150:Ydx
 
 test(
   "loading, no record, refused and failed records are told apart",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: meta0150 },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta: meta0150 },
   async () => {
     const answer = Promise.withResolvers<unknown>();
     const get = vi.fn().mockReturnValueOnce(answer.promise).mockResolvedValue(ok(recorded()));
@@ -632,7 +632,7 @@ test(
 
 test(
   "a failed access card leaves the record cards usable",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: meta0150 },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta: meta0150 },
   async () => {
     const get = vi.fn().mockResolvedValueOnce(refused(500)).mockResolvedValue(ok(held));
 
@@ -652,7 +652,7 @@ test(
 test(
   "the dialogs of a record work by keyboard alone and return the focus",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0151:G4xTQ4ib"] },
   },
   async () => {
@@ -687,7 +687,7 @@ test.each([
 ])(
   "moving %s says why, before anything is sent",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0155:gVcxqS5K"] },
   },
   async (_, state, field, value, reason) => {
@@ -713,7 +713,7 @@ test.each([
 test(
   "when the records cannot be read again, each kind still has one card",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0156:DTa9MkiR"] },
   },
   async () => {
@@ -736,7 +736,7 @@ test(
 test(
   "ending a membership says that access may stay when the access cannot be read",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-AC-0017"] },
   },
   async () => {
@@ -756,7 +756,7 @@ test(
 test(
   "reading the records again keeps the access that is not saved yet",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "WORKSPACE-UI-0007"], testcase: ["PEOPLE-TC-0157:974hUrOp"] },
   },
   async () => {
@@ -787,7 +787,7 @@ test(
 test(
   "a viewer of the people alone can read the records again after a failure",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008"], testcase: ["PEOPLE-TC-0158:vO2-biL1"] },
   },
   async () => {
@@ -809,7 +809,7 @@ test(
 test(
   "a record that starts while the dialog is open says why it cannot move",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0008", "USER-BR-0007"], testcase: ["PEOPLE-TC-0155:gVcxqS5K"] },
   },
   async () => {
@@ -838,7 +838,10 @@ test(
 
 test(
   "adding an engagement takes the chosen type and asks for a missing start date",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: { requirement: ["USER-UI-0008"] } },
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0008"] },
+  },
   async () => {
     const addEngagement = vi.fn(async () => ok({}));
 

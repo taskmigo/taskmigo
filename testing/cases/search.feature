@@ -63,11 +63,11 @@ Feature: Finding resources
     @feature/search @QUERY-FR-0001 @unit @medium @automated
     Scenario: SEARCH-TC-0013: Suggestions offer only permitted fields and fitting operators, without asking the server.
 
-    @feature/search @QUERY-FR-0001 @browser @medium @automated
+    @feature/search @QUERY-FR-0001 @browser:fine @medium @automated
     Scenario: SEARCH-TC-0014: A late suggestion or a revoked permission does not change the draft.
 
-    @feature/search @QUERY-FR-0001 @browser @medium
+    @feature/search @QUERY-FR-0001 @browser:fine @medium
     Scenario: SEARCH-TC-0015: Two fast changes of a draft end with the later text and its own validation.
 
-    @feature/search @QUERY-FR-0001 @browser @medium
+    @feature/search @QUERY-FR-0001 @browser:fine @medium
     Scenario: SEARCH-TC-0016: When validation is unavailable, the editor says so, keeps Apply disabled and offers a retry.

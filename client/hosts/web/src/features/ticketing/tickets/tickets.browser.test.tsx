@@ -4,7 +4,7 @@ import { page, userEvent } from "vitest/browser";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { settingsIn } from "#/test/time-zones.ts";
 import { Tickets } from "./Tickets.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -76,7 +76,7 @@ const pending = { meta: { requirement: ["TICKET-UI-0001"], testcase: ["TICKET-SC
 
 test(
   "a pending filter keeps the applied results and cannot be submitted again",
-  { ...pending, tags: [Features.Search, Features.Tickets] },
+  { ...pending, tags: [Features.Search, Features.Tickets, Browsers.Fine] },
   async () => {
     const release = Promise.withResolvers<void>();
     open((input) => (input.search === "VPN" ? release.promise.then(() => firstPage(input)) : undefined));
@@ -117,7 +117,7 @@ test.each([
   },
 ])(
   "a filter by $kind that could not be cleared stays applied until clearing succeeds",
-  { ...clearing, tags: [Features.Search, Features.Tickets] },
+  { ...clearing, tags: [Features.Search, Features.Tickets, Browsers.Fine] },
   async ({ enter }) => {
     let offline = false;
 
@@ -161,7 +161,7 @@ async function openColumns() {
 
 test(
   "the chosen columns are still chosen at the next visit, until they are reset",
-  { tags: [Features.Search, Features.Tickets], meta: { requirement: ["TICKET-UI-0001"] } },
+  { tags: [Features.Search, Features.Tickets, Browsers.Fine], meta: { requirement: ["TICKET-UI-0001"] } },
   async () => {
     const status = page.getByRole("checkbox", { name: "Status" });
     open();

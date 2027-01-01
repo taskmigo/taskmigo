@@ -126,10 +126,10 @@ Feature: Access control
     @feature/access @AUTHORIZATION-FR-0017 @integration @high @automated
     Scenario: ACCESS-TC-0038: A migration gives Basic User and Administrator the Denies of this rule.
 
-    @feature/access @AUTHORIZATION-FR-0017 @browser @medium @automated
+    @feature/access @AUTHORIZATION-FR-0017 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0039: A refused save of a Group or Role says that it is not allowed and keeps what was entered.
 
-    @feature/access @AUTHORIZATION-FR-0017 @browser @medium @automated
+    @feature/access @AUTHORIZATION-FR-0017 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0040: A refused save of a person, and a refused creation of a person, Group or Role, does the same.
 
   Rule: Giving no more access than delegated
@@ -352,7 +352,7 @@ Feature: Access control
 
   Rule: Choosing Groups, Roles, Statements and people
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @USER-UI-0001 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @USER-UI-0001 @browser:fine @medium @automated
     Scenario Outline: ACCESS-TC-0231: [#807] Typing a search quickly in a picker sends one request, for the last text and its first page, also from a later page and when the picker chooses people.
       Given the picker of <kind> is open on page 2 and its requests are counted from now on
       When the manager types "organization" without a pause between the letters
@@ -366,10 +366,10 @@ Feature: Access control
         | Statements |
         | people     |
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0232: [#807] Clearing the search of a picker asks for the unfiltered first page at once, without the wait that follows typing.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @high @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @high @automated
     Scenario Outline: ACCESS-TC-0233: [#807] An answer or failure that belongs to an earlier search or page of a picker never replaces what the latest one shows.
       Given the Statement picker is open and the answer to <earlier> is held back
       When the manager <later> and that answer arrives
@@ -385,13 +385,13 @@ Feature: Access control
         | page 2 of the full list | searches "group"  | a success   |
         | page 2 of the full list | returns to page 1 | a success   |
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0234: [#807] Neither replacing a search of a picker with another text nor closing the picker while it searches shows or logs an error.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @low @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @low @automated
     Scenario: ACCESS-TC-0235: [#807] Closing a picker right after typing sends no search afterwards.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario Outline: ACCESS-TC-0236: [#807] From the first typed letter until the answer arrives, a picker shows that it is searching. It does not say that nothing was found and does not present the entries or number of pages of the earlier text as the result.
       Given the Statement picker shows <before>
       When the manager types "group" and the answer is held back
@@ -404,39 +404,41 @@ Feature: Access control
         | the first of 3 pages without a search |
         | "No statements found." for "zzz"      |
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0237: [#807] A failed search or page of a picker says so, not that nothing was found, and shows no page number. Try again repeats that search and page, and another search works without it.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @high @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @high @automated
     Scenario: ACCESS-TC-0238: [#807] A failed search of a picker keeps the typed text and every choice, and Done still returns the choices.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0239: [#807] The page number and the number of pages of a picker always belong together: opening page 2 of 3 slowly never reads "Page 2 of 1".
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0240: [#807] Previous on the first page and Next on the last page of a picker do nothing by pointer or keyboard and are announced as unavailable, and pressing Next quickly many times ends on the last page.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @low @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @low @automated
     Scenario: ACCESS-TC-0241: [#807] A picker shows no page controls when everything fits on one page or nothing was found, and shows them again when a cleared search has several pages.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0242: [#807] When the opened page of a picker no longer has entries because others were deleted meanwhile, the manager can still go back to an earlier page, also when only one page is left.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
-    Scenario Outline: ACCESS-TC-0243: [#807] A picker keeps its position and size, and its search field, Cancel and Done stay in place, from opening through loading, results, no results, a failure and a cleared search.
-      Given a viewport of <size>
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
+    Scenario: ACCESS-TC-0243: [#807] On a wide screen, a picker keeps its position and size, and its search field, Cancel and Done stay in place, from opening through loading, results, no results, a failure and a cleared search.
+      Given a viewport of 1280 x 800
       And the position and size of the open Statement picker, its search field and its Done button are noted
       When it goes through loading, 10 Statements, 1 Statement, no Statements, a failure and a cleared search
       Then the noted positions and sizes are the same in every state
 
-      Examples:
-        | size       |
-        | 1280 x 800 |
-        | 390 x 844  |
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:touch @medium @automated
+    Scenario: ACCESS-TC-0270: [#807] On a narrow screen, a picker keeps its position and size, and its search field, Cancel and Done stay in place, from opening through loading, results, no results, a failure and a cleared search.
+      Given a viewport of 390 x 844
+      And the position and size of the open Statement picker, its search field and its Done button are noted
+      When it goes through loading, 10 Statements, 1 Statement, no Statements, a failure and a cleared search
+      Then the noted positions and sizes are the same in every state
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @high @automated
-    Scenario Outline: ACCESS-TC-0244: [#807] In a small window a picker stays inside the window. Only its results scroll, and the title, search field, count, Cancel and Done stay completely visible, also with many choices.
-      Given a viewport of <size> and the language <language>
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @high @automated
+    Scenario Outline: ACCESS-TC-0244: [#807] In a wide, low window a picker stays inside the window. Only its results scroll, and the title, search field, count, Cancel and Done stay completely visible, also with many choices.
+      Given a viewport of 1280 x 600
       And <chosen> Statements with codes of 80 characters are chosen in the open picker
       When the manager scrolls the 10 results to the end
       Then the last result is completely visible
@@ -444,13 +446,25 @@ Feature: Access control
       And nothing except the results has scrolled or can be scrolled
 
       Examples:
-        | size       | language   | chosen |
-        | 1280 x 600 | English    | 0      |
-        | 1280 x 600 | English    | 40     |
-        | 390 x 664  | Vietnamese | 40     |
-        | 320 x 568  | Japanese   | 40     |
+        | chosen |
+        | 0      |
+        | 40     |
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:touch @high @automated
+    Scenario Outline: ACCESS-TC-0271: [#807] On a narrow screen a picker stays inside the window. Only its results scroll, and the title, search field, count, Cancel and Done stay completely visible, also with many choices.
+      Given a viewport of <size> and the language <language>
+      And 40 Statements with codes of 80 characters are chosen in the open picker
+      When the manager scrolls the 10 results to the end
+      Then the last result is completely visible
+      And the title, search field, count, Cancel and Done are completely visible and can be pressed
+      And nothing except the results has scrolled or can be scrolled
+
+      Examples:
+        | size      | language   |
+        | 390 x 664 | Vietnamese |
+        | 320 x 568 | Japanese   |
+
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:touch @medium @automated
     Scenario Outline: ACCESS-TC-0245: [#807] The whole code of a Statement can be read in the results and among the choices at 320 pixels. It breaks between its words, inside a word only when that word alone is wider than the line, and nothing scrolls sideways.
       Given a viewport 320 pixels wide
       When the Statement picker shows and has chosen the Statement <code>
@@ -465,13 +479,13 @@ Feature: Access control
     @feature/access @feature/people @AUTHORIZATION-UI-0002 @visual @low
     Scenario: ACCESS-TC-0246: [#807] The Statement picker looks as approved while loading, with results, without results and after a failure, in both themes on desktop and mobile.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0247: [#807] While a picker searches, the focus stays in the search field and no typed letter is lost. After paging by keyboard the focus stays in the picker, also on the last page.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @low @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @low @automated
     Scenario: ACCESS-TC-0248: [#807] A screen reader is told when a picker searches, when nothing was found and when a search failed.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @USER-UI-0001 @browser @high @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @USER-UI-0001 @browser:fine @high @automated
     Scenario: ACCESS-TC-0249: Choices made in a picker on several pages and under several searches stay chosen, are counted once and are exactly what Done returns, also for entries that the current search does not show.
       Given a Role with the Statement "ticket_read" and its Statement picker open
       When the manager chooses one Statement on page 1 and one on page 2
@@ -483,50 +497,64 @@ Feature: Access control
       When the manager presses Done
       Then the Role form lists exactly those 4 Statements
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @high @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @high @automated
     Scenario: ACCESS-TC-0250: Done while a search of a picker is still waiting or loading returns every choice at once, and the late answer changes nothing in the form.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0251: Cancel, Escape and the close button of a picker leave the assignments of the form as they were, and opening it again starts without a search on page 1.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0006 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0006 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0252: Where one person is chosen, choosing another on another page or under another search replaces the first, and the count stays at one.
 
-    @feature/access @feature/people @feature/organizations @AUTHORIZATION-UI-0006 @AUTHORIZATION-FR-0018 @browser @high @automated
+    @feature/access @feature/people @feature/organizations @AUTHORIZATION-UI-0006 @AUTHORIZATION-FR-0018 @browser:fine @high @automated
     Scenario: ACCESS-TC-0253: A picker never shows entries of another kind or of another access scope that was open before, also not while it loads: Statements after child Roles, and those of one Organization after those of another or of the Instance.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0006 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0006 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0254: [#807] The search in People with access sends one request for quickly typed text, for its first page, and a late answer to an earlier text never replaces the result of the latest. Clearing it shows everybody at once.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0006 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0006 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0255: [#807] Until the answer to a new text arrives, People with access shows that it is searching and does not present the people or total of the earlier text as the result.
 
-    @feature/access @feature/people @feature/tickets @AUTHORIZATION-UI-0003 @browser @medium @automated
+    @feature/access @feature/people @feature/tickets @AUTHORIZATION-UI-0003 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0256: [#807] The Ticket search of the playground sends one request for quickly typed text, a late answer to an earlier text never replaces the result of the latest, and a failed search can be repeated.
 
-    @feature/access @feature/people @feature/tickets @AUTHORIZATION-UI-0003 @browser @low @automated
-    Scenario: ACCESS-TC-0257: [#807] The Ticket search of the playground keeps its position and size while loading, with results, without results and after a failure, and only its results scroll in a small window.
+    @feature/access @feature/people @feature/tickets @AUTHORIZATION-UI-0003 @browser:fine @low @automated
+    Scenario: ACCESS-TC-0257: [#807] In a wide, low window, the Ticket search of the playground keeps its position and size while loading, with results, without results and after a failure, and only its results scroll.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
-    Scenario Outline: ACCESS-TC-0258: [#807] In a very low window, as on a phone held sideways or at a high zoom, every result of a picker can still be scrolled completely into view, and Cancel and Done can be pressed.
-      Given a viewport of <size> with a <pointer> pointer
+    @feature/access @feature/people @feature/tickets @AUTHORIZATION-UI-0003 @browser:touch @low @automated
+    Scenario: ACCESS-TC-0272: [#807] On a narrow screen, the Ticket search of the playground keeps its position and size while loading, with results, without results and after a failure, and only its results scroll.
+
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:touch @medium @automated
+    Scenario Outline: ACCESS-TC-0258: [#807] On a phone held sideways, every result of a picker can still be scrolled completely into view, and Cancel and Done can be pressed.
+      Given a viewport of <size> with a touch pointer
       And the Statement picker shows page 1 of 3 with 10 Statements
       When the manager scrolls to each result
       Then that result is completely visible and can be chosen
       And Cancel and Done are completely visible or can be scrolled to, and can be pressed
 
       Examples:
-        | size      | pointer |
-        | 844 x 390 | touch   |
-        | 667 x 375 | touch   |
-        | 640 x 360 | touch   |
-        | 640 x 360 | mouse   |
-        | 320 x 256 | mouse   |
+        | size      |
+        | 844 x 390 |
+        | 667 x 375 |
+        | 640 x 360 |
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
+    Scenario Outline: ACCESS-TC-0273: [#807] In a very low window with a mouse, as at a high zoom, every result of a picker can still be scrolled completely into view, and Cancel and Done can be pressed.
+      Given a viewport of <size> with a mouse pointer
+      And the Statement picker shows page 1 of 3 with 10 Statements
+      When the manager scrolls to each result
+      Then that result is completely visible and can be chosen
+      And Cancel and Done are completely visible or can be scrolled to, and can be pressed
+
+      Examples:
+        | size      |
+        | 640 x 360 |
+        | 320 x 256 |
+
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0259: [#807] When the results of a picker are scrolled, another page and another search still open at their first entry, and choosing an entry leaves the results where they are.
 
-    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser @low @automated
+    @feature/access @feature/people @AUTHORIZATION-UI-0002 @browser:fine @low @automated
     Scenario: ACCESS-TC-0260: [#807] Another page of a searched text and Try again after a failure are asked for at once, without the wait that follows typing.
 
   Rule: Screens for the access of an Organization
@@ -534,34 +562,34 @@ Feature: Access control
     @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @AUTHORIZATION-FR-0018 @unit @high @automated
     Scenario: ACCESS-TC-0170: Every request of these pages names the selected Organization, whatever the page passes.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser @high @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser:fine @high @automated
     Scenario: ACCESS-TC-0171: People with access shows their Groups and Roles and leads to the page of a person, and a User who may find people adds another one.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser @high @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser:fine @high @automated
     Scenario: ACCESS-TC-0172: Saving the access of a person sends only what changed, after a confirmation that names what is lost, and a refusal keeps the entries.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @WORKSPACE-FR-0004 @browser @high @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @WORKSPACE-FR-0004 @browser:fine @high @automated
     Scenario: ACCESS-TC-0173: The own access and access in an archived Organization can be read and not edited.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser @medium @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0174: A person whose name the manager may not know is shown without it, and one who does not exist reads as not available.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @AUTHORIZATION-BR-0030 @browser @high @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @AUTHORIZATION-BR-0030 @browser:fine @high @automated
     Scenario: ACCESS-TC-0175: An access rule is added to the Organization, and a refused one keeps every entered value.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser @medium @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0176: The rules of an Organization do not offer the playground to a User who may not use it.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser @low @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser:fine @low @automated
     Scenario: ACCESS-TC-0163: The rules of an Organization offer the playground to a User who may use it.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser @medium @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0168: While a new access rule is being saved, changing a value neither hides the result of that save nor lets the rule be sent again.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @WORKSPACE-FR-0004 @browser @medium @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @WORKSPACE-FR-0004 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0165: The form of a Group, Role or access rule that was open when its Organization was archived keeps every entered value when the save is refused, and says why.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @WORKSPACE-FR-0004 @browser @low @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @WORKSPACE-FR-0004 @browser:fine @low @automated
     Scenario: ACCESS-TC-0166: The address for a new Group, Role or access rule of an archived Organization offers no way to add one.
 
     @feature/access @feature/organizations @AUTHORIZATION-UI-0006 @e2e @high @automated
@@ -572,10 +600,10 @@ Feature: Access control
     @feature/access @feature/organizations @AUTHORIZATION-FR-0018 @e2e @high
     Scenario: ACCESS-TC-0261: A Project Administrator gives a new Role with a new rule to a person, who can then do exactly that in the Project and nothing more in its Organization.
 
-    @feature/access @feature/organizations @AUTHORIZATION-FR-0018 @browser @high
+    @feature/access @feature/organizations @AUTHORIZATION-FR-0018 @browser:fine @high
     Scenario: ACCESS-TC-0262: Every request of the access pages of a Project names that Project, and nothing of its Organization, the Instance or a sibling Project is shown there, also not while loading.
 
-    @feature/access @feature/organizations @AUTHORIZATION-BR-0034 @browser @medium
+    @feature/access @feature/organizations @AUTHORIZATION-BR-0034 @browser:fine @medium
     Scenario: ACCESS-TC-0263: In an archived Project the access pages can be read and offer no action that changes access.
 
     @feature/access @feature/organizations @AUTHORIZATION-BR-0039 @AUTHORIZATION-BR-0033 @integration @high @automated
@@ -609,7 +637,7 @@ Feature: Access control
     @feature/access @feature/organizations @AUTHORIZATION-FR-0020 @integration @high @automated
     Scenario: ACCESS-TC-0155: Each choice is stored and read back as chosen. In an Organization or a Project every choice except its own access scope is refused, also for a System Operator, and nothing is stored.
 
-    @feature/access @feature/organizations @AUTHORIZATION-FR-0020 @AUTHORIZATION-UI-0003 @browser @medium @automated
+    @feature/access @feature/organizations @AUTHORIZATION-FR-0020 @AUTHORIZATION-UI-0003 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0156: The choice of a draft in the playground is the one that is tested and stored, and a named Organization is offered by name unless it is archived.
 
     @feature/access @feature/organizations @AUTHORIZATION-FR-0020 @integration @medium @automated
@@ -621,10 +649,10 @@ Feature: Access control
     @feature/access @AUTHORIZATION-FR-0020 @integration @low @automated
     Scenario: ACCESS-TC-0159: A draft of Delegation scope is refused by the playground with a reason, and nothing is stored.
 
-    @feature/access @feature/organizations @AUTHORIZATION-UI-0003 @AUTHORIZATION-FR-0020 @browser @medium @automated
+    @feature/access @feature/organizations @AUTHORIZATION-UI-0003 @AUTHORIZATION-FR-0020 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0167: Inputs about work or access are decided in the chosen Organization, and those about the Instance never name one.
 
-    @feature/access @AUTHORIZATION-UI-0001 @browser @medium
+    @feature/access @AUTHORIZATION-UI-0001 @browser:fine @medium
     Scenario: ACCESS-TC-0161: Access rules shows in words where each rule applies, for every possible choice and in every interface language.
 
   Rule: Statements
@@ -644,7 +672,7 @@ Feature: Access control
     @feature/access @AUTHORIZATION-BR-0012 @unit @high @automated
     Scenario: ACCESS-TC-0045: A target that would take the matcher too long is refused.
 
-    @feature/access @AUTHORIZATION-UI-0001 @browser @low
+    @feature/access @AUTHORIZATION-UI-0001 @browser:fine @low
     Scenario: ACCESS-TC-0046: The Access rules list shows its rules, and tells loading, empty, denied and failed apart.
 
   Rule: Roles
@@ -673,22 +701,22 @@ Feature: Access control
     @feature/access @AUTHORIZATION-BR-0023 @integration @high @automated
     Scenario: ACCESS-TC-0054: A Role gives the access of all its descendants once, also with shared paths.
 
-    @feature/access @AUTHORIZATION-UI-0002 @browser @medium @automated
+    @feature/access @AUTHORIZATION-UI-0002 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0055: The details show Statements with their effect, and an installed Role has no edit action.
 
-    @feature/access @AUTHORIZATION-FR-0016 @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/access @AUTHORIZATION-FR-0016 @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: ACCESS-TC-0226: A Role's page offers Delete for a Role that is not Built-in and none for a Built-in Role, also to a System Operator, and none to a User whom UI Statements do not let delete Roles.
 
     @feature/access @AUTHORIZATION-UI-0002 @AUTHORIZATION-AC-0018 @e2e @medium
     Scenario: ACCESS-TC-0227: Delete on a Role's page shows the confirmation of the Roles list, naming only that Role, and nothing is deleted before it is confirmed. After success the User is on the Roles list, is told the result and no longer finds the Role.
 
-    @feature/access @AUTHORIZATION-UI-0002 @AUTHORIZATION-BR-0037 @browser @high @automated
+    @feature/access @AUTHORIZATION-UI-0002 @AUTHORIZATION-BR-0037 @browser:fine @high @automated
     Scenario: ACCESS-TC-0228: A refused or failed deletion from a Role's page keeps the User on the page, names the Role with the reason and can be tried again, also when a Delegation rule refuses it.
 
     @feature/access @feature/organizations @AUTHORIZATION-FR-0018 @e2e @high
     Scenario: ACCESS-TC-0229: Deleting from the page of an Organization's Group or Role deletes it in that Organization and returns to the list of the same Organization, not the Instance's or the default one.
 
-    @feature/access @feature/organizations @AUTHORIZATION-FR-0018 @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/access @feature/organizations @AUTHORIZATION-FR-0018 @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: ACCESS-TC-0230: The pages of an Organization's Groups and Roles offer no Delete for the managed Role, in an archived Organization, or to a User whom UI Statements do not let delete them there, whatever they may delete in the Instance.
 
   Rule: Statement playground
@@ -714,13 +742,13 @@ Feature: Access control
     @feature/access @AUTHORIZATION-FR-0011 @AUTHORIZATION-AC-0014 @integration @high @automated
     Scenario: ACCESS-TC-0062: Creating from a draft adds to the Roles, and an unknown Role stores nothing.
 
-    @feature/access @AUTHORIZATION-FR-0011 @browser @medium @automated
+    @feature/access @AUTHORIZATION-FR-0011 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0063: A refused creation keeps the entries, names a built-in Role as the reason, and another attempt creates the Statement.
 
-    @feature/access @AUTHORIZATION-FR-0011 @browser @low
+    @feature/access @AUTHORIZATION-FR-0011 @browser:fine @low
     Scenario: ACCESS-TC-0064: A code that is taken, also by somebody at the same moment, is reported as a problem of the code and never of a Role.
 
-    @feature/access @AUTHORIZATION-UI-0003 @browser @medium @automated
+    @feature/access @AUTHORIZATION-UI-0003 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0065: The page compares each result with its expected decision and marks results that are out of date.
 
     @feature/access @AUTHORIZATION-UI-0003 @unit @medium @automated
@@ -758,16 +786,16 @@ Feature: Access control
     @feature/access @AUTHORIZATION-AC-0016 @integration @medium @automated
     Scenario: ACCESS-TC-0076: A Request ID leads to its entry with every source of the deciding Statement.
 
-    @feature/access @feature/general @AUTHORIZATION-UI-0004 @GENERAL-FR-0004 @browser @medium @automated
+    @feature/access @feature/general @AUTHORIZATION-UI-0004 @GENERAL-FR-0004 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0077: The list and the page of a request show the time in the account's time zone, with seconds and offset.
 
-    @feature/access @feature/general @AUTHORIZATION-UI-0004 @GENERAL-FR-0004 @browser @low @automated
+    @feature/access @feature/general @AUTHORIZATION-UI-0004 @GENERAL-FR-0004 @browser:touch @low @automated
     Scenario: ACCESS-TC-0078: On a narrow screen, the list of requests shows the same time.
 
-    @feature/access @AUTHORIZATION-UI-0004 @browser @medium @automated
+    @feature/access @AUTHORIZATION-UI-0004 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0162: When a request gives access, the page shows that decision as a third step, and no such step otherwise.
 
-    @feature/access @AUTHORIZATION-UI-0004 @browser @medium @automated
+    @feature/access @AUTHORIZATION-UI-0004 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0079: The page shows the two decisions apart, with the reason for each Statement that did not take part.
 
   Rule: Request ID
@@ -775,7 +803,7 @@ Feature: Access control
     @feature/access @AUTHORIZATION-FR-0013 @integration @medium @automated
     Scenario: ACCESS-TC-0080: Every answer carries an ID that the caller cannot choose.
 
-    @feature/access @AUTHORIZATION-UI-0005 @browser @medium @automated
+    @feature/access @AUTHORIZATION-UI-0005 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0081: An error on the screen ends with its Request ID.
 
   Rule: UI Statements
@@ -802,13 +830,13 @@ Feature: Access control
     @feature/access @feature/organizations @AUTHORIZATION-FR-0021 @AUTHORIZATION-AC-0013 @integration @medium @automated
     Scenario: ACCESS-TC-0183: The decisions for a UI draft in the playground equal what the screens receive once the draft is stored, also for a made-up User and in a chosen Organization.
 
-    @feature/access @feature/organizations @AUTHORIZATION-FR-0021 @AUTHORIZATION-UI-0006 @browser @medium @automated
+    @feature/access @feature/organizations @AUTHORIZATION-FR-0021 @AUTHORIZATION-UI-0006 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0184: A manager adds a UI rule in Organization access with a picked part or a typed pattern, and a refused one keeps every entered value.
 
     @feature/access @feature/organizations @AUTHORIZATION-FR-0021 @AUTHORIZATION-UI-0006 @unit @high @automated
     Scenario: ACCESS-TC-0268: The parts that the server lists for an Organization, those of its work included, can all be picked as the target of a new UI rule.
 
-    @feature/access @feature/organizations @AUTHORIZATION-FR-0010 @AUTHORIZATION-FR-0021 @browser @medium @automated
+    @feature/access @feature/organizations @AUTHORIZATION-FR-0010 @AUTHORIZATION-FR-0021 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0269: The playground decides a part of work in the Organization of the draft, or in the default one when the draft names none, and a part of the Instance in the Instance.
 
     @feature/access @AUTHORIZATION-FR-0021 @integration @medium @automated
@@ -848,83 +876,83 @@ Feature: Access control
     @feature/access @AUTHORIZATION-FR-0021 @integration @medium
     Scenario: ACCESS-TC-0225: A UI grant that is revoked through one server replica is no longer in the decisions that another replica answers, without a restart.
 
-    @feature/access @feature/search @AUTHORIZATION-FR-0021 @AUTHORIZATION-UI-0007 @browser @high @automated
+    @feature/access @feature/search @AUTHORIZATION-FR-0021 @AUTHORIZATION-UI-0007 @browser:fine @high @automated
     Scenario: ACCESS-TC-0195: Returning to the window with unchanged access keeps a half-filled form, an open dialog, the selection and the typed filter, also while the decisions are read again.
 
-    @feature/access @feature/organizations @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/access @feature/organizations @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: ACCESS-TC-0196: After switching the Organization, nothing that only the previous one allows is shown, also while the new decisions are read and when the old answer arrives late.
 
-    @feature/access @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/access @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: ACCESS-TC-0197: After sign-out and sign-in as another User in the same tab, nothing that only the first User may see is shown, also while the new decisions are read.
 
-    @feature/access @AUTHORIZATION-UI-0007 @browser @medium @automated
+    @feature/access @AUTHORIZATION-UI-0007 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0198: A session that ended while decisions are read leads to sign-in, not to the message about missing access.
 
-    @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser @medium @automated
+    @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0199: While decisions are read, a direct address to an allowed page shows loading and never the message about missing access, and no protected part appears early.
 
-    @feature/access @feature/organizations @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser @high @automated
+    @feature/access @feature/organizations @AUTHORIZATION-BR-0039 @AUTHORIZATION-UI-0007 @browser:fine @high @automated
     Scenario: ACCESS-TC-0200: When decisions cannot be read, protected parts are absent, the overview, account settings, the Organization choice and sign-out still work, and trying again shows what is allowed.
 
-    @feature/access @AUTHORIZATION-BR-0039 @browser @medium @automated
+    @feature/access @AUTHORIZATION-BR-0039 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0201: With a client and a server of different versions, a part that either does not know stays hidden, the other allowed parts work, and the offer to reload loses no entered value and does not reload by itself.
 
-    @feature/access @AUTHORIZATION-UI-0007 @browser @high @automated
+    @feature/access @AUTHORIZATION-UI-0007 @browser:fine @high @automated
     Scenario: ACCESS-TC-0202: A page whose content the operation refuses shows the message about missing access and does not keep requesting the content or the decisions.
 
-    @feature/access @AUTHORIZATION-UI-0007 @AUTHORIZATION-FR-0021 @browser @medium @automated
+    @feature/access @AUTHORIZATION-UI-0007 @AUTHORIZATION-FR-0021 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0221: A refused save keeps the entered values and says why although the decisions are read again after the refusal, when what the User may see did not change.
 
   Rule: Parts that are not shown
 
-    @feature/access @AUTHORIZATION-UI-0007 @AUTHORIZATION-BR-0039 @browser @high @automated
+    @feature/access @AUTHORIZATION-UI-0007 @AUTHORIZATION-BR-0039 @browser:fine @high @automated
     Scenario: ACCESS-TC-0203: The address of every hidden page, including its detail, create and edit addresses and a record that does not exist, shows the same message about missing access and requests nothing about it.
 
-    @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-FR-0022 @browser @high @automated
+    @feature/access @AUTHORIZATION-BR-0039 @AUTHORIZATION-FR-0022 @browser:fine @high @automated
     Scenario: ACCESS-TC-0204: With only the pages allowed, no control that changes data is shown on any screen, and allowing one action shows exactly that one.
 
-    @feature/access @AUTHORIZATION-UI-0007 @browser @medium @automated
+    @feature/access @AUTHORIZATION-UI-0007 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0205: A hidden navigation entry, section, field or action leaves no empty heading, group, column, selection box or tab and cannot be reached by keyboard, and an address that opens a hidden section shows nothing of it.
 
-    @feature/access @feature/tickets @feature/organizations @AUTHORIZATION-BR-0040 @browser @high @automated
+    @feature/access @feature/tickets @feature/organizations @AUTHORIZATION-BR-0040 @browser:fine @high @automated
     Scenario: ACCESS-TC-0206: A UI Allow never shows what a product rule withholds, such as a change in an archived Organization, editing a Built-in Role or the own access, or another person's comment.
 
-    @feature/access @feature/organizations @AUTHORIZATION-BR-0039 @browser @medium @automated
+    @feature/access @feature/organizations @AUTHORIZATION-BR-0039 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0207: Sign-in, sign-out, the overview, the own account settings and language and the choice of Organization stay usable with a UI Deny for `*`, and the overview offers only pages that are shown.
 
-    @feature/access @feature/tickets @AUTHORIZATION-BR-0039 @browser @medium @automated
+    @feature/access @feature/tickets @AUTHORIZATION-BR-0039 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0222: An open editor of a new comment or of an existing one closes when a UI Deny hides writing or editing comments, so the text can no longer be sent from the screen.
 
-    @feature/access @feature/tickets @feature/organizations @feature/audit @AUTHORIZATION-BR-0039 @browser @low
+    @feature/access @feature/tickets @feature/organizations @feature/audit @AUTHORIZATION-BR-0039 @browser:fine @low
     Scenario: ACCESS-TC-0223: A dialog that a shown action or section opened, such as renaming an Organization, its history or the revisions of a comment, closes when that part becomes hidden.
 
   Rule: Each screen and custom Field on its own
 
-    @feature/access @feature/ticket-fields @feature/audit @feature/search @AUTHORIZATION-FR-0022 @browser @high @automated
+    @feature/access @feature/ticket-fields @feature/audit @feature/search @AUTHORIZATION-FR-0022 @browser:fine @high @automated
     Scenario: ACCESS-TC-0208: A UI Deny of one custom Field on one of creating, detail, editing, history, filtering or sorting hides it there only, and `tickets.*.custom-fields.<key>` hides it on all six and no other Field.
 
-    @feature/access @feature/ticket-fields @feature/tickets @feature/audit @AUTHORIZATION-FR-0022 @browser @high @automated
+    @feature/access @feature/ticket-fields @feature/tickets @feature/audit @AUTHORIZATION-FR-0022 @browser:fine @high @automated
     Scenario: ACCESS-TC-0209: History of a Ticket shows neither the old nor the new value, nor the name, of a Field that is hidden in history.
 
-    @feature/access @feature/ticket-fields @feature/tickets @AUTHORIZATION-FR-0022 @browser @high @automated
+    @feature/access @feature/ticket-fields @feature/tickets @AUTHORIZATION-FR-0022 @browser:fine @high @automated
     Scenario: ACCESS-TC-0210: Saving a Ticket while a Field is hidden on editing succeeds, sends nothing for it and keeps its value, also 0, No, several options and a date and time.
 
-    @feature/access @feature/ticket-fields @AUTHORIZATION-FR-0022 @AUTHORIZATION-BR-0039 @browser @medium @automated
+    @feature/access @feature/ticket-fields @AUTHORIZATION-FR-0022 @AUTHORIZATION-BR-0039 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0211: A Field that becomes hidden after a value was typed into it is not sent when the form is saved.
 
-    @feature/access @feature/ticket-fields @feature/tickets @AUTHORIZATION-FR-0022 @browser @medium @automated
+    @feature/access @feature/ticket-fields @feature/tickets @AUTHORIZATION-FR-0022 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0212: A required Field that is hidden where a Ticket is created keeps the form from being submitted and says why, and an optional hidden Field does not.
 
-    @feature/access @feature/ticket-fields @feature/search @AUTHORIZATION-FR-0022 @AUTHORIZATION-BR-0039 @browser @medium @automated
+    @feature/access @feature/ticket-fields @feature/search @AUTHORIZATION-FR-0022 @AUTHORIZATION-BR-0039 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0213: A filter or sort on a hidden Field that comes from a link or an earlier visit is left out of the request, and the list is not read before the decisions are known.
 
     @feature/access @feature/ticket-fields @feature/tickets @AUTHORIZATION-FR-0022 @integration @medium @automated
     Scenario: ACCESS-TC-0214: A newly registered Field is shown without a release to a User whose UI Allows cover it and stays hidden from others, and an archived Field still follows its rules on old Tickets.
 
-    @feature/access @feature/organizations @AUTHORIZATION-FR-0022 @browser @medium @automated
+    @feature/access @feature/organizations @AUTHORIZATION-FR-0022 @browser:fine @medium @automated
     Scenario: ACCESS-TC-0220: A UI Allow or Deny for an action or section of an Instance page changes nothing on the matching page of an Organization, and the other way round, also where both use the same form.
 
-    @feature/access @feature/ticket-fields @feature/tickets @feature/audit @AUTHORIZATION-FR-0022 @AUTHORIZATION-UI-0007 @browser @low
+    @feature/access @feature/ticket-fields @feature/tickets @feature/audit @AUTHORIZATION-FR-0022 @AUTHORIZATION-UI-0007 @browser:fine @low
     Scenario: ACCESS-TC-0224: A History event of a Ticket whose every change is of a hidden Field shows no empty list of changes and no count of zero.
 
   Rule: Installed UI access

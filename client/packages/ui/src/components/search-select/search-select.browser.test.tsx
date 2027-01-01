@@ -6,7 +6,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { Label } from "../label";
 import { SearchSelect } from "./SearchSelect";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -50,7 +50,7 @@ const field = page.getByRole("combobox", { name: "City" });
 
 test(
   "the keyboard searches beyond the label and chooses one option",
-  { tags: [Features.General, Features.UiKit, "touch"], meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2"] } },
+  { tags: [Features.General, Features.UiKit, Browsers.Fine], meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2"] } },
   async () => {
     open();
     await field.click();
@@ -66,7 +66,7 @@ test(
 
 test(
   "leaving, or choosing the same option again, changes nothing",
-  { tags: [Features.General, Features.UiKit, "touch"], meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2"] } },
+  { tags: [Features.General, Features.UiKit, Browsers.Fine], meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2"] } },
   async () => {
     open();
     await field.click();
@@ -84,7 +84,7 @@ test(
 
 test(
   "Enter after typing on the closed field chooses the first match",
-  { tags: [Features.General, Features.UiKit, "touch"], meta: { testcase: ["WORKSPACE-TC-0059:lpPjEEpl"] } },
+  { tags: [Features.General, Features.UiKit, Browsers.Fine], meta: { testcase: ["WORKSPACE-TC-0059:lpPjEEpl"] } },
   async () => {
     open();
     (field.element() as HTMLElement).focus();
@@ -97,7 +97,7 @@ test(
 
 test(
   "Enter while the options load keeps the search, and works once they are there",
-  { tags: [Features.General, Features.UiKit, "touch"], meta: { testcase: ["WORKSPACE-TC-0059:lpPjEEpl"] } },
+  { tags: [Features.General, Features.UiKit, Browsers.Fine], meta: { testcase: ["WORKSPACE-TC-0059:lpPjEEpl"] } },
   async () => {
     const { rerender } = open("Loading cities…", []);
     await field.click();
@@ -114,7 +114,7 @@ test(
 
 test(
   "a long list that loads late opens at the choice",
-  { tags: [Features.General, Features.UiKit, "touch"], meta: { testcase: ["WORKSPACE-TC-0060:K7memGfC"] } },
+  { tags: [Features.General, Features.UiKit, Browsers.Fine], meta: { testcase: ["WORKSPACE-TC-0060:K7memGfC"] } },
   async () => {
     const many = [
       ...Array.from({ length: 60 }, (_, index) => ({ value: `${index}`, label: `Place ${index}`, hint: "" })),
@@ -132,7 +132,7 @@ test(
 test(
   "typing on the closed field starts the search and chooses nothing by itself",
   {
-    tags: [Features.General, Features.UiKit, "touch"],
+    tags: [Features.General, Features.UiKit, Browsers.Fine],
     meta: { testcase: ["WORKSPACE-TC-0057:kpXzH1u2", "WORKSPACE-TC-0058:UVwfqBN0"] },
   },
   async () => {
@@ -151,7 +151,7 @@ test(
 
 test(
   "a notice replaces the options, and a search without a match says so",
-  { tags: [Features.General, Features.UiKit, "touch"] },
+  { tags: [Features.General, Features.UiKit, Browsers.Fine] },
   async () => {
     const { rerender } = open("Loading cities…");
     await field.click();
@@ -166,7 +166,7 @@ test(
 
 test.each(["light", "dark"])(
   "closed and open fields pass WCAG checks in %s theme",
-  { tags: [Features.General, Features.UiKit, "touch"] },
+  { tags: [Features.General, Features.UiKit, Browsers.Fine] },
   async (theme) => {
     const root = document.documentElement;
     const previousClass = root.className;

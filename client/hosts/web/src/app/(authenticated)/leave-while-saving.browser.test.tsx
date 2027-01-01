@@ -14,7 +14,7 @@ import { CreateTicket } from "#/features/ticketing/tickets/CreateTicket.tsx";
 import { useWarnBeforeLeaving } from "#/internal/runtime/unsaved-changes/unsaved-changes-context.ts";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { UnsavedChangesProvider } from "./UnsavedChangesProvider.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -132,6 +132,7 @@ describe.for([
       Features.TicketFields,
       Features.TicketTypes,
       Features.Tickets,
+      Browsers.Fine,
     ],
     meta: { requirement: ["USER-UI-0005", "GROUP-UI-0002", "WORKSPACE-UI-0007"] },
   },
@@ -248,6 +249,7 @@ describe.for([
       Features.TicketFields,
       Features.TicketTypes,
       Features.Tickets,
+      Browsers.Fine,
     ],
     meta: { requirement: ["WORKSPACE-UI-0007"] },
   },

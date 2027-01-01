@@ -7,7 +7,7 @@ import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { createHostConnection } from "#/internal/runtime/connection/connection.ts";
 import { getDocumentWorker } from "#/internal/runtime/connection/document-worker.ts";
 import { connectWorker, createKernelWorker } from "#/internal/runtime/connection/worker-connection.ts";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 let coldStartMs: number | undefined;
 
@@ -82,7 +82,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test("host connection is absent before subscription", { tags: [Features.Authentication] }, () => {
+test("host connection is absent before subscription", { tags: [Features.Authentication, Browsers.Fine] }, () => {
   const host = createHostConnection();
 
   expect(host.getServerSnapshot()).toEqual({ status: "connecting", stage: "worker" });
@@ -91,7 +91,7 @@ test("host connection is absent before subscription", { tags: [Features.Authenti
 
 test(
   "[#543] authenticated host retains the SDK across rerenders and closes it at unmount",
-  { tags: [Features.Authentication] },
+  { tags: [Features.Authentication, Browsers.Fine] },
   async () => {
     const hook = renderHook(() => useSDK(), {
       wrapper: ({ children }) => (
@@ -118,7 +118,7 @@ test(
 
 test(
   "host reports the Kernel stage once the Worker has attached the connection",
-  { tags: [Features.Authentication] },
+  { tags: [Features.Authentication, Browsers.Fine] },
   async () => {
     const host = createHostConnection();
     const seen: unknown[] = [host.getSnapshot()];
@@ -140,7 +140,7 @@ test(
 
 test(
   "host closes before worker readiness without publishing a stale SDK",
-  { tags: [Features.Authentication] },
+  { tags: [Features.Authentication, Browsers.Fine] },
   async () => {
     const host = createHostConnection();
     const unsubscribe = host.subscribe(() => {});
@@ -166,7 +166,7 @@ test(
 
 test(
   "worker failure closes pending requests and reports termination",
-  { tags: [Features.Authentication], meta: { testcase: ["WORKSPACE-TC-0077:eR90cYzA"] } },
+  { tags: [Features.Authentication, Browsers.Fine], meta: { testcase: ["WORKSPACE-TC-0077:eR90cYzA"] } },
   async () => {
     const worker = createKernelWorker();
     const ready = Promise.withResolvers<SdkClient>();
@@ -193,7 +193,7 @@ test(
   },
 );
 
-test("worker startup failure cannot publish an SDK", { tags: [Features.Authentication] }, () => {
+test("worker startup failure cannot publish an SDK", { tags: [Features.Authentication, Browsers.Fine] }, () => {
   const worker = createKernelWorker();
   const onReady = vi.fn();
   const onFailure = vi.fn();
@@ -211,7 +211,7 @@ test("worker startup failure cannot publish an SDK", { tags: [Features.Authentic
 
 test(
   "connections in one document share the Worker but not the SDK or cancellation",
-  { tags: [Features.Authentication] },
+  { tags: [Features.Authentication, Browsers.Fine] },
   async () => {
     const worker = getDocumentWorker();
     const terminate = vi.spyOn(worker, "terminate");
@@ -254,55 +254,63 @@ test(
   },
 );
 
-test("disconnect and reconnect retain the same document Worker", { tags: [Features.Authentication] }, async () => {
-  const worker = getDocumentWorker();
-  const terminate = vi.spyOn(worker, "terminate");
-  const host = createHostConnection();
-  const first = host.subscribe(() => {});
+test(
+  "disconnect and reconnect retain the same document Worker",
+  { tags: [Features.Authentication, Browsers.Fine] },
+  async () => {
+    const worker = getDocumentWorker();
+    const terminate = vi.spyOn(worker, "terminate");
+    const host = createHostConnection();
+    const first = host.subscribe(() => {});
 
-  let previous: SdkClient | undefined;
+    let previous: SdkClient | undefined;
 
-  try {
-    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+    try {
+      await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
 
-    const a = host.getSnapshot();
+      const a = host.getSnapshot();
 
-    if (a.status !== "ready") {
-      throw new Error("Expected a ready SDK");
+      if (a.status !== "ready") {
+        throw new Error("Expected a ready SDK");
+      }
+      previous = a.sdk;
+      const pending = previous.runtime.ping();
+      const rejected = expect(pending).rejects.toMatchObject({ code: "CLOSED" });
+
+      host.close();
+      host.close();
+      await rejected;
+    } finally {
+      first();
     }
-    previous = a.sdk;
-    const pending = previous.runtime.ping();
-    const rejected = expect(pending).rejects.toMatchObject({ code: "CLOSED" });
+    const second = host.subscribe(() => {});
 
-    host.close();
-    host.close();
-    await rejected;
-  } finally {
-    first();
-  }
-  const second = host.subscribe(() => {});
+    try {
+      await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
 
-  try {
-    await waitFor(() => expect(host.getSnapshot().status).toBe("ready"));
+      const b = host.getSnapshot();
 
-    const b = host.getSnapshot();
-
-    if (b.status !== "ready") {
-      throw new Error("Expected a fresh SDK");
+      if (b.status !== "ready") {
+        throw new Error("Expected a fresh SDK");
+      }
+      expect(b.sdk).not.toBe(previous);
+      await expect(previous?.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
+      await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
+      expect(getDocumentWorker()).toBe(worker);
+      expect(terminate).not.toHaveBeenCalled();
+    } finally {
+      second();
     }
-    expect(b.sdk).not.toBe(previous);
-    await expect(previous?.runtime.ping()).rejects.toMatchObject({ code: "CLOSED" });
-    await expect(b.sdk.runtime.ping()).resolves.toBe("ready");
-    expect(getDocumentWorker()).toBe(worker);
-    expect(terminate).not.toHaveBeenCalled();
-  } finally {
-    second();
-  }
-});
+  },
+);
 
 test(
   "a document Worker failure permits a later connection to create a replacement",
-  { tags: [Features.Authentication], timeout: 10_000, meta: { testcase: ["WORKSPACE-TC-0077:eR90cYzA"] } },
+  {
+    tags: [Features.Authentication, Browsers.Fine],
+    timeout: 10_000,
+    meta: { testcase: ["WORKSPACE-TC-0077:eR90cYzA"] },
+  },
   async () => {
     const worker = getDocumentWorker();
     const terminate = vi.spyOn(worker, "terminate");

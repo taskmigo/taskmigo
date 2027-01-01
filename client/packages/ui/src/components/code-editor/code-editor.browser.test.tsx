@@ -3,7 +3,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CodeEditor } from "./CodeEditor";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -12,7 +12,7 @@ const complete = async () => [];
 
 test(
   "renders syntax in the editable DOM and preserves source on external reset",
-  { tags: [Features.Search, Features.UiKit, "touch"] },
+  { tags: [Features.Search, Features.UiKit, Browsers.Fine] },
   async () => {
     const changed = vi.fn();
 
@@ -56,7 +56,7 @@ test(
 
 test(
   "inserts the server replacement with native CodeMirror keyboard completion",
-  { tags: [Features.Search, Features.UiKit, "touch"] },
+  { tags: [Features.Search, Features.UiKit, Browsers.Fine] },
   async () => {
     const changed = vi.fn();
     const source = "object.est";
@@ -101,7 +101,7 @@ const suggest = async (value: string, cursor: number) =>
 
 test(
   "Escape and leaving the editor close the suggestions, and typing opens them again",
-  { tags: [Features.Search, Features.UiKit, "touch"] },
+  { tags: [Features.Search, Features.UiKit, Browsers.Fine] },
   async () => {
     // Stands for the panel around the editor, which closes on an Escape that reaches it.
     const outside = vi.fn();
@@ -139,7 +139,7 @@ test(
 
 test(
   "discards late completion results after the draft changes",
-  { tags: [Features.Search, Features.UiKit, "touch"], meta: { testcase: ["SEARCH-TC-0014:64jJ2noU"] } },
+  { tags: [Features.Search, Features.UiKit, Browsers.Fine], meta: { testcase: ["SEARCH-TC-0014:64jJ2noU"] } },
   async () => {
     const pending =
       Promise.withResolvers<
@@ -189,36 +189,43 @@ test(
   },
 );
 
+/** Renders an editor whose second operand has an error, and waits until the error is marked. */
+async function renderDiagnostic() {
+  const source = 'object.estimate >= "five"';
+
+  const properties = {
+    labelledBy: "editor-label",
+    describedBy: "editor-hint",
+    maxLength: 16_000,
+    highlight,
+    complete,
+    onChange: vi.fn(),
+  };
+
+  const { container, rerender } = render(
+    <>
+      <span id="editor-label">Expression</span>
+      <span id="editor-hint">Hint</span>
+      <CodeEditor
+        {...properties}
+        value={source}
+        cursor={source.length}
+        diagnostics={[{ from: 19, to: 25, severity: "error", message: "Expected a numeric value." }]}
+      />
+    </>,
+  );
+
+  await expect.element(page.getByRole("textbox", { name: "Expression" })).toBeVisible();
+  await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")?.textContent).toBe('"five"'));
+
+  return { container, rerender, properties };
+}
+
 test(
   "renders and clears source-located diagnostics",
-  { tags: [Features.Search, Features.UiKit, "touch"] },
+  { tags: [Features.Search, Features.UiKit, Browsers.Fine] },
   async () => {
-    const source = 'object.estimate >= "five"';
-
-    const properties = {
-      labelledBy: "editor-label",
-      describedBy: "editor-hint",
-      maxLength: 16_000,
-      highlight,
-      complete,
-      onChange: vi.fn(),
-    };
-
-    const { container, rerender } = render(
-      <>
-        <span id="editor-label">Expression</span>
-        <span id="editor-hint">Hint</span>
-        <CodeEditor
-          {...properties}
-          value={source}
-          cursor={source.length}
-          diagnostics={[{ from: 19, to: 25, severity: "error", message: "Expected a numeric value." }]}
-        />
-      </>,
-    );
-
-    await expect.element(page.getByRole("textbox", { name: "Expression" })).toBeVisible();
-    await vi.waitFor(() => expect(container.querySelector(".cm-lintRange-error")?.textContent).toBe('"five"'));
+    const { container, rerender, properties } = await renderDiagnostic();
 
     const underline = page.getByText('"five"');
     await underline.hover();
@@ -226,25 +233,6 @@ test(
 
     await page.getByText("Hint").hover();
     await expect.element(page.getByText("Expected a numeric value.")).not.toBeInTheDocument();
-
-    // Dispatch a touch pointer event at the real rendered diagnostic range.
-    const mark = container.querySelector(".cm-lintRange-error");
-    if (!(mark instanceof HTMLElement)) {
-      throw new TypeError("Diagnostic range is missing");
-    }
-
-    const bounds = mark.getBoundingClientRect();
-
-    mark.dispatchEvent(
-      new PointerEvent("pointerup", {
-        bubbles: true,
-        pointerType: "touch",
-        clientX: bounds.x + bounds.width / 2,
-        clientY: bounds.y + bounds.height / 2,
-      }),
-    );
-
-    await expect.element(page.getByRole("tooltip").getByText("Expected a numeric value.")).toBeVisible();
 
     rerender(
       <>
@@ -259,9 +247,32 @@ test(
   },
 );
 
+test("opens a diagnostic with a tap", { tags: [Features.Search, Features.UiKit, Browsers.Touch] }, async () => {
+  const { container } = await renderDiagnostic();
+
+  // Dispatch a touch pointer event at the real rendered diagnostic range.
+  const mark = container.querySelector(".cm-lintRange-error");
+  if (!(mark instanceof HTMLElement)) {
+    throw new TypeError("Diagnostic range is missing");
+  }
+
+  const bounds = mark.getBoundingClientRect();
+
+  mark.dispatchEvent(
+    new PointerEvent("pointerup", {
+      bubbles: true,
+      pointerType: "touch",
+      clientX: bounds.x + bounds.width / 2,
+      clientY: bounds.y + bounds.height / 2,
+    }),
+  );
+
+  await expect.element(page.getByRole("tooltip").getByText("Expected a numeric value.")).toBeVisible();
+});
+
 test(
   "rejects a visible completion when its authorization is revoked before selection",
-  { tags: [Features.Search, Features.UiKit, "touch"], meta: { testcase: ["SEARCH-TC-0014:64jJ2noU"] } },
+  { tags: [Features.Search, Features.UiKit, Browsers.Fine], meta: { testcase: ["SEARCH-TC-0014:64jJ2noU"] } },
   async () => {
     const changed = vi.fn();
     const source = "object.est";
@@ -345,7 +356,7 @@ function MultilineEditor({ initial, ...rest }: { initial: string } & Partial<Par
   );
 }
 
-describe("a document of several lines", { tags: [Features.Search, Features.UiKit, "touch"] }, () => {
+describe("a document of several lines", { tags: [Features.Search, Features.UiKit, Browsers.Fine] }, () => {
   test("numbers its lines, pairs brackets and indents between them", async () => {
     const { container } = render(<MultilineEditor initial="" />);
     await page.getByRole("textbox", { name: "Document" }).click();

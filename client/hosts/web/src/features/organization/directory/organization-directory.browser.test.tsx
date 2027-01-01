@@ -8,7 +8,7 @@ import { DecidedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AccessPlaceContext } from "../../identity/access-resource/access-place.ts";
 import { OrganizationDirectory } from "./OrganizationDirectory.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -122,7 +122,7 @@ const next = () => userEvent.click(page.getByRole("button", { name: /next/i }).f
 test(
   "the directory offers nothing that changes anything",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: {
       requirement: ["WORKSPACE-UI-0013"],
       testcase: ["WORKSPACE-TC-0354:RtJI7gtR"],
@@ -144,7 +144,7 @@ test(
 test(
   "results of another switch setting, view, Organization or User are never shown while the answer is awaited",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0355:_9vHrTg-"] },
   },
   async () => {
@@ -225,7 +225,7 @@ test(
 test(
   "the switch is off at first, and every choice shows the new number on the first page",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0356:b786VLNV"] },
   },
   async () => {
@@ -273,7 +273,7 @@ test(
 test(
   "a person has Direct or Indirect and every relationship, and a Project its Organizations with their roles",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0357:PFCP8VmK"] },
   },
   async () => {
@@ -298,7 +298,7 @@ test(
 test(
   "loading, no result and a failure with a retry are told apart",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0358:pm64xT53"] },
   },
   async () => {
@@ -337,7 +337,7 @@ test(
 test(
   "a workspace with only the default Organization shows its people and Projects",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-FR-0006", "WORKSPACE-UI-0013"], testcase: ["WORKSPACE-TC-0360:-lOQTnKU"] },
   },
   async () => {

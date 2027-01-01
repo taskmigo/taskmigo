@@ -116,7 +116,7 @@ Feature: Tickets and dynamic fields
       Then the change succeeds and the Japanese label is unchanged
       And the Field can still be read
 
-    @feature/ticket-fields @feature/ticket-types @feature/general @TICKET-FIELD-FR-0007 @GENERAL-FR-0006 @browser @medium @automated
+    @feature/ticket-fields @feature/ticket-types @feature/general @TICKET-FIELD-FR-0007 @GENERAL-FR-0006 @browser:fine @medium @automated
     Scenario: TICKETS-TC-0108: The Field and Template editors keep a refused label with its reason, and show a saved label normalized without a reload.
       Given the Field create form, the Field label editor and the Template editor
       When a label holding U+200B is saved
@@ -132,13 +132,13 @@ Feature: Tickets and dynamic fields
       When they publish another version with U+200B in that label
       Then it is refused as invalid input and no version is added
 
-    @feature/ticket-fields @feature/ticket-types @feature/general @TICKET-FIELD-FR-0007 @GENERAL-FR-0006 @browser @medium @automated
+    @feature/ticket-fields @feature/ticket-types @feature/general @TICKET-FIELD-FR-0007 @GENERAL-FR-0006 @browser:fine @medium @automated
     Scenario: TICKETS-TC-0103: The Field and Template editors accept a label that has 200 characters once it is normalized, though the typed text is longer.
       Given a label of 200 characters typed with a double space and a space at the end
       When an authorized manager saves it
       Then it is accepted and shown with its 200 characters
 
-    @feature/ticket-fields @feature/ticket-types @feature/general @TICKET-FIELD-FR-0007 @GENERAL-FR-0006 @browser @low @automated
+    @feature/ticket-fields @feature/ticket-types @feature/general @TICKET-FIELD-FR-0007 @GENERAL-FR-0006 @browser:fine @low @automated
     Scenario: TICKETS-TC-0099: After a new version is activated, the Template editor shows its labels as stored, without a reload.
       Given a Field label typed with a double space in the Template editor
       When an authorized manager activates the version
@@ -176,13 +176,13 @@ Feature: Tickets and dynamic fields
     @feature/ticket-fields @feature/ticket-types @TICKET-FIELD-BR-0002 @unit @high
     Scenario: TICKETS-TC-0019: A new Template version never rounds a longer number limit that was set through the API.
 
-    @feature/ticket-fields @feature/tickets @TICKET-FIELD-BR-0002 @TICKET-UI-0002 @browser @medium
+    @feature/ticket-fields @feature/tickets @TICKET-FIELD-BR-0002 @TICKET-UI-0002 @browser:fine @medium
     Scenario: TICKETS-TC-0020: The Ticket form says why it refuses a long number and keeps the input.
 
-    @feature/ticket-fields @feature/ticket-types @TICKET-FIELD-BR-0002 @TICKET-FIELD-UI-0001 @browser @medium
+    @feature/ticket-fields @feature/ticket-types @TICKET-FIELD-BR-0002 @TICKET-FIELD-UI-0001 @browser:fine @medium
     Scenario: TICKETS-TC-0021: The Template editor says that a number limit has too many digits.
 
-    @feature/ticket-fields @feature/tickets @feature/general @GENERAL-FR-0002 @TICKET-UI-0002 @browser @medium
+    @feature/ticket-fields @feature/tickets @feature/general @GENERAL-FR-0002 @TICKET-UI-0002 @browser:fine @medium
     Scenario: TICKETS-TC-0022: A refused Ticket value is explained in the interface language.
 
   Rule: Types

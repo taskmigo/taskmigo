@@ -11,7 +11,7 @@ import { afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { DataTable, type DataTableFeatures } from "./DataTable";
 import type { SortFieldsModel } from "./data-table-model";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 type Row = { name: string; username: string; status: string; nick: string };
 
@@ -117,7 +117,7 @@ function left(element: Element) {
 test(
   "the controls start at the left above the table and the total appears only in the footer",
   {
-    tags: [Features.People, Features.Tickets, Features.UiKit, "touch"],
+    tags: [Features.People, Features.Tickets, Features.UiKit, Browsers.Fine],
     meta: { requirement: ["USER-UI-0001", "TICKET-UI-0001", "TICKET-TYPE-UI-0001"] },
   },
   async () => {
@@ -140,7 +140,7 @@ test(
 
 test(
   "filter-only columns are never rendered",
-  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.People, Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     render(<Table />);
 
@@ -152,7 +152,7 @@ test(
 
 test(
   "columns toggle visibility, lock the unhideable column and reset to the defaults",
-  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.People, Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     render(<Table />);
 
@@ -168,7 +168,7 @@ test(
 test.each(["Filter", "Sort", "Columns"])(
   "%s opens with the keyboard, and Escape closes it and gives the focus back",
   {
-    tags: [Features.People, Features.Tickets, Features.UiKit, "touch"],
+    tags: [Features.People, Features.Tickets, Features.UiKit, Browsers.Fine],
     meta: { requirement: ["USER-UI-0001", "TICKET-UI-0001", "TICKET-TYPE-UI-0001"] },
   },
   async (name) => {
@@ -186,7 +186,7 @@ test.each(["Filter", "Sort", "Columns"])(
 
 test(
   "a select filter starts with any value, and shows the label of the chosen one",
-  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.People, Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     render(<Table />);
     await userEvent.click(page.getByRole("button", { name: "Filter" }));
@@ -204,7 +204,7 @@ test(
 test(
   "Cancel drops the filter and the sorting that were not applied",
   {
-    tags: [Features.People, Features.Tickets, Features.UiKit, "touch"],
+    tags: [Features.People, Features.Tickets, Features.UiKit, Browsers.Fine],
     meta: { requirement: ["TICKET-TYPE-UI-0001"] },
   },
   async () => {
@@ -234,7 +234,7 @@ test(
 
 test(
   "sorting applies in priority order and returns to the first page",
-  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.People, Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     render(<Table />);
 
@@ -263,7 +263,7 @@ test(
 
 test(
   "basic filters send trimmed values and expression mode replaces them",
-  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.People, Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     const changes: unknown[] = [];
     render(<Table onChanges={(next) => changes.push(...next)} />);
@@ -293,7 +293,7 @@ test(
 test(
   "a rejected confirmation keeps the applied search and the panel open",
   {
-    tags: [Features.People, Features.Tickets, Features.UiKit, "touch"],
+    tags: [Features.People, Features.Tickets, Features.UiKit, Browsers.Fine],
     meta: { testcase: ["TICKET-SCREENS-TC-0003:lERABGil"] },
   },
   async () => {
@@ -310,7 +310,7 @@ test(
 
 test(
   "server sort fields replace the columns and applying the default order sorts nothing",
-  { tags: [Features.People, Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.People, Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     render(
       <Table

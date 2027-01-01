@@ -13,7 +13,7 @@ import { typePlainly } from "#/test/type-plainly.ts";
 import { TicketTemplateActivation } from "./TicketTemplateActivation.tsx";
 import { TicketTemplateHistory } from "./TicketTemplateHistory.tsx";
 import { TicketTypesManagement } from "./TicketTypesManagement.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -138,6 +138,24 @@ async function review() {
 
 const constraints = () => activate.mock.calls.map(([{ fields }]) => fields);
 
+/** Opens the Template and leaves a maximum of which only a part is typed, with `key` as the last key. */
+async function typeHalfMaximum(key: string) {
+  const typed = await typePlainly("date", "", "12/31");
+  open("America/New_York");
+  await edit("due");
+  await userEvent.click(page.getByRole("switch", { name: "Required" }));
+  await expect.element(input("Maximum, date")).toBeVisible();
+  (input("Maximum, date").element() as HTMLElement).focus();
+  await userEvent.keyboard("12/31" + key);
+
+  return typed;
+}
+
+const expectReview = async (blocked: boolean) => {
+  const review = button("Review changes");
+  await (blocked ? expect.element(review).toBeDisabled() : expect.element(review).toBeEnabled());
+};
+
 describe(
   "date and time limits of a Template",
   {
@@ -147,7 +165,10 @@ describe(
   () => {
     test(
       "are entered, reviewed and stored in the time zone of the account",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0139:M0_dUJTJ", "TICKET-SCREENS-TC-0141:q8qRqZjZ"] } },
+      {
+        tags: [Browsers.Fine],
+        meta: { testcase: ["TICKET-SCREENS-TC-0139:M0_dUJTJ", "TICKET-SCREENS-TC-0141:q8qRqZjZ"] },
+      },
       async () => {
         open("Asia/Ho_Chi_Minh");
         await edit("due");
@@ -173,7 +194,7 @@ describe(
 
     test(
       "keep a stored limit exactly when the same moment is entered again",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0141:q8qRqZjZ"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0141:q8qRqZjZ"] } },
       async () => {
         open("Asia/Ho_Chi_Minh");
         await edit("due");
@@ -190,7 +211,7 @@ describe(
       },
     );
 
-    test("keep what was entered when the review is left for more editing", async () => {
+    test("keep what was entered when the review is left for more editing", { tags: [Browsers.Fine] }, async () => {
       open("Asia/Ho_Chi_Minh");
       await edit("due");
       await enter("Maximum", "2026-12-31", "18:30");
@@ -206,7 +227,7 @@ describe(
 
     test(
       "keep one time zone when the account changes, also in the review",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0142:4BILpgxI"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0142:4BILpgxI"] } },
       async () => {
         open("Asia/Ho_Chi_Minh");
         await userEvent.click(page.getByRole("combobox", { name: "Time zone" }));
@@ -223,6 +244,7 @@ describe(
     test(
       "block the review while one is unfinished, and keep it while another Field is edited",
       {
+        tags: [Browsers.Fine],
         meta: {
           testcase: [
             "TICKET-SCREENS-TC-0144:oBzX-oSX",
@@ -252,30 +274,39 @@ describe(
       },
     );
 
-    test.each(["{Escape}", "{Tab}"])(
-      "block the review while only a part of one is typed, then %s",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0145:RRCR6F6p", "TICKET-SCREENS-TC-0146:fB6Ov4o3"] } },
-      async (key) => {
-        const { halfTyped } = await typePlainly("date", "", "12/31");
-        open("America/New_York");
-        await edit("due");
-        await userEvent.click(page.getByRole("switch", { name: "Required" }));
-        await expect.element(input("Maximum, date")).toBeVisible();
-        (input("Maximum, date").element() as HTMLElement).focus();
-        await userEvent.keyboard("12/31" + key);
-        if (key === "{Tab}") {
-          await edit("day");
-          await closeSheet();
-        }
+    test(
+      "block the review while only a part of one is typed, and another Field is opened",
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0145:RRCR6F6p"] } },
+      async () => {
+        const { halfTyped } = await typeHalfMaximum("{Tab}");
+        await edit("day");
+        await closeSheet();
 
-        const review = button("Review changes");
-        await (halfTyped ? expect.element(review).toBeDisabled() : expect.element(review).toBeEnabled());
+        await expectReview(halfTyped);
+      },
+    );
+
+    test(
+      "block the review while only a part of one is typed, and Escape closes the sheet",
+      { tags: [Browsers.Touch], meta: { testcase: ["TICKET-SCREENS-TC-0146:fB6Ov4o3"] } },
+      async () => {
+        const { innerWidth, innerHeight } = globalThis;
+        await page.viewport(390, 844);
+
+        try {
+          const { halfTyped } = await typeHalfMaximum("{Escape}");
+          await expect.element(input("Maximum, date")).not.toBeInTheDocument();
+
+          await expectReview(halfTyped);
+        } finally {
+          await page.viewport(innerWidth, innerHeight);
+        }
       },
     );
 
     test(
       "refuse a minimum after the maximum, but not the same moment",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0149:Fqp2xLtw"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0149:Fqp2xLtw"] } },
       async () => {
         open("America/New_York");
         await edit("due");
@@ -291,7 +322,7 @@ describe(
 
     test(
       "stay as they are while the time zone cannot be read",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0148:9MowzBCR"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0148:9MowzBCR"] } },
       async () => {
         open();
         await edit("due");
@@ -307,7 +338,10 @@ describe(
 
     test(
       "work the same in the first Template of a new Type, and an emptied one is removed",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0140:CuBk4pYo", "TICKET-SCREENS-TC-0151:DpysX07I"] } },
+      {
+        tags: [Browsers.Fine],
+        meta: { testcase: ["TICKET-SCREENS-TC-0140:CuBk4pYo", "TICKET-SCREENS-TC-0151:DpysX07I"] },
+      },
       async () => {
         open("Asia/Ho_Chi_Minh", "type");
         await userEvent.click(button("Create ticket type"));
@@ -338,7 +372,7 @@ describe(
 describe(
   "labels of a new Template version",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Browsers.Fine],
     meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] },
   },
   () => {
@@ -374,7 +408,7 @@ describe(
 describe(
   "an activated Template version",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Browsers.Fine],
     meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] },
   },
   () => {

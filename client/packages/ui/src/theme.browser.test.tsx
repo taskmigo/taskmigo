@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "vitest";
 import { page, server } from "vitest/browser";
-import { Features } from "../../../test/tags";
+import { Browsers, Features } from "../../../test/tags";
 
 const root = document.documentElement;
 const meta = { requirement: ["WORKSPACE-UI-0002"] };
@@ -21,7 +21,10 @@ function element() {
 
 test(
   "elements change their colors at once while a theme change fades",
-  { tags: [Features.General, Features.UiKit, "touch"], meta: { ...meta, testcase: ["WORKSPACE-TC-0094:mtNu353V"] } },
+  {
+    tags: [Features.General, Features.UiKit, Browsers.Fine],
+    meta: { ...meta, testcase: ["WORKSPACE-TC-0094:mtNu353V"] },
+  },
   () => {
     const item = element();
     expect(getComputedStyle(item).transitionDuration).toBe("1s");
@@ -36,7 +39,7 @@ test(
 
 test.skipIf(typeof document.startViewTransition !== "function")(
   "a theme change fades the old page out over the new one",
-  { tags: [Features.General, Features.UiKit, "touch"], meta },
+  { tags: [Features.General, Features.UiKit, Browsers.Fine], meta },
   async () => {
     root.dataset["themeTransition"] = "";
 
@@ -121,7 +124,7 @@ function layer(name: "old" | "new") {
 test.skipIf(typeof document.startViewTransition !== "function")(
   "halfway through a theme change the old picture is half faded over the whole new one",
   {
-    tags: [Features.General, Features.UiKit, "touch"],
+    tags: [Features.General, Features.UiKit, Browsers.Fine],
     retry: brokenCaptures,
     meta: { ...meta, testcase: ["WORKSPACE-TC-0093:WGwRbTgW"] },
   },
@@ -158,7 +161,7 @@ test.skipIf(typeof document.startViewTransition !== "function")(
 test.skipIf(typeof document.startViewTransition !== "function")(
   "a theme change paints the colors of the browser's own cross-fade",
   {
-    tags: [Features.General, Features.UiKit, "touch"],
+    tags: [Features.General, Features.UiKit, Browsers.Fine],
     retry: brokenCaptures,
     meta: { ...meta, testcase: ["WORKSPACE-TC-0093:WGwRbTgW"] },
   },

@@ -1,4 +1,9 @@
 ---
 kind: maintenance
-body: Component tests run with touch only when tagged for it. Pull requests run every component test in Chromium and half of the files each in Firefox and WebKit; the next branch runs everything.
+body: |-
+  Component tests now run on the browser profile that each of them is written for.
+
+  - A test and its browser Test Case declare `browser:fine` (mouse) or `browser:touch`, so it no longer runs on both without a reason.
+  - Tags are declared on each test or group; `@module-tag` is no longer allowed.
+  - Pull requests run half of the files each in Firefox and WebKit, with a mouse; the next branch runs everything.
 time: 2027-01-01T11:20:49.692906Z

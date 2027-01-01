@@ -2,7 +2,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { LoginScreen } from "./LoginScreen";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -31,7 +31,7 @@ function open(passwordChange: boolean) {
 
 test(
   "the browser asks before an entered new password is lost",
-  { tags: [Features.Authentication], meta: { ...meta, testcase: ["WORKSPACE-TC-0019:WXcxz0vR"] } },
+  { tags: [Features.Authentication, Browsers.Fine], meta: { ...meta, testcase: ["WORKSPACE-TC-0019:WXcxz0vR"] } },
   async () => {
     open(true);
     expect(asksToLeave()).toBe(false);
@@ -46,7 +46,7 @@ test(
 
 test(
   "sending the form or returning to sign in is not questioned",
-  { tags: [Features.Authentication], meta },
+  { tags: [Features.Authentication, Browsers.Fine], meta },
   async () => {
     open(true);
     await userEvent.fill(newPassword, "a long passphrase");
@@ -60,7 +60,7 @@ test(
   },
 );
 
-test("signing in is never questioned", { tags: [Features.Authentication], meta }, async () => {
+test("signing in is never questioned", { tags: [Features.Authentication, Browsers.Fine], meta }, async () => {
   open(false);
   await userEvent.fill(page.getByLabelText("Username"), "ada.lovelace");
   expect(asksToLeave()).toBe(false);

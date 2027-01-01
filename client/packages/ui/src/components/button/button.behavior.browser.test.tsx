@@ -5,11 +5,11 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Button } from "./index";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
-test("forwards native props and submits the form exactly once", { tags: [Features.UiKit, "touch"] }, async () => {
+test("forwards native props and submits the form exactly once", { tags: [Features.UiKit, Browsers.Fine] }, async () => {
   const submit = vi.fn((event: SubmitEvent<HTMLFormElement>) => event.preventDefault());
   const click = vi.fn();
 
@@ -35,7 +35,7 @@ test("forwards native props and submits the form exactly once", { tags: [Feature
 
 test(
   "pending state prevents activation and allows retry after failure",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     const click = vi.fn();
 
@@ -55,7 +55,7 @@ test(
   },
 );
 
-test("a click outside the visible button does not activate it", { tags: [Features.UiKit, "touch"] }, async () => {
+test("a click outside the visible button does not activate it", { tags: [Features.UiKit, Browsers.Fine] }, async () => {
   const click = vi.fn();
 
   render(

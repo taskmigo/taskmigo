@@ -2,13 +2,16 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { button, DocumentEditor } from "./test/DocumentEditor";
-import { Features } from "../../../../test/tags";
+import { Browsers, Features } from "../../../../test/tags";
 
 afterEach(cleanup);
 
 test(
   "creates, navigates and edits a table through localized controls",
-  { tags: [Features.Tickets, Features.UiKit, "touch"], meta: { testcase: ["TICKET-SCREENS-TC-0022:a2Nj6g4V"] } },
+  {
+    tags: [Features.Tickets, Features.UiKit, Browsers.Fine],
+    meta: { testcase: ["TICKET-SCREENS-TC-0022:a2Nj6g4V"] },
+  },
   async () => {
     render(<DocumentEditor />);
     await page.getByRole("textbox").click();
@@ -31,7 +34,10 @@ test(
 
 test(
   "keeps original bytes across an unchanged mode switch",
-  { tags: [Features.Tickets, Features.UiKit, "touch"], meta: { testcase: ["TICKET-SCREENS-TC-0021:ycXIY32_"] } },
+  {
+    tags: [Features.Tickets, Features.UiKit, Browsers.Fine],
+    meta: { testcase: ["TICKET-SCREENS-TC-0021:ycXIY32_"] },
+  },
   async () => {
     const source = "A | B\n:-|--:\n| x |";
     render(<DocumentEditor source={source} />);
@@ -53,7 +59,7 @@ function pasteTable(editor: Element) {
 
 test(
   "keeps pasted Markdown literal inside a code block",
-  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     render(<DocumentEditor source={"```text\nexample\n```"} />);
     await page.getByText("example").click();
@@ -68,7 +74,10 @@ test(
 
 test(
   "pastes Markdown, protects the header and final column, and restores deleted tables",
-  { tags: [Features.Tickets, Features.UiKit, "touch"], meta: { testcase: ["TICKET-SCREENS-TC-0022:a2Nj6g4V"] } },
+  {
+    tags: [Features.Tickets, Features.UiKit, Browsers.Fine],
+    meta: { testcase: ["TICKET-SCREENS-TC-0022:a2Nj6g4V"] },
+  },
   async () => {
     render(<DocumentEditor />);
     const editor = page.getByRole("textbox");
@@ -94,28 +103,30 @@ test(
   },
 );
 
-test.each([360, 768, 1280])(
-  "contains wide tables at %i pixels",
-  { tags: [Features.Tickets, Features.UiKit, "touch"] },
-  async (width) => {
-    await page.viewport(width, 720);
-    const source = ["| A ".repeat(18) + "|", "| --- ".repeat(18) + "|"].join("\n");
-    render(<DocumentEditor source={source} />);
-    const table = page.getByRole("table").element();
-    expect(table.clientWidth).toBeGreaterThan(width);
+async function expectContainedTable(width: number) {
+  await page.viewport(width, 720);
+  const source = ["| A ".repeat(18) + "|", "| --- ".repeat(18) + "|"].join("\n");
+  render(<DocumentEditor source={source} />);
+  const table = page.getByRole("table").element();
+  expect(table.clientWidth).toBeGreaterThan(width);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+  document.documentElement.classList.add("dark");
+  try {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-    document.documentElement.classList.add("dark");
-    try {
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-    } finally {
-      document.documentElement.classList.remove("dark");
-    }
-  },
-);
+  } finally {
+    document.documentElement.classList.remove("dark");
+  }
+}
+
+const wideTables = "contains wide tables at %i pixels";
+
+test.each([768, 1280])(wideTables, { tags: [Features.Tickets, Features.UiKit, Browsers.Fine] }, expectContainedTable);
+
+test.each([360])(wideTables, { tags: [Features.Tickets, Features.UiKit, Browsers.Touch] }, expectContainedTable);
 
 test(
   "leaves a header-only table with Tab and keeps typed text outside",
-  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     render(<DocumentEditor source={"| Only |\n| --- |"} />);
     await page.getByText("Only").click();
@@ -128,7 +139,7 @@ test(
 
 test(
   "preserves task status when editing a table surrounded by incident notes",
-  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     const source = ["## Summary", "", "| Status |", "|---|", "| Open |", "", "- [x] Reported", "- [ ] Resolved"].join(
       "\r\n",
@@ -152,7 +163,7 @@ test(
 
 test(
   "picks two columns and three body rows without leaving the slash menu",
-  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     render(<DocumentEditor />);
     const editor = page.getByRole("textbox");
@@ -174,7 +185,7 @@ test(
 
 test(
   "cancels table sizing without deleting the query",
-  { tags: [Features.Tickets, Features.UiKit, "touch"] },
+  { tags: [Features.Tickets, Features.UiKit, Browsers.Fine] },
   async () => {
     render(<DocumentEditor />);
     const editor = page.getByRole("textbox");

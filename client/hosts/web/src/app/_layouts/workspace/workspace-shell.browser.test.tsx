@@ -17,7 +17,7 @@ import { UI_MANIFEST_VERSION } from "#/internal/shared/ui-access/ui-resources.ge
 import { destinations } from "./navigation.ts";
 import { useDestinations } from "./use-destinations.ts";
 import { WorkspaceShell } from "./WorkspaceShell.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const languages = { en, ja, vi: vi_ };
 
@@ -136,7 +136,9 @@ function renderShell(content: ReactNode = <Content />) {
 
 test(
   "collapsing the sidebar does not re-render navigation or access consumers",
-  { tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets] },
+  {
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     renderShell();
     await expect.element(page.getByText("Access loaded")).toBeVisible();
@@ -155,7 +157,7 @@ test(
 test(
   "retrying after a failed discovery asks again and clears the failure",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { testcase: ["WORKSPACE-TC-0046:iP93bSOB"] },
   },
   async () => {
@@ -171,7 +173,9 @@ test(
 
 test(
   "somebody without an organization can try again when their projects cannot be read",
-  { tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets] },
+  {
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     address.pathname = "/overview";
     sdk.projects.available.mockResolvedValueOnce({ ok: false, status: 500 } as never);
@@ -187,7 +191,7 @@ test(
 test(
   "a user who may not manage organizations sees no Organizations in Settings, and no failure",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { testcase: ["WORKSPACE-TC-0146:lxCOimkl"], requirement: ["WORKSPACE-FR-0006"] },
   },
   async () => {
@@ -209,7 +213,7 @@ test(
 test(
   "with everything hidden, the overview, the account, the Organization choice and signing out stay",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: {
       requirement: ["AUTHORIZATION-BR-0039"],
       testcase: ["ACCESS-TC-0207:U-6CUX0c"],
@@ -240,7 +244,7 @@ test(
 test(
   "Overview offers the pages of the Instance to somebody whose Organization shows them none",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0239:uGZwkw3M"] },
   },
   async () => {
@@ -266,7 +270,7 @@ test(
 test(
   "every page that Overview offers has a title and a description in words in each language",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0240:bCdBK8MV"] },
   },
   async () => {
@@ -297,7 +301,7 @@ test(
 test(
   "a group of settings with no page to show leaves no heading",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: {
       requirement: ["AUTHORIZATION-UI-0007", "WORKSPACE-UI-0002"],
       testcase: ["ACCESS-TC-0205:u-QstR4s", "WORKSPACE-TC-0047:VlxH1S-p"],
@@ -325,7 +329,7 @@ test(
 test(
   "the overview offers only the pages that are shown",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: {
       requirement: ["AUTHORIZATION-BR-0039", "WORKSPACE-UI-0002"],
       testcase: ["ACCESS-TC-0207:U-6CUX0c", "WORKSPACE-TC-0047:VlxH1S-p"],
@@ -352,7 +356,7 @@ test(
 test(
   "with the decisions unreadable, the account, the Organization choice and signing out stay until they are read",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: {
       requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-UI-0007"],
       testcase: ["ACCESS-TC-0200:EGrj1MkU"],
@@ -387,8 +391,8 @@ test(
 test(
   "My account opens over the page and gives focus back to the account menu",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
-    meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["WORKSPACE-TC-0049:LAWmzN5k"] },
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
+    meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["WORKSPACE-TC-0049:sAP9ypM8"] },
   },
   async () => {
     renderShell();
@@ -416,51 +420,79 @@ test(
 test(
   "Escape closes the navigation drawer and gives focus back to its button",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, "touch"],
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.People,
+      Features.Tickets,
+      Browsers.Touch,
+    ],
     meta: { requirement: ["WORKSPACE-UI-0002"] },
   },
   async () => {
-    renderShell();
-    const navigation = page.getByRole("button", { name: "Open navigation" });
-    const drawer = page.getByRole("dialog", { name: "Taskmigo" });
-    await userEvent.click(navigation);
-    await expect.element(drawer).toBeVisible();
+    const { innerWidth, innerHeight } = globalThis;
+    await page.viewport(390, 844);
 
-    await userEvent.keyboard("{Escape}");
+    try {
+      renderShell();
+      const navigation = page.getByRole("button", { name: "Open navigation" });
+      const drawer = page.getByRole("dialog", { name: "Taskmigo" });
+      await userEvent.click(navigation);
+      await expect.element(drawer).toBeVisible();
 
-    await expect.element(drawer).not.toBeInTheDocument();
-    await expect.element(navigation).toHaveFocus();
+      await userEvent.keyboard("{Escape}");
+
+      await expect.element(drawer).not.toBeInTheDocument();
+      await expect.element(navigation).toHaveFocus();
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
   },
 );
 
 test(
   "My account in the navigation drawer replaces the drawer",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, "touch"],
-    meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["WORKSPACE-TC-0049:LAWmzN5k"] },
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.People,
+      Features.Tickets,
+      Browsers.Touch,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["WORKSPACE-TC-0366:C3Cu0rqi"] },
   },
   async () => {
-    renderShell();
-    const navigation = page.getByRole("button", { name: "Open navigation" });
-    const drawer = page.getByRole("dialog", { name: "Taskmigo" });
-    await userEvent.click(navigation);
-    await userEvent.click(drawer.getByRole("button", { name: "Account menu" }));
-    await userEvent.click(page.getByRole("button", { name: "My account" }));
+    const { innerWidth, innerHeight } = globalThis;
+    await page.viewport(390, 844);
 
-    const account = page.getByRole("dialog", { name: "Account" });
-    await expect.element(account).toBeVisible();
-    await expect.element(drawer).not.toBeInTheDocument();
-    await userEvent.click(account.getByRole("button", { name: "Close" }));
+    try {
+      renderShell();
+      const navigation = page.getByRole("button", { name: "Open navigation" });
+      const drawer = page.getByRole("dialog", { name: "Taskmigo" });
+      await userEvent.click(navigation);
+      await userEvent.click(drawer.getByRole("button", { name: "Account menu" }));
+      await userEvent.click(page.getByRole("button", { name: "My account" }));
 
-    await expect.element(account).not.toBeInTheDocument();
-    await expect.element(navigation).toHaveFocus();
+      const account = page.getByRole("dialog", { name: "Account" });
+      await expect.element(account).toBeVisible();
+      await expect.element(drawer).not.toBeInTheDocument();
+      await userEvent.click(account.getByRole("button", { name: "Close" }));
+
+      await expect.element(account).not.toBeInTheDocument();
+      await expect.element(navigation).toHaveFocus();
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
   },
 );
 
 test(
   "[#637] rapid header clicks before a snapshot return to the previous appearance",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0002"] },
   },
   async () => {
@@ -522,7 +554,7 @@ test(
 test(
   "the settings of the Instance are refused to somebody without a page of it",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { testcase: ["WORKSPACE-TC-0235:Y7yCsXD8"] },
   },
   async () => {
@@ -540,7 +572,9 @@ test(
 
 test(
   "a user shown only the Organizations of the Instance finds them on the overview",
-  { tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets] },
+  {
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
+  },
   async () => {
     sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
       decisions(organizationId ? [] : ["organizations.page"]),
@@ -556,7 +590,7 @@ test(
 test(
   "the settings of an Organization offer no page of the Instance",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { testcase: ["WORKSPACE-TC-0146:lxCOimkl"], requirement: ["WORKSPACE-FR-0006"] },
   },
   async () => {
@@ -571,7 +605,7 @@ test(
 test(
   "somebody shown only the Roles of an Organization finds a way to them on Overview",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0237:GiQZ7HO1"] },
   },
   async () => {
@@ -599,7 +633,14 @@ const stay = (event: Event) => event.preventDefault();
 test(
   "the Instance is chosen with the keyboard from the drawer of a phone, is announced as selected, and the drawer closes",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, "touch"],
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.People,
+      Features.Tickets,
+      Browsers.Touch,
+    ],
     meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0232:ju-vyNww"] },
   },
   async () => {
@@ -649,7 +690,7 @@ test(
 test(
   "somebody shown Tickets and Roles, but no people or Groups, finds a way to Roles on Overview",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0003"], testcase: ["WORKSPACE-TC-0241:a2JiaRE-"] },
   },
   async () => {
@@ -671,7 +712,7 @@ test(
 test(
   "the navigation of an organization leads to its projects",
   {
-    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.General, Features.Organizations, Features.People, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["WORKSPACE-UI-0010", "WORKSPACE-FR-0002"], testcase: ["WORKSPACE-TC-0282:cZl1MUYf"] },
   },
   async () => {

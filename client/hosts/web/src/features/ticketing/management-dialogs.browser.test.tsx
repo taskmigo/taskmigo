@@ -16,7 +16,7 @@ import {
   publishedOption,
   type TemplateDraftField,
 } from "./ticket-types/ticket-template-management-model.ts";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -55,7 +55,7 @@ function show(content: ReactNode, sdk: object) {
 
 test(
   "archiving asks first, and Cancel sends nothing",
-  { tags: [Features.TicketFields, Features.TicketTypes] },
+  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine] },
   async () => {
     const archive = vi.fn();
     show(<TicketFieldProperties saved={severity} />, { ticketFields: { archive } });
@@ -72,7 +72,7 @@ test(
 
 test(
   "a refused archive stays in the question until the next try",
-  { tags: [Features.TicketFields, Features.TicketTypes] },
+  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine] },
   async () => {
     const archive = vi
       .fn(async () => ({ ok: true, value: { ...severity, status: "ARCHIVED" } }))
@@ -93,28 +93,36 @@ test(
 const editor = page.getByRole("dialog", { name: "Translations" });
 const translation = editor.getByRole("textbox", { name: "English Severity" });
 
-test("cancelled translations are dropped", { tags: [Features.TicketFields, Features.TicketTypes] }, async () => {
-  show(<TicketFieldProperties saved={severity} />, {});
-  await userEvent.click(button("Manage translations"));
-  await userEvent.fill(translation, "Mức độ");
-  await userEvent.click(editor.getByRole("button", { name: "Cancel" }));
-  await expect.element(editor).not.toBeInTheDocument();
-  await expect.element(button("Save changes")).toBeDisabled();
+test(
+  "cancelled translations are dropped",
+  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine] },
+  async () => {
+    show(<TicketFieldProperties saved={severity} />, {});
+    await userEvent.click(button("Manage translations"));
+    await userEvent.fill(translation, "Mức độ");
+    await userEvent.click(editor.getByRole("button", { name: "Cancel" }));
+    await expect.element(editor).not.toBeInTheDocument();
+    await expect.element(button("Save changes")).toBeDisabled();
 
-  await userEvent.click(button("Manage translations"));
-  await expect.element(translation).toHaveValue("");
-});
+    await userEvent.click(button("Manage translations"));
+    await expect.element(translation).toHaveValue("");
+  },
+);
 
-test("Done brings the translations to the form", { tags: [Features.TicketFields, Features.TicketTypes] }, async () => {
-  show(<TicketFieldProperties saved={severity} />, {});
-  await userEvent.click(button("Manage translations"));
-  await userEvent.fill(translation, "Mức độ");
-  await userEvent.click(editor.getByRole("button", { name: "Done" }));
-  await expect.element(editor).not.toBeInTheDocument();
-  await expect.element(button("Manage translations")).toHaveFocus();
-  await expect.element(page.getByText(/^1 of \d+ languages started$/)).toBeVisible();
-  await expect.element(button("Save changes")).toBeEnabled();
-});
+test(
+  "Done brings the translations to the form",
+  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine] },
+  async () => {
+    show(<TicketFieldProperties saved={severity} />, {});
+    await userEvent.click(button("Manage translations"));
+    await userEvent.fill(translation, "Mức độ");
+    await userEvent.click(editor.getByRole("button", { name: "Done" }));
+    await expect.element(editor).not.toBeInTheDocument();
+    await expect.element(button("Manage translations")).toHaveFocus();
+    await expect.element(page.getByText(/^1 of \d+ languages started$/)).toBeVisible();
+    await expect.element(button("Save changes")).toBeEnabled();
+  },
+);
 
 function TemplateDraft({ initial = [] }: { initial?: TemplateDraftField[] }) {
   const [fields, setFields] = useState(initial);
@@ -124,22 +132,26 @@ function TemplateDraft({ initial = [] }: { initial?: TemplateDraftField[] }) {
 
 const picker = page.getByRole("dialog", { name: "Add fields" });
 
-test("a cancelled choice of fields is dropped", { tags: [Features.TicketFields, Features.TicketTypes] }, async () => {
-  await page.viewport(1440, 900);
-  show(<TemplateDraft />, { ticketFields: { list: async () => ok([field("severity")]) } });
-  await userEvent.click(button("Add field"));
-  await userEvent.click(picker.getByRole("checkbox", { name: /Severity/ }));
-  await userEvent.click(picker.getByRole("button", { name: "Cancel" }));
-  await expect.element(picker).not.toBeInTheDocument();
-  await expect.element(button("Edit Severity", { exact: false })).not.toBeInTheDocument();
+test(
+  "a cancelled choice of fields is dropped",
+  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine] },
+  async () => {
+    await page.viewport(1440, 900);
+    show(<TemplateDraft />, { ticketFields: { list: async () => ok([field("severity")]) } });
+    await userEvent.click(button("Add field"));
+    await userEvent.click(picker.getByRole("checkbox", { name: /Severity/ }));
+    await userEvent.click(picker.getByRole("button", { name: "Cancel" }));
+    await expect.element(picker).not.toBeInTheDocument();
+    await expect.element(button("Edit Severity", { exact: false })).not.toBeInTheDocument();
 
-  await userEvent.click(button("Add field"));
-  await expect.element(picker.getByRole("checkbox", { name: /Severity/ })).not.toBeChecked();
-});
+    await userEvent.click(button("Add field"));
+    await expect.element(picker.getByRole("checkbox", { name: /Severity/ })).not.toBeChecked();
+  },
+);
 
 test(
   "added fields join the Template, and the first one opens for editing",
-  { tags: [Features.TicketFields, Features.TicketTypes] },
+  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine] },
   async () => {
     await page.viewport(1440, 900);
     show(<TemplateDraft />, { ticketFields: { list: async () => ok([field("severity"), field("priority")]) } });
@@ -157,7 +169,7 @@ const fieldMeta = { meta: { requirement: ["TICKET-FIELD-UI-0001"] } };
 
 test(
   "a search hides chosen fields without dropping them, and archived fields are not offered",
-  { ...fieldMeta, tags: [Features.TicketFields, Features.TicketTypes] },
+  { ...fieldMeta, tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine] },
   async () => {
     await page.viewport(1440, 900);
     const registry = [field("severity"), field("priority"), { ...field("legacy"), status: "ARCHIVED" }];
@@ -196,7 +208,7 @@ async function editPriority() {
 
 test(
   "a published option keeps its key, and a key published earlier returns only as the same option",
-  { ...fieldMeta, tags: [Features.TicketFields, Features.TicketTypes] },
+  { ...fieldMeta, tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine] },
   async () => {
     await editPriority();
     await expect.element(page.getByLabelText("Key of option 1")).toHaveAttribute("readonly");
@@ -216,7 +228,10 @@ test(
 
 test(
   "a language without a translation says that it falls back to English, also for options",
-  { tags: [Features.TicketFields, Features.TicketTypes], meta: { requirement: ["TICKET-FIELD-UI-0002"] } },
+  {
+    tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine],
+    meta: { requirement: ["TICKET-FIELD-UI-0002"] },
+  },
   async () => {
     await editPriority();
     await userEvent.click(button("Manage translations"));
@@ -236,7 +251,7 @@ test(
 
 test(
   "on a compact screen Escape closes the translations and keeps the field inspector below",
-  { tags: [Features.TicketFields, Features.TicketTypes, "touch"] },
+  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Touch] },
   async () => {
     await page.viewport(834, 1194);
     const initial = [draftFromRegistry(field("severity"))];

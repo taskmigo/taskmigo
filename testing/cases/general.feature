@@ -122,13 +122,13 @@ Feature: General requirements
 
   Rule: Language
 
-    @feature/general @GENERAL-AC-0003 @browser @high @automated
+    @feature/general @GENERAL-AC-0003 @browser:fine @high @automated
     Scenario: GENERAL-TC-0003: [#665] A chosen language stays, also after a second choice and with a slow first read.
 
-    @feature/general @GENERAL-FR-0002 @browser @medium @automated
+    @feature/general @GENERAL-FR-0002 @browser:fine @medium @automated
     Scenario: GENERAL-TC-0004: The language of the account applies on another device.
 
-    @feature/general @GENERAL-FR-0002 @browser @medium
+    @feature/general @GENERAL-FR-0002 @browser:fine @medium
     Scenario: GENERAL-TC-0005: When the account stored a language but the answer was lost, the interface shows the language of the account.
 
     @feature/general @GENERAL-AC-0002 @unit @medium @automated
@@ -137,7 +137,7 @@ Feature: General requirements
     @feature/general @GENERAL-FR-0002 @unit @medium @automated
     Scenario: GENERAL-TC-0007: Every language has every text with its placeholders.
 
-    @feature/general @GENERAL-AC-0004 @browser @medium
+    @feature/general @GENERAL-AC-0004 @browser:fine @medium
     Scenario: GENERAL-TC-0008: Titles, names and option values stay as entered in every interface language.
 
     @feature/general @GENERAL-AC-0003 @e2e @high
@@ -151,54 +151,54 @@ Feature: General requirements
     @feature/general @GENERAL-FR-0003 @unit @medium @automated
     Scenario: GENERAL-TC-0011: The account stores each offered color, and refuses others.
 
-    @feature/general @GENERAL-AC-0005 @browser @medium
+    @feature/general @GENERAL-AC-0005 @browser:fine @medium
     Scenario: GENERAL-TC-0012: A chosen color stays with a slow first read and after the connection restarts.
 
-    @feature/general @GENERAL-AC-0005 @browser @medium
+    @feature/general @GENERAL-AC-0005 @browser:fine @medium
     Scenario: GENERAL-TC-0013: The color of the account applies on a device that shows another one.
 
-    @feature/general @GENERAL-FR-0003 @browser @medium
+    @feature/general @GENERAL-FR-0003 @browser:fine @medium
     Scenario: GENERAL-TC-0014: The chosen color changes the whole page, not only the choice in the menu, and a refused one changes it back.
 
-    @feature/general @GENERAL-AC-0005 @browser @low
+    @feature/general @GENERAL-AC-0005 @browser:fine @low
     Scenario: GENERAL-TC-0015: A color chosen in one tab stays when another tab that is still open restarts its connection.
 
-    @feature/general @GENERAL-FR-0003 @browser @medium
+    @feature/general @GENERAL-FR-0003 @browser:fine @medium
     Scenario: GENERAL-TC-0016: A color that could not be saved is explained in the open menu and not shown as chosen.
 
-    @feature/general @GENERAL-FR-0003 @browser @medium
+    @feature/general @GENERAL-FR-0003 @browser:fine @medium
     Scenario: GENERAL-TC-0017: A color that is refused after the menu closed is not shown as chosen.
 
-    @feature/general @GENERAL-FR-0003 @browser @medium
+    @feature/general @GENERAL-FR-0003 @browser:fine @medium
     Scenario: GENERAL-TC-0018: A color that is refused after the menu closed is explained when the menu opens again.
 
-    @feature/general @GENERAL-FR-0003 @browser @medium
+    @feature/general @GENERAL-FR-0003 @browser:fine @medium
     Scenario: GENERAL-TC-0019: A color that is chosen without a connection is refused at once.
 
-    @feature/general @GENERAL-FR-0003 @browser @medium
+    @feature/general @GENERAL-FR-0003 @browser:fine @medium
     Scenario: GENERAL-TC-0020: When the account stored a color but the answer was lost, the color of the account shows.
 
-    @feature/general @GENERAL-FR-0003 @browser @low
+    @feature/general @GENERAL-FR-0003 @browser:fine @low
     Scenario: GENERAL-TC-0021: When the answer to a stored color is lost while the first read of the account is still running, the color of the account shows.
 
-    @feature/general @GENERAL-FR-0003 @browser @medium
+    @feature/general @GENERAL-FR-0003 @browser:fine @medium
     Scenario: GENERAL-TC-0022: After a refusal the color of the account shows, also when the browser showed another color before.
 
-    @feature/general @GENERAL-FR-0003 @browser @low
+    @feature/general @GENERAL-FR-0003 @browser:fine @low
     Scenario: GENERAL-TC-0023: When a second color is chosen before the first is refused, and both are refused, the color of the account shows.
 
-    @feature/general @GENERAL-FR-0003 @browser @low
+    @feature/general @GENERAL-FR-0003 @browser:fine @low
     Scenario: GENERAL-TC-0024: When two choices overlap, the last one stays, whichever answer comes first.
 
-    @feature/general @GENERAL-FR-0003 @browser @low
+    @feature/general @GENERAL-FR-0003 @browser:fine @low
     Scenario: GENERAL-TC-0025: A choice does not flash back while it is being saved.
 
-    @feature/general @GENERAL-FR-0003 @WORKSPACE-UI-0002 @browser @medium
+    @feature/general @GENERAL-FR-0003 @WORKSPACE-UI-0002 @browser:fine @medium
     Scenario: GENERAL-TC-0026: Choosing a color with the keyboard keeps the focus on it, also while a slow answer is awaited.
 
   Rule: Time zone
 
-    @feature/general @GENERAL-FR-0004 @GENERAL-AC-0006 @browser @high @automated
+    @feature/general @GENERAL-FR-0004 @GENERAL-AC-0006 @browser:fine @high @automated
     Scenario: GENERAL-TC-0027: Each time shows in the time zone of the account with its offset, and a lone date is the local day, whatever the device says.
 
     @feature/general @GENERAL-FR-0004 @GENERAL-AC-0006 @unit @high @automated
@@ -225,43 +225,43 @@ Feature: General requirements
     @feature/general @GENERAL-FR-0004 @integration @medium @automated
     Scenario: GENERAL-TC-0035: Any signed-in User gets the list to choose from, and nobody else does.
 
-    @feature/general @GENERAL-FR-0004 @browser @medium @automated
+    @feature/general @GENERAL-FR-0004 @browser:fine @medium @automated
     Scenario: GENERAL-TC-0036: No time shows in another time zone while the one of the account loads.
 
-    @feature/general @GENERAL-FR-0004 @WORKSPACE-UI-0009 @browser @high @automated
+    @feature/general @GENERAL-FR-0004 @WORKSPACE-UI-0009 @browser:fine @high @automated
     Scenario: GENERAL-TC-0037: When the time zone cannot be read, times show in UTC with a notice, a retry works, and nothing is saved.
 
     @feature/general @GENERAL-FR-0004 @unit @medium @automated
     Scenario: GENERAL-TC-0038: A stored time zone that is no longer supported stays stored, and times show in UTC.
 
-    @feature/general @GENERAL-FR-0004 @WORKSPACE-UI-0009 @browser @medium @automated
+    @feature/general @GENERAL-FR-0004 @WORKSPACE-UI-0009 @browser:fine @medium @automated
     Scenario: GENERAL-TC-0039: The page says that the stored time zone is no longer supported.
 
     @feature/general @GENERAL-FR-0004 @unit @medium @automated
     Scenario: GENERAL-TC-0040: A stored time zone that was renamed later still applies and is reported under its current name.
 
-    @feature/general @GENERAL-FR-0002 @GENERAL-FR-0004 @browser @medium @automated
+    @feature/general @GENERAL-FR-0002 @GENERAL-FR-0004 @browser:fine @medium @automated
     Scenario: GENERAL-TC-0041: Changing the language and then the time zone keeps both on the page, however late the first answer comes.
 
-    @feature/general @GENERAL-FR-0004 @browser @medium @automated
+    @feature/general @GENERAL-FR-0004 @browser:fine @medium @automated
     Scenario: GENERAL-TC-0042: Of two quick choices of a time zone, the last one stays, however late the first answer comes.
 
-    @feature/general @GENERAL-FR-0004 @browser @medium @automated
+    @feature/general @GENERAL-FR-0004 @browser:fine @medium @automated
     Scenario: GENERAL-TC-0043: Choosing the earlier time zone again while another one is being saved brings the earlier one back.
 
-    @feature/general @GENERAL-FR-0004 @WORKSPACE-UI-0004 @browser @low
+    @feature/general @GENERAL-FR-0004 @WORKSPACE-UI-0004 @browser:fine @low
     Scenario: GENERAL-TC-0044: The earlier time zone can also be chosen again after Account was closed and opened while the other one is being saved.
 
-    @feature/general @GENERAL-FR-0004 @WORKSPACE-UI-0004 @browser @medium @automated
+    @feature/general @GENERAL-FR-0004 @WORKSPACE-UI-0004 @browser:fine @medium @automated
     Scenario: GENERAL-TC-0045: When the account stored a time zone but the answer was lost, it shows as saved.
 
-    @feature/general @GENERAL-FR-0004 @WORKSPACE-UI-0004 @browser @medium
+    @feature/general @GENERAL-FR-0004 @WORKSPACE-UI-0004 @browser:fine @medium
     Scenario: GENERAL-TC-0046: A time zone that is chosen without a connection is refused at once.
 
     @feature/general @GENERAL-FR-0002 @GENERAL-FR-0003 @GENERAL-FR-0004 @integration @medium @automated
     Scenario: GENERAL-TC-0047: A language, a color and a time zone that are saved at the same moment are all stored.
 
-    @feature/general @GENERAL-FR-0004 @browser @low @automated
+    @feature/general @GENERAL-FR-0004 @browser:fine @low @automated
     Scenario: GENERAL-TC-0048: In Vietnamese and Japanese, only the format of a time changes, not its day, hour or offset.
 
   Rule: Entering a date and time
@@ -278,7 +278,7 @@ Feature: General requirements
     @feature/general @GENERAL-FR-0005 @unit @high @automated
     Scenario: GENERAL-TC-0052: In every offered time zone, a moment that is shown and entered again unchanged is the same moment, also in both halves of a repeated hour.
 
-    @feature/general @feature/tickets @GENERAL-FR-0005 @TICKET-UI-0002 @browser @high @automated
+    @feature/general @feature/tickets @GENERAL-FR-0005 @TICKET-UI-0002 @browser:fine @high @automated
     Scenario: GENERAL-TC-0053: A browser with other rules for the time zone, or none, sends the moment of the server's rules.
 
     @feature/general @GENERAL-FR-0005 @unit @low @automated
@@ -286,13 +286,13 @@ Feature: General requirements
 
   Rule: Every screen
 
-    @feature/general @none @browser @medium
+    @feature/general @none @browser:fine @medium
     Scenario: GENERAL-TC-0055: Opening and leaving any screen in development logs no console error or warning.
 
     @feature/general @none @e2e @medium
     Scenario: GENERAL-TC-0056: The main journey works in the oldest supported browsers with the production build.
 
-    @feature/general @none @browser @medium
+    @feature/general @none @browser:fine @medium
     Scenario: GENERAL-TC-0057: The main screens pass the automated accessibility check as whole pages, in both themes.
 
   Rule: Component test runs

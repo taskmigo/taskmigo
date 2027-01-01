@@ -9,7 +9,7 @@ import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { fields, operations } from "./playground-fixtures.ts";
 import { StatementPlayground } from "./StatementPlayground.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -179,7 +179,7 @@ const partsOfBothScopes = async ({ organizationId }: { organizationId?: string }
 describe(
   "[#651] Statement playground",
   {
-    tags: [Features.Access, Features.Organizations],
+    tags: [Features.Access, Features.Organizations, Browsers.Fine],
     meta: {
       requirement: ["AUTHORIZATION-FR-0010", "AUTHORIZATION-UI-0003"],
     },

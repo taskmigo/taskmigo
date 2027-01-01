@@ -6,7 +6,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { CreatePerson } from "./CreatePerson.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -21,7 +21,7 @@ afterEach(cleanup);
 test(
   "a person that may not be added keeps what was entered and says why",
   {
-    tags: [Features.Access, Features.People],
+    tags: [Features.Access, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0017"], testcase: ["ACCESS-TC-0040:4LFKme9D"] },
   },
   async () => {
@@ -53,7 +53,7 @@ test(
 test(
   "a new person is shown in the Group everyone belongs to, which is neither removable nor sent",
   {
-    tags: [Features.Access, Features.People],
+    tags: [Features.Access, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0001", "USER-FR-0004"], testcase: ["PEOPLE-TC-0073:S9PgAwsL"] },
   },
   async () => {
@@ -93,7 +93,7 @@ test(
 test(
   "the Group picker shows the Group everyone belongs to as chosen and not to be unchecked",
   {
-    tags: [Features.Access, Features.People],
+    tags: [Features.Access, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0001", "USER-BR-0005"], testcase: ["PEOPLE-TC-0074:SvFXVvAr"] },
   },
   async () => {

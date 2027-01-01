@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent, server } from "vitest/browser";
 
 import { Button, type ButtonSize } from "./index";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -40,64 +40,64 @@ function color(token: string) {
   return computedColor(`var(--${token})`);
 }
 
-test.each([320, 1024])(
-  "actual text and square bounds at viewport width %i",
-  { tags: [Features.UiKit, "touch"] },
-  async (width) => {
-    await page.viewport(width, 768);
-    const coarse = matchMedia("(pointer: coarse)").matches;
-    // Only a touch profile has a coarse pointer. Without this, its size tests would quietly expect the mouse sizes.
-    expect(coarse).toBe(server.config.name?.includes("-touch"));
-    try {
-      render(
-        <div>
-          {sizes.map(({ size }) => (
-            <div key={size}>
-              <Button size={size}>
-                <svg aria-hidden="true" viewBox="0 0 16 16">
-                  <path d="M0 8h16" />
-                </svg>
-                {size}
-              </Button>
-              <Button size={size} iconOnly aria-label={size + " icon"}>
-                <svg aria-hidden="true" viewBox="0 0 16 16">
-                  <path d="M0 8h16" />
-                </svg>
-              </Button>
-            </div>
-          ))}
-        </div>,
-      );
+async function expectBounds(width: number) {
+  await page.viewport(width, 768);
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  // Only a touch profile has a coarse pointer. Without this, its size tests would quietly expect the mouse sizes.
+  expect(coarse).toBe(server.config.name?.includes("-touch"));
+  try {
+    render(
+      <div>
+        {sizes.map(({ size }) => (
+          <div key={size}>
+            <Button size={size}>
+              <svg aria-hidden="true" viewBox="0 0 16 16">
+                <path d="M0 8h16" />
+              </svg>
+              {size}
+            </Button>
+            <Button size={size} iconOnly aria-label={size + " icon"}>
+              <svg aria-hidden="true" viewBox="0 0 16 16">
+                <path d="M0 8h16" />
+              </svg>
+            </Button>
+          </div>
+        ))}
+      </div>,
+    );
 
-      for (const { size, height, padding, gap, icon, font } of sizes) {
-        const text = element(size);
-        const square = element(size + " icon");
-        const expectedHeight = coarse ? 44 : height;
-        const styles = getComputedStyle(text);
-        expect(text.getBoundingClientRect().height).toBe(expectedHeight);
-        expect(square.getBoundingClientRect().height).toBe(expectedHeight);
-        expect(square.getBoundingClientRect().width).toBe(expectedHeight);
-        expect(text.getBoundingClientRect().width).toBeGreaterThanOrEqual(coarse ? 44 : height);
-        expect(styles.paddingLeft).toBe(padding + "px");
-        expect(styles.paddingRight).toBe(padding + "px");
-        expect(styles.columnGap).toBe(gap + "px");
-        expect(styles.fontSize).toBe(font + "px");
-        expect(styles.fontWeight).toBe("500");
-        expect(styles.borderTopLeftRadius).toBe("6px");
-        expect(styles.borderTopWidth).toBe("1px");
-        const svg = text.querySelector("svg");
-        expect(svg?.getBoundingClientRect().width).toBe(icon);
-        expect(svg?.getBoundingClientRect().height).toBe(icon);
-      }
-    } finally {
-      await page.viewport(1024, 768);
+    for (const { size, height, padding, gap, icon, font } of sizes) {
+      const text = element(size);
+      const square = element(size + " icon");
+      const expectedHeight = coarse ? 44 : height;
+      const styles = getComputedStyle(text);
+      expect(text.getBoundingClientRect().height).toBe(expectedHeight);
+      expect(square.getBoundingClientRect().height).toBe(expectedHeight);
+      expect(square.getBoundingClientRect().width).toBe(expectedHeight);
+      expect(text.getBoundingClientRect().width).toBeGreaterThanOrEqual(coarse ? 44 : height);
+      expect(styles.paddingLeft).toBe(padding + "px");
+      expect(styles.paddingRight).toBe(padding + "px");
+      expect(styles.columnGap).toBe(gap + "px");
+      expect(styles.fontSize).toBe(font + "px");
+      expect(styles.fontWeight).toBe("500");
+      expect(styles.borderTopLeftRadius).toBe("6px");
+      expect(styles.borderTopWidth).toBe("1px");
+      const svg = text.querySelector("svg");
+      expect(svg?.getBoundingClientRect().width).toBe(icon);
+      expect(svg?.getBoundingClientRect().height).toBe(icon);
     }
-  },
-);
+  } finally {
+    await page.viewport(1024, 768);
+  }
+}
+
+const bounds = "actual text and square bounds at viewport width %i";
+test.each([1024])(bounds, { tags: [Features.UiKit, Browsers.Fine] }, expectBounds);
+test.each([320])(bounds, { tags: [Features.UiKit, Browsers.Touch] }, expectBounds);
 
 test.each(["light", "dark"])(
   "semantic variant colors in %s theme",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async (theme) => {
     const root = document.documentElement;
     const previousClass = root.className;
@@ -153,9 +153,10 @@ test.each(["light", "dark"])(
 
 // A 320 CSS-pixel viewport models reflow at 400% page zoom. Root font scaling
 // exercises rem-based text resizing; neither is a native browser zoom command.
+// The expected heights follow the pointer, and text resizing matters to both, so this runs on both.
 test.each([100, 200])(
   "long labels stay on one line at 320px and %i percent root font size",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine, Browsers.Touch] },
   async (percent) => {
     const root = document.documentElement;
     const previousFontSize = root.style.fontSize;

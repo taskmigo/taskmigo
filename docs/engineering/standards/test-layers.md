@@ -108,29 +108,31 @@ A new feature needs an entry in `testing/features.json`, and in `Features` once 
 - **The test operates one shared component:** write it beside that component, even if only one screen uses it.
 - **A visual test needs an interaction** to reach the state it captures: perform the interaction and wait for that state. Assert the outcome of the interaction in a browser test.
 
-### Touch tests
+### Browser profiles
 
-The browser layer runs each engine with a mouse (`chromium-fine`, `firefox-fine`, `webkit-fine`) and with touch (`chromium-touch`, `firefox-touch`, `webkit-touch`), in the modern and the oldest supported versions. The `touch` tag decides which of them run a test:
+The browser layer runs each engine with a mouse (`chromium-fine`, `firefox-fine`, `webkit-fine`) and with touch (`chromium-touch`, `firefox-touch`, `webkit-touch`), in the modern and the oldest supported versions. The tags of a test say which of them run it:
 
-| Test  | Proves                                                                       | Declaration | Profiles               |
-| ----- | ---------------------------------------------------------------------------- | ----------- | ---------------------- |
-| Other | What the application shows, sends and keeps: rules, permissions and journeys | none        | `*-fine`               |
-| Touch | The interface itself: sizes, positions, scrolling, narrow screens or touch   | `touch` tag | `*-fine` and `*-touch` |
+| Tag             | Runs on   | For a test of                                                                                               |
+| --------------- | --------- | ----------------------------------------------------------------------------------------------------------- |
+| `browser:fine`  | `*-fine`  | What the application shows, sends and keeps: rules, permissions, journeys, keyboard, hover and wide screens |
+| `browser:touch` | `*-touch` | What exists only with touch or on a small screen: taps and gestures, coarse-pointer sizes, narrow layouts   |
+| both            | both      | One observation that has to be made with both                                                               |
 
-Declare the tag where it applies:
+Write each test for one profile, so that it runs once in each engine. When a behaviour can fail in one way with a mouse and in another with touch, write a test for each, as QC writes a [case](../../../testing/cases/README.md#schema) for each. A test carries both tags only when two tests would repeat each other.
 
-on one test or group:
+Every test that a browser runs declares a profile, after its features, as `Browsers.Fine` or `Browsers.Touch` of [`client/test/tags.ts`](../../../client/test/tags.ts), on the test or on a group whose tests all share it:
 
 ```ts
-test("the organizations stay reachable on a small screen", { tags: ["touch"] }, async () => {});
-describe("layout", { tags: ["touch"] }, () => {});
+test("the organizations stay reachable on a small screen", { tags: [Features.Organizations, Browsers.Touch] }, fn);
+describe("saving", { tags: [Features.General, Browsers.Fine] }, () => {});
 ```
 
-- A pull request runs both Chromium profiles, and `firefox-fine` and `webkit-fine` on one half of the files each, so that every file also runs in one of them. A push to `next` runs every profile on every file.
-- A touch profile reports a test without the tag as skipped.
+- A test has the tags of its groups too, so a group whose tests differ declares no profile.
+- A test of a browser case declares the profiles of that case. The `Traceability` job rejects a browser test without a profile, and one whose profiles differ from its case.
+- A pull request runs both Chromium profiles, and `firefox-fine` and `webkit-fine` on one half of the files each. A push to `next` runs every profile on every file, so a `browser:touch` test runs in Firefox and WebKit only there.
+- A profile reports the tests of the other one as skipped.
 - Playwright cannot emulate a mobile page in Firefox, so `firefox-touch` only has a touch screen.
-- A `--tags-filter` on the command line narrows the selection further. The touch profiles still run only `touch` tests.
-- Nothing checks the tag: a UI test without it runs only with a mouse, so the author and the reviewer look for it.
+- A `--tags-filter` on the command line narrows the selection further.
 
 ### Older browsers
 

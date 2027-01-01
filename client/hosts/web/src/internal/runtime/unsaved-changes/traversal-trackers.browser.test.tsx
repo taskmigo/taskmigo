@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { createNavigationApiTracker } from "./navigation-api-tracker.ts";
 import { createNumberedEntriesTracker } from "./numbered-entries-tracker.ts";
 import type { TraversalTracker } from "./traversal-tracker.ts";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const start = location.href;
 const native = "navigation" in globalThis;
@@ -35,7 +35,7 @@ afterEach(() => {
 // Every browser runs the numbered entries too, so the fallback is also proved where it is not used.
 describe.for(strategies.filter(({ supported }) => supported))(
   "distance from $name",
-  { tags: [Features.General], meta: { requirement: ["WORKSPACE-UI-0007"] } },
+  { tags: [Features.General, Browsers.Fine], meta: { requirement: ["WORKSPACE-UI-0007"] } },
   ({ create }) => {
     function openPages() {
       const tracker = create();

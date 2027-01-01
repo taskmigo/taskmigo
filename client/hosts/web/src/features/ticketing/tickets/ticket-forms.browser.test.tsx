@@ -13,7 +13,7 @@ import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { settingsIn, testZones, type TestZone } from "#/test/time-zones.ts";
 import { CreateTicket } from "./CreateTicket.tsx";
 import { TicketDetail } from "./TicketDetail.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -153,7 +153,7 @@ async function edit() {
 test(
   "an edit sends each changed value with its type and clears the emptied ones",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     timeout: 30_000,
     meta: {
       requirement: ["TICKET-UI-0002", "TICKET-FIELD-FR-0009"],
@@ -203,7 +203,7 @@ test(
 test(
   "saving an unchanged Ticket closes the editor without a request",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: {
       testcase: [
         "TICKET-SCREENS-TC-0037:5WF64Alg",
@@ -228,7 +228,7 @@ test(
 test(
   "a saved Ticket can be edited again once its saved values are read back",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: {
       requirement: ["TICKET-UI-0004"],
       testcase: ["TICKET-SCREENS-TC-0040:CYnTwBZU", "TICKET-SCREENS-TC-0041:cqx52r0U"],
@@ -255,7 +255,7 @@ test(
 test(
   "a Ticket saved while the connection drops can be edited again once it is read back online",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-UI-0004"], testcase: ["TICKET-SCREENS-TC-0042:MSCCsU0p"] },
   },
   async () => {
@@ -280,7 +280,7 @@ test(
 test(
   "a saved Ticket that cannot be read back offers a retry and no form with the old values",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-UI-0004"], testcase: ["TICKET-SCREENS-TC-0043:yJUinUfq"] },
   },
   async () => {
@@ -301,7 +301,7 @@ test(
 test(
   "a refused edit keeps every value and can be sent again unchanged",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-UI-0002"], testcase: ["TICKET-SCREENS-TC-0038:hjonhauO"] },
   },
   async () => {
@@ -325,7 +325,7 @@ test(
 test(
   "Cancel returns to the stored Ticket, before anything is sent and after a refusal that kept the input",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-AC-0004"], testcase: ["TICKET-SCREENS-TC-0033:H7XhnUNl"] },
   },
   async () => {
@@ -358,7 +358,7 @@ test(
 test(
   "a new Ticket sends the entered values once and leaves out the empty ones",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: {
       requirement: ["TICKET-UI-0002"],
       testcase: ["TICKET-SCREENS-TC-0013:8cMOkxlK", "TICKET-SCREENS-TC-0017:kg0bXLVN"],
@@ -403,7 +403,7 @@ test(
 test(
   "another Ticket type starts with empty fields and keeps the title and status",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { testcase: ["TICKET-SCREENS-TC-0015:9kb43wA_", "TICKET-SCREENS-TC-0016:Lqr-1C0g"] },
   },
   async () => {
@@ -437,7 +437,7 @@ test(
 test(
   "a value that the browser accepts but the Template does not is explained before it is sent",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-FIELD-BR-0002", "TICKET-UI-0002"], testcase: ["TICKET-SCREENS-TC-0018:k7myFv83"] },
   },
   async () => {
@@ -460,7 +460,7 @@ test(
 
 test(
   "a new reason replaces the refusal of the previous submission",
-  { tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets] },
+  { tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine] },
   async () => {
     create.mockResolvedValueOnce({ ok: false, status: 409 });
     show(<CreateTicket />);
@@ -485,7 +485,7 @@ test.each([
 ])(
   "a new Ticket keeps its values when $failure, and a retry creates it once",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-AC-0001", "TICKET-UI-0002"], testcase: ["TICKET-SCREENS-TC-0011:az2b377L"] },
   },
   async ({ fail }) => {
@@ -559,7 +559,7 @@ const patches = () => update.mock.calls.map(([{ patch }]) => patch);
 describe(
   "a date and time",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["GENERAL-FR-0005", "TICKET-UI-0002", "TICKET-UI-0004"] },
   },
   () => {

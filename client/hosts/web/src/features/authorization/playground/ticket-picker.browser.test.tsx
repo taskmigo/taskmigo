@@ -6,7 +6,7 @@ import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { animationsEnd, searchServer, typeQuickly } from "#/test/search-server.ts";
 import "#/test/application-styles.ts";
 import { TicketPicker } from "./TicketPicker.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 beforeEach(async () => page.viewport(1024, 768));
 afterEach(cleanup);
@@ -55,7 +55,7 @@ async function open(onPick = async () => true) {
 test(
   "[#807] Tickets are searched once for quickly typed text, only the latest counts, and a failure can be repeated",
   {
-    tags: [Features.Access, Features.People, Features.Tickets],
+    tags: [Features.Access, Features.People, Features.Tickets, Browsers.Fine],
     meta: { requirement, testcase: ["ACCESS-TC-0256:tL2vRrXK"] },
   },
   async () => {
@@ -89,7 +89,7 @@ test(
 
 test(
   "[#807] a new search replaces the failure of the Ticket picked before",
-  { tags: [Features.Access, Features.People, Features.Tickets, "touch"], meta: { requirement } },
+  { tags: [Features.Access, Features.People, Features.Tickets, Browsers.Fine], meta: { requirement } },
   async () => {
     const server = await open(async () => {
       throw new Error("The Ticket could not be read");
@@ -109,44 +109,54 @@ test(
   },
 );
 
-test.each([
-  [1024, 500],
-  [390, 500],
-])(
-  "[#807] the Ticket search stays in place at %i x %i, and only its results scroll",
+async function expectSearchInPlace(width: number, height: number) {
+  await page.viewport(width, height);
+  const server = await open();
+  await animationsEnd();
+
+  const places = () =>
+    [dialog, field].map((part) => {
+      const { x, y, width: wide, height: high } = part.element().getBoundingClientRect();
+
+      return [x, y, wide, high].map((value) => Math.round(value));
+    });
+
+  const before = places();
+  expect(before[0]?.[1]).toBeGreaterThanOrEqual(0);
+
+  const last = ticket("Printer jam 9").element();
+  last.scrollIntoView({ block: "nearest" });
+  expect(places()).toEqual(before);
+  expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(height);
+
+  const held = server.hold();
+  search("zzz");
+  expect(places()).toEqual(before);
+  held.answer();
+  await expect.element(dialog.getByText("No Tickets found.")).toBeVisible();
+  expect(places()).toEqual(before);
+  server.failing = true;
+  search("VPN");
+  await expect.element(dialog.getByRole("alert")).toBeVisible();
+  expect(places()).toEqual(before);
+}
+
+const searchInPlace = "[#807] the Ticket search stays in place at %i x %i, and only its results scroll";
+
+test.each([[1024, 500]])(
+  searchInPlace,
   {
-    tags: [Features.Access, Features.People, Features.Tickets, "touch"],
-    meta: { requirement, testcase: ["ACCESS-TC-0257:UxTUEMtp"] },
+    tags: [Features.Access, Features.People, Features.Tickets, Browsers.Fine],
+    meta: { requirement, testcase: ["ACCESS-TC-0257:0l2c94Ee"] },
   },
-  async (width, height) => {
-    await page.viewport(width, height);
-    const server = await open();
-    await animationsEnd();
+  expectSearchInPlace,
+);
 
-    const places = () =>
-      [dialog, field].map((part) => {
-        const { x, y, width: wide, height: high } = part.element().getBoundingClientRect();
-
-        return [x, y, wide, high].map((value) => Math.round(value));
-      });
-
-    const before = places();
-    expect(before[0]?.[1]).toBeGreaterThanOrEqual(0);
-
-    const last = ticket("Printer jam 9").element();
-    last.scrollIntoView({ block: "nearest" });
-    expect(places()).toEqual(before);
-    expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(height);
-
-    const held = server.hold();
-    search("zzz");
-    expect(places()).toEqual(before);
-    held.answer();
-    await expect.element(dialog.getByText("No Tickets found.")).toBeVisible();
-    expect(places()).toEqual(before);
-    server.failing = true;
-    search("VPN");
-    await expect.element(dialog.getByRole("alert")).toBeVisible();
-    expect(places()).toEqual(before);
+test.each([[390, 500]])(
+  searchInPlace,
+  {
+    tags: [Features.Access, Features.People, Features.Tickets, Browsers.Touch],
+    meta: { requirement, testcase: ["ACCESS-TC-0272:-nHqHVmq"] },
   },
+  expectSearchInPlace,
 );

@@ -15,7 +15,7 @@ import { TicketFieldDetails } from "./ticket-fields/TicketFieldDetails.tsx";
 import { TicketFieldsManagement } from "./ticket-fields/TicketFieldsManagement.tsx";
 import { TicketTypeDetails } from "./ticket-types/TicketTypeDetails.tsx";
 import { TicketTypesManagement } from "./ticket-types/TicketTypesManagement.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -100,7 +100,7 @@ async function choose(name: string, option: string) {
 describe(
   "creating a Ticket Type",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-TYPE-UI-0001"] },
   },
   () => {
@@ -185,7 +185,7 @@ const previews = () =>
 describe(
   "editing a Ticket Type",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-TYPE-UI-0001"] },
   },
   () => {
@@ -422,7 +422,7 @@ describe(
 describe(
   "Ticket Fields",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-FIELD-UI-0001"] },
   },
   () => {
@@ -536,7 +536,7 @@ describe(
 describe(
   "labels with hidden characters",
   {
-    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets],
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"] },
   },
   () => {

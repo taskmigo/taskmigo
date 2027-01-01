@@ -2,7 +2,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { CopyButton } from "./CopyButton";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(() => {
   cleanup();
@@ -11,7 +11,7 @@ afterEach(() => {
 
 it(
   "tells the user when it is copying, has copied and is ready again",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     const { promise, resolve } = Promise.withResolvers<void>();
     const write = vi.spyOn(navigator.clipboard, "writeText").mockReturnValue(promise);
@@ -29,7 +29,7 @@ it(
   },
 );
 
-it("keeps a failure visible until the next attempt", { tags: [Features.UiKit, "touch"] }, async () => {
+it("keeps a failure visible until the next attempt", { tags: [Features.UiKit, Browsers.Fine] }, async () => {
   const write = vi.spyOn(navigator.clipboard, "writeText").mockRejectedValueOnce(new DOMException("Not focused"));
   render(<CopyButton text="a" label="Copy" />);
   const button = page.getByRole("button", { name: "Copy" });

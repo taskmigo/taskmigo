@@ -4,7 +4,7 @@ import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { DataTable, type DataTableFeatures } from "./DataTable";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 type Row = { name: string };
 
@@ -30,7 +30,7 @@ function PagedTable() {
 
 test(
   "native manual pagination requests the next page and preserves server rows",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     render(<PagedTable />);
 
@@ -51,7 +51,7 @@ test(
 
 test(
   "rows per page re-pages from the first page and keeps the chosen size available",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     render(<PagedTable />);
 

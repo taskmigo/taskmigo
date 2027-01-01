@@ -4,7 +4,7 @@ import { page, userEvent } from "vitest/browser";
 import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { PeopleList } from "./PeopleList.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -53,7 +53,7 @@ const select = (name: string) => page.getByRole("checkbox", { name: `Select ${na
 
 test(
   "deleted people stay in the list as retained and can no longer be selected",
-  { tags: [Features.People], meta: { requirement: ["USER-UI-0001", "USER-UI-0002"] } },
+  { tags: [Features.People, Browsers.Fine], meta: { requirement: ["USER-UI-0001", "USER-UI-0002"] } },
   async () => {
     const remove = open();
     await expect.element(select("Dennis Ritchie")).toBeDisabled();
@@ -78,7 +78,7 @@ test(
 
 test(
   "a filter without a match offers to clear it",
-  { tags: [Features.People], meta: { requirement: ["USER-UI-0001"] } },
+  { tags: [Features.People, Browsers.Fine], meta: { requirement: ["USER-UI-0001"] } },
   async () => {
     open();
     await expect.element(select("Ada Lovelace")).toBeVisible();

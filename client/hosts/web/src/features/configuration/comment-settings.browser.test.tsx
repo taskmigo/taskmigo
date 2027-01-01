@@ -8,7 +8,7 @@ import { OrderSettings } from "#/features/account/OrderSettings.tsx";
 import { AllowedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { CommentRetention } from "./CommentRetention.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -29,7 +29,7 @@ function open(content: ReactNode, sdk: object) {
 test(
   "the retention setting takes whole days and is hidden from those who may not read it",
   {
-    tags: [Features.Tickets],
+    tags: [Features.Tickets, Browsers.Fine],
     meta: { requirement: ["TICKET-FR-0015"], testcase: ["TICKET-SCREENS-TC-0170:2oA5tugR"] },
   },
   async () => {
@@ -59,7 +59,7 @@ test(
 
 test(
   "both orders start newest first and are saved one by one",
-  { tags: [Features.Tickets], meta: { requirement: ["TICKET-FR-0012"] } },
+  { tags: [Features.Tickets, Browsers.Fine], meta: { requirement: ["TICKET-FR-0012"] } },
   async () => {
     const change = vi.fn(async () => ok({}));
     open(<OrderSettings />, { accountSettings: { get: async () => ok({}), change } });

@@ -23,7 +23,7 @@ import { TicketDiscussions } from "#/features/ticketing/discussions/TicketDiscus
 import { TicketDetail } from "#/features/ticketing/tickets/TicketDetail.tsx";
 import { TicketHistory } from "#/features/ticketing/tickets/TicketHistory.tsx";
 import { Tickets } from "#/features/ticketing/tickets/Tickets.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -190,19 +190,28 @@ describe(
   },
   () => {
     test(
-      "the Ticket list shows the date of the last update in the account's time zone, in rows and in cards",
-      { tags: ["touch"], meta: { testcase: ["TICKET-SCREENS-TC-0007:gpzYMtG-", "TICKET-SCREENS-TC-0008:zIDuR-z_"] } },
+      "the Ticket list shows the date of the last update in the account's time zone, in rows",
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0007:gpzYMtG-"] } },
       async () => {
         open(<Tickets userId="u1" />);
 
         await expect.element(page.getByRole("row", { name: /VPN is down/ })).toMatchTextContent("Dec 21, 2026");
+      },
+    );
+
+    test(
+      "the Ticket list shows the date of the last update in the account's time zone, in cards",
+      { tags: [Browsers.Touch], meta: { testcase: ["TICKET-SCREENS-TC-0008:zIDuR-z_"] } },
+      async () => {
+        open(<Tickets userId="u1" />);
+
         await expectCard("VPN is down", "Dec 21, 2026");
       },
     );
 
     test(
       "a Ticket shows its DATETIME values, with seconds only when there are some, and leaves a DATE alone",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0032:YZ85hTn3"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0032:YZ85hTn3"] } },
       async () => {
         open(<TicketDetail id={ticket.id} />);
 
@@ -215,7 +224,7 @@ describe(
 
     test(
       "Ticket discussions show when each was started, last active and commented on",
-      { meta: { testcase: ["TICKET-SCREENS-TC-0108:cG54sCNi"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["TICKET-SCREENS-TC-0108:cG54sCNi"] } },
       async () => {
         open(<Discussions />);
         const row = page.getByRole("button", { name: /Root cause/ });
@@ -233,8 +242,8 @@ describe(
     );
 
     test(
-      "the ACL log shows the second of each request, in rows, in cards and on its page",
-      { tags: ["touch"], meta: { testcase: ["ACCESS-TC-0077:r3MKrIuI", "ACCESS-TC-0078:IpX2bi4e"] } },
+      "the ACL log shows the second of each request, in rows and on its page",
+      { tags: [Browsers.Fine], meta: { testcase: ["ACCESS-TC-0077:r3MKrIuI"] } },
       async () => {
         open(<AclLogList userId="u1" />);
 
@@ -242,7 +251,6 @@ describe(
           .element(page.getByRole("row", { name: /linh/i }))
           .toMatchTextContent("Dec 21, 2026, 01:00:00 (UTC+07:00)");
 
-        await expectCard("Linh", "Dec 21, 2026, 01:00:00 (UTC+07:00)");
         cleanup();
 
         open(<AclLogDetail id={requestId} />);
@@ -251,8 +259,18 @@ describe(
     );
 
     test(
+      "the ACL log shows the second of each request, in cards",
+      { tags: [Browsers.Touch], meta: { testcase: ["ACCESS-TC-0078:IpX2bi4e"] } },
+      async () => {
+        open(<AclLogList userId="u1" />);
+
+        await expectCard("Linh", "Dec 21, 2026, 01:00:00 (UTC+07:00)");
+      },
+    );
+
+    test(
       "People shows when a person was retained, in the list and on their page",
-      { meta: { testcase: ["PEOPLE-TC-0057:-2ZQr6yd"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["PEOPLE-TC-0057:-2ZQr6yd"] } },
       async () => {
         localStorage.setItem("taskmigo:people-columns:v1:u1", JSON.stringify(["Retained at"]));
         open(<PeopleList userId="u1" />);
@@ -266,7 +284,7 @@ describe(
 
     test(
       "the User audit history shows when each change happened",
-      { meta: { testcase: ["AUDIT-TC-0018:IzNBn2im"] } },
+      { tags: [Browsers.Fine], meta: { testcase: ["AUDIT-TC-0018:IzNBn2im"] } },
       async () => {
         open(<UserAuditLog />);
 
@@ -287,6 +305,7 @@ describe(
       Features.TicketFields,
       Features.TicketTypes,
       Features.Tickets,
+      Browsers.Fine,
     ],
     meta: { requirement: ["GENERAL-FR-0004"] },
   },

@@ -13,7 +13,7 @@ import { AccessResourceDetail } from "./AccessResourceDetail.tsx";
 import { AccessResourceList } from "./AccessResourceList.tsx";
 import { CreateAccessResource } from "./CreateAccessResource.tsx";
 import { EditAccessResource } from "./EditAccessResource.tsx";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const { push, replace } = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -85,7 +85,7 @@ function open(children: ReactNode, groups: Record<string, unknown>, others: Reco
 test(
   "select all leaves out what the product installed, and a failed deletion stays selected",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...groupMeta, testcase: ["PEOPLE-TC-0047:ziPxMgGe"] },
   },
   async () => {
@@ -116,7 +116,7 @@ test(
 
 test.each(["groups", "roles"] as const)(
   "deleted %s leave the list",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: groupMeta },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta: groupMeta },
   async (kind) => {
     let stored = rows;
 
@@ -144,7 +144,7 @@ test.each(["groups", "roles"] as const)(
 test(
   "a Role shows its Statements with their effect, and an installed one cannot be edited",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...detailMeta, testcase: ["ACCESS-TC-0055:8m3zVlva"] },
   },
   async () => {
@@ -166,7 +166,7 @@ test(
 test(
   "a Group that is missing or not allowed reads the same",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...detailMeta, testcase: ["PEOPLE-TC-0048:QXI1tYs6"] },
   },
   async () => {
@@ -183,7 +183,7 @@ test(
 
 test(
   "saving lists every change first and sends only those",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: detailMeta },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta: detailMeta },
   async () => {
     const update = vi.fn(async () => ok({}));
     open(<EditAccessResource kind="groups" id="engineering" />, { get: async () => ok(engineering), update });
@@ -212,7 +212,7 @@ test.each([
 ])(
   "a refused update keeps the form and says why (%i)",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...detailMeta, testcase: ["ACCESS-TC-0039:idtMlFUV", "PEOPLE-TC-0048:QXI1tYs6"] },
   },
   async (status, message) => {
@@ -234,7 +234,7 @@ test.each([
 test(
   "adding needs a name and a code, and a taken code keeps what was entered",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...detailMeta, testcase: ["ACCESS-TC-0040:4LFKme9D"] },
   },
   async () => {
@@ -263,7 +263,7 @@ test(
 test.each(["groups", "roles"] as const)(
   "%s are deleted from their own page, which then returns to the list",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0085:63R2iLaL"] },
   },
   async (kind) => {
@@ -292,7 +292,7 @@ test.each(["groups", "roles"] as const)(
 
 test(
   "a refused deletion keeps the Group's page and shows the reason",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: deleteMeta },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta: deleteMeta },
   async () => {
     open(<AccessResourceDetail kind="groups" id="engineering" />, {
       get: async () => ok(engineering),
@@ -312,7 +312,7 @@ test(
 
 test(
   "an installed Role offers no Delete",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: deleteMeta },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta: deleteMeta },
   async () => {
     open(
       <AccessResourceDetail kind="roles" id="administrator" />,
@@ -328,7 +328,7 @@ test(
 test(
   "a viewer who may not delete Groups is offered no Delete",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0095:hjrIbJ-r"] },
   },
   async () => {
@@ -346,7 +346,7 @@ test(
 
 test(
   "an archived Organization offers no Delete",
-  { tags: [Features.Access, Features.Organizations, Features.People], meta: deleteMeta },
+  { tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine], meta: deleteMeta },
   async () => {
     open(
       <AccessPlaceContext value={{ organizationId: "acme", readOnly: true }}>
@@ -363,7 +363,7 @@ test(
 test(
   "an installed Group offers no Delete",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0087:7FgEunYf"] },
   },
   async () => {
@@ -407,7 +407,7 @@ test.each([
 ] as const)(
   "a failed deletion (%s, %s) keeps the page and can be tried again",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0092:6HQxwxKA", "ACCESS-TC-0228:_9pRlVCC"] },
   },
   async (kind, failure) => {
@@ -433,7 +433,7 @@ test.each([
 test(
   "Cancel and Escape send nothing and keep the Group's page",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0088:ppsXcCia"] },
   },
   async () => {
@@ -457,7 +457,7 @@ test(
 test.each(["groups", "roles"] as const)(
   "the pages of an Organization's %s offer Delete only where it is allowed",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...deleteMeta, testcase: ["ACCESS-TC-0230:PhxN074t"] },
   },
   async (kind) => {
@@ -493,7 +493,7 @@ test.each(["groups", "roles"] as const)(
 test(
   "a Role's page offers Delete only for a Role that may be deleted",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...deleteMeta, testcase: ["ACCESS-TC-0226:cixuAIh9"] },
   },
   async () => {
@@ -535,7 +535,7 @@ function RevocableUi({ children }: { children: ReactNode }) {
 test.each(["groups", "roles"] as const)(
   "the result of deleting %s stays when the deletion takes the permission away",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0096:TGadPN9x"] },
   },
   async (kind) => {
@@ -568,7 +568,7 @@ test.each(["groups", "roles"] as const)(
 test(
   "deleting a Group that was deleted meanwhile reports the failure",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { ...deleteMeta, testcase: ["PEOPLE-TC-0093:RepSlaeJ"] },
   },
   async () => {
@@ -590,7 +590,7 @@ const statement = (code: string) => ({ id: code, code, description: "", effect: 
 test(
   "choices of several pages and searches arrive in the Role form, each once",
   {
-    tags: [Features.Access, Features.Organizations, Features.People],
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-UI-0002", "USER-UI-0001"], testcase: ["ACCESS-TC-0249:xfcYhq2j"] },
   },
   async () => {

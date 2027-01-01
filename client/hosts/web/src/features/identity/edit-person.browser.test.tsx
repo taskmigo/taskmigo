@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { EditPerson } from "./EditPerson.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -42,7 +42,7 @@ function openWith(users: object, others: object = {}) {
 test(
   "saving after every change was undone returns to the details without a question",
   {
-    tags: [Features.Access, Features.People],
+    tags: [Features.Access, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0005"], testcase: ["PEOPLE-TC-0017:uYr5JWAJ"] },
   },
   async () => {
@@ -64,7 +64,7 @@ test(
 test(
   "a change that is not allowed says so and keeps what was entered",
   {
-    tags: [Features.Access, Features.People],
+    tags: [Features.Access, Features.People, Browsers.Fine],
     meta: { requirement: ["AUTHORIZATION-FR-0017", "USER-UI-0005"], testcase: ["ACCESS-TC-0040:4LFKme9D"] },
   },
   async () => {
@@ -86,7 +86,7 @@ test(
 test(
   "the Group everyone belongs to cannot be removed, also while other Groups are chosen",
   {
-    tags: [Features.Access, Features.People],
+    tags: [Features.Access, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-UI-0005", "GROUP-FR-0003"], testcase: ["PEOPLE-TC-0069:lqDi1Sye"] },
   },
   async () => {
@@ -119,7 +119,7 @@ test(
 
 test(
   "an inherited role is lost only when nothing that gives it is left",
-  { tags: [Features.Access, Features.People], meta: { requirement: ["USER-UI-0005"] } },
+  { tags: [Features.Access, Features.People, Browsers.Fine], meta: { requirement: ["USER-UI-0005"] } },
   async () => {
     const product = { id: "g1", code: "product", displayName: "Product team" };
     const engineering = { id: "g2", code: "engineering", displayName: "Engineering" };

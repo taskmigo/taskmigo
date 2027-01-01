@@ -11,7 +11,7 @@ import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { AclLogDetail } from "./AclLogDetail.tsx";
 import { AclLogList } from "./AclLogList.tsx";
 import { delegation, didNotTakePart, filters, refused, requestId, tookPart } from "./acl-log-fixtures.ts";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -61,7 +61,10 @@ const found = (detail: Partial<Detail>) => ({
 
 describe(
   "ACL log",
-  { tags: [Features.Access], meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZATION-UI-0004"] } },
+  {
+    tags: [Features.Access, Browsers.Fine],
+    meta: { requirement: ["AUTHORIZATION-FR-0015", "AUTHORIZATION-UI-0004"] },
+  },
   () => {
     test("a listed request links to its own page", async () => {
       open(<AclLogList userId="u1" />);

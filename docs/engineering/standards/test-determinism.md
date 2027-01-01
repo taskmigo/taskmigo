@@ -35,7 +35,7 @@ Isolating the serialized suites would need a Redis or PostgreSQL server for each
 The [`Test determinism`](../../../.github/workflows/test-determinism.yaml) workflow runs weekly in a random order and prints its seed.
 
 ```bash
-(cd client && pnpm test --project unit --project chromium-fine --sequence.shuffle --sequence.seed=<seed>)
+(cd client && pnpm test --project unit --project chromium-fine --project chromium-touch --sequence.shuffle --sequence.seed=<seed>)
 (cd server && ./gradlew test -I ../.github/ci/random-order.init.gradle -Dseed=<seed>)
 ```
 

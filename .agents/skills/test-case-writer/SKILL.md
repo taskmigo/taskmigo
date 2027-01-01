@@ -41,6 +41,16 @@ Start the tags with every feature whose change should run the case, such as `@fe
 
 Choose the lowest sufficient [test layer](../../../docs/engineering/standards/test-layers.md), and name the layer of the test that proves the case: a test at another layer cannot implement it. Follow [traceability](../../../docs/engineering/standards/test-traceability.md).
 
+### Browser profiles
+
+A `@browser` case names the profile that its test runs on: `@browser:fine` (mouse and keyboard, `*-fine`) or `@browser:touch` (finger, `*-touch`). Write each case for one profile, so that it runs once in each engine. [Browser profiles](../../../docs/engineering/standards/test-layers.md#browser-profiles) owns the rule for the tests.
+
+- **`@browser:touch`:** what can fail exists only for a person who touches or holds a small screen: taps and gestures, touch pointer events, sizes and targets for a coarse pointer, and the layout, navigation or controls of a narrow screen.
+- **`@browser:fine`:** everything else: what the application shows, sends and keeps, rules, permissions, journeys, keyboard, focus, hover, accessibility and wide-screen layout. A behaviour that does not depend on the pointer or the screen size is fine.
+- **One behaviour, two ways to fail:** write two cases, one for each profile, and say in each title what is particular to it, such as "on a narrow screen" or "with touch". The existing case keeps its ID and one profile, and the other takes a new ID.
+- **Both tags:** only when one observation has to be made with both and two cases would repeat each other word for word. Such a case runs twice, so give the reason in your report.
+- In review, a test declares the [tags](../../../docs/engineering/standards/test-layers.md#browser-profiles) of the cases it proves. A difference is a blocking finding.
+
 Risk: high for data, privacy, access or blocked main tasks; medium for wrong or confusing results with a workaround; low for appearance or convenience.
 
 ## 4. Review proof (review mode only)

@@ -4,7 +4,7 @@ import { afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./Tabs";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 afterEach(cleanup);
 
@@ -28,7 +28,7 @@ function Example() {
 
 test(
   "keyboard navigation selects a tab without destroying the inactive draft",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async () => {
     render(<Example />);
     const general = page.getByRole("tab", { name: "General" });
@@ -46,7 +46,7 @@ test(
 
 test.each(["light", "dark"])(
   "tab semantics pass automated WCAG checks in %s theme",
-  { tags: [Features.UiKit, "touch"] },
+  { tags: [Features.UiKit, Browsers.Fine] },
   async (theme) => {
     const root = document.documentElement;
     const previousClass = root.className;

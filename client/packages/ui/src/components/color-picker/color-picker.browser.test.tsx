@@ -5,7 +5,7 @@ import { page, userEvent } from "vitest/browser";
 
 import { Label } from "../label";
 import { ColorPicker } from "./ColorPicker";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 const red = "oklch(0.637 0.237 25.331)";
 
@@ -63,7 +63,7 @@ async function openPicker(initial = red) {
 
 test(
   "opening shows the current color as HEX and as the selected preset",
-  { tags: [Features.TicketTypes, Features.UiKit, "touch"] },
+  { tags: [Features.TicketTypes, Features.UiKit, Browsers.Fine] },
   async () => {
     const onChange = await openPicker();
 
@@ -78,7 +78,7 @@ test(
 
 test(
   "the preview shows both themes, whichever theme the page uses",
-  { tags: [Features.TicketTypes, Features.UiKit, "touch"] },
+  { tags: [Features.TicketTypes, Features.UiKit, Browsers.Fine] },
   async () => {
     await openPicker();
     const root = document.documentElement;
@@ -98,9 +98,10 @@ test(
   },
 );
 
+// The expected swatch size and grid follow the pointer, so the one observation has to be made with both.
 test(
   "[#648] the presets fill the width of the color area and suit the pointer",
-  { tags: [Features.TicketTypes, Features.UiKit, "touch"] },
+  { tags: [Features.TicketTypes, Features.UiKit, Browsers.Fine, Browsers.Touch] },
   async () => {
     await openPicker();
     const coarse = matchMedia("(pointer: coarse)").matches;
@@ -144,7 +145,7 @@ test(
 
 test(
   "keyboard focus on a preset does not select it",
-  { tags: [Features.TicketTypes, Features.UiKit, "touch"] },
+  { tags: [Features.TicketTypes, Features.UiKit, Browsers.Fine] },
   async () => {
     await openPicker();
     await userEvent.keyboard("{Tab}");
@@ -167,7 +168,7 @@ test(
 
 test(
   "choosing a preset moves the check, whose color contrasts with the swatch",
-  { tags: [Features.TicketTypes, Features.UiKit, "touch"] },
+  { tags: [Features.TicketTypes, Features.UiKit, Browsers.Fine] },
   async () => {
     const onChange = await openPicker();
     const selected = getComputedStyle(find("[data-color-selected]"));
@@ -194,7 +195,7 @@ test(
 
 test(
   "an unfinished HEX is marked as invalid until it names a color",
-  { tags: [Features.TicketTypes, Features.UiKit, "touch"] },
+  { tags: [Features.TicketTypes, Features.UiKit, Browsers.Fine] },
   async () => {
     const onChange = await openPicker();
     await userEvent.fill(hex, "#123");
@@ -216,7 +217,7 @@ const wideGamut = {
 
 test(
   "a wide-gamut color has no HEX and stays until another color is chosen",
-  { ...wideGamut, tags: [Features.TicketTypes, Features.UiKit, "touch"] },
+  { ...wideGamut, tags: [Features.TicketTypes, Features.UiKit, Browsers.Fine] },
   async () => {
     const onChange = await openPicker("oklch(0.7 0.4 30)");
 
@@ -232,7 +233,7 @@ test(
   },
 );
 
-test("the arrow keys change the hue", { tags: [Features.TicketTypes, Features.UiKit, "touch"] }, async () => {
+test("the arrow keys change the hue", { tags: [Features.TicketTypes, Features.UiKit, Browsers.Fine] }, async () => {
   const onChange = await openPicker();
   (popup.getByRole("slider", { name: "Hue" }).element() as HTMLElement).focus();
   await userEvent.keyboard("{ArrowRight}");
@@ -243,7 +244,7 @@ test("the arrow keys change the hue", { tags: [Features.TicketTypes, Features.Ui
 
 test(
   "Escape closes the picker and returns focus to its button",
-  { tags: [Features.TicketTypes, Features.UiKit, "touch"] },
+  { tags: [Features.TicketTypes, Features.UiKit, Browsers.Fine] },
   async () => {
     await openPicker();
     await userEvent.keyboard("{Escape}");

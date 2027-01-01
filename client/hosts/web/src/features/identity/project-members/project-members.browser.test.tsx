@@ -12,7 +12,7 @@ import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { ProjectMemberPage } from "./ProjectMemberPage.tsx";
 import { ProjectMembers } from "./ProjectMembers.tsx";
 import { ProjectPlaceContext } from "./project-place.ts";
-import { Features } from "../../../../../../test/tags";
+import { Browsers, Features } from "../../../../../../test/tags";
 
 const push = vi.hoisted(() => {
   // next/link reads build-time variables that only the Next.js compiler replaces.
@@ -119,7 +119,10 @@ const meta = { requirement: ["USER-FR-0010"] };
 
 test(
   "ending a membership says that the person may keep access",
-  { tags: [Features.Organizations, Features.People], meta: { ...meta, testcase: ["PEOPLE-TC-0165:0ezJlM9q"] } },
+  {
+    tags: [Features.Organizations, Features.People, Browsers.Fine],
+    meta: { ...meta, testcase: ["PEOPLE-TC-0165:0ezJlM9q"] },
+  },
   async () => {
     open(member);
 
@@ -135,7 +138,7 @@ test(
   "a member is found, and memberships are added, changed, ended and removed with the reason of a refusal",
   // A long journey: WebKit 17.4 has passed the default limit on a slow runner.
   {
-    tags: [Features.Organizations, Features.People],
+    tags: [Features.Organizations, Features.People, Browsers.Fine],
     timeout: 30_000,
     meta: { requirement: ["USER-FR-0010", "USER-FR-0011", "USER-FR-0012"], testcase: ["PEOPLE-TC-0166:LIqlfakT"] },
   },
@@ -224,7 +227,7 @@ test(
 test(
   "the list claims to show memberships only",
   {
-    tags: [Features.Organizations, Features.People],
+    tags: [Features.Organizations, Features.People, Browsers.Fine],
     meta: { requirement: ["USER-FR-0011"], testcase: ["PEOPLE-TC-0167:mNMUUTpD"] },
   },
   async () => {

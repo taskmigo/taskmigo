@@ -7,7 +7,7 @@ import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { TicketFieldsManagement } from "./ticket-fields/TicketFieldsManagement.tsx";
 import { TicketTypesManagement } from "./ticket-types/TicketTypesManagement.tsx";
-import { Features } from "../../../../../test/tags";
+import { Browsers, Features } from "../../../../../test/tags";
 
 // next/link reads build-time variables that only the Next.js compiler replaces.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -42,7 +42,7 @@ const lists = [
 test.each(lists)(
   "[#667] [#671] the %s list drops its filter and sorting when it is left, and reports no console error",
   {
-    tags: [Features.TicketFields, Features.TicketTypes],
+    tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine],
     meta: {
       requirement: ["TICKET-TYPE-UI-0001"],
       testcase: ["TICKET-SCREENS-TC-0109:xwHgMDOH"],
@@ -90,40 +90,48 @@ const meta = { requirement: ["TICKET-TYPE-UI-0001"] };
 /** The open panel hides the table from assistive technology. */
 const header = () => document.querySelector("thead")?.textContent;
 
-const sizes = [
-  { width: 390, keyShown: false },
-  { width: 1440, keyShown: true },
-];
+const atWidth = (width: number, keyShown: boolean) =>
+  lists.map(([name, Management]) => ({ name, Management, width, keyShown }));
 
-test.each(lists.flatMap(([name, Management]) => sizes.map((size) => ({ name, Management, ...size }))))(
-  "the $name list shows the chosen columns at a width of $width, and Reset brings back those of that size",
-  { tags: [Features.TicketFields, Features.TicketTypes, "touch"], meta },
-  async ({ Management, width, keyShown }) => {
-    await page.viewport(width, 844);
+const title = "the $name list shows the chosen columns at a width of $width, and Reset brings back those of that size";
 
-    render(
-      <FeatureTestProvider sdk={sdk}>
-        <Management />
-      </FeatureTestProvider>,
-    );
+async function expectChosenColumns({ Management, width, keyShown }: ReturnType<typeof atWidth>[number]) {
+  await page.viewport(width, 844);
 
-    await expect.element(page.getByRole("link", { name: "Hardware" })).toBeVisible();
-    await userEvent.click(page.getByRole("button", { name: "Columns" }));
-    const key = page.getByRole("checkbox", { name: "Key" });
-    await expect.element(page.getByRole("checkbox", { name: /^Name/ })).toBeDisabled();
-    await expect.poll(() => header()?.includes("Key")).toBe(keyShown);
+  render(
+    <FeatureTestProvider sdk={sdk}>
+      <Management />
+    </FeatureTestProvider>,
+  );
 
-    await userEvent.click(key);
-    await expect.poll(() => header()?.includes("Key")).toBe(!keyShown);
+  await expect.element(page.getByRole("link", { name: "Hardware" })).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Columns" }));
+  const key = page.getByRole("checkbox", { name: "Key" });
+  await expect.element(page.getByRole("checkbox", { name: /^Name/ })).toBeDisabled();
+  await expect.poll(() => header()?.includes("Key")).toBe(keyShown);
 
-    await userEvent.click(page.getByRole("button", { name: "Reset" }));
-    await expect.poll(() => header()?.includes("Key")).toBe(keyShown);
-  },
+  await userEvent.click(key);
+  await expect.poll(() => header()?.includes("Key")).toBe(!keyShown);
+
+  await userEvent.click(page.getByRole("button", { name: "Reset" }));
+  await expect.poll(() => header()?.includes("Key")).toBe(keyShown);
+}
+
+test.each(atWidth(1440, true))(
+  title,
+  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine], meta },
+  expectChosenColumns,
+);
+
+test.each(atWidth(390, false))(
+  title,
+  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Touch], meta },
+  expectChosenColumns,
 );
 
 test.each(lists)(
   "a filter without a match in the %s list offers to clear it",
-  { tags: [Features.TicketFields, Features.TicketTypes], meta },
+  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine], meta },
   async (_, Management) => {
     render(
       <FeatureTestProvider sdk={sdk}>
