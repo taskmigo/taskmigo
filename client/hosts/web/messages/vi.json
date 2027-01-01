@@ -38,7 +38,8 @@
       "organizationSettings": "Cài đặt tổ chức",
       "projectSettings": "Cài đặt Project",
       "organizationProjects": "Project",
-      "projectMembers": "Thành viên"
+      "projectMembers": "Thành viên",
+      "email": "Email"
     },
     "breadcrumb": "đường dẫn"
   },
@@ -85,7 +86,8 @@
     "projectSettings": "Cài đặt Project",
     "organizationProjects": "Project",
     "projectMembers": "Thành viên",
-    "projectMember": "Thành viên"
+    "projectMember": "Thành viên",
+    "email": "Email"
   },
   "account": {
     "title": "Tài khoản",
@@ -187,7 +189,8 @@
       "organizationRoles": "Gộp các quy tắc của Organization thành vai trò.",
       "organizationRules": "Định nghĩa điều mà vai trò của Organization cho phép hoặc từ chối.",
       "organizationProjects": "Tạo và lưu trữ các Project của Organization.",
-      "projectMembers": "Ghi nhận ai là thành viên của Project."
+      "projectMembers": "Ghi nhận ai là thành viên của Project.",
+      "email": "Cấu hình máy chủ thư và gửi thư thử"
     },
     "accessIn": "Quyền truy cập trong {name}",
     "instance": {
@@ -2139,5 +2142,137 @@
     "through": "qua",
     "sourcesFailed": "Không tải được danh sách tổ chức.",
     "retry": "Thử lại"
+  },
+  "email": {
+    "title": "Email",
+    "loading": "Đang tải máy chủ thư…",
+    "loadFailed": "Không đọc được máy chủ thư.",
+    "retry": "Thử lại",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "saving": "Đang lưu…",
+    "saved": "Đã lưu. Email tiếp theo sẽ dùng cài đặt này.",
+    "saveFailed": "Không lưu được máy chủ thư.",
+    "refused": "Taskmigo không nhận các giá trị này. Hãy kiểm tra từng ô.",
+    "stale": "Người khác đã thay đổi máy chủ thư. Nếu tải lại, nội dung bạn nhập sẽ được thay bằng cài đặt đã lưu.",
+    "reload": "Tải lại",
+    "setup": {
+      "notSetUp": "Chưa thiết lập email",
+      "broker": "Bản triển khai chưa khai báo RabbitMQ nên không gửi được email.",
+      "activeKey": "Bản triển khai chưa cung cấp khóa bí mật đang dùng nên không lưu được mật khẩu.",
+      "publicAddressTitle": "Chưa gửi được thư có liên kết",
+      "publicAddress": "Bản triển khai chưa khai báo địa chỉ công khai của Taskmigo.",
+      "noServer": "Chưa lưu máy chủ thư nào nên không gửi được email.",
+      "activeKeyTitle": "Không lưu được mật khẩu"
+    },
+    "server": {
+      "title": "Máy chủ"
+    },
+    "authentication": {
+      "title": "Xác thực",
+      "hint": "Để trống tên người dùng nếu máy chủ không yêu cầu xác thực.",
+      "passwordSet": "Đã đặt mật khẩu",
+      "replace": "Thay",
+      "enterAgain": "Hãy nhập lại mật khẩu. Khóa của mật khẩu không còn được cung cấp.",
+      "requiredAgain": "Khi đổi máy chủ, cổng, tên người dùng hoặc phương thức truyền, bạn cần nhập lại mật khẩu.",
+      "turnOffTitle": "Tắt xác thực?",
+      "turnOffDescription": "Tên người dùng và mật khẩu đã lưu sẽ bị xóa. Email đang chờ sẽ thất bại.",
+      "turnOffConfirm": "Tắt",
+      "keep": "Giữ mật khẩu đã lưu"
+    },
+    "sender": {
+      "title": "Người gửi"
+    },
+    "fields": {
+      "host": "Tên máy chủ",
+      "port": "Cổng",
+      "transport": "Phương thức truyền",
+      "username": "Tên người dùng",
+      "password": "Mật khẩu",
+      "senderName": "Tên người gửi",
+      "senderEmail": "Địa chỉ email người gửi",
+      "replyToEmail": "Địa chỉ nhận phản hồi (không bắt buộc)"
+    },
+    "transport": {
+      "STARTTLS": "STARTTLS",
+      "TLS": "TLS"
+    },
+    "problems": {
+      "host": "Hãy nhập tên máy chủ hoặc địa chỉ IP.",
+      "port": "Hãy nhập cổng từ 1 đến 65535.",
+      "username": "Hãy nhập tên người dùng đi với mật khẩu này.",
+      "password": "Hãy nhập mật khẩu.",
+      "senderName": "Hãy nhập tên người gửi.",
+      "senderEmail": "Hãy nhập địa chỉ người gửi.",
+      "noActiveKey": "Không có khóa bí mật đang dùng nên không lưu được mật khẩu. Hãy để trống tên người dùng, hoặc yêu cầu cung cấp khóa.",
+      "address": "Hãy nhập một địa chỉ email."
+    },
+    "remove": {
+      "action": "Gỡ bỏ",
+      "title": "Gỡ máy chủ thư?",
+      "description": "Email đang chờ sẽ thất bại và các tính năng sẽ báo là chưa thiết lập email.",
+      "confirm": "Gỡ bỏ",
+      "removing": "Đang gỡ…",
+      "failed": "Không gỡ được máy chủ thư."
+    },
+    "test": {
+      "title": "Gửi thử",
+      "loading": "Đang tải lần thử gần nhất…",
+      "address": "Gửi thư thử đến",
+      "send": "Gửi thư thử",
+      "requesting": "Đang yêu cầu…",
+      "refreshFailed": "Không cập nhật được lần thử gần nhất.",
+      "retry": "Thử lại",
+      "tooMany": "Bạn đã gửi thử quá nhiều lần. Hãy chờ vài phút.",
+      "invalidAddress": "Hãy nhập một địa chỉ email.",
+      "failed": "Yêu cầu gửi thử không được nhận. Trang đang hiển thị trạng thái hiện tại.",
+      "blocked": {
+        "nothingSaved": "Hãy lưu máy chủ thư trước.",
+        "unsaved": "Hãy lưu thay đổi trước.",
+        "keyUnavailable": "Thiếu khóa của mật khẩu đã lưu. Hãy nhập lại mật khẩu rồi lưu.",
+        "broker": "Chưa khai báo RabbitMQ.",
+        "sending": "Lần thử gần nhất đang được gửi."
+      },
+      "last": "Lần thử gần nhất",
+      "to": "Đến {address}",
+      "requested": "Yêu cầu lúc",
+      "nextAttempt": "Lần gửi tiếp theo",
+      "earlier": "Lần thử này dùng cài đặt cũ.",
+      "stalled": "Việc này lâu hơn bình thường. Worker hoặc RabbitMQ có thể đang không hoạt động.",
+      "states": {
+        "QUEUED": "Đang chờ",
+        "SENDING": "Đang gửi",
+        "RETRYING": "Sẽ gửi lại",
+        "SENT": "Máy chủ đã nhận thư. Hãy kiểm tra hộp thư; không bảo đảm thư sẽ đến.",
+        "FAILED": "Thất bại",
+        "UNKNOWN": "Không rõ máy chủ đã nhận thư hay chưa. Hãy kiểm tra hộp thư trước khi gửi lại.",
+        "CANCELLED": "Đã hủy",
+        "EXPIRED": "Không gửi được trong 24 giờ. Hãy kiểm tra Worker và RabbitMQ."
+      },
+      "reasons": {
+        "connection_failed": "Không kết nối được. Kiểm tra máy chủ, cổng, phương thức truyền và tường lửa.",
+        "temporary_server_error": "Máy chủ thư gặp lỗi tạm thời. Xem nhật ký của máy chủ thư.",
+        "tls_unavailable": "Máy chủ không hỗ trợ mã hóa ở đây. Kiểm tra phương thức truyền và cổng.",
+        "certificate_invalid": "Chứng chỉ không được chấp nhận. Kiểm tra tên máy chủ, hạn chứng chỉ và cài đặt CA nội bộ.",
+        "authentication_failed": "Đăng nhập thất bại. Kiểm tra tên người dùng, mật khẩu và máy chủ có hỗ trợ xác thực không.",
+        "sender_refused": "Người gửi bị từ chối. Kiểm tra địa chỉ người gửi và quy định của máy chủ.",
+        "recipient_refused": "Người nhận bị từ chối. Kiểm tra địa chỉ người nhận và quy định của máy chủ.",
+        "server_refused": "Máy chủ từ chối kết nối. Xem nhật ký của máy chủ thư.",
+        "message_rejected": "Thư bị từ chối. Xem nhật ký của máy chủ thư.",
+        "secret_unreadable": "Không đọc được mật khẩu. Kiểm tra khóa của bản triển khai và nhập lại mật khẩu.",
+        "invalid_recipient": "Không dùng được địa chỉ người nhận.",
+        "processing_error": "Xử lý thất bại. Xem nhật ký của Worker.",
+        "send_interrupted": "Việc gửi bị gián đoạn. Hãy kiểm tra hộp thư.",
+        "not_configured": "Hãy lưu cấu hình.",
+        "key_unavailable": "Thiếu khóa của mật khẩu. Kiểm tra khóa của bản triển khai và nhập lại mật khẩu.",
+        "configuration_changed": "Máy chủ thư đã thay đổi.",
+        "superseded": "Đã có lần thử mới hơn thay thế.",
+        "requester_not_allowed": "Người yêu cầu không còn được phép gửi.",
+        "account_erased": "Một tài khoản liên quan đến email này đã bị xóa."
+      },
+      "conflict": "Yêu cầu gửi thử không được nhận vì cài đặt hoặc lần thử gần nhất đã thay đổi. Hãy kiểm tra rồi gửi lại."
+    },
+    "removed": "Đã gỡ máy chủ thư.",
+    "passwordCleared": "Ô mật khẩu đã được xóa trắng. Hãy nhập lại mật khẩu."
   }
 }

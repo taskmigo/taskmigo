@@ -1,9 +1,21 @@
 ---
 spring:
   config:
-    import: classpath:application-database.yaml
+    import:
+      - classpath:application-database.yaml
+      - classpath:application-email.yaml
   main:
     web-application-type: none
+  # The Worker submits publications again. One that no process finished within a minute counts as failed.
+  modulith:
+    events:
+      staleness:
+        published: 1m
+        processing: 1m
+        resubmitted: 1m
+  # A send that is under way finishes before the Worker stops. The container is given 90 seconds.
+  lifecycle:
+    timeout-per-shutdown-phase: 75s
 
 # CI diagnostics only: OTLP export stays off unless the Helm chart's diagnostics values turn it on.
 management:

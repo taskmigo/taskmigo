@@ -41,7 +41,7 @@ class WorkerPackageArchitectureUnitTest {
      * Verifies that Worker production classes live in explicit runtime-responsibility packages.
      *
      * Given: all ordinary production classes below io.taskmigo.worker.
-     * Expect: every class belongs to the retention runtime responsibility.
+     * Expect: every class belongs to the retention or the email runtime responsibility.
      */
     @Test
     @DisplayName("keeps Worker production classes in responsibility packages")
@@ -54,7 +54,7 @@ class WorkerPackageArchitectureUnitTest {
             .and()
             .doNotHaveSimpleName("package-info")
             .should()
-            .resideInAPackage("io.taskmigo.worker.retention..");
+            .resideInAnyPackage("io.taskmigo.worker.retention..", "io.taskmigo.worker.email..");
 
         // Act + Assert
         responsibilityPackages.check(imported);

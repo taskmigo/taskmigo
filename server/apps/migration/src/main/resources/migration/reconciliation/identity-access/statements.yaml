@@ -111,7 +111,9 @@
       && !confersAccessTo("*", "/api/v0/acl-logs/{requestId}/statements")
       && !confersAccessTo("*", "/api/v0/statement-playground/{operation}")
       && !confersAccessTo("GET", "/api/v0/users/{userId}/effective-statements")
-      && !confersAccessTo("*", "/api/v0/configuration/comment-retention");
+      && !confersAccessTo("*", "/api/v0/configuration/comment-retention")
+      && !confersAccessTo("*", "/api/v0/email/configuration")
+      && !confersAccessTo("*", "/api/v0/email/test");
   absent: false
 
 - code: administrator_hide_system_user
@@ -314,6 +316,17 @@
   policy: return true;
   absent: false
 
+- code: administrator_deny_email
+  description: Lets only System Operator see and change the mail server, which can read every email sent.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: "*"
+      path: /api/v0/email(/.*)?
+  policy: return true;
+  absent: false
+
 - code: administrator_deny_acl_log
   description: Prevents Administrator from reading the ACL log, which reveals the access and requests of every User.
   effect: deny
@@ -367,6 +380,39 @@
       method: DELETE
       path: /api/v0/roles/[^/]+
   policy: true
+  absent: false
+
+- code: email_request_allow
+  description: Allows System Operators to configure the mail server of the Instance and to send a test email.
+  effect: allow
+  scope: request
+  target:
+    api:
+      method: "*"
+      path: /api/v0/email(/.*)?
+  policy: return true;
+  absent: false
+
+- code: email_object_allow
+  description: Allows System Operators to act on the mail server of the Instance.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: "*"
+      path: /api/v0/email(/.*)?
+  policy: true
+  absent: false
+
+- code: email_deny_non_system_operator
+  description: Keeps the mail server, which can read every email sent, to System Operators.
+  effect: deny
+  scope: request
+  target:
+    api:
+      method: "*"
+      path: /api/v0/email(/.*)?
+  policy: return !("system-operator" in rolesOfUsers([principal.id]));
   absent: false
 
 - code: user_password_request_allow
@@ -545,6 +591,16 @@
   target:
     ui:
       resource: configuration.actions.change-comment-retention
+  policy: return true;
+  absent: false
+
+- code: administrator_ui_deny_email
+  description: Hides the Email page, which only System Operator may use.
+  effect: deny
+  scope: ui
+  target:
+    ui:
+      resource: email.*
   policy: return true;
   absent: false
 

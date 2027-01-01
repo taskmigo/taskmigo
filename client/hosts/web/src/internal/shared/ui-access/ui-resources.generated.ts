@@ -10,6 +10,10 @@ export type UIResourceId =
   | "configuration.detail.comment-retention"
   | "configuration.detail.user-retention"
   | "configuration.page"
+  | "email.actions.change"
+  | "email.actions.remove"
+  | "email.actions.test"
+  | "email.page"
   | "groups.actions.create"
   | "groups.actions.delete"
   | "groups.actions.edit"
@@ -113,4 +117,4 @@ export type UIResourceFamilyId =
   | "tickets.history.custom-fields"
   | "tickets.sort.custom-fields";
 
-export const UI_MANIFEST_VERSION = "2395709eae44af40fbebf8d50c6d4e0bcbb36dfae68c4d4dc8fd35298382dd80";
+export const UI_MANIFEST_VERSION = "fb73f0f69c011d123f63dcb14bd5c15b1d114620fe7e1e07010edad288a46847";

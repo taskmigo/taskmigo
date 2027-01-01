@@ -7,6 +7,8 @@ import type {
   AccessReference,
   CreateTicketFieldRequest,
   CreateTicketTypeRequest,
+  EmailConfiguration,
+  EmailTestStatus,
   HistoryEvent,
   LanguageAnalysisRequest,
   Node as QueryNode,
@@ -90,6 +92,35 @@ const managedTypes = typesWith(bugTemplates[1]!);
 const managedTickets = ticketsWith(bugTemplates[1]!, bugValues);
 const dateTimeTypes = typesWith(dateTimeTemplates[1]!);
 const dateTimeTickets = ticketsWith(dateTimeTemplates[1]!, dateTimeValues);
+
+// A saved mail server whose last test failed.
+const emailConfiguration: EmailConfiguration = {
+  server: {
+    version: 4,
+    host: "smtp.example.com",
+    port: 587,
+    transport: "STARTTLS",
+    senderName: "Taskmigo",
+    senderEmail: "no-reply@example.com",
+    replyToEmail: "support@example.com",
+    username: "taskmigo",
+    passwordSet: true,
+    passwordUsable: true,
+  },
+  setup: { broker: true, activeKey: true, publicAddress: true },
+  permissions: { change: true, remove: true, test: true },
+};
+const emailTest: EmailTestStatus = {
+  test: {
+    id: "019b4f0a-7c31-7a52-8e1d-0000000000e1",
+    recipientEmail: "ada.lovelace@example.com",
+    state: "FAILED",
+    reason: "authentication_failed",
+    requestedAt: "2026-12-30T09:15:00Z",
+    earlierConfiguration: false,
+  },
+  suggestedEmail: "ada.lovelace@example.com",
+};
 
 // Deterministic analysis responses for visual scenarios, not a second query compiler.
 const visualQueryFields = [
@@ -891,6 +922,8 @@ export function createWorkspaceHandlers() {
       json(success(runPlayground((await request.json()) as RunStatementPlaygroundRequest, roles[1]!, groups[1]!))),
     ),
     http.get("/api/v0/configuration", () => json(success({ retention: { user: "P90D" } }))),
+    http.get("/api/v0/email/configuration", () => json(success(emailConfiguration))),
+    http.get("/api/v0/email/test", () => json(success(emailTest))),
     http.get("/api/v0/audit/user/logs", ({ request }) => json(pageOf([], new URL(request.url).searchParams))),
     http.get("/api/v0/ticket-types/:id/templates", ({ params, request }) =>
       json(success(templatesFor(request, params["id"]))),

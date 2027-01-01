@@ -80,6 +80,169 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/email/configuration:
+    get:
+      tags:
+      - Email
+      summary: Get the mail server of the Instance
+      operationId: getEmailConfiguration
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseEmailConfigurationBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+          content: {}
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    put:
+      tags:
+      - Email
+      summary: Save the mail server of the Instance
+      operationId: saveEmailConfiguration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveEmailConfigurationRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseEmailServerBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+          content: {}
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    delete:
+      tags:
+      - Email
+      summary: Remove the mail server of the Instance
+      operationId: removeEmailConfiguration
+      parameters:
+      - name: version
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseEmailServerBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+          content: {}
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/users:
     get:
       tags:
@@ -3514,6 +3677,111 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
         "406":
           description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+  /api/v0/email/test:
+    get:
+      tags:
+      - Email
+      summary: Get the last test email
+      operationId: getEmailTest
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseEmailTestStatusBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+          content: {}
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+    post:
+      tags:
+      - Email
+      summary: Send a test email
+      operationId: sendEmailTest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendEmailTestRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseEmailTestBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+          content: {}
         "409":
           description: Conflict
           content:
@@ -9245,6 +9513,101 @@ components:
         archivedAt:
           type: string
           format: date-time
+    SaveEmailConfigurationRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+        host:
+          type: string
+        port:
+          type: integer
+          format: int32
+        transport:
+          type: string
+          enum:
+          - STARTTLS
+          - TLS
+        senderName:
+          type: string
+        senderEmail:
+          type: string
+        replyToEmail:
+          type: string
+        username:
+          type: string
+          description: Blank turns authentication off
+        password:
+          type: string
+          description: Blank keeps the stored password
+          writeOnly: true
+      required:
+      - host
+      - port
+      - senderEmail
+      - senderName
+      - transport
+      - version
+    ApiResponseEmailServerBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/EmailServer"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    EmailServer:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+        host:
+          type: string
+        port:
+          type: integer
+          format: int32
+        transport:
+          type: string
+          enum:
+          - STARTTLS
+          - TLS
+        senderName:
+          type: string
+        senderEmail:
+          type: string
+        replyToEmail:
+          type: string
+        username:
+          type: string
+        passwordSet:
+          type: boolean
+        passwordUsable:
+          type: boolean
     CreateUserRequest:
       type: object
       properties:
@@ -10713,6 +11076,79 @@ components:
       required:
       - code
       - displayName
+    SendEmailTestRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int64
+        recipientEmail:
+          type: string
+        language:
+          type: string
+      required:
+      - recipientEmail
+      - version
+    ApiResponseEmailTestBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/EmailTest"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    EmailTest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        recipientEmail:
+          type: string
+        state:
+          type: string
+          enum:
+          - QUEUED
+          - SENDING
+          - RETRYING
+          - SENT
+          - FAILED
+          - UNKNOWN
+          - CANCELLED
+          - EXPIRED
+        reason:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+        nextAttemptAt:
+          type: string
+          format: date-time
+        earlierConfiguration:
+          type: boolean
     UpdateUserRequest:
       type: object
       description: Changes to a user. Omitted fields stay as they are; a present Role
@@ -13468,6 +13904,102 @@ components:
           $ref: "#/components/schemas/AccessSet"
         roles:
           $ref: "#/components/schemas/AccessSet"
+    ApiResponseEmailTestStatusBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/EmailTestStatus"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    EmailTestStatus:
+      type: object
+      properties:
+        test:
+          $ref: "#/components/schemas/EmailTest"
+        suggestedEmail:
+          type: string
+    ApiResponseEmailConfigurationBasicMeta:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request completed successfully
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP status code of the response
+        message:
+          $ref: "#/components/schemas/Message"
+          description: Machine-readable and human-readable outcome message
+        error:
+          type: "null"
+          $ref: "#/components/schemas/Error"
+          description: Error details when the request fails
+        meta:
+          $ref: "#/components/schemas/BasicMeta"
+          description: Execution and pagination metadata
+        data:
+          type: "null"
+          $ref: "#/components/schemas/EmailConfiguration"
+          description: Response payload
+      required:
+      - data
+      - error
+      - message
+      - meta
+      - statusCode
+      - success
+    EmailConfiguration:
+      type: object
+      properties:
+        server:
+          $ref: "#/components/schemas/EmailServer"
+        setup:
+          $ref: "#/components/schemas/EmailSetup"
+        permissions:
+          $ref: "#/components/schemas/EmailPermissions"
+    EmailPermissions:
+      type: object
+      properties:
+        change:
+          type: boolean
+        remove:
+          type: boolean
+        test:
+          type: boolean
+    EmailSetup:
+      type: object
+      properties:
+        broker:
+          type: boolean
+        activeKey:
+          type: boolean
+        publicAddress:
+          type: boolean
     ApiResponseListAuditLogOffsetMeta:
       type: object
       properties:

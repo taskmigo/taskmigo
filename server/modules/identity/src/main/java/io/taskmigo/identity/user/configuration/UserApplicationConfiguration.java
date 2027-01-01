@@ -14,6 +14,7 @@ import io.taskmigo.identity.user.application.DefaultUserCredentialService;
 import io.taskmigo.identity.user.application.DefaultUserDeletionLifecycleService;
 import io.taskmigo.identity.user.application.DefaultUserDisplayService;
 import io.taskmigo.identity.user.application.DefaultUserLanguageService;
+import io.taskmigo.identity.user.application.DefaultUserLockService;
 import io.taskmigo.identity.user.application.DefaultUserOrderingService;
 import io.taskmigo.identity.user.application.DefaultUserRetentionService;
 import io.taskmigo.identity.user.application.DefaultUserService;
@@ -39,7 +40,9 @@ import io.taskmigo.identity.user.application.UserUpdateApplicationService;
 import io.taskmigo.identity.user.application.api.ScopedGrantService;
 import io.taskmigo.identity.user.application.api.UserCredentialService;
 import io.taskmigo.identity.user.application.api.UserDisplayService;
+import io.taskmigo.identity.user.application.api.UserErasureListener;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
+import io.taskmigo.identity.user.application.api.UserLockService;
 import io.taskmigo.identity.user.application.api.UserOrderingService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserRetentionService;
@@ -51,6 +54,7 @@ import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.application.internal.UserDeletionLifecycleService;
 import io.taskmigo.identity.user.application.internal.UserTombstoneService;
 import java.time.Clock;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -85,9 +89,23 @@ class UserApplicationConfiguration {
         UserAccessRevocationService access,
         UserSettingsRepository settings,
         UserAuditScrubber auditScrubber,
-        AuditRecorder audits
+        AuditRecorder audits,
+        ObjectProvider<UserErasureListener> erasures
     ) {
-        return new DefaultUserTombstoneService(users, access, settings, auditScrubber, audits);
+        return new DefaultUserTombstoneService(
+            users,
+            access,
+            settings,
+            auditScrubber,
+            audits,
+            // Read at each erasure: a listener can need beans that need this one.
+            () -> erasures.orderedStream().toList()
+        );
+    }
+
+    @Bean
+    UserLockService userLockService(UserCommandService users) {
+        return new DefaultUserLockService(users);
     }
 
     @Bean

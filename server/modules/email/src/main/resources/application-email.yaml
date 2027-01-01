@@ -1,0 +1,25 @@
+---
+# Email. RabbitMQ is optional: it is used only when spring.rabbitmq.host or spring.rabbitmq.addresses is set.
+spring:
+  rabbitmq:
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+  modulith:
+    events:
+      # A publication is deleted once the broker confirmed its message.
+      completion-mode: delete
+
+# The broker is in neither liveness nor readiness: a request is accepted while it is down.
+management:
+  health:
+    rabbit:
+      enabled: false
+
+taskmigo:
+  public-url: ${TASKMIGO_PUBLIC_URL:}
+  # Keys that encrypt stored secrets, each written as <identifier>:<Base64 of 32 bytes>.
+  secrets:
+    active-key: ${TASKMIGO_SECRET_KEY:}
+    previous-keys: ${TASKMIGO_SECRET_PREVIOUS_KEYS:}

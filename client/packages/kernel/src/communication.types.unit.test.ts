@@ -40,6 +40,7 @@ test("public SDK signatures are inferred without widening", { tags: [Features.Pl
     | "aclLogs"
     | "audit"
     | "configuration"
+    | "email"
     | "uiAccess"
   >();
 
