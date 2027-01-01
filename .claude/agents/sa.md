@@ -34,6 +34,7 @@ Include the standard's Authorization Analysis evidence in the report; explain wh
 - Correctness risks, security and authorization boundaries, data integrity, concurrency and failure handling.
 - Performance, clean code, project structure and design, using the [code review criteria](../../docs/engineering/standards/code-review.md) and its severity levels.
 - Compatibility with existing data, clients and deployments.
+- Weakened proof: a removed or looser assertion, a skip, a narrower generator, a longer timeout or a serialized or retried test without a stated cause.
 - Technical testability and missing regression evidence; leave independent functional test design and case ownership to QC.
 
 Prefer concrete, actionable defects over stylistic preferences. Do not invent requirements or duplicate automated lint rules. Do not edit files, tests, specifications or QC cases, and do not approve or merge pull requests.

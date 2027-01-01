@@ -73,6 +73,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Test-driven development](engineering/standards/test-driven-development.md): the Red-Green-Refactor workflow, its evidence and exceptions.
 - [Property-based testing](engineering/standards/property-based-testing.md): fast-check, replaying failures and the Java decision.
 - [Mutation testing](engineering/standards/mutation-testing.md): mutated rules, reading survivors and the baseline.
+- [Test case queries](../testing/cases/README.md#query-cases): list, run and join the evidence of cases without reading whole files.
 - [Test determinism and concurrency](engineering/standards/test-determinism.md): what runs in parallel, shared state and reproducing order dependence.
 - [Test execution reporting](engineering/standards/test-reporting.md): execution evidence from CI and Allure Report 3.
 - [Test layers](engineering/standards/test-layers.md): which layer owns which behavior, and how to move a test.

@@ -43,6 +43,11 @@ Say which one applies and why in the pull request. QC judges it.
 | Race or timing that cannot fail on demand                           | A deterministic reproduction of the interleaving, or the reason none exists |
 | A test that needs a deployed system that is not available           | The failing run in CI, linked                                               |
 
+## When a property or a mutant fails
+
+- A [property](property-based-testing.md) failure is a real input. Decide from the requirement whether the code or the property is wrong; do not narrow the generator until it passes.
+- A [mutation survivor](mutation-testing.md#read-a-result) says that a test would accept wrong code. Assert what the requirement says, not what the code returns today.
+
 ## Never weaken the specification
 
 Do not change a QC case, an assertion or an approved screenshot so that a test passes. When the case is wrong, tell QC or the maintainer with both reasons. Do not delete or skip a test to get green.
