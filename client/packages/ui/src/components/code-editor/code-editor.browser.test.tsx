@@ -223,7 +223,10 @@ async function renderDiagnostic() {
 
 test(
   "renders and clears source-located diagnostics",
-  { tags: [Features.Search, Features.UiKit, Browsers.Fine] },
+  {
+    tags: [Features.Search, Features.Tickets, Features.UiKit, Browsers.Fine],
+    meta: { requirement: ["TICKET-UI-0001"], testcase: ["TICKET-SCREENS-TC-0178:x0B-TjWm"] },
+  },
   async () => {
     const { container, rerender, properties } = await renderDiagnostic();
 
@@ -233,6 +236,10 @@ test(
 
     await page.getByText("Hint").hover();
     await expect.element(page.getByText("Expected a numeric value.")).not.toBeInTheDocument();
+
+    // Correcting the expression removes a message that is still shown.
+    await underline.hover();
+    await expect.element(page.getByText("Expected a numeric value.")).toBeVisible();
 
     rerender(
       <>
@@ -247,18 +254,11 @@ test(
   },
 );
 
-test("opens a diagnostic with a tap", { tags: [Features.Search, Features.UiKit, Browsers.Touch] }, async () => {
-  const { container } = await renderDiagnostic();
+/** Dispatches the end of a tap in the middle of a rendered part of the editor. */
+function tap(element: Element) {
+  const bounds = element.getBoundingClientRect();
 
-  // Dispatch a touch pointer event at the real rendered diagnostic range.
-  const mark = container.querySelector(".cm-lintRange-error");
-  if (!(mark instanceof HTMLElement)) {
-    throw new TypeError("Diagnostic range is missing");
-  }
-
-  const bounds = mark.getBoundingClientRect();
-
-  mark.dispatchEvent(
+  element.dispatchEvent(
     new PointerEvent("pointerup", {
       bubbles: true,
       pointerType: "touch",
@@ -266,9 +266,54 @@ test("opens a diagnostic with a tap", { tags: [Features.Search, Features.UiKit, 
       clientY: bounds.y + bounds.height / 2,
     }),
   );
+}
 
-  await expect.element(page.getByRole("tooltip").getByText("Expected a numeric value.")).toBeVisible();
-});
+test(
+  "a tap on a marked error explains it, and a tap elsewhere closes the explanation",
+  {
+    tags: [Features.Search, Features.Tickets, Features.UiKit, Browsers.Touch],
+    meta: {
+      requirement: ["TICKET-UI-0001", "QUERY-FR-0001"],
+      testcase: ["TICKET-SCREENS-TC-0179:1I_SDxNn", "SEARCH-TC-0022:eJI4CNq-"],
+    },
+  },
+  async () => {
+    const { container } = await renderDiagnostic();
+    // Stands below the editor, where the explanation above the error does not cover it.
+    render(<input aria-label="Elsewhere" />);
+
+    const input = page.getByRole("textbox", { name: "Expression" });
+    const explanation = page.getByRole("tooltip").getByText("Expected a numeric value.");
+    const mark = container.querySelector(".cm-lintRange-error");
+    const operand = container.querySelector(".cm-content .x-syntax-property");
+    if (!mark || !operand) {
+      throw new TypeError("Diagnostic range is missing");
+    }
+
+    (input.element() as HTMLElement).focus();
+    tap(mark);
+    await expect.element(explanation).toBeVisible();
+
+    // Elsewhere in the expression.
+    const start = operand.getBoundingClientRect();
+
+    operand.dispatchEvent(
+      new PointerEvent("pointerup", {
+        bubbles: true,
+        pointerType: "touch",
+        clientX: start.x + 2,
+        clientY: start.y + start.height / 2,
+      }),
+    );
+
+    await expect.element(explanation).not.toBeInTheDocument();
+
+    tap(mark);
+    await expect.element(explanation).toBeVisible();
+    await userEvent.click(page.getByRole("textbox", { name: "Elsewhere" }));
+    await expect.element(explanation).not.toBeInTheDocument();
+  },
+);
 
 test(
   "rejects a visible completion when its authorization is revoked before selection",
@@ -399,3 +444,64 @@ describe("a document of several lines", { tags: [Features.Search, Features.UiKit
     expect(container.querySelector("output")?.textContent).toBe('"42", ');
   });
 });
+
+test(
+  "tapping a suggestion puts it into the expression, and typing goes on",
+  {
+    tags: [Features.Search, Features.Tickets, Features.UiKit, Browsers.Touch],
+    meta: { requirement: ["TICKET-UI-0001"], testcase: ["TICKET-SCREENS-TC-0180:m8q7B0Tl"] },
+  },
+  async () => {
+    const { container } = render(<MultilineEditor initial="object.est" complete={suggest} />);
+    const input = page.getByRole("textbox", { name: "Document" });
+    await expect.element(input).toBeVisible();
+    (input.element() as HTMLElement).focus();
+
+    await userEvent.click(page.getByRole("option", { name: /object\.estimate/ }));
+
+    await expect.poll(() => container.querySelector("output")?.textContent).toBe("object.estimate");
+    await expect.element(input).toHaveFocus();
+    await userEvent.keyboard(" x");
+    await expect.poll(() => container.querySelector("output")?.textContent).toBe("object.estimate x");
+  },
+);
+
+const argument = (label: string, cursor: number) => ({
+  label,
+  detail: "",
+  insertText: label,
+  start: cursor,
+  end: cursor,
+});
+
+// Suggests only between the brackets, so that the caret has to be there.
+const suggestArguments = async (value: string, cursor: number) =>
+  value === "f()" && cursor === 2 ? [argument("name", cursor), argument("identifier", cursor)] : [];
+
+test(
+  "each suggestion is a 44 pixel target, and a tap inserts that one at the cursor",
+  {
+    tags: [Features.Search, Features.UiKit, Browsers.Touch],
+    meta: { requirement: ["QUERY-FR-0001"], testcase: ["SEARCH-TC-0023:LhIlkczY"] },
+  },
+  async () => {
+    const { container } = render(<MultilineEditor initial="f()" complete={suggestArguments} />);
+    const input = page.getByRole("textbox", { name: "Document" });
+    await expect.element(input).toBeVisible();
+    (input.element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowLeft}");
+
+    const chosen = page.getByRole("option", { name: "identifier" });
+    await expect.element(chosen).toBeVisible();
+    const options = page.getByRole("option").elements();
+    expect(options).toHaveLength(2);
+
+    for (const option of options) {
+      await expect.poll(() => option.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    }
+
+    await userEvent.click(chosen);
+
+    await expect.poll(() => container.querySelector("output")?.textContent).toBe("f(identifier)");
+  },
+);

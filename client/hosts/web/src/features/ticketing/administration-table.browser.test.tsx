@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { cleanup, render } from "@testing-library/react";
+import type { ComponentType } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { FeatureTestProvider } from "#/test/FeatureTestProvider.tsx";
@@ -93,6 +94,9 @@ const header = () => document.querySelector("thead")?.textContent;
 const atWidth = (width: number, keyShown: boolean) =>
   lists.map(([name, Management]) => ({ name, Management, width, keyShown }));
 
+/** The case states both lists, so each row of a size declares it. */
+const remembered = (testcase: string) => ({ ...meta, testcase: [testcase] });
+
 const title = "the $name list shows the chosen columns at a width of $width, and Reset brings back those of that size";
 
 async function expectChosenColumns({ Management, width, keyShown }: ReturnType<typeof atWidth>[number]) {
@@ -119,13 +123,19 @@ async function expectChosenColumns({ Management, width, keyShown }: ReturnType<t
 
 test.each(atWidth(1440, true))(
   title,
-  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine], meta },
+  {
+    tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine],
+    meta: remembered("TICKET-ADMINISTRATION-TC-0001:it0QS9DG"),
+  },
   expectChosenColumns,
 );
 
 test.each(atWidth(390, false))(
   title,
-  { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Touch], meta },
+  {
+    tags: [Features.TicketFields, Features.TicketTypes, Browsers.Touch],
+    meta: remembered("TICKET-ADMINISTRATION-TC-0002:jToTkMQS"),
+  },
   expectChosenColumns,
 );
 
@@ -150,5 +160,53 @@ test.each(lists)(
 
     await expect.element(hardware).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Filter" })).toBeVisible();
+  },
+);
+
+/** Opens the list at this width and shows its column choices. */
+async function visitColumns(Management: ComponentType, width: number) {
+  cleanup();
+  await page.viewport(width, 844);
+
+  render(
+    <FeatureTestProvider sdk={sdk}>
+      <Management />
+    </FeatureTestProvider>,
+  );
+
+  await expect.element(page.getByRole("link", { name: "Hardware" })).toBeVisible();
+  await userEvent.click(page.getByRole("button", { name: "Columns" }));
+}
+
+test.each(lists)(
+  "the columns chosen on a compact and on a wide screen are remembered separately in the %s list",
+  {
+    tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine],
+    meta: remembered("TICKET-ADMINISTRATION-TC-0003:kOwlppfU"),
+  },
+  async (_, Management) => {
+    const key = page.getByRole("checkbox", { name: "Key" });
+    const status = page.getByRole("checkbox", { name: "Status" });
+
+    try {
+      await visitColumns(Management, 390);
+      await userEvent.click(key);
+      await expect.element(key).toBeChecked();
+
+      await visitColumns(Management, 1440);
+      await expect.element(status).toBeChecked();
+      await userEvent.click(status);
+      await expect.element(status).not.toBeChecked();
+
+      await visitColumns(Management, 390);
+      await expect.element(key).toBeChecked();
+      await expect.element(status).toBeChecked();
+
+      await visitColumns(Management, 1440);
+      await expect.element(status).not.toBeChecked();
+      await expect.element(key).toBeChecked();
+    } finally {
+      await page.viewport(1024, 768);
+    }
   },
 );

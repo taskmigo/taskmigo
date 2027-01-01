@@ -4,7 +4,10 @@ import { page, userEvent } from "vitest/browser";
 import { button, DocumentEditor } from "./test/DocumentEditor";
 import { Browsers, Features } from "../../../../test/tags";
 
-afterEach(cleanup);
+afterEach(async () => {
+  cleanup();
+  await page.viewport(1024, 768);
+});
 
 test(
   "creates, navigates and edits a table through localized controls",
@@ -29,6 +32,83 @@ test(
     await expect.element(page.getByRole("textbox")).toHaveValue("| A | B |\n| :---: | --- |\n| C |  |\n|  |  |");
     await button("Visual").click();
     await expect.element(page.getByRole("columnheader").first()).toHaveTextContent("A");
+  },
+);
+
+/** Taps an action of the table, and waits until the list of actions has closed. */
+async function tapTableAction(name: string) {
+  await button("Table actions").click();
+  await button(name).click();
+  await expect.element(button(name)).not.toBeInTheDocument();
+  await expect.element(page.getByRole("textbox", { name: "Description" })).toHaveFocus();
+}
+
+test(
+  "taps insert a table, and insert, align and delete its rows and columns",
+  {
+    tags: [Features.Tickets, Features.UiKit, Browsers.Touch],
+    meta: { requirement: ["TICKET-UI-0002"], testcase: ["TICKET-FORMS-TC-0007:qr0srLZn"] },
+  },
+  async () => {
+    render(<DocumentEditor />);
+    await page.getByRole("textbox").click();
+    await userEvent.keyboard("/table");
+    await page.getByRole("option", { name: "Table" }).click();
+    await page.getByRole("option", { name: "2 columns" }).click();
+    await page.getByRole("option", { name: "2 rows" }).click();
+    await expect.element(page.getByRole("table")).toBeVisible();
+    await userEvent.keyboard("A");
+
+    await tapTableAction("Align center");
+    await tapTableAction("Insert column right");
+    await userEvent.keyboard("N");
+    await expect.poll(() => page.getByRole("columnheader").elements()).toHaveLength(3);
+    await tapTableAction("Insert row below");
+    await userEvent.keyboard("R");
+    await expect.poll(() => page.getByRole("row").elements()).toHaveLength(4);
+
+    await tapTableAction("Delete row");
+    await expect.poll(() => page.getByRole("row").elements()).toHaveLength(3);
+    await tapTableAction("Delete column");
+    await expect.poll(() => page.getByRole("columnheader").elements()).toHaveLength(2);
+
+    await button("Markdown").click();
+    await expect.element(page.getByRole("textbox")).toHaveValue("| A |  |\n| :---: | --- |\n|  |  |\n|  |  |");
+  },
+);
+
+test(
+  "a wide table of a phone scrolls inside the editor up to its last column, and the page does not",
+  {
+    tags: [Features.Tickets, Features.UiKit, Browsers.Touch],
+    meta: { requirement: ["TICKET-UI-0002"], testcase: ["TICKET-FORMS-TC-0008:yjy1Vv-Z"] },
+  },
+  async () => {
+    await page.viewport(360, 720);
+    const names = Array.from({ length: 18 }, (_, index) => `Column ${index + 1}`);
+    const source = [`| ${names.join(" | ")} |`, "| --- ".repeat(18) + "|"].join("\n");
+    const { container } = render(<DocumentEditor source={source} />);
+    const last = page.getByRole("columnheader", { name: "Column 18" });
+    await expect.element(last).toBeInTheDocument();
+
+    const frame = container.querySelector("[data-markdown-editor]")!;
+    const column = last.element();
+    column.scrollIntoView({ block: "nearest", inline: "nearest" });
+
+    let scroller = column.parentElement!;
+    while (scroller !== frame && scroller.scrollLeft === 0) {
+      scroller = scroller.parentElement!;
+    }
+
+    expect(scroller).not.toBe(frame);
+    // A finger can scroll only what shows a scroll bar, not what merely hides its overflow.
+    expect(getComputedStyle(scroller).overflowX).toMatch(/^(auto|scroll)$/);
+    const shown = scroller.getBoundingClientRect();
+    expect(column.getBoundingClientRect().right).toBeLessThanOrEqual(shown.right + 1);
+    expect(column.getBoundingClientRect().left).toBeGreaterThanOrEqual(shown.left - 1);
+    expect(shown.right).toBeLessThanOrEqual(360);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+    expect(globalThis.scrollX).toBe(0);
   },
 );
 

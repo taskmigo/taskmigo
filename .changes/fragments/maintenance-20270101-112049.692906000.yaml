@@ -5,5 +5,7 @@ body: |-
 
   - A test and its browser Test Case declare `browser:fine` (mouse) or `browser:touch`, so it no longer runs on both without a reason.
   - Tags are declared on each test or group; `@module-tag` is no longer allowed.
+  - Browser Test Cases were designed again for the two profiles, with many more touch cases.
+  - The Test Case catalogue has one file for each area instead of one for each Product Specification.
   - Pull requests run every component test on the oldest supported browsers; the next branch also runs the current ones.
 time: 2027-01-01T11:20:49.692906Z

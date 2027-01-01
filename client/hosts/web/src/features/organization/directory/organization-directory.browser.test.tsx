@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { DecidedUi } from "#/test/AllowedUi.tsx";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
@@ -359,5 +359,101 @@ test(
     await expect.element(page.getByRole("row", { name: /Ada Lovelace/ })).toMatchTextContent("DirectMemberDefault");
     await userEvent.click(page.getByRole("tab", { name: "Projects" }));
     await expect.element(page.getByRole("row", { name: /Shared work/ })).toMatchTextContent("Default · Owner");
+  },
+);
+
+async function onPhone() {
+  const { innerWidth, innerHeight } = globalThis;
+  onTestFinished(() => page.viewport(innerWidth, innerHeight));
+  await page.viewport(390, 844);
+}
+
+/** The entry of a narrow screen that names this person or Project. */
+const entry = (name: string) => page.getByRole("listitem").filter({ hasText: name });
+
+test(
+  "on a narrow screen, each person and Project of the directory shows what the table shows",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Touch],
+    meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["ORGANIZATION-ACCESS-TC-0001:_OX7bwrg"] },
+  },
+  async () => {
+    const withArchived = {
+      ...shared,
+      organizations: [...shared.organizations, { organization: gone, role: "CONTRIBUTOR", direct: false }],
+    };
+
+    await onPhone();
+    open(directory({ people: async () => ok([ada, grace]), projects: async () => ok([withArchived]) }));
+
+    await expect.element(entry("Ada Lovelace")).toMatchTextContent("DirectMemberAcme");
+    const ofGrace = entry("Grace Hopper");
+    await expect.element(ofGrace).toMatchTextContent("Indirect");
+    await expect.element(ofGrace).toMatchTextContent("ContractorAcme Labs");
+
+    await expect
+      .element(ofGrace)
+      .toMatchTextContent("Project memberProject: Old UnitArchivedthroughAcme Labs · RepresentsOld Unit · Archived");
+
+    await userEvent.click(page.getByRole("tab", { name: "Projects" }));
+
+    await expect
+      .element(entry("Shared work"))
+      .toMatchTextContent("Shared workSHRArchivedAcme · OwnerAcme Labs · ContributorOld Unit · Contributor · Archived");
+  },
+);
+
+test(
+  "with taps on a narrow screen, the switch, the view, the choices and the page change the results and their number",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Touch],
+    meta: { requirement: ["WORKSPACE-UI-0013"], testcase: ["ORGANIZATION-ACCESS-TC-0002:X-ewkuTc"] },
+  },
+  async () => {
+    const sdk = directory({
+      people: async (input) => {
+        if (input.relationship) {
+          return ok([grace], 31);
+        }
+
+        if (input.sourceOrganizationId) {
+          return ok([grace], 13);
+        }
+
+        if (input.page === 2) {
+          return ok([grace], 45);
+        }
+
+        return ok([ada], input.includeDescendants ? 45 : 25);
+      },
+      projects: async () => ok([shared], 71),
+    });
+
+    const asked = () => sdk.organizationDirectory.people.mock.lastCall?.[0];
+
+    await onPhone();
+    open(sdk);
+    await expect.element(text("of 25")).toBeVisible();
+
+    await userEvent.click(includeBelow());
+    await expect.element(text("of 45")).toBeVisible();
+    await next();
+    await expect.poll(asked).toMatchObject({ includeDescendants: true, page: 2 });
+    await expect.element(entry("Grace Hopper")).toBeVisible();
+
+    await userEvent.click(page.getByRole("combobox", { name: "Organization" }));
+    await userEvent.click(page.getByRole("option", { name: "Acme Labs" }));
+    await expect.element(text("of 13")).toBeVisible();
+    await expect.element(entry("Grace Hopper")).toBeVisible();
+    expect(asked()).toMatchObject({ sourceOrganizationId: "below", page: 1 });
+
+    await userEvent.click(page.getByRole("combobox", { name: "Relationship" }));
+    await userEvent.click(page.getByRole("option", { name: "Contractor" }));
+    await expect.element(text("of 31")).toBeVisible();
+    expect(asked()).toMatchObject({ relationship: "CONTRACTOR", page: 1 });
+
+    await userEvent.click(page.getByRole("tab", { name: "Projects" }));
+    await expect.element(text("of 71")).toBeVisible();
+    await expect.element(entry("Shared work")).toBeVisible();
   },
 );

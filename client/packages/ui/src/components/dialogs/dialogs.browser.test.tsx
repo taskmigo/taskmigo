@@ -4,7 +4,9 @@ import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { Button } from "../button";
-import { Dialog, DialogContent, DialogTitle } from "../dialog";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "../dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "../popover";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../sheet";
 import { DialogScope, useDialogs, type DialogControl, type Dialogs } from "./index";
 import { Browsers, Features } from "../../../../../test/tags";
 
@@ -278,3 +280,73 @@ test("useDialogs says what is missing without a provider", { tags: [Features.UiK
   expect(() => render(<Opener start={async () => {}} />)).toThrow("DialogProvider");
   silent.mockRestore();
 });
+
+/** A press does not focus a button in Safari. */
+const keepUnfocused = (event: { preventDefault: () => void }) => event.preventDefault();
+
+function Openers() {
+  return (
+    <>
+      <Dialog>
+        <DialogTrigger render={<Button onMouseDown={keepUnfocused} />}>Open dialog</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>Details</DialogTitle>
+        </DialogContent>
+      </Dialog>
+      <Sheet>
+        <SheetTrigger render={<Button onMouseDown={keepUnfocused} />}>Open sheet</SheetTrigger>
+        <SheetContent>
+          <SheetTitle>Panel</SheetTitle>
+        </SheetContent>
+      </Sheet>
+      <Popover>
+        <PopoverTrigger render={<Button onMouseDown={keepUnfocused} />}>Open popover</PopoverTrigger>
+        <PopoverContent aria-label="Options">
+          <input aria-label="Option" />
+        </PopoverContent>
+      </Popover>
+    </>
+  );
+}
+
+test.each([
+  ["Open dialog", "Details", async () => userEvent.click(button("Close"))],
+  ["Open sheet", "Panel", async () => userEvent.click(button("Close"))],
+  // A popover of the shared components is closed by a second tap on the button that opened it.
+  ["Open popover", "Options", async () => userEvent.click(button("Open popover"))],
+])(
+  "%s: closing by a tap gives the focus back, though the press did not focus the button",
+  { tags: [Features.UiKit, Browsers.Touch], meta: { testcase: ["GENERAL-TC-0102:iCMaWW70"] } },
+  async (opener, name, close) => {
+    render(<Openers />);
+    const trigger = page.getByRole("button", { name: opener });
+    await userEvent.click(trigger);
+    const opened = page.getByRole("dialog", { name });
+    await expect.element(opened).toBeVisible();
+
+    await close();
+
+    await expect.element(opened).not.toBeInTheDocument();
+    await expect.element(trigger).toHaveFocus();
+  },
+);
+
+test(
+  "a confirmation answered by a tap gives the focus back, though the press did not focus the button",
+  { tags: [Features.UiKit, Browsers.Touch], meta: { testcase: ["GENERAL-TC-0102:iCMaWW70"] } },
+  async () => {
+    render(
+      <DialogScope>
+        <SafariOpener />
+      </DialogScope>,
+    );
+
+    await userEvent.click(button("Open"));
+    await expect.element(question).toBeVisible();
+
+    await userEvent.click(button("Keep"));
+
+    await expect.element(question).not.toBeInTheDocument();
+    await expect.element(button("Open")).toHaveFocus();
+  },
+);

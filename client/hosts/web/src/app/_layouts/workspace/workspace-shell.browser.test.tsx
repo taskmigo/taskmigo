@@ -1,10 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Organization } from "@taskmigo/protocol";
 import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { cleanup, render } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi, onTestFinished } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import en from "../../../../messages/en.json";
 import ja from "../../../../messages/ja.json";
@@ -628,10 +628,31 @@ test(
   },
 );
 
-const stay = (event: Event) => event.preventDefault();
+/** Keeps the test page open when a link is followed. */
+function stay(event: Event) {
+  if (event.target instanceof Element && event.target.closest("a")) {
+    event.preventDefault();
+  }
+}
+
+/** Puts the test on a narrow screen, where the navigation is a drawer, until it ends. */
+async function onNarrowScreen() {
+  const { innerWidth, innerHeight } = globalThis;
+
+  onTestFinished(async () => {
+    document.removeEventListener("click", stay, { capture: true });
+    await page.viewport(innerWidth, innerHeight);
+  });
+
+  document.addEventListener("click", stay, { capture: true });
+  await page.viewport(390, 844);
+}
+
+const phoneDrawer = page.getByRole("dialog", { name: "Taskmigo" });
+const navigationButton = page.getByRole("button", { name: "Open navigation" });
 
 test(
-  "the Instance is chosen with the keyboard from the drawer of a phone, is announced as selected, and the drawer closes",
+  "a tap on Instance administration in the switcher of the drawer opens it, and the drawer then names it",
   {
     tags: [
       Features.Access,
@@ -641,49 +662,153 @@ test(
       Features.Tickets,
       Browsers.Touch,
     ],
-    meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0232:ju-vyNww"] },
+    meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0232:Jg9t9_kv"] },
   },
   async () => {
-    // The link would leave the test page.
-    document.addEventListener("click", stay, { capture: true });
     offerOrganizations();
-    await page.viewport(390, 844);
+    await onNarrowScreen();
     renderShell();
-
-    const drawer = page.getByRole("dialog", { name: "Taskmigo" });
-    const open = page.getByRole("button", { name: "Open navigation" });
-
-    const openSwitcher = async (name: string | RegExp) => {
-      (open.element() as HTMLElement).focus();
-      await userEvent.keyboard("{Enter}");
-      const trigger = drawer.getByRole("button", { name });
-      await expect.element(trigger).toBeVisible();
-      (trigger.element() as HTMLElement).focus();
-      await userEvent.keyboard("{Enter}");
-      await expect.element(page.getByRole("searchbox", { name: "Search by name or key" })).toHaveFocus();
-    };
-
     const entry = page.getByRole("link", { name: "Instance administration" });
 
-    try {
-      await openSwitcher("Organization: Default");
-      await expect.element(entry).not.toHaveAttribute("aria-current");
-      await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
-      await expect.element(entry).toHaveFocus();
-      await userEvent.keyboard("{Enter}");
+    await userEvent.click(navigationButton);
+    await userEvent.click(phoneDrawer.getByRole("button", { name: "Organization: Default" }));
+    await expect.element(entry).toHaveAttribute("href", "/instance/users");
+    await userEvent.click(entry);
 
-      await expect.element(entry).not.toBeInTheDocument();
-      await expect.element(drawer).not.toBeInTheDocument();
+    await expect.element(entry).not.toBeInTheDocument();
+    await expect.element(phoneDrawer).not.toBeInTheDocument();
 
-      // The address of the test stands still, so the page of the Instance is opened anew.
-      cleanup();
-      address.pathname = "/instance/users";
-      renderShell();
-      await openSwitcher("Instance administration");
-      await expect.element(entry).toHaveAttribute("aria-current", "true");
-    } finally {
-      document.removeEventListener("click", stay, { capture: true });
-    }
+    // The address of the test stands still, so the page of the Instance is opened anew.
+    cleanup();
+    address.pathname = "/instance/users";
+    renderShell();
+    await userEvent.click(navigationButton);
+
+    await expect.element(phoneDrawer.getByRole("button", { name: "Instance administration" })).toBeVisible();
+  },
+);
+
+const website = {
+  id: "22222222-2222-4222-8222-222222222222",
+  key: "website",
+  name: "Website",
+  status: "ACTIVE",
+  organization: { id: "11111111-1111-4111-8111-111111111111", key: "Acme", name: "Acme" },
+};
+
+test.each([
+  { kind: "an Organization", entry: /^Acme$/, href: "/org/acme/tickets" },
+  { kind: "a Project", entry: /^Website/, href: "/org/acme/project/website/tickets" },
+])(
+  "a tap on $kind in the switcher of the drawer leads to its Tickets and closes both",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.People,
+      Features.Tickets,
+      Browsers.Touch,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0370:jA2SHBH9"] },
+  },
+  async ({ entry, href }) => {
+    offerOrganizations();
+    sdk.projects.available.mockResolvedValue({ ok: true, value: { success: true, data: [website] } } as never);
+
+    onTestFinished(() => {
+      sdk.projects.available.mockResolvedValue({ ok: true, value: { success: true, data: [] } });
+    });
+
+    await onNarrowScreen();
+    renderShell();
+    const choices = page.getByRole("list", { name: "Organizations and projects" });
+
+    await userEvent.click(navigationButton);
+    await userEvent.click(phoneDrawer.getByRole("button", { name: "Organization: Default" }));
+    await expect.element(choices.getByRole("link", { name: entry })).toHaveAttribute("href", href);
+    await userEvent.click(choices.getByRole("link", { name: entry }));
+
+    await expect.element(choices).not.toBeInTheDocument();
+    await expect.element(phoneDrawer).not.toBeInTheDocument();
+  },
+);
+
+const offered = () =>
+  [...phoneDrawer.element().querySelectorAll("nav a")].map((link) => link.getAttribute("aria-label"));
+
+test(
+  "the drawer offers every page that is shown, and a tap on one closes the drawer",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.People,
+      Features.Tickets,
+      Browsers.Touch,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0002"], testcase: ["WORKSPACE-TC-0371:j7HzarVj"] },
+  },
+  async () => {
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(pagesOf(organizationId).filter((id) => id !== "organization-groups.page")),
+    );
+
+    await onNarrowScreen();
+    renderShell();
+    await userEvent.click(navigationButton);
+
+    await expect
+      .poll(offered)
+      .toEqual(["Overview", "Tickets", "Projects", "People", "Directory", "Roles", "Organization settings"]);
+
+    const roles = phoneDrawer.getByRole("link", { name: "Roles", exact: true });
+    await expect.element(roles).toHaveAttribute("href", "/org/default/roles");
+    await userEvent.click(roles);
+
+    await expect.element(phoneDrawer).not.toBeInTheDocument();
+  },
+);
+
+test.each([
+  {
+    place: "Close in the drawer",
+    tap: () => userEvent.click(phoneDrawer.getByRole("button", { name: "Close" })),
+  },
+  {
+    // The drawer covers the left part of the screen.
+    place: "the page beside it",
+    tap: () =>
+      page
+        .elementLocator(document.querySelector<HTMLElement>('[data-slot="sheet-overlay"]')!)
+        .click({ position: { x: 370, y: 420 } }),
+  },
+])(
+  "a tap on $place closes the drawer and gives the focus back",
+  {
+    tags: [
+      Features.Access,
+      Features.General,
+      Features.Organizations,
+      Features.People,
+      Features.Tickets,
+      Browsers.Touch,
+    ],
+    meta: { requirement: ["WORKSPACE-UI-0002"], testcase: ["WORKSPACE-TC-0372:Zj_0cEj3"] },
+  },
+  async ({ tap }) => {
+    await onNarrowScreen();
+    renderShell();
+    await userEvent.click(navigationButton);
+    await expect.element(phoneDrawer).toBeVisible();
+
+    await tap();
+
+    await expect.element(phoneDrawer).not.toBeInTheDocument();
+    await expect.element(navigationButton).toHaveFocus();
+    // A click fails when something still covers the page.
+    await userEvent.click(page.getByText("Access loaded"));
   },
 );
 
@@ -724,5 +849,52 @@ test(
     expect(document.querySelector('aside nav a[aria-label="Projects"]')?.getAttribute("href")).toBe(
       "/org/default/projects",
     );
+  },
+);
+
+test(
+  "the drawer of a phone offers only the shown pages, also after they change while it is open",
+  {
+    tags: [Features.Access, Features.General, Features.Organizations, Browsers.Touch],
+    meta: {
+      requirement: ["AUTHORIZATION-UI-0007", "AUTHORIZATION-BR-0039"],
+      testcase: ["UI-ACCESS-TC-0002:Hrt_-l2z"],
+    },
+  },
+  async () => {
+    offerOrganizations();
+
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? ["tickets.page", "ticket-types.page", "organization-roles.page"] : []),
+    );
+
+    const { innerWidth, innerHeight } = globalThis;
+    await page.viewport(390, 844);
+
+    onTestFinished(async () => {
+      focusManager.setFocused(undefined);
+      await page.viewport(innerWidth, innerHeight);
+    });
+
+    renderShell();
+    await userEvent.click(page.getByRole("button", { name: "Open navigation" }));
+    const drawer = page.getByRole("dialog", { name: "Taskmigo" });
+
+    const links = () => [...drawer.element().querySelectorAll("nav a")].map((link) => link.getAttribute("aria-label"));
+
+    await expect.element(drawer).toBeVisible();
+    await expect.poll(links).toEqual(["Overview", "Tickets", "Roles", "Organization settings"]);
+    await expect.element(drawer.getByText("Team", { exact: true })).toBeVisible();
+
+    // The decisions are read again when the person returns to the window.
+    sdk.uiAccess.get.mockImplementation(async ({ organizationId }) =>
+      decisions(organizationId ? ["tickets.page"] : []),
+    );
+
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+
+    await expect.poll(links).toEqual(["Overview", "Tickets"]);
+    await expect.element(drawer.getByText("Team", { exact: true })).not.toBeInTheDocument();
   },
 );

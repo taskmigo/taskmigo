@@ -1,10 +1,10 @@
 # Test cases
 
-This catalogue states what users can rely on and where automated proof exists. Keep one `.feature` file for each [Product Specification](../../docs/index.md#product-specification). Independent QC owns case design and the `@automated` tag.
+This catalogue states what users can rely on and where automated proof exists. Each `.feature` file holds the cases of one area, such as sign-in or Groups, so that it stays small enough to read whole. A [Product Specification](../../docs/index.md#product-specification) has one file or more, and each file names one specification. Independent QC owns case design and the `@automated` tag.
 
 ## Schema
 
-A file is one Gherkin `Feature`. Its description names the specification. A `Rule` groups the cases of one topic, and every case stands under one. Each case is a `Scenario` or a `Scenario Outline`.
+A file is one Gherkin `Feature`, named after its area. Its description starts with `Requirements: docs/product/<name>.md.` and so names the specification. A `Rule` groups the cases of one topic, and every case stands under one. Each case is a `Scenario` or a `Scenario Outline`.
 
 ```gherkin
 Feature: Ticket requirements

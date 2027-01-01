@@ -182,3 +182,71 @@ test(
     await expect.poll(header).toContain("Status");
   },
 );
+
+/** Keeps a followed link from leaving the test page. */
+const stayOnPage = (event: Event) => event.preventDefault();
+
+test(
+  "with touch, a compact row shows the title, Status, Type and Updated, and leads to the Ticket",
+  {
+    tags: [Features.Tickets, Browsers.Touch],
+    meta: { requirement: ["TICKET-UI-0001"], testcase: ["TICKET-SCREENS-TC-0183:eyLj6kGc"] },
+  },
+  async () => {
+    await page.viewport(390, 844);
+    open();
+    const row = page.getByRole("listitem").filter({ hasText: "VPN is down" });
+
+    await expect.element(row).toBeVisible();
+    await expect.element(row.getByText("Open", { exact: true })).toBeVisible();
+    await expect.element(row.getByText("Unknown type")).toBeVisible();
+    await expect.element(row.getByText(/2026/)).toBeVisible();
+    const link = row.getByRole("link");
+    await expect.element(link).toHaveAttribute("href", expect.stringMatching(/\/tickets\/VPN(%20| )is(%20| )down$/));
+
+    const tapped = vi.fn(stayOnPage);
+    document.addEventListener("click", tapped, { capture: true });
+
+    try {
+      await userEvent.click(link);
+
+      expect(tapped).toHaveBeenCalledOnce();
+    } finally {
+      document.removeEventListener("click", tapped, { capture: true });
+    }
+  },
+);
+
+/** A popup may hide the list from assistive technology, so the row is read from the page itself. */
+const compactRow = () => document.querySelector('li a[href*="tickets/"]')?.textContent ?? "";
+
+test(
+  "with touch, Columns hides and restores what compact rows show at once, and the title stays",
+  {
+    tags: [Features.Tickets, Browsers.Touch],
+    meta: { requirement: ["TICKET-UI-0001"], testcase: ["TICKET-SCREENS-TC-0184:gBXdz2Un"] },
+  },
+  async () => {
+    await page.viewport(390, 844);
+    open();
+    // A compact row is one link, named by everything that it shows, not by its title alone.
+    await expect.poll(compactRow).toContain("Unknown type");
+    await userEvent.click(page.getByRole("button", { name: "Columns" }));
+
+    await userEvent.click(page.getByRole("checkbox", { name: "Status" }));
+    await expect.poll(compactRow).not.toContain("Open");
+
+    await userEvent.click(page.getByRole("checkbox", { name: "Type" }));
+    await expect.poll(compactRow).not.toContain("Unknown type");
+
+    await userEvent.click(page.getByRole("checkbox", { name: "Updated" }));
+    await expect.poll(compactRow).not.toContain("2026");
+    expect(compactRow()).toContain("VPN is down");
+
+    await userEvent.click(page.getByRole("button", { name: "Reset" }));
+
+    await expect.poll(compactRow).toContain("Open");
+    expect(compactRow()).toContain("Unknown type");
+    expect(compactRow()).toContain("2026");
+  },
+);

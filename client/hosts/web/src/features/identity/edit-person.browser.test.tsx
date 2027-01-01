@@ -119,7 +119,10 @@ test(
 
 test(
   "an inherited role is lost only when nothing that gives it is left",
-  { tags: [Features.Access, Features.People, Browsers.Fine], meta: { requirement: ["USER-UI-0005"] } },
+  {
+    tags: [Features.Access, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0005"], testcase: ["PEOPLE-TC-0245:ov9PTXzR"] },
+  },
   async () => {
     const product = { id: "g1", code: "product", displayName: "Product team" };
     const engineering = { id: "g2", code: "engineering", displayName: "Engineering" };
@@ -141,11 +144,18 @@ test(
 
     await userEvent.click(page.getByRole("button", { name: "Remove Engineering" }));
     await expect.element(role).toHaveAttribute("data-state", "lost");
+    await expect.element(role.getByText("Customer support", { exact: true })).toHaveClass("line-through");
 
     await userEvent.click(page.getByRole("button", { name: "Save changes" }));
 
     await expect
       .element(page.getByRole("dialog", { name: "Confirm changes" }))
       .toMatchTextContent("1 inherited entry will be lost");
+
+    // Undoing one of the two removals is enough to keep the role.
+    await userEvent.click(page.getByRole("button", { name: "Keep editing" }));
+    await userEvent.click(page.getByRole("button", { name: "Undo" }).nth(1));
+    await expect.element(role).toHaveAttribute("data-state", "inherited");
+    await expect.element(role).toMatchTextContent("via group Engineering");
   },
 );

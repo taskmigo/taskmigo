@@ -138,6 +138,51 @@ async function review() {
 
 const constraints = () => activate.mock.calls.map(([{ fields }]) => fields);
 
+/** The ways to close the sheet of a Field on a compact screen. */
+const sheetClosers = [
+  { control: "Done", close: () => userEvent.click(button("Done")) },
+  { control: "Close", close: () => userEvent.click(page.getByRole("button", { name: "Close", exact: true })) },
+  {
+    control: "the page outside it",
+    close: () =>
+      userEvent.click(document.querySelector('[data-slot="sheet-overlay"]')!, { position: { x: 10, y: 10 } }),
+  },
+];
+
+test.each(sheetClosers)(
+  "on a compact screen, the sheet of a Field closed by $control keeps its draft",
+  {
+    tags: [Features.TicketFields, Features.TicketTypes, Browsers.Touch],
+    meta: { requirement: ["TICKET-FIELD-UI-0001"], testcase: ["TICKET-ADMINISTRATION-TC-0006:acCPBCer"] },
+  },
+  async ({ close }) => {
+    const { innerWidth, innerHeight } = globalThis;
+    const label = page.getByRole("textbox", { name: /^Field label/ });
+    const required = page.getByRole("switch", { name: "Required" });
+    await page.viewport(390, 844);
+
+    try {
+      open("Asia/Ho_Chi_Minh");
+      await userEvent.click(button("Edit due"));
+      await userEvent.fill(label, "Deadline");
+      await userEvent.click(required);
+
+      await close();
+
+      await expect.element(label).not.toBeInTheDocument();
+      await expect.element(page.getByText("0 added · 1 modified · 0 removed")).toBeVisible();
+
+      await expect.element(button("Edit Deadline")).toMatchTextContent("Modified");
+      await userEvent.click(button("Edit Deadline"));
+
+      await expect.element(label).toHaveValue("Deadline");
+      await expect.element(required).toBeChecked();
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
+  },
+);
+
 /** Opens the Template and leaves a maximum of which only a part is typed, with `key` as the last key. */
 async function typeHalfMaximum(key: string) {
   const typed = await typePlainly("date", "", "12/31");
@@ -295,6 +340,26 @@ describe(
 
         try {
           const { halfTyped } = await typeHalfMaximum("{Escape}");
+          await expect.element(input("Maximum, date")).not.toBeInTheDocument();
+
+          await expectReview(halfTyped);
+        } finally {
+          await page.viewport(innerWidth, innerHeight);
+        }
+      },
+    );
+
+    // Close is left out: leaving a partly typed date shows its problem, the sheet grows and Close moves from under the tap.
+    test.each(sheetClosers.filter(({ control }) => control !== "Close"))(
+      "block the review while only a part of one is typed, and $control closes the sheet",
+      { tags: [Browsers.Touch] },
+      async ({ close }) => {
+        const { innerWidth, innerHeight } = globalThis;
+        await page.viewport(390, 844);
+
+        try {
+          const { halfTyped } = await typeHalfMaximum("{Tab}");
+          await close();
           await expect.element(input("Maximum, date")).not.toBeInTheDocument();
 
           await expectReview(halfTyped);

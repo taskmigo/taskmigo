@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";
 import { page, userEvent, type Locator } from "vitest/browser";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { settingsIn, testZones, type TestZone } from "#/test/time-zones.ts";
 import { typePlainly } from "#/test/type-plainly.ts";
@@ -367,5 +367,41 @@ describe(
         await expect.element(due).toMatchTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
       },
     );
+  },
+);
+
+test.each([
+  ["UTC-04:00", "UTC-05:00", "2026-11-01T05:30:00.000Z"],
+  ["UTC-05:00", "UTC-04:00", "2026-11-01T06:30:00.000Z"],
+])(
+  "on a phone, a tap on %s and not on %s saves that moment of a time that occurs twice",
+  {
+    tags: [Features.General, Features.Tickets, Browsers.Touch],
+    meta: {
+      requirement: ["GENERAL-FR-0005", "GENERAL-AC-0011"],
+      testcase: ["LOCALIZATION-TC-0001:Ns8sOU8G"],
+    },
+  },
+  async (chosen, other, moment) => {
+    const { innerWidth, innerHeight } = globalThis;
+    await page.viewport(320, 568);
+    onTestFinished(() => page.viewport(innerWidth, innerHeight));
+    openIn("America/New_York");
+    await userEvent.fill(date, "2026-11-01");
+    await userEvent.fill(time, "01:30");
+    await userEvent.click(offset(chosen));
+
+    await expect.element(offset(chosen)).toHaveAttribute("aria-pressed", "true");
+    await expect.element(offset(other)).toHaveAttribute("aria-pressed", "false");
+    await expect.element(value).toHaveTextContent(moment);
+
+    for (const name of [chosen, other]) {
+      const target = offset(name).element();
+      const bounds = target.getBoundingClientRect();
+      expect(bounds.height).toBeGreaterThanOrEqual(44);
+      expect(bounds.left).toBeGreaterThanOrEqual(0);
+      expect(bounds.right).toBeLessThanOrEqual(320);
+      expect(target.scrollWidth).toBeLessThanOrEqual(target.clientWidth);
+    }
   },
 );

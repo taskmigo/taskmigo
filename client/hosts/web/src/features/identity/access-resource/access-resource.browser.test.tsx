@@ -635,3 +635,30 @@ test(
     expect(listed.map(({ textContent }) => textContent)).toEqual(["ticket_read", "rule_01", "rule_12", "group_read"]);
   },
 );
+
+test(
+  "the edit page of a Group offers neither the Group itself nor one that already contains it",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["GROUP-UI-0002"], testcase: ["GROUPS-TC-0002:fPfIsry4"] },
+  },
+  async () => {
+    const inside = { ...entry("engineering", "Engineering"), children: [] };
+    const platform = { ...entry("platform", "Platform"), children: [inside] };
+    const company = { ...entry("company", "Company"), children: [platform] };
+    const design = { ...entry("design", "Design"), children: [] };
+
+    open(<EditAccessResource kind="groups" id="engineering" />, {
+      get: async () => ok(engineering),
+      list: async () => ok([inside, platform, company, design]),
+    });
+
+    await userEvent.click(page.getByRole("button", { name: "Add child groups" }));
+    const picker = page.getByRole("dialog");
+
+    await expect.element(picker.getByRole("checkbox", { name: /Design/ })).toBeEnabled();
+    await expect.element(picker.getByRole("checkbox", { name: /Engineering/ })).toBeDisabled();
+    await expect.element(picker.getByRole("checkbox", { name: /Platform/ })).toBeDisabled();
+    await expect.element(picker.getByRole("checkbox", { name: /Company/ })).toBeDisabled();
+  },
+);

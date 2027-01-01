@@ -780,3 +780,56 @@ describe(
     );
   },
 );
+
+describe(
+  "compact rows of people, Groups and Roles",
+  {
+    tags: [Features.Access, Features.People, Browsers.Touch],
+    meta: { requirement: ["AUTHORIZATION-BR-0039", "AUTHORIZATION-FR-0022"] },
+  },
+  () => {
+    test.each([
+      { area: "people", name: "Ada Lovelace", add: "Add user" },
+      { area: "groups", name: "Engineering", add: "Add group" },
+      { area: "roles", name: "Engineering", add: "Add role" },
+    ] as const)(
+      "$area offer no change with only the page allowed, and exactly the action that is allowed",
+      { meta: { testcase: ["UI-ACCESS-TC-0001:kKk4HV8C"] } },
+      async ({ area, name, add }) => {
+        const screen = screens.find((candidate) => candidate.name === `${area} list`)!;
+        const { innerWidth, innerHeight } = globalThis;
+        await page.viewport(390, 844);
+        onTestFinished(() => page.viewport(innerWidth, innerHeight));
+
+        const offered = {
+          checkbox: () => page.getByRole("checkbox"),
+          delete: () => button("Delete", { exact: true }),
+          add: () => link(add),
+        };
+
+        const cases = [
+          { allowed: [], shown: [] },
+          { allowed: [`${area}.actions.create`], shown: ["add"] },
+          { allowed: [`${area}.actions.delete`], shown: ["checkbox", "delete"] },
+        ] as const;
+
+        for (const { allowed, shown } of cases) {
+          show(screen, [`${area}.page`, ...allowed]);
+          await expect.element(link(name)).toBeVisible();
+
+          // What is allowed first: once it shows, the decisions have arrived and the rest stays away.
+          for (const control of shown) {
+            await expect.poll(() => offered[control]().elements().length).toBeGreaterThan(0);
+          }
+
+          for (const [control, locator] of Object.entries(offered)) {
+            if (!(shown as readonly string[]).includes(control)) {
+              expect(locator().elements()).toHaveLength(0);
+            }
+          }
+          cleanup();
+        }
+      },
+    );
+  },
+);

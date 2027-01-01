@@ -156,7 +156,7 @@ test.each([[390, 500]])(
   searchInPlace,
   {
     tags: [Features.Access, Features.People, Features.Tickets, Browsers.Touch],
-    meta: { requirement, testcase: ["ACCESS-TC-0272:-nHqHVmq"] },
+    meta: { requirement, testcase: ["ACCESS-ASSIGNMENT-TC-0003:-nHqHVmq"] },
   },
   expectSearchInPlace,
 );

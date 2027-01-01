@@ -660,3 +660,142 @@ test(
     expect(document.activeElement?.tagName).toBe("BUTTON");
   },
 );
+
+test(
+  "on a narrow screen each member's row shows the membership and every represented Organization",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Touch],
+    meta: { requirement: ["USER-UI-0008", "USER-UI-0009"], testcase: ["REPRESENTATION-TC-0001:5pZmsGiK"] },
+  },
+  async () => {
+    await page.viewport(390, 844);
+
+    const represents = [
+      organization("long-words", "Northern " + "International ".repeat(12) + "Holdings"),
+      organization("one-word", "W".repeat(200)),
+    ];
+
+    const server = createServer();
+    server.list.mockResolvedValue(ok([{ ...ada, membership: "CURRENT", represents }]) as never);
+
+    try {
+      open(<ProjectMembers mayFindPeople />, { server });
+
+      const row = page.getByRole("listitem").filter({ hasText: "Ada Lovelace" });
+      await expect.element(row).toBeVisible();
+      await expect.element(row.getByText("Member", { exact: true })).toBeVisible();
+
+      const organizations = row.getByText("Represents", { exact: false }).first().element().closest("p")!;
+
+      for (const { name } of represents) {
+        expect(organizations.textContent).toContain(name);
+      }
+
+      expect(organizations.scrollWidth).toBeLessThanOrEqual(organizations.clientWidth);
+      expect(organizations.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    } finally {
+      await page.viewport(1024, 768);
+    }
+  },
+);
+
+const membershipCard = page.getByRole("region", { name: "Membership" });
+
+async function changeMembership(button: RegExp, fields: Record<string, string>) {
+  await userEvent.click(membershipCard.getByRole("button", { name: button }));
+
+  for (const [label, value] of Object.entries(fields)) {
+    await userEvent.fill(dialog.getByLabelText(label), value);
+  }
+}
+
+test.each([
+  {
+    given: "a Current representation",
+    representations: [representation()],
+    button: /^Edit dates: /,
+    fields: { "End date (optional)": day(10) },
+    says: "The representation of this person is shortened to the new dates.",
+    saves: true,
+  },
+  {
+    given: "an Upcoming representation",
+    representations: [representation({ startDate: day(5), state: "UPCOMING" })],
+    button: /^End: /,
+    fields: {},
+    says: "A representation that has not started is removed.",
+    saves: true,
+  },
+  {
+    given: "an Ended representation",
+    representations: [representation({ startDate: day(-30), endDate: day(-20), state: "ENDED" })],
+    button: /^Edit dates: /,
+    fields: { "Start date": day(-5) },
+    says: "A representation that has started would have no day left.",
+    saves: false,
+  },
+  {
+    given: "no representation",
+    representations: [],
+    button: /^Edit dates: /,
+    fields: { "End date (optional)": day(10) },
+    says: undefined,
+    saves: true,
+  },
+])(
+  "the dialog of a membership says what happens to $given before anything is saved",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009", "USER-BR-0008"], testcase: ["REPRESENTATION-TC-0003:p0_OVryF"] },
+  },
+  async ({ representations, button, fields, says, saves }) => {
+    const server = createServer({ representations });
+    open(member, { server });
+    await changeMembership(button, fields as Record<string, string>);
+
+    const confirm = dialog.getByRole("button", { name: /^(Save|End)$/ });
+
+    if (says) {
+      await expect.element(dialog).toMatchTextContent(says);
+    } else {
+      await expect.element(confirm).toBeEnabled();
+      await expect.element(dialog).not.toMatchTextContent(/representation/i);
+    }
+
+    await (saves ? expect.element(confirm).toBeEnabled() : expect.element(confirm).toBeDisabled());
+
+    expect(server.updateMembership).not.toHaveBeenCalled();
+  },
+);
+
+test(
+  "removing an Upcoming membership says that its representations go too, and Cancel keeps both",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Fine],
+    meta: { requirement: ["USER-UI-0009"], testcase: ["REPRESENTATION-TC-0004:xLZps394"] },
+  },
+  async () => {
+    const removeMembership = vi.fn();
+
+    const server = Object.assign(
+      createServer({
+        memberships: [membership({ startDate: day(10), state: "UPCOMING" })],
+        representations: [representation({ startDate: day(10), state: "UPCOMING" })],
+      }),
+      { removeMembership },
+    );
+
+    open(member, { server });
+    await userEvent.click(membershipCard.getByRole("button", { name: /^Remove: / }));
+
+    const confirmation = page.getByRole("alertdialog");
+    await expect.element(confirmation).toMatchTextContent("Its representations are removed too.");
+    await userEvent.click(confirmation.getByRole("button", { name: "Cancel" }));
+
+    await expect.element(confirmation).not.toBeInTheDocument();
+    await expect.element(membershipCard.getByRole("listitem")).toMatchTextContent("Upcoming");
+    await expect.element(card.getByRole("listitem")).toMatchTextContent("North");
+    expect(removeMembership).not.toHaveBeenCalled();
+  },
+);

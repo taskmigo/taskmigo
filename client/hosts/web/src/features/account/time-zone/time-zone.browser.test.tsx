@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { page, userEvent } from "vitest/browser";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { IntlTestProvider } from "#/test/IntlTestProvider.tsx";
 import { LanguageSetting } from "../LanguageSetting.tsx";
 import { TimeZoneSetting } from "../TimeZoneSetting.tsx";
@@ -451,5 +451,30 @@ describe(
         await expect.element(time).toMatchTextContent("(UTC+07:00)");
       },
     );
+  },
+);
+
+test(
+  "a time zone is searched for and chosen with taps on a phone, is saved once, and the closed list shows it",
+  {
+    tags: [Features.General, Browsers.Touch],
+    meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["WORKSPACE-TC-0378:b9y1hpeD"] },
+  },
+  async () => {
+    const { innerWidth, innerHeight } = globalThis;
+    onTestFinished(() => page.viewport(innerWidth, innerHeight));
+    await page.viewport(390, 844);
+    const { change } = open("UTC");
+    await expect.element(setting).toBeEnabled();
+
+    await userEvent.click(setting);
+    await userEvent.fill(page.getByRole("combobox", { name: "Search by city, region or offset" }), "ho chi");
+    await expect.poll(() => page.getByRole("option").all()).toHaveLength(1);
+    await userEvent.click(page.getByRole("option", { name: "Asia/Ho_Chi_Minh (UTC+07:00)" }));
+
+    await expect.element(page.getByText("Time zone saved.")).toBeVisible();
+    await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
+    await expect.element(setting).toHaveTextContent("Asia/Ho_Chi_Minh (UTC+07:00)");
+    expect(change.mock.calls).toEqual([[{ timeZone: "Asia/Ho_Chi_Minh" }]]);
   },
 );

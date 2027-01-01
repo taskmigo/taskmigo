@@ -52,6 +52,15 @@ async function expectSelectionFormats(width: number) {
   await expect.element(page.getByText("38 characters")).toBeVisible();
 }
 
+function expectInWindow(element: Element) {
+  const { top, bottom, left, right } = element.getBoundingClientRect();
+
+  expect(top).toBeGreaterThanOrEqual(0);
+  expect(left).toBeGreaterThanOrEqual(0);
+  expect(bottom).toBeLessThanOrEqual(innerHeight);
+  expect(right).toBeLessThanOrEqual(innerWidth);
+}
+
 async function expectGrowth(width: number) {
   await page.viewport(width, 768);
   const long = Array.from({ length: 30 }, (_, index) => `Paragraph ${index + 1}`).join("\n\n");
@@ -86,26 +95,36 @@ describe(
   "the Markdown editor",
   { tags: [Features.Tickets, Features.UiKit], meta: { requirement: ["TICKET-UI-0002"] } },
   () => {
-    test("the slash menu filters its commands by what follows the slash", { tags: [Browsers.Fine] }, async () => {
-      render(<DocumentEditor />);
-      const hint = page.getByText("Write something, or type / for commands...");
-      await expect.element(hint).toBeVisible();
-      await expect.element(page.getByText("0 characters")).toBeVisible();
-      await userEvent.click(editor);
-      await userEvent.keyboard("/");
-      await expect.element(hint).not.toBeInTheDocument();
-      await expect.element(page.getByRole("option", { name: "Heading 1" })).toBeVisible();
+    test(
+      "the slash menu filters its commands by what follows the slash",
+      {
+        tags: [Browsers.Fine],
+        meta: { requirement: ["TICKET-UI-0002"], testcase: ["TICKET-FORMS-TC-0003:VPREmhqS"] },
+      },
+      async () => {
+        render(<DocumentEditor />);
+        const hint = page.getByText("Write something, or type / for commands...");
+        await expect.element(hint).toBeVisible();
+        await expect.element(page.getByText("0 characters")).toBeVisible();
+        await userEvent.click(editor);
+        await userEvent.keyboard("/");
+        await expect.element(hint).not.toBeInTheDocument();
+        await expect.element(page.getByRole("option", { name: "Heading 1" })).toBeVisible();
 
-      await userEvent.keyboard("heading 2");
+        await userEvent.keyboard("heading 2");
 
-      await expect.element(page.getByRole("option", { name: "Heading 1" })).not.toBeInTheDocument();
-      await expect.element(page.getByRole("option", { name: "Heading 2" })).toBeVisible();
-      await expect.element(editor).toHaveTextContent("/heading 2");
-    });
+        await expect.element(page.getByRole("option", { name: "Heading 1" })).not.toBeInTheDocument();
+        await expect.element(page.getByRole("option", { name: "Heading 2" })).toBeVisible();
+        await expect.element(editor).toHaveTextContent("/heading 2");
+      },
+    );
 
     test(
       "the arrow keys and Enter choose a command, which turns the line into its block",
-      { tags: [Browsers.Fine] },
+      {
+        tags: [Browsers.Fine],
+        meta: { requirement: ["TICKET-UI-0002"], testcase: ["TICKET-FORMS-TC-0003:VPREmhqS"] },
+      },
       async () => {
         render(<DocumentEditor />);
         await userEvent.click(editor);
@@ -126,8 +145,72 @@ describe(
     );
 
     const selectionTitle = "a selection offers formats beside it at a width of %d, and commands for its block";
-    test.each([1024])(selectionTitle, { tags: [Browsers.Fine] }, expectSelectionFormats);
-    test.each([390])(selectionTitle, { tags: [Browsers.Touch] }, expectSelectionFormats);
+
+    test.each([1024])(
+      selectionTitle,
+      {
+        tags: [Browsers.Fine],
+        meta: { requirement: ["TICKET-UI-0002"], testcase: ["TICKET-FORMS-TC-0005:7WFvMjnE"] },
+      },
+      expectSelectionFormats,
+    );
+
+    test.each([390])(
+      selectionTitle,
+      {
+        tags: [Browsers.Touch],
+        meta: { requirement: ["TICKET-UI-0002"], testcase: ["TICKET-FORMS-TC-0006:x6d2AgGe"] },
+      },
+      expectSelectionFormats,
+    );
+
+    test(
+      "tapping a command after a slash turns the paragraph into its block, and typing goes on",
+      {
+        tags: [Browsers.Touch],
+        meta: { requirement: ["TICKET-UI-0002"], testcase: ["TICKET-FORMS-TC-0004:3GCllaxP"] },
+      },
+      async () => {
+        await page.viewport(390, 844);
+        render(<DocumentEditor />);
+        await userEvent.click(editor);
+        await userEvent.keyboard("/");
+
+        await userEvent.click(page.getByRole("option", { name: "Heading 2" }));
+
+        await expect.element(editor).toHaveFocus();
+        await userEvent.keyboard("New heading");
+        await expect.element(page.getByRole("heading", { level: 2 })).toHaveTextContent("New heading");
+        await userEvent.click(button("Markdown"));
+        await expect.element(editor).toHaveValue("## New heading");
+      },
+    );
+
+    test(
+      "the mode icons of a phone keep their names, and stay in view and work while a long text is scrolled",
+      {
+        tags: [Browsers.Touch],
+        meta: { requirement: ["TICKET-UI-0002"], testcase: ["TICKET-FORMS-TC-0009:uNemQ3-v"] },
+      },
+      async () => {
+        await page.viewport(390, 844);
+        const long = Array.from({ length: 60 }, (_, index) => `Paragraph ${index + 1}`).join("\n\n");
+        render(<DocumentEditor source={long} />);
+        await expect.element(page.getByText("Paragraph 60")).toBeInTheDocument();
+
+        globalThis.scrollTo(0, document.documentElement.scrollHeight / 2);
+        expect(globalThis.scrollY).toBeGreaterThan(400);
+        expectInWindow(button("Visual").element());
+        expectInWindow(button("Markdown").element());
+
+        await userEvent.click(button("Markdown"));
+        await expect.element(editor).toHaveValue(long);
+        expectInWindow(button("Visual").element());
+
+        await userEvent.click(button("Visual"));
+        await expect.element(page.getByText("Paragraph 60")).toBeInTheDocument();
+      },
+    );
 
     const growthTitle = "both modes grow with the text at a width of %d, never scroll inside and keep it";
     test.each([1024])(growthTitle, { tags: [Browsers.Fine] }, expectGrowth);

@@ -90,3 +90,12 @@ Feature: Audit history
 
     @feature/audit @feature/people @AUDIT-UI-0001 @browser:fine @low
     Scenario: AUDIT-TC-0019: The User history page tells loading, empty, denied and failed apart.
+
+    @feature/audit @feature/people @AUDIT-UI-0001 @browser:fine @medium @automated
+    Scenario: AUDIT-TC-0029: The User history page shows 20 events and the total, and Next and Previous show exactly the events of that page.
+
+    @feature/audit @feature/people @AUDIT-UI-0001 @browser:touch @medium
+    Scenario: AUDIT-TC-0030: On a narrow screen, each event of the User history shows its time with offset, User and action together in one stacked row, without scrolling sideways.
+
+    @feature/audit @feature/people @AUDIT-UI-0001 @browser:touch @medium
+    Scenario: AUDIT-TC-0031: With touch, Previous and Next of the User history are targets of at least 44 x 44 pixels inside a window of 320 pixels, and tapping Next shows the next page.

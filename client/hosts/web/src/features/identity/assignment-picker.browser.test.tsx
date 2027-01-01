@@ -735,7 +735,10 @@ describe("[#807] layout", { tags: [Features.Access, Features.Organizations, Feat
 
   test.each([[390, 844]])(
     inPlace,
-    { tags: [Browsers.Touch], meta: { requirement: pickerRequirement, testcase: ["ACCESS-TC-0270:6okHn7PR"] } },
+    {
+      tags: [Browsers.Touch],
+      meta: { requirement: pickerRequirement, testcase: ["ACCESS-ASSIGNMENT-TC-0001:6okHn7PR"] },
+    },
     expectPickerInPlace,
   );
 
@@ -755,7 +758,10 @@ describe("[#807] layout", { tags: [Features.Access, Features.Organizations, Feat
     [320, 568, "ja", 40],
   ] as const)(
     onlyResults,
-    { tags: [Browsers.Touch], meta: { requirement: pickerRequirement, testcase: ["ACCESS-TC-0271:EuxEpRV5"] } },
+    {
+      tags: [Browsers.Touch],
+      meta: { requirement: pickerRequirement, testcase: ["ACCESS-ASSIGNMENT-TC-0002:EuxEpRV5"] },
+    },
     expectOnlyResultsScroll,
   );
 
@@ -806,7 +812,10 @@ describe("[#807] layout", { tags: [Features.Access, Features.Organizations, Feat
     [320, 256],
   ])(
     inReach,
-    { tags: [Browsers.Fine], meta: { requirement: pickerRequirement, testcase: ["ACCESS-TC-0273:F8XY63Iq"] } },
+    {
+      tags: [Browsers.Fine],
+      meta: { requirement: pickerRequirement, testcase: ["ACCESS-ASSIGNMENT-TC-0004:F8XY63Iq"] },
+    },
     expectEveryResultInReach,
   );
 });

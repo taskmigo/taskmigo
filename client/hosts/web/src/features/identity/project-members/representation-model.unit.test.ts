@@ -98,6 +98,24 @@ describe("representation days", { tags: [Features.Organizations, Features.People
     });
   });
 
+  test.each([
+    { memberships: [membership("2026-01-01")], startDate: "2026-06-15", endDate: "" },
+    { memberships: [membership("2026-01-01", "2026-12-31")], startDate: "2026-06-15", endDate: "2026-12-31" },
+    { memberships: [membership("2026-09-01", "2026-10-31")], startDate: "2026-09-01", endDate: "2026-10-31" },
+    {
+      // The newest membership comes first, as the server sends them.
+      memberships: [membership("2025-02-01", "2025-03-31"), membership("2024-01-01", "2024-12-31")],
+      startDate: "2025-02-01",
+      endDate: "2025-03-31",
+    },
+  ])(
+    "suggests the days $startDate to $endDate within a membership",
+    { meta: { requirement: ["USER-UI-0009", "USER-BR-0008"], testcase: ["REPRESENTATION-TC-0005:H5xMEP9S"] } },
+    ({ memberships, startDate, endDate }) => {
+      expect(suggestedDays(memberships, "2026-06-15")).toEqual({ startDate, endDate });
+    },
+  );
+
   test("suggests no Organization whose records stand in the way", () => {
     const offered = [{ id: "west" }, { id: "north" }];
 

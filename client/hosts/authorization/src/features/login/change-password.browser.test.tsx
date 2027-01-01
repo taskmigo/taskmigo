@@ -1,5 +1,5 @@
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { LoginScreen } from "./LoginScreen";
 import { Browsers, Features } from "../../../../../test/tags";
@@ -65,3 +65,29 @@ test("signing in is never questioned", { tags: [Features.Authentication, Browser
   await userEvent.fill(page.getByLabelText("Username"), "ada.lovelace");
   expect(asksToLeave()).toBe(false);
 });
+
+test(
+  "with touch on a narrow screen, the username, the password and Sign in are tall enough to tap",
+  {
+    tags: [Features.Authentication, Browsers.Touch],
+    meta: { requirement: ["AUTHENTICATION-UI-0001"], testcase: ["AUTHENTICATION-TC-0001:sx9rwykU"] },
+  },
+  async () => {
+    const { innerWidth, innerHeight } = globalThis;
+    onTestFinished(() => page.viewport(innerWidth, innerHeight));
+    await page.viewport(390, 844);
+    open(false);
+    const signIn = page.getByRole("button", { name: "Sign in" });
+    await expect.element(signIn).toBeVisible();
+
+    const controls = [
+      page.getByLabelText("Username", { exact: true }),
+      page.getByLabelText("Password", { exact: true }),
+      signIn,
+    ];
+
+    for (const control of controls) {
+      expect(control.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+    }
+  },
+);

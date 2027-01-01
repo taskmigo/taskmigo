@@ -249,6 +249,102 @@ test(
   },
 );
 
+const translationsMeta = (testcase: string) => ({ requirement: ["TICKET-FIELD-UI-0002"], testcase: [testcase] });
+
+test(
+  "with taps on a phone, the languages open as their own step, and choosing one or going back keeps every text",
+  {
+    tags: [Features.TicketFields, Features.TicketTypes, Browsers.Touch],
+    meta: translationsMeta("TICKET-ADMINISTRATION-TC-0010:UZzM8NUV"),
+  },
+  async () => {
+    const { innerWidth, innerHeight } = globalThis;
+    await page.viewport(390, 844);
+
+    try {
+      show(<TicketFieldProperties saved={severity} />, {});
+      const languages = page.getByRole("list", { name: "Languages" });
+      const change = editor.getByRole("button", { name: /^Select language, currently / });
+      await userEvent.click(button("Manage translations"));
+      await userEvent.fill(translation, "Mức độ");
+
+      await userEvent.click(change);
+      await expect.element(languages).toBeVisible();
+      await expect.element(translation).not.toBeInTheDocument();
+      await userEvent.click(languages.getByRole("button", { name: /^日本語/ }));
+      await expect.element(translation).toHaveValue("");
+      await userEvent.fill(translation, "重大度");
+
+      await userEvent.click(change);
+      await userEvent.click(page.getByRole("button", { name: "Back to translations" }));
+      await expect.element(translation).toHaveValue("重大度");
+
+      await userEvent.click(change);
+      await userEvent.click(languages.getByRole("button", { name: /^Tiếng Việt/ }));
+      await expect.element(translation).toHaveValue("Mức độ");
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
+  },
+);
+
+test.each(["Cancel", "Done", "Close"])(
+  "on a compact screen, %s closes the translations and returns to the sheet of the Field",
+  {
+    tags: [Features.TicketFields, Features.TicketTypes, Browsers.Touch],
+    meta: translationsMeta("TICKET-ADMINISTRATION-TC-0011:LtBCj5Y1"),
+  },
+  async (control) => {
+    const { innerWidth, innerHeight } = globalThis;
+    await page.viewport(390, 844);
+
+    try {
+      const initial = [draftFromRegistry(field("severity"))];
+      show(<TemplateDraft initial={initial} />, { ticketFields: { list: async () => ok([field("severity")]) } });
+      const inspector = page.getByRole("dialog", { name: "Field properties" });
+      await userEvent.click(button("Edit Severity"));
+      await expect.element(inspector).toBeVisible();
+      await userEvent.click(button("Manage translations"));
+      await expect.element(editor).toBeVisible();
+
+      await userEvent.click(editor.getByRole("button", { name: control }));
+
+      await expect.element(editor).not.toBeInTheDocument();
+      await expect.element(inspector).toBeVisible();
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
+  },
+);
+
+test(
+  "a press outside the translations does not close them and keeps what was entered",
+  {
+    tags: [Features.TicketFields, Features.TicketTypes, Browsers.Fine],
+    meta: translationsMeta("TICKET-ADMINISTRATION-TC-0012:UDbfXDfv"),
+  },
+  async () => {
+    const { innerWidth, innerHeight } = globalThis;
+    await page.viewport(1440, 900);
+
+    try {
+      show(<TicketFieldProperties saved={severity} />, {});
+      await userEvent.click(button("Manage translations"));
+      await userEvent.fill(translation, "Mức độ");
+
+      // The panel stands at the right, so this point is on the page behind it.
+      await userEvent.click(document.querySelector('[data-slot="sheet-overlay"]')!, { position: { x: 10, y: 10 } });
+
+      await expect.element(translation).toHaveValue("Mức độ");
+      await userEvent.click(editor.getByRole("button", { name: "Done" }));
+      await expect.element(editor).not.toBeInTheDocument();
+      await expect.element(page.getByText(/^1 of \d+ languages started$/)).toBeVisible();
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
+  },
+);
+
 test(
   "on a compact screen Escape closes the translations and keeps the field inspector below",
   { tags: [Features.TicketFields, Features.TicketTypes, Browsers.Touch] },
@@ -267,5 +363,41 @@ test(
 
     await expect.element(editor).not.toBeInTheDocument();
     await expect.element(inspector).toBeVisible();
+  },
+);
+
+test(
+  "on a phone, a refused label still marks its field after the sheet is closed and is there when it opens again",
+  {
+    tags: [Features.General, Features.TicketFields, Features.TicketTypes, Browsers.Touch],
+    meta: {
+      requirement: ["TICKET-FIELD-FR-0007", "GENERAL-FR-0006"],
+      testcase: ["TICKET-FIELDS-TC-0001:2c-DAPiJ"],
+    },
+  },
+  async () => {
+    const { innerWidth, innerHeight } = globalThis;
+    await page.viewport(390, 844);
+
+    try {
+      const initial = [draftFromRegistry(field("severity"))];
+      show(<TemplateDraft initial={initial} />, { ticketFields: { list: async () => ok([field("severity")]) } });
+
+      // One character more than a label may have.
+      const typed = "a".repeat(201);
+      const sheet = page.getByRole("dialog", { name: "Field properties" });
+      const label = sheet.getByRole("textbox", { name: /^Field label/ });
+      await userEvent.click(button("Edit Severity"));
+      await userEvent.fill(label, typed);
+      await userEvent.click(sheet.getByRole("button", { name: "Done" }));
+      await expect.element(sheet).not.toBeInTheDocument();
+
+      const marked = button(`Edit ${typed}`);
+      await expect.element(marked).toMatchTextContent("Enter an English label of 1 to 200 characters.");
+      await userEvent.click(marked);
+      await expect.element(label).toHaveValue(typed);
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
   },
 );

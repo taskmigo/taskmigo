@@ -8,8 +8,8 @@ import { SDKProvider } from "@taskmigo/sdk-react";
 import { DialogScope } from "@taskmigo/ui/Dialogs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
+import { page, userEvent, type Locator } from "vitest/browser";
 import { AccessPlaceContext } from "#/features/identity/access-resource/access-place.ts";
 import { WorkOrganizationContext } from "#/internal/runtime/organization/work-organization.ts";
 import { DecidedUi } from "#/test/AllowedUi.tsx";
@@ -497,11 +497,20 @@ test(
   },
 );
 
+/** Whether the element can be brought wholly into the window. */
+function isReachable(locator: Locator) {
+  const element = locator.element();
+  element.scrollIntoView({ block: "nearest" });
+  const { top, bottom, left, right } = element.getBoundingClientRect();
+
+  return top >= 0 && left >= 0 && bottom <= innerHeight && right <= innerWidth;
+}
+
 test(
-  "the organizations stay reachable on a small screen",
+  "on a narrow screen, the last organization, the invitation form and Close can be reached in the dialog",
   {
     tags: [Features.Access, Features.Organizations, Features.People, Browsers.Touch],
-    meta: { requirement: ["WORKSPACE-UI-0012"] },
+    meta: { requirement: ["WORKSPACE-UI-0012"], testcase: ["SHARED-PROJECTS-TC-0001:8kuFPxN4"] },
   },
   async () => {
     const { innerWidth, innerHeight } = globalThis;
@@ -513,22 +522,37 @@ test(
       ),
     ];
 
+    const server = createServer({ organizations });
+    onTestFinished(() => page.viewport(innerWidth, innerHeight));
     await page.viewport(360, 640);
 
-    try {
-      open({ server: createServer({ organizations }) });
-      await userEvent.click(button("Actions for Website"));
-      await userEvent.click(button("Organizations"));
-      await expect.element(dialog).toMatchTextContent("Vandelay");
-      const box = dialog.element().getBoundingClientRect();
+    open({ server });
+    await userEvent.click(button("Actions for Website"));
+    await userEvent.click(button("Organizations"));
+    await expect.element(dialog).toMatchTextContent("Vandelay");
+    await expect.poll(() => isReachable(dialog)).toBe(true);
 
-      expect(box.top).toBeGreaterThanOrEqual(0);
-      expect(box.bottom).toBeLessThanOrEqual(640);
-      await userEvent.click(dialog.getByRole("button", { name: "Close", exact: true }).last());
-      await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    } finally {
-      await page.viewport(innerWidth, innerHeight);
-    }
+    const remove = button("Remove Vandelay");
+    const question = page.getByRole("alertdialog");
+    await expect.poll(() => isReachable(remove)).toBe(true);
+    await userEvent.click(remove);
+    await userEvent.click(question.getByRole("button", { name: "Cancel" }));
+    await expect.element(question).not.toBeInTheDocument();
+
+    const key = dialog.getByRole("textbox", { name: "Organization key" });
+    await expect.poll(() => isReachable(key)).toBe(true);
+    await userEvent.fill(key, "soylent");
+    const invite = dialog.getByRole("button", { name: "Invite organization" });
+    await expect.poll(() => isReachable(invite)).toBe(true);
+    await userEvent.click(invite);
+    await expect.poll(() => server.invite.mock.lastCall?.[0]).toMatchObject({ organizationKey: "soylent" });
+
+    // The button below the content stands before the one at the top of the dialog.
+    const close = dialog.getByRole("button", { name: "Close", exact: true }).first();
+    await expect.poll(() => isReachable(close)).toBe(true);
+    await userEvent.click(close);
+
+    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   },
 );
 

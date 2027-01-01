@@ -870,3 +870,44 @@ test(
     });
   },
 );
+
+test(
+  "on a narrow screen a person's row shows what the table shows, and tapping the name opens the person",
+  {
+    tags: [Features.Access, Features.Organizations, Features.People, Browsers.Touch],
+    meta: { requirement: ["USER-UI-0008"], testcase: ["MEMBERSHIPS-TC-0001:PEmw8nCY"] },
+  },
+  async () => {
+    await page.viewport(390, 844);
+    const opened = vi.fn();
+
+    const stay = (event: Event) => {
+      const link = (event.target as Element).closest("a");
+
+      if (link) {
+        event.preventDefault();
+        opened(link.getAttribute("href"));
+      }
+    };
+
+    document.addEventListener("click", stay, { capture: true });
+
+    try {
+      open(<OrganizationPeople mayFindPeople />, { organizationPeople: { list: async () => ok([ada]) } });
+
+      const row = page.getByRole("listitem").filter({ hasText: "Ada Lovelace" });
+      await expect.element(row).toBeVisible();
+
+      for (const shown of ["ada.l", "Member", "Employee", "Support team", "Writer"]) {
+        await expect.element(row.getByText(shown, { exact: true })).toBeVisible();
+      }
+
+      await userEvent.click(row.getByRole("link", { name: "Ada Lovelace" }));
+
+      expect(opened).toHaveBeenCalledExactlyOnceWith("/org/acme/members/ada");
+    } finally {
+      document.removeEventListener("click", stay, { capture: true });
+      await page.viewport(1024, 768);
+    }
+  },
+);
