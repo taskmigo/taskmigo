@@ -353,8 +353,45 @@ export function executed(test, command, output, root) {
   return (report.stats?.expected ?? 0) + (report.stats?.unexpected ?? 0) + (report.stats?.flaky ?? 0);
 }
 
-/** Runs every test that declares the cases. A case passes only when at least one test ran and none failed. */
-export async function runCases(catalogue, root, ids, { requested, spawn, discover } = {}) {
+const firstLine = (text) =>
+  String(text)
+    .replace(/\u001b\[[0-9;]*m/g, "")
+    .split("\n")[0]
+    .slice(0, 300);
+
+/** Why the tests of a finished command failed, as its first lines. */
+export function failures(test, command, output, root) {
+  if (command.results) {
+    const directory = join(root, command.results);
+    if (!existsSync(directory)) return [];
+    return readdirSync(directory)
+      .filter((name) => name.endsWith(".xml"))
+      .flatMap((name) => [...readFileSync(join(directory, name), "utf8").matchAll(/<failure message="([^"]*)"/g)])
+      .map(([, message]) => firstLine(message));
+  }
+  if (!existsSync(output)) return [];
+  const report = JSON.parse(readFileSync(output, "utf8"));
+  if (test.source === "vitest") {
+    return (report.testResults ?? [])
+      .flatMap(({ assertionResults }) => assertionResults)
+      .flatMap(({ failureMessages }) => failureMessages ?? [])
+      .map(firstLine);
+  }
+  const collect = (suite) => [
+    ...(suite.specs ?? []).flatMap((spec) =>
+      spec.tests.flatMap((run) => run.results.flatMap((result) => (result.error ? [result.error.message] : []))),
+    ),
+    ...(suite.suites ?? []).flatMap(collect),
+  ];
+  return (report.suites ?? []).flatMap(collect).map(firstLine);
+}
+
+/**
+ * Runs every test that declares the cases. A case passes only when at least one test ran and none failed. With `red`, it
+ * passes only when tests ran and failed, and the answer holds why, so that the author can tell a missing behavior from a
+ * broken setup.
+ */
+export async function runCases(catalogue, root, ids, { requested, spawn, discover, red } = {}) {
   const found = await findTests(catalogue, root, ids, { requested, ...(discover ? { discover } : {}) });
   const directory = mkdtempSync(join(tmpdir(), "case-run-"));
   try {
@@ -368,12 +405,17 @@ export async function runCases(catalogue, root, ids, { requested, spawn, discove
         let outcome = "passed";
         if (!count) outcome = "not-executed";
         else if (status !== 0) outcome = "failed";
-        return { name: test.name, source: test.source, executed: count, outcome };
+        const why = red && outcome === "failed" ? failures(test, command, output, root).slice(0, 3) : [];
+        return { name: test.name, source: test.source, executed: count, outcome, ...(why.length ? { why } : {}) };
       });
       let outcome = ["failed", "not-executed"].find((value) => runs.some((run) => run.outcome === value));
       outcome ??= runs.length ? "passed" : "not-executed";
       // A runner that was not listed can hold an implementation that did not run.
       if (problems && outcome === "passed") outcome = "incomplete";
+      if (red) {
+        const ran = runs.length && runs.every((run) => run.executed);
+        outcome = ran && runs.some((run) => run.outcome === "failed") ? "red" : "not-red";
+      }
       return { id, state, outcome, runs, ...(problems ? { problems } : {}) };
     });
   } finally {

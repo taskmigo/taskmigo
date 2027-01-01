@@ -83,6 +83,7 @@ pnpm -s run repo cases list --feature tickets --status missing   # also --requir
 pnpm -s run repo cases show TICKETS-TC-0001                      # whole case, fingerprint and reference
 pnpm -s run repo cases tests TICKETS-TC-0001                     # the tests that declare it, by native discovery
 pnpm -s run repo cases run TICKETS-TC-0001                       # run them; no executed test is a failure
+pnpm -s run repo cases run --red TICKETS-TC-0001                 # passes only when they ran and failed
 pnpm -s run repo cases impact --base "$(git merge-base origin/next HEAD)"
 ```
 

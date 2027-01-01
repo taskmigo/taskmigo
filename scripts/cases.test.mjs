@@ -147,6 +147,7 @@ test("impact separates confirmed cases from features that are only near", async 
   );
   assert.deepEqual(found.unexplained, ["other.txt"]);
 });
+
 test("impact attributes the body of a requirement and a deleted test to their cases", async (context) => {
   const root = mkdtempSync(join(tmpdir(), "impact-"));
   context.after(() => rmSync(root, { recursive: true, force: true }));
@@ -229,4 +230,23 @@ test("impact leaves no changed file out: one that yields nothing is unexplained"
     found.inferred.map(({ feature }) => feature),
     ["tickets"],
   );
+});
+
+test("red needs executed tests that failed, and says why", async () => {
+  const discover = discovery([listed(["TICKETS-TC-0001:aaaaaaaa"])]);
+  const run = (passed, failed) => (command) => {
+    const output = command.args.find((value) => value.startsWith("--outputFile.json=")).split("=")[1];
+    const testResults = [
+      { assertionResults: [{ failureMessages: failed ? ["AssertionError: kept case\n at x"] : [] }] },
+    ];
+    writeFileSync(output, JSON.stringify({ numPassedTests: passed, numFailedTests: failed, testResults }));
+    return failed ? 1 : 0;
+  };
+  const red = async (spawn) => (await runCases(catalogue, ".", ["TICKETS-TC-0001"], { discover, spawn, red: true }))[0];
+  const failing = await red(run(0, 1));
+  assert.equal(failing.outcome, "red");
+  assert.deepEqual(failing.runs[0].why, ["AssertionError: kept case"]);
+  assert.equal((await red(run(1, 0))).outcome, "not-red");
+  // A collection error fails the command and runs no test, which is no evidence.
+  assert.equal((await red(() => 1)).outcome, "not-red");
 });

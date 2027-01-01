@@ -244,13 +244,14 @@ const cli = yargs(hideBin(process.argv))
       .command(
         "run <ids..>",
         "Run the tests that declare cases and fail when none ran",
-        (cmd) => source(ids(cmd)),
+        (cmd) =>
+          source(ids(cmd)).option("red", { type: "boolean", describe: "Expect the tests to run and fail, as RED" }),
         async (args) => {
           const root = rootOf(args);
-          const options = { requested: args.source, spawn: spawnRunner };
+          const options = { requested: args.source, spawn: spawnRunner, red: args.red };
           const results = await runCases(loadCatalogue(root), root, args.ids, options);
           for (const item of results) print(item);
-          if (results.some((item) => item.outcome !== "passed")) process.exitCode = 1;
+          if (results.some((item) => item.outcome !== (args.red ? "red" : "passed"))) process.exitCode = 1;
         },
       )
       .demandCommand(1)
