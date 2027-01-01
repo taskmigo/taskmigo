@@ -479,9 +479,7 @@ describe("[#807] pages", () => {
 
   test(
     "[#807] every answer opens at its start, and a choice leaves the results where they are",
-    {
-      meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0259:9_KEbM0z"] },
-    },
+    { tags: ["touch"], meta: { requirement: ["AUTHORIZATION-UI-0002"], testcase: ["ACCESS-TC-0259:9_KEbM0z"] } },
     async () => {
       await page.viewport(1024, 600);
       await open(statements());
@@ -644,7 +642,7 @@ function linesOf(element: Element) {
   return [...lines.values()];
 }
 
-describe("[#807] layout", () => {
+describe("[#807] layout", { tags: ["touch"] }, () => {
   test.each([
     [1280, 800],
     [390, 844],

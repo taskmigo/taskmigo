@@ -106,6 +106,34 @@ A new feature needs an entry in `testing/features.json`. No name may start anoth
 - **The test operates one shared component:** write it beside that component, even if only one screen uses it.
 - **A visual test needs an interaction** to reach the state it captures: perform the interaction and wait for that state. Assert the outcome of the interaction in a browser test.
 
+### Touch tests
+
+The browser layer runs each engine with a mouse (`chromium-fine`, `firefox-fine`, `webkit-fine`) and with touch (`chromium-touch`, `firefox-touch`, `webkit-touch`), in the modern and the oldest supported versions. The `touch` tag decides which of them run a test:
+
+| Test  | Proves                                                                       | Declaration | Profiles               |
+| ----- | ---------------------------------------------------------------------------- | ----------- | ---------------------- |
+| Other | What the application shows, sends and keeps: rules, permissions and journeys | none        | `*-fine`               |
+| Touch | The interface itself: sizes, positions, scrolling, narrow screens or touch   | `touch` tag | `*-fine` and `*-touch` |
+
+Declare the tag where it applies:
+
+```ts
+// @module-tag touch
+```
+
+for every test of a file, which all `@taskmigo/ui` component tests do, or on one test or group of a screen:
+
+```ts
+test("the organizations stay reachable on a small screen", { tags: ["touch"] }, async () => {});
+describe("layout", { tags: ["touch"] }, () => {});
+```
+
+- A pull request runs both Chromium profiles, and `firefox-fine` and `webkit-fine` on one half of the files each, so that every file also runs in one of them. A push to `next` runs every profile on every file.
+- A touch profile reports a test without the tag as skipped.
+- Playwright cannot emulate a mobile page in Firefox, so `firefox-touch` only has a touch screen.
+- A `--tags-filter` on the command line narrows the selection further. The touch profiles still run only `touch` tests.
+- Nothing checks the tag: a UI test without it runs only with a mouse, so the author and the reviewer look for it.
+
 ### Older browsers
 
 Only the browser layer runs in the oldest supported versions of Chromium, Firefox and WebKit. Visual and end-to-end tests run in the current Chromium, so they do not show that an older browser works, and no layer runs the production build in an older one. The [browser support policy](../client/native-typescript.md#browser-support-policy) owns the versions and the CI jobs.

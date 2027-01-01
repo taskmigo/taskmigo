@@ -1,5 +1,6 @@
 // @module-tag feature/general
 // @module-tag feature/ui-kit
+// @module-tag touch
 
 import { afterEach, expect, test } from "vitest";
 import { page, server } from "vitest/browser";

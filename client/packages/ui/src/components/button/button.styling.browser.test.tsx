@@ -1,9 +1,10 @@
 // @module-tag feature/ui-kit
+// @module-tag touch
 
 import { cleanup, render } from "@testing-library/react";
 import { wcagContrast } from "culori";
 import { afterEach, expect, test, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page, userEvent, server } from "vitest/browser";
 
 import { Button, type ButtonSize } from "./index";
 
@@ -44,7 +45,8 @@ function color(token: string) {
 test.each([320, 1024])("actual text and square bounds at viewport width %i", async (width) => {
   await page.viewport(width, 768);
   const coarse = matchMedia("(pointer: coarse)").matches;
-  expect(coarse).toBe(navigator.maxTouchPoints > 0);
+  // Only a touch profile has a coarse pointer. Without this, its size tests would quietly expect the mouse sizes.
+  expect(coarse).toBe(server.config.name?.includes("-touch"));
   try {
     render(
       <div>

@@ -1,4 +1,5 @@
 // @module-tag feature/ui-kit
+// @module-tag touch
 
 import axe from "axe-core";
 import { wcagContrast } from "culori";

@@ -135,7 +135,11 @@ test(
 
 test(
   "a member is found, and memberships are added, changed, ended and removed with the reason of a refusal",
-  { meta: { requirement: ["USER-FR-0010", "USER-FR-0011", "USER-FR-0012"], testcase: ["PEOPLE-TC-0166:LIqlfakT"] } },
+  // A long journey: WebKit 17.4 has passed the default limit on a slow runner.
+  {
+    timeout: 30_000,
+    meta: { requirement: ["USER-FR-0010", "USER-FR-0011", "USER-FR-0012"], testcase: ["PEOPLE-TC-0166:LIqlfakT"] },
+  },
   async () => {
     const finding = open(<ProjectMembers mayFindPeople={false} />);
     await expect.element(page.getByText("Ada Lovelace").first()).toBeVisible();

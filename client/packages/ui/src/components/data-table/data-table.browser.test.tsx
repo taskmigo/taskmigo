@@ -1,4 +1,5 @@
 // @module-tag feature/ui-kit
+// @module-tag touch
 
 import { createColumnHelper, type PaginationState } from "@tanstack/react-table";
 import { cleanup, render } from "@testing-library/react";

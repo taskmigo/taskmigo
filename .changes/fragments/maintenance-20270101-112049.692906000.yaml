@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Component tests run with touch only when tagged for it. Pull requests run every component test in Chromium and half of the files each in Firefox and WebKit; the next branch runs everything.
+time: 2027-01-01T11:20:49.692906Z

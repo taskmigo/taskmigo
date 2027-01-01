@@ -1,5 +1,6 @@
 // @module-tag feature/general
 // @module-tag feature/ui-kit
+// @module-tag touch
 
 import axe from "axe-core";
 import { cleanup, render } from "@testing-library/react";

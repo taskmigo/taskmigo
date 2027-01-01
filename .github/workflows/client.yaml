@@ -255,18 +255,31 @@ jobs:
         include:
           # Divided by project: a Vitest shard does not promise the same order of projects on every runner, so shards
           # could run one browser of a file twice and another never. No part runs more than two browsers at once.
+          #
+          # A pull request runs all of Chromium, and of Firefox and WebKit only half of the files with a mouse, so that
+          # one pipeline stays small. The two take different halves. A push to next runs everything.
           - browsers: modern Chromium
             variant: modern-chromium
             workers: 4
             playwright: 1.65.2
             project: chromium-*
             options: --project storybook
-          - browsers: modern Firefox and WebKit
-            variant: modern-firefox-webkit
+          - browsers: modern Firefox
+            variant: modern-firefox
+            pull-request-project: firefox-fine
+            pull-request-shard: --shard=1/2
+            pull-request-workers: 2
             workers: 4
             playwright: 1.65.2
             project: firefox-*
-            options: --project 'webkit-*'
+          - browsers: modern WebKit
+            variant: modern-webkit
+            pull-request-project: webkit-fine
+            pull-request-shard: --shard=2/2
+            pull-request-workers: 2
+            workers: 4
+            playwright: 1.65.2
+            project: webkit-*
           # The Browserslist minimums, each from the Playwright release that bundles it or the closest older version.
           - browsers: Chromium 125
             variant: chromium-125
@@ -276,14 +289,20 @@ jobs:
             project: chromium-*
           - browsers: Firefox 137
             variant: firefox-137
-            workers: 2
+            pull-request-project: firefox-fine
+            pull-request-shard: --shard=1/2
+            pull-request-workers: 2
+            workers: 4
             playwright: 1.52.0
             project: firefox-*
             # This release reports that a page has no focus while another page is active.
             options: --no-file-parallelism
           - browsers: WebKit 17.4
             variant: webkit-17.4
-            workers: 2
+            pull-request-project: webkit-fine
+            pull-request-shard: --shard=2/2
+            pull-request-workers: 2
+            workers: 4
             playwright: 1.45.3
             project: webkit-*
     env:
@@ -332,8 +351,11 @@ jobs:
           HOME: /root
           # The oldest supported browsers run without the reporter, so that it cannot change their result.
           ALLURE_RESULTS_DIR: ${{ startsWith(matrix.browsers, 'modern') && '../allure-results' || '' }}
+          PROJECT: ${{ github.event_name == 'pull_request' && matrix.pull-request-project || matrix.project }}
+          SHARD: ${{ github.event_name == 'pull_request' && matrix.pull-request-shard || '' }}
+          WORKERS: ${{ github.event_name == 'pull_request' && matrix.pull-request-workers || matrix.workers }}
         # #745: The browsers that run at once share --maxWorkers pages, so a part with two of them gets twice as many.
-        run: pnpm test --project '${{ matrix.project }}' ${{ matrix.options }} --maxWorkers=${{ matrix.workers }}
+        run: pnpm test --project "$PROJECT" $SHARD ${{ matrix.options }} --maxWorkers="$WORKERS"
 
       - name: Collect test results
         if: ${{ always() }}

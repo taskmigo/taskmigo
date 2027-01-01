@@ -220,19 +220,23 @@ test(
   },
 );
 
-test("on a compact screen Escape closes the translations and keeps the field inspector below", async () => {
-  await page.viewport(834, 1194);
-  const initial = [draftFromRegistry(field("severity"))];
-  show(<TemplateDraft initial={initial} />, { ticketFields: { list: async () => ok([field("severity")]) } });
+test(
+  "on a compact screen Escape closes the translations and keeps the field inspector below",
+  { tags: ["touch"] },
+  async () => {
+    await page.viewport(834, 1194);
+    const initial = [draftFromRegistry(field("severity"))];
+    show(<TemplateDraft initial={initial} />, { ticketFields: { list: async () => ok([field("severity")]) } });
 
-  await userEvent.click(button("Edit Severity"));
-  // Exists once the layout has followed the new size, which would close what was open before.
-  const inspector = page.getByRole("dialog", { name: "Field properties" });
-  await expect.element(inspector).toBeVisible();
-  await userEvent.click(button("Manage translations"));
-  await expect.poll(() => editor.element().contains(document.activeElement)).toBe(true);
-  await userEvent.keyboard("{Escape}");
+    await userEvent.click(button("Edit Severity"));
+    // Exists once the layout has followed the new size, which would close what was open before.
+    const inspector = page.getByRole("dialog", { name: "Field properties" });
+    await expect.element(inspector).toBeVisible();
+    await userEvent.click(button("Manage translations"));
+    await expect.poll(() => editor.element().contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard("{Escape}");
 
-  await expect.element(editor).not.toBeInTheDocument();
-  await expect.element(inspector).toBeVisible();
-});
+    await expect.element(editor).not.toBeInTheDocument();
+    await expect.element(inspector).toBeVisible();
+  },
+);

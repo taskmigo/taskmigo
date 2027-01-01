@@ -393,7 +393,7 @@ test(
 
 test(
   "Escape closes the navigation drawer and gives focus back to its button",
-  { meta: { requirement: ["WORKSPACE-UI-0002"] } },
+  { tags: ["touch"], meta: { requirement: ["WORKSPACE-UI-0002"] } },
   async () => {
     renderShell();
     const navigation = page.getByRole("button", { name: "Open navigation" });
@@ -410,7 +410,7 @@ test(
 
 test(
   "My account in the navigation drawer replaces the drawer",
-  { meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["WORKSPACE-TC-0049:LAWmzN5k"] } },
+  { tags: ["touch"], meta: { requirement: ["WORKSPACE-UI-0004"], testcase: ["WORKSPACE-TC-0049:LAWmzN5k"] } },
   async () => {
     renderShell();
     const navigation = page.getByRole("button", { name: "Open navigation" });
@@ -554,7 +554,10 @@ const stay = (event: Event) => event.preventDefault();
 
 test(
   "the Instance is chosen with the keyboard from the drawer of a phone, is announced as selected, and the drawer closes",
-  { meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0232:ju-vyNww"] } },
+  {
+    tags: ["touch"],
+    meta: { requirement: ["WORKSPACE-UI-0002", "WORKSPACE-UI-0010"], testcase: ["WORKSPACE-TC-0232:ju-vyNww"] },
+  },
   async () => {
     // The link would leave the test page.
     document.addEventListener("click", stay, { capture: true });

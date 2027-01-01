@@ -98,7 +98,7 @@ const sizes = [
 
 test.each(lists.flatMap(([name, Management]) => sizes.map((size) => ({ name, Management, ...size }))))(
   "the $name list shows the chosen columns at a width of $width, and Reset brings back those of that size",
-  { meta },
+  { tags: ["touch"], meta },
   async ({ Management, width, keyShown }) => {
     await page.viewport(width, 844);
 

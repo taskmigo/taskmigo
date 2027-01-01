@@ -89,30 +89,34 @@ test(
   },
 );
 
-test("[#807] a new search replaces the failure of the Ticket picked before", { meta: { requirement } }, async () => {
-  const server = await open(async () => {
-    throw new Error("The Ticket could not be read");
-  });
+test(
+  "[#807] a new search replaces the failure of the Ticket picked before",
+  { tags: ["touch"], meta: { requirement } },
+  async () => {
+    const server = await open(async () => {
+      throw new Error("The Ticket could not be read");
+    });
 
-  await page.viewport(1024, 500);
-  await userEvent.click(ticket("Printer jam 9"));
-  await expect.element(dialog.getByRole("alert")).toBeInViewport();
-  await expect.element(ticket("Printer jam 0")).toBeVisible();
+    await page.viewport(1024, 500);
+    await userEvent.click(ticket("Printer jam 9"));
+    await expect.element(dialog.getByRole("alert")).toBeInViewport();
+    await expect.element(ticket("Printer jam 0")).toBeVisible();
 
-  search("zzz");
-  await expect.element(dialog.getByText("No Tickets found.")).toBeVisible();
-  await expect.element(dialog.getByRole("alert")).not.toBeInTheDocument();
-  server.failing = true;
-  search("VPN");
-  await expect.element(dialog.getByRole("button", { name: "Try again" })).toBeVisible();
-});
+    search("zzz");
+    await expect.element(dialog.getByText("No Tickets found.")).toBeVisible();
+    await expect.element(dialog.getByRole("alert")).not.toBeInTheDocument();
+    server.failing = true;
+    search("VPN");
+    await expect.element(dialog.getByRole("button", { name: "Try again" })).toBeVisible();
+  },
+);
 
 test.each([
   [1024, 500],
   [390, 500],
 ])(
   "[#807] the Ticket search stays in place at %i x %i, and only its results scroll",
-  { meta: { requirement, testcase: ["ACCESS-TC-0257:UxTUEMtp"] } },
+  { tags: ["touch"], meta: { requirement, testcase: ["ACCESS-TC-0257:UxTUEMtp"] } },
   async (width, height) => {
     await page.viewport(width, height);
     const server = await open();

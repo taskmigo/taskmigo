@@ -474,7 +474,7 @@ test(
 
 test(
   "the organizations stay reachable on a small screen",
-  { meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  { tags: ["touch"], meta: { requirement: ["WORKSPACE-UI-0012"] } },
   async () => {
     const { innerWidth, innerHeight } = globalThis;
 
@@ -504,26 +504,30 @@ test(
   },
 );
 
-test("a refused withdrawal comes into view", { meta: { requirement: ["WORKSPACE-UI-0012"] } }, async () => {
-  const waiting: SentProjectInvitation[] = [
-    {
-      id: invitationId,
-      organizationId: globex,
-      organizationKey: "umbrella",
-      organizationName: "Umbrella",
-      role: "OWNER",
-    },
-  ];
+test(
+  "a refused withdrawal comes into view",
+  { tags: ["touch"], meta: { requirement: ["WORKSPACE-UI-0012"] } },
+  async () => {
+    const waiting: SentProjectInvitation[] = [
+      {
+        id: invitationId,
+        organizationId: globex,
+        organizationKey: "umbrella",
+        organizationName: "Umbrella",
+        role: "OWNER",
+      },
+    ];
 
-  const server = createServer({ waiting });
-  server.withdrawInvitation.mockResolvedValueOnce(refused(409) as never);
-  open({ server });
-  await openOrganizations();
-  await userEvent.click(dialog.getByRole("button", { name: "Withdraw the invitation for Umbrella" }));
+    const server = createServer({ waiting });
+    server.withdrawInvitation.mockResolvedValueOnce(refused(409) as never);
+    open({ server });
+    await openOrganizations();
+    await userEvent.click(dialog.getByRole("button", { name: "Withdraw the invitation for Umbrella" }));
 
-  await expect.element(dialog.getByRole("alert")).toMatchTextContent("The change was not made");
-  await expect.element(dialog.getByRole("alert")).toHaveFocus();
-});
+    await expect.element(dialog.getByRole("alert")).toMatchTextContent("The change was not made");
+    await expect.element(dialog.getByRole("alert")).toHaveFocus();
+  },
+);
 
 test(
   "an invitation says whether the organization was invited or takes part at once",

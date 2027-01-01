@@ -1,4 +1,5 @@
 // @module-tag feature/ui-kit
+// @module-tag touch
 
 import { cleanup, render } from "@testing-library/react";
 import { bundledThemesInfo } from "shiki/themes";

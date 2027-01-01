@@ -1,6 +1,7 @@
 // @module-tag feature/people
 // @module-tag feature/tickets
 // @module-tag feature/ui-kit
+// @module-tag touch
 
 import {
   createColumnHelper,

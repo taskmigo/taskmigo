@@ -43,7 +43,7 @@ test("[#745] the component test job limits its browser workers in a way that Vit
   const workflow = readFileSync(new URL("client.yaml", workflows), "utf8");
   const step = workflow.split(/\n\s+- name: /).find((text) => text.startsWith("Run component tests\n"));
   // Since Vitest 5 the command-line option limits browser projects too. The variable would override it silently.
-  assert.match(step, /\n\s+run: pnpm test .* --maxWorkers=\$\{\{ matrix\.workers \}\}(\n|$)/);
+  assert.match(step, /\n\s+run: pnpm test .* --maxWorkers="\$WORKERS"(\n|$)/);
   assert.doesNotMatch(step, /VITEST_MAX_WORKERS/);
   // The browsers that run at once share the pages, so two pages for each of them fill the four CPUs.
   const parts = workflow
@@ -56,9 +56,10 @@ test("[#745] the component test job limits its browser workers in a way that Vit
     ]);
   assert.deepEqual(parts, [
     ["modern Chromium", 4, ["chromium-*"]],
-    ["modern Firefox and WebKit", 4, ["firefox-*", "webkit-*"]],
+    ["modern Firefox", 4, ["firefox-*"]],
+    ["modern WebKit", 4, ["webkit-*"]],
     ["Chromium 125", 4, ["chromium-*"]],
-    ["Firefox 137", 2, ["firefox-*"]],
-    ["WebKit 17.4", 2, ["webkit-*"]],
+    ["Firefox 137", 4, ["firefox-*"]],
+    ["WebKit 17.4", 4, ["webkit-*"]],
   ]);
 });

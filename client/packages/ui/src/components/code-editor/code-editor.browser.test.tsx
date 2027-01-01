@@ -1,5 +1,6 @@
 // @module-tag feature/search
 // @module-tag feature/ui-kit
+// @module-tag touch
 
 import { cleanup, render } from "@testing-library/react";
 import { useState } from "react";

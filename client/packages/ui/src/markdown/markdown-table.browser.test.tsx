@@ -1,5 +1,6 @@
 // @module-tag feature/tickets
 // @module-tag feature/ui-kit
+// @module-tag touch
 
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";

@@ -28,7 +28,7 @@ test("the parts of the modern component tests run every browser project once", (
 });
 
 test("no component test job runs more than two browsers at once", () => {
-  assert.equal(jobs.length, 5);
+  assert.equal(jobs.length, 6);
   // Storybook runs after the other projects.
   for (const { name, selected } of jobs) {
     assert.ok(selected.filter((instance) => instance !== "storybook").length <= 2, name);

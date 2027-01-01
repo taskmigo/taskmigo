@@ -19,6 +19,10 @@ const features = JSON.parse(readFileSync(`${import.meta.dirname}/../testing/feat
 
 const colorRoundTrips = "test/appearance-color-roundtrip-*.unit.test.ts";
 
+// A touch profile runs only the tests tagged touch. Vitest applies a tag filter to one instance, but leaves it out of the types.
+const onlyTouchTests = { tagsFilter: ["touch"] } as object;
+const touch = { hasTouch: true, isMobile: true };
+
 // CI sets the directory to collect execution evidence. See docs/engineering/standards/test-reporting.md.
 const allureResults = process.env["ALLURE_RESULTS_DIR"];
 const allureSetup = allureResults ? [`${import.meta.dirname}/test/allure-setup.ts`] : [];
@@ -40,7 +44,14 @@ export default defineConfig({
         : []),
     ],
     environment: "node",
-    tags: Object.entries(features).map(([name, description]) => ({ name: `feature/${name}`, description })),
+    tags: [
+      ...Object.entries(features).map(([name, description]) => ({ name: `feature/${name}`, description })),
+      // See docs/engineering/standards/test-layers.md#touch-tests.
+      {
+        name: "touch",
+        description: "Looks at sizes, positions, narrow screens or pointers, and so also runs on touch",
+      },
+    ],
     projects: [
       {
         test: {
@@ -105,7 +116,21 @@ export default defineConfig({
               {
                 browser: "chromium",
                 name: "chromium-touch",
-                provider: playwright({ contextOptions: { hasTouch: true, isMobile: true } }),
+                provider: playwright({ contextOptions: touch }),
+                ...onlyTouchTests,
+              },
+              {
+                browser: "firefox",
+                name: "firefox-touch",
+                // Playwright cannot emulate a mobile page in Firefox.
+                provider: playwright({ contextOptions: { hasTouch: true } }),
+                ...onlyTouchTests,
+              },
+              {
+                browser: "webkit",
+                name: "webkit-touch",
+                provider: playwright({ contextOptions: touch }),
+                ...onlyTouchTests,
               },
             ],
           },

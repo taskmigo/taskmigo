@@ -184,7 +184,7 @@ function Discussions() {
 describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GENERAL-AC-0006"] } }, () => {
   test(
     "the Ticket list shows the date of the last update in the account's time zone, in rows and in cards",
-    { meta: { testcase: ["TICKET-SCREENS-TC-0007:gpzYMtG-", "TICKET-SCREENS-TC-0008:zIDuR-z_"] } },
+    { tags: ["touch"], meta: { testcase: ["TICKET-SCREENS-TC-0007:gpzYMtG-", "TICKET-SCREENS-TC-0008:zIDuR-z_"] } },
     async () => {
       open(<Tickets userId="u1" />);
 
@@ -227,7 +227,7 @@ describe("times of every screen", { meta: { requirement: ["GENERAL-FR-0004", "GE
 
   test(
     "the ACL log shows the second of each request, in rows, in cards and on its page",
-    { meta: { testcase: ["ACCESS-TC-0077:r3MKrIuI", "ACCESS-TC-0078:IpX2bi4e"] } },
+    { tags: ["touch"], meta: { testcase: ["ACCESS-TC-0077:r3MKrIuI", "ACCESS-TC-0078:IpX2bi4e"] } },
     async () => {
       open(<AclLogList userId="u1" />);
 

@@ -19,7 +19,15 @@ export const checkResults = {
   server: { source: "junit", variants: ["build", "web-tests"] },
   client: {
     source: "vitest",
-    variants: ["node", "modern-chromium", "modern-firefox-webkit", "chromium-125", "firefox-137", "webkit-17.4"],
+    variants: [
+      "node",
+      "modern-chromium",
+      "modern-firefox",
+      "modern-webkit",
+      "chromium-125",
+      "firefox-137",
+      "webkit-17.4",
+    ],
   },
   kubernetes_integration: { source: "playwright-e2e", variants: ["production"] },
   kubernetes_sandbox: { source: "playwright-e2e", variants: ["sandbox"] },
