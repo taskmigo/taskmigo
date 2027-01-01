@@ -1,0 +1,4 @@
+---
+kind: security
+body: Only a System Operator can set another User's password. Administrators and custom Roles that allow it no longer can, and no longer see Set password.
+time: 2026-12-31T19:15:00Z

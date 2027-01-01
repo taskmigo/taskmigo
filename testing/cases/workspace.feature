@@ -22,7 +22,7 @@ Feature: Workspace, authentication and installation
     Scenario: WORKSPACE-TC-0102: An expired or revoked login gets a redirect to sign-in and no workspace HTML.
 
     @feature/authentication @AUTHENTICATION-FR-0001 @integration @medium
-    Scenario: WORKSPACE-TC-0006: A new installation's admin account cannot sign in until a manager sets its password.
+    Scenario: WORKSPACE-TC-0006: A new installation's admin account cannot sign in until a System Operator sets its password.
 
   Rule: Stay signed in
 

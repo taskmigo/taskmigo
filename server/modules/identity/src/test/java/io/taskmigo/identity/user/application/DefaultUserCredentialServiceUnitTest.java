@@ -6,6 +6,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import io.taskmigo.authorization.delegation.application.api.AccessInventory;
 import io.taskmigo.authorization.object.ObjectAuthorizationPredicate;
 import io.taskmigo.identity.user.UserException;
 import io.taskmigo.identity.user.UserInfo;
@@ -29,7 +30,8 @@ class DefaultUserCredentialServiceUnitTest {
     private final DefaultUserCredentialService service = new DefaultUserCredentialService(
         this.queries,
         this.users,
-        this.mutations
+        this.mutations,
+        mock(AccessInventory.class)
     );
     private final ObjectAuthorizationPredicate<UserInfo> authorization = new ObjectAuthorizationPredicate<>() {
         @Override
@@ -48,7 +50,7 @@ class DefaultUserCredentialServiceUnitTest {
     void shouldRejectSelf() {
         UUID actor = UUID.randomUUID();
         assertThatThrownBy(() ->
-            this.service.setPassword(actor, actor, this.authorization, "encoded", true)
+            this.service.setPassword(actor, actor, () -> this.authorization, "encoded", true)
         ).isInstanceOf(UserException.class);
         verifyNoInteractions(this.queries, this.mutations);
     }
@@ -63,7 +65,7 @@ class DefaultUserCredentialServiceUnitTest {
         for (User target : Set.of(system, retained)) {
             when(this.queries.findForPassword(target.id(), this.authorization)).thenReturn(Optional.of(target));
             assertThatThrownBy(() ->
-                this.service.setPassword(actor, target.id(), this.authorization, "encoded", true)
+                this.service.setPassword(actor, target.id(), () -> this.authorization, "encoded", true)
             ).isInstanceOf(UserException.class);
         }
         verifyNoInteractions(this.mutations);
@@ -76,7 +78,7 @@ class DefaultUserCredentialServiceUnitTest {
         User target = User.register(UUID.randomUUID(), "alice", Set.of(), "Alice", "User");
         target.replaceCredential("temporary", true);
         when(this.queries.findForPassword(target.id(), this.authorization)).thenReturn(Optional.of(target));
-        this.service.setPassword(actor, target.id(), this.authorization, "permanent", false);
+        this.service.setPassword(actor, target.id(), () -> this.authorization, "permanent", false);
         verify(this.mutations).replace(target.id(), 1, "permanent", false);
     }
 

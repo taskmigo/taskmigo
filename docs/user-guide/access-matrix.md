@@ -49,7 +49,7 @@ OA and PA add nothing here: they have the BU column.
 |               | Create                                    | ❌   | ✅ ³ | ✅   |
 |               | Edit profile, Roles and Groups            | ❌   | ✅ ⁴ | ✅ ⁴ |
 |               | Delete                                    | ❌   | ✅ ⁴ | ✅ ⁴ |
-|               | Set password                              | ❌   | ✅ ⁵ | ✅ ⁵ |
+|               | Set password                              | ❌   | ❌   | ✅ ⁵ |
 |               | Read effective Statements                 | ❌   | ❌   | ✅   |
 | Groups        | List                                      | ✅ ⁶ | ✅   | ✅   |
 |               | View, create                              | ❌   | ✅ ³ | ✅   |

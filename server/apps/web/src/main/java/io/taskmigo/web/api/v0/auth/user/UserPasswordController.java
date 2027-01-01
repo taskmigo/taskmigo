@@ -21,6 +21,8 @@ import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiCommonError
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiConflict;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiNotFound;
 import io.taskmigo.web.api.v0.support.response.ApiV0Responses.OpenApiUnsupportedMediaType;
+import io.taskmigo.web.request.JsonRequestBody;
+import io.taskmigo.web.security.CredentialRevisionClaim;
 import io.taskmigo.web.security.PasswordPolicy;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -83,14 +85,10 @@ class UserPasswordController {
         HttpServletRequest request
     ) {
         UUID actorId = actor(authentication);
-        var decision = this.authorization.authorize(
-            new AuthorizationPrincipal(actorId, username(authentication)),
+        ResolvedObjectAuthorization<UserInfo> target = this.decideAgain(
+            authentication,
             new AuthorizationRequest("POST", request.getRequestURI(), Map.of("userId", userId.toString()))
         );
-        if (!decision.granted()) {
-            throw new AccessDeniedException("Access denied");
-        }
-        ResolvedObjectAuthorization<UserInfo> target = this.objectAuthorization.resolve(decision.context());
         this.credentials.requireTarget(actorId, userId, target.predicate());
         return this.responses.ok("resource.user.password.allowed", "Password replacement is allowed");
     }
@@ -124,12 +122,46 @@ class UserPasswordController {
                 this.credentials.setPassword(
                     actorId,
                     userId,
-                    target.predicate(),
+                    () -> {
+                        this.requireActorStillAuthenticates(authentication);
+                        return this.<UserInfo>decideAgain(
+                            authentication,
+                            new AuthorizationRequest(
+                                "POST",
+                                request.getRequestURI(),
+                                Map.of("userId", userId.toString()),
+                                new JsonRequestBody(request)
+                            )
+                        ).predicate();
+                    },
                     encoded,
                     Objects.requireNonNull(input.changeRequired())
                 )
         );
         return this.responses.ok("resource.user.password.set", "Password set");
+    }
+
+    /// The sign-in condition that let the request in, applied again under the lock that the password is stored with.
+    private void requireActorStillAuthenticates(JwtAuthenticationToken authentication) {
+        long revision = CredentialRevisionClaim.read(authentication.getToken());
+        if (!this.credentials.holdAuthenticatingActor(actor(authentication), revision)) {
+            throw new AccessDeniedException("Access denied");
+        }
+    }
+
+    /// Decides the Request and Object Statements of the password change from what is stored now.
+    private <Q> ResolvedObjectAuthorization<Q> decideAgain(
+        JwtAuthenticationToken authentication,
+        AuthorizationRequest change
+    ) {
+        var decision = this.authorization.authorize(
+            new AuthorizationPrincipal(actor(authentication), username(authentication)),
+            change
+        );
+        if (!decision.granted()) {
+            throw new AccessDeniedException("Access denied");
+        }
+        return this.objectAuthorization.resolve(decision.context());
     }
 
     private static UUID actor(JwtAuthenticationToken authentication) {
