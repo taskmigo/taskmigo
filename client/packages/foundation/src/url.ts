@@ -29,6 +29,13 @@ export class OriginScope {
 
     const resolved = this.resolve(candidate);
 
-    return resolved ? `${resolved.pathname}${resolved.search}${resolved.hash}` : undefined;
+    if (!resolved) {
+      return;
+    }
+
+    const path = `${resolved.pathname}${resolved.search}${resolved.hash}`;
+
+    // Dot segments can leave a path that starts with two slashes, which a URL reads as another host when read again.
+    return path.startsWith("//") ? undefined : path;
   }
 }

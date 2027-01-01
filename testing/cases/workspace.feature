@@ -15,6 +15,51 @@ Feature: Workspace, authentication and installation
     @feature/authentication @AUTHENTICATION-FR-0001 @unit @high @automated
     Scenario: WORKSPACE-TC-0004: A return address on another site is ignored.
 
+    @feature/authentication @AUTHENTICATION-FR-0001 @unit @high @automated
+    Scenario: WORKSPACE-TC-0362: [#863] However a return address is written, sign-in never leads away from the application.
+      Given any text as the return address
+      When it is read at the start of sign-in, and what was kept is read again at the end
+      Then the kept address and the page that sign-in leads to are both on the application origin
+      And neither can be read as the address of another site
+      And reading the return address raises no error
+
+    @feature/authentication @AUTHENTICATION-FR-0001 @unit @high @automated
+    Scenario Outline: WORKSPACE-TC-0363: [#863] A return address that hides another site behind dot segments does not lead there.
+      Given the application is at "https://app.example.test"
+      When a person completes sign-in with the return address "<address>"
+      Then they are on a page of "https://app.example.test"
+      And the address remembered for the sign-in does not start with two slashes
+
+      Examples:
+        | address                                   |
+        | /.//evil.example/path                     |
+        | /%2e%2e//evil.example                     |
+        | /.//app.example.test/.//evil.example      |
+        | /.\\\\app.example.test/.\\\\evil.example      |
+
+    @feature/authentication @AUTHENTICATION-FR-0001 @unit @high @automated
+    Scenario Outline: WORKSPACE-TC-0364: [#863] A return address that names no page does not make sign-in fail.
+      Given the application is at "https://app.example.test"
+      When a person completes sign-in with the return address "<address>"
+      Then they are signed in on a page of "https://app.example.test"
+
+      Examples:
+        | address                      |
+        | /.//                         |
+        | /.//[                        |
+        | /.//app.example.test/.//     |
+
+    @feature/authentication @AUTHENTICATION-FR-0001 @unit @medium @automated
+    Scenario Outline: WORKSPACE-TC-0365: A page of the application with two slashes after its start is returned to as asked.
+      When a person completes sign-in with the return address "<address>"
+      Then they are on "<address>" of the application
+
+      Examples:
+        | address                              |
+        | /overview?from=//evil.example        |
+        | /overview#//evil.example             |
+        | /org/acme//tickets                   |
+
     @feature/authentication @smoke @AUTHENTICATION-FR-0001 @e2e @high @automated
     Scenario: WORKSPACE-TC-0005: Without a session, no workspace HTML is sent, also without JavaScript.
 

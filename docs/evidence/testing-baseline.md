@@ -59,15 +59,15 @@ Failures above include real defects, so they are not a flakiness rate. A flakine
 
 Versions from the npm and Maven registries on 2027-01-01. "Verified" means that a later phase ran it against this repository.
 
-| Library                                          | Version       | Note                                             |
-| ------------------------------------------------ | ------------- | ------------------------------------------------ |
-| `allure` (Report 3)                              | 3.34.1        | Node 22.18 or newer                              |
-| `allure-playwright`, `allure-vitest`             | 3.17.0        | Peers cover Playwright 1.65.2 and Vitest 5.1.2   |
-| `io.qameta.allure:allure-junit-platform`         | 3.2.0         | JUnit Platform listener                          |
-| `fast-check`, `@fast-check/vitest`               | 5.0.1, 0.6.2  | Peer covers Vitest 5                             |
-| `net.jqwik:jqwik`                                | 1.10.2        | Rejected in Phase 7 for its anti-AI usage clause |
-| `org.pitest:pitest-command-line`, JUnit 5 plugin | 1.31.1, 1.2.3 | Gradle plugin `info.solidsoft.pitest` 1.19.0     |
-| `@stryker-mutator/core`, `vitest-runner`         | 10.3.0        | Peer covers Vitest 5                             |
+| Library                                          | Version       | Note                                                                                |
+| ------------------------------------------------ | ------------- | ----------------------------------------------------------------------------------- |
+| `allure` (Report 3)                              | 3.34.1        | Node 22.18 or newer                                                                 |
+| `allure-playwright`, `allure-vitest`             | 3.17.0        | Peers cover Playwright 1.65.2 and Vitest 5.1.2                                      |
+| `io.qameta.allure:allure-junit-platform`         | 3.2.0         | JUnit Platform listener                                                             |
+| `fast-check`, `@fast-check/vitest`               | 5.0.1, 0.6.2  | Peer covers Vitest 5                                                                |
+| `net.jqwik:jqwik`                                | 1.10.2        | [Rejected](../engineering/standards/property-based-testing.md#java), anti-AI clause |
+| `org.pitest:pitest-command-line`, JUnit 5 plugin | 1.31.1, 1.2.3 | Gradle plugin `info.solidsoft.pitest` 1.19.0                                        |
+| `@stryker-mutator/core`, `vitest-runner`         | 10.3.0        | Peer covers Vitest 5                                                                |
 
 ## Targets
 

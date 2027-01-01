@@ -168,6 +168,64 @@ describe("AuthNavigation", () => {
   });
 });
 
+describe("[#863] a return address through the whole sign-in", () => {
+  const application = new URL("https://app.example.test/");
+
+  async function signIn(returnTo: string) {
+    const subject = new DefaultAuthManager(
+      new StubAuthorizationClient(),
+      new AuthNavigation({
+        appUrl: application,
+        callbackUrl: new URL("/api/auth/callback", application),
+        postLogoutRedirectUrl: application,
+        defaultReturnTo: "/overview",
+      }),
+      { refreshSkewMilliseconds: 30_000, sessions: new MemorySessionStore(), renewalLock: sharedLock() },
+    );
+
+    const { transaction } = await subject.beginSignIn(returnTo);
+    const { redirectTo } = await subject.completeSignIn(new URL("/api/auth/callback", application), transaction);
+
+    return { kept: transaction.returnTo, redirectTo };
+  }
+
+  test.for([
+    "/.//evil.example/path",
+    "/%2e%2e//evil.example",
+    "/.//app.example.test/.//evil.example",
+    String.raw`/.\\app.example.test/.\\evil.example`,
+  ])(
+    "does not follow the site that dot segments hide in %s",
+    { meta: { testcase: ["WORKSPACE-TC-0363:khzj-qvj"] } },
+    async (address) => {
+      const { kept, redirectTo } = await signIn(address);
+
+      expect(redirectTo.origin).toBe(application.origin);
+      expect(kept).not.toMatch(/^\/\//);
+    },
+  );
+
+  test.for(["/.//", "/.//[", "/.//app.example.test/.//"])(
+    "signs in when %s names no page",
+    { meta: { testcase: ["WORKSPACE-TC-0364:rt3bwbPi"] } },
+    async (address) => {
+      const { redirectTo } = await signIn(address);
+
+      expect(redirectTo.origin).toBe(application.origin);
+    },
+  );
+
+  test.for(["/overview?from=//evil.example", "/overview#//evil.example", "/org/acme//tickets"])(
+    "returns to %s as asked",
+    { meta: { testcase: ["WORKSPACE-TC-0365:ZEN3rnqw"] } },
+    async (address) => {
+      const { redirectTo } = await signIn(address);
+
+      expect(redirectTo.href).toBe(`https://app.example.test${address}`);
+    },
+  );
+});
+
 describe("DefaultAuthManager", () => {
   test("begins sign-in with the configured callback and normalized return target", async () => {
     const { client, manager: auth } = manager();
