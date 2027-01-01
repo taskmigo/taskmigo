@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,7 @@ import { createFragment, renderChangelog, renderPRChangelog } from "./versioning
 import { prepareRelease, verifyMergedRelease, verifyReleasePR } from "./versioning/release-plan.mjs";
 import { ensureReleasePR } from "./versioning/prepare-remote.mjs";
 import { preflight, preflightChecks, resolveBase } from "./preflight.mjs";
+import { findTests, impact, listCases, loadCatalogue, runCases, showCase } from "./cases/cases.mjs";
 import {
   collect,
   expectedResults,
@@ -40,6 +41,21 @@ function versionRange(args) {
 
 function rootOf(args) {
   return resolve(args.root);
+}
+
+const print = (value) => process.stdout.write(JSON.stringify(value) + "\n");
+const runners = ["vitest", "junit", "playwright-e2e", "playwright-visual"];
+const ids = (cmd) => cmd.positional("ids", { type: "string", array: true, describe: "Test Case IDs" });
+const source = (cmd) =>
+  cmd.option("source", { type: "array", string: true, choices: runners, describe: "Limit discovery to these runners" });
+
+// Build output of the runners goes to stderr, so that stdout holds only the JSON answer.
+function spawnRunner({ command, args, cwd, environment }, root) {
+  return spawnSync(command, args, {
+    cwd: resolve(root, cwd),
+    env: { ...process.env, ...environment },
+    stdio: ["ignore", 2, 2],
+  }).status;
 }
 
 function emit(value, path) {
@@ -181,6 +197,61 @@ const cli = yargs(hideBin(process.argv))
         "Validate and render only new fragments in the commit range",
         (cmd) => range(cmd).option("output", output),
         (args) => emit(renderChangelog(rootOf(args), args.base, args.head), args.output),
+      )
+      .demandCommand(1)
+      .strict(),
+  )
+  .command("cases <command>", "Query Test Cases with JSON output", (args) =>
+    args
+      .command(
+        "list",
+        "List cases that match every given filter",
+        (cmd) =>
+          cmd
+            .option("requirement", { type: "string" })
+            .option("feature", { type: "string" })
+            .option("layer", { type: "string", choices: ["unit", "integration", "browser", "visual", "e2e"] })
+            .option("risk", { type: "string", choices: ["high", "medium", "low"] })
+            .option("status", { type: "string", choices: ["automated", "missing"], describe: "By @automated" })
+            .option("rule", { type: "string" })
+            .option("file", { type: "string", describe: "Catalogue name, such as tickets" })
+            .option("limit", { type: "number", default: 50 }),
+        (args) => print(listCases(loadCatalogue(rootOf(args)), args)),
+      )
+      .command("show <ids..>", "Show whole cases with their fingerprint", ids, (args) => {
+        const catalogue = loadCatalogue(rootOf(args));
+        for (const id of args.ids) print(showCase(catalogue, id));
+      })
+      .command(
+        "tests <ids..>",
+        "Find the tests that declare cases, through native discovery",
+        (cmd) => source(ids(cmd)),
+        async (args) => {
+          const root = rootOf(args);
+          const found = await findTests(loadCatalogue(root), root, args.ids, { requested: args.source });
+          for (const item of found) print(item);
+        },
+      )
+      .command(
+        "impact",
+        "List cases that the changes since a base commit can affect",
+        (cmd) => source(cmd.option("base", sha)),
+        async (args) => {
+          const root = rootOf(args);
+          print(await impact(loadCatalogue(root), root, args.base, { requested: args.source }));
+        },
+      )
+      .command(
+        "run <ids..>",
+        "Run the tests that declare cases and fail when none ran",
+        (cmd) => source(ids(cmd)),
+        async (args) => {
+          const root = rootOf(args);
+          const options = { requested: args.source, spawn: spawnRunner };
+          const results = await runCases(loadCatalogue(root), root, args.ids, options);
+          for (const item of results) print(item);
+          if (results.some((item) => item.outcome !== "passed")) process.exitCode = 1;
+        },
       )
       .demandCommand(1)
       .strict(),
