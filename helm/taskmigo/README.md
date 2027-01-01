@@ -34,6 +34,14 @@ The default Secret name is `taskmigo-secrets` and the chart expects these keys:
 values for both, including credentials and TLS. Give each installation that shares a Redis service its own
 `redis.keyPrefix`, and use the same prefix in the [Redis permissions](../../docs/runbooks/redis.md#permissions).
 
+## Email
+
+Email needs an external RabbitMQ 4.3 or newer (`rabbitmq.host`), and a key that encrypts the mail password
+(`email.secretKeys`). Set `client.publicUrl` for links in mail, and `email.certificateAuthorities.secret` when the mail
+server's certificate comes from a private authority. Without these values the installation works and the Email page says
+what is missing. The chart's RabbitMQ password comes from the `rabbitmq-password` key of `taskmigo-secrets`. See the
+[RabbitMQ runbook](../../docs/runbooks/rabbitmq.md) and the [keys runbook](../../docs/runbooks/secret-keys.md).
+
 ## Signing key and rolling updates
 
 By default the web application creates its signing key on a volume that only one node can attach. An update therefore

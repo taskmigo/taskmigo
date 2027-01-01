@@ -226,3 +226,73 @@ lifecycle:
     sleep:
       seconds: 10
 {{- end }}
+
+{{/*
+Email settings of the web and worker applications. Without a RabbitMQ host they connect to no broker.
+*/}}
+{{- define "taskmigo.emailEnv" -}}
+{{- $rabbitmq := .Values.rabbitmq -}}
+{{- $keys := .Values.email.secretKeys -}}
+{{- with .Values.client.publicUrl }}
+- name: TASKMIGO_PUBLIC_URL
+  value: {{ . | quote }}
+{{- end }}
+{{- with $keys.existingSecret }}
+- name: TASKMIGO_SECRET_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ . | quote }}
+      key: {{ $keys.activeKey | quote }}
+{{- with $keys.previousKeys }}
+- name: TASKMIGO_SECRET_PREVIOUS_KEYS
+  valueFrom:
+    secretKeyRef:
+      name: {{ $keys.existingSecret | quote }}
+      key: {{ . | quote }}
+{{- end }}
+{{- end }}
+{{- if $rabbitmq.host }}
+- name: SPRING_RABBITMQ_HOST
+  value: {{ $rabbitmq.host | quote }}
+- name: SPRING_RABBITMQ_PORT
+  value: {{ $rabbitmq.port | quote }}
+- name: SPRING_RABBITMQ_VIRTUAL_HOST
+  value: {{ $rabbitmq.virtualHost | quote }}
+- name: SPRING_RABBITMQ_USERNAME
+  value: {{ $rabbitmq.username | quote }}
+- name: SPRING_RABBITMQ_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ $rabbitmq.existingSecret | quote }}
+      key: {{ $rabbitmq.passwordKey | quote }}
+{{- if $rabbitmq.tls.enabled }}
+- name: SPRING_RABBITMQ_SSL_ENABLED
+  value: "true"
+{{- if $rabbitmq.tls.caSecret }}
+- name: SPRING_RABBITMQ_SSL_BUNDLE
+  value: rabbitmq
+- name: SPRING_SSL_BUNDLE_PEM_RABBITMQ_TRUSTSTORE_CERTIFICATE
+  value: file:/etc/taskmigo/rabbitmq/ca.crt
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
+
+{{- define "taskmigo.rabbitmqCaMount" -}}
+{{- if and .Values.rabbitmq.host .Values.rabbitmq.tls.enabled .Values.rabbitmq.tls.caSecret }}
+- name: rabbitmq-ca
+  mountPath: /etc/taskmigo/rabbitmq
+  readOnly: true
+{{- end }}
+{{- end }}
+
+{{- define "taskmigo.rabbitmqCaVolume" -}}
+{{- if and .Values.rabbitmq.host .Values.rabbitmq.tls.enabled .Values.rabbitmq.tls.caSecret }}
+- name: rabbitmq-ca
+  secret:
+    secretName: {{ .Values.rabbitmq.tls.caSecret | quote }}
+    items:
+      - key: {{ .Values.rabbitmq.tls.caKey | quote }}
+        path: ca.crt
+{{- end }}
+{{- end }}

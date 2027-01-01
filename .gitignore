@@ -36,3 +36,6 @@ allure-history.jsonl
 allure-evidence.json
 qc-verified.json
 .stryker-tmp/
+
+# Files that development services generate on this machine.
+.dev/
