@@ -16,6 +16,14 @@ import { createFragment, renderChangelog, renderPRChangelog } from "./versioning
 import { prepareRelease, verifyMergedRelease, verifyReleasePR } from "./versioning/release-plan.mjs";
 import { ensureReleasePR } from "./versioning/prepare-remote.mjs";
 import { preflight, preflightChecks, resolveBase } from "./preflight.mjs";
+import {
+  collect,
+  expectedResults,
+  merge,
+  sources,
+  summarize as summarizeResults,
+  totals,
+} from "./test-report/results.mjs";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const sha = { type: "string", demandOption: true, describe: "Full immutable Git commit SHA" };
@@ -173,6 +181,58 @@ const cli = yargs(hideBin(process.argv))
         "Validate and render only new fragments in the commit range",
         (cmd) => range(cmd).option("output", output),
         (args) => emit(renderChangelog(rootOf(args), args.base, args.head), args.output),
+      )
+      .demandCommand(1)
+      .strict(),
+  )
+  .command("report <command>", "Collect and merge test execution results", (args) =>
+    args
+      .command(
+        "collect",
+        "Keep only the uploadable fields of one job's raw Allure results",
+        (cmd) =>
+          cmd
+            .option("input", { type: "string", demandOption: true, describe: "Raw Allure results directory" })
+            .option("output", { type: "string", demandOption: true, describe: "Directory to upload" })
+            .option("source", { type: "string", choices: sources, demandOption: true })
+            .option("variant", { type: "string", demandOption: true, describe: "Job or browser variant" })
+            .option("job-status", { type: "string", demandOption: true, describe: "success, failure or cancelled" })
+            .option("sha", sha)
+            .option("run-id", { type: "string", demandOption: true })
+            .option("run-attempt", { type: "string", default: "1" })
+            .option("pull-request", { type: "string" })
+            .option("status-only", { type: "boolean", describe: "Report the job status of tests without a reporter" }),
+        (args) => {
+          const manifest = collect(args);
+          console.log(args.source + " (" + args.variant + "): " + manifest.results + " results");
+        },
+      )
+      .command(
+        "merge",
+        "Join the uploaded results of one run for Allure",
+        (cmd) =>
+          cmd
+            .option("input", { type: "string", demandOption: true, describe: "Downloaded artifacts" })
+            .option("output", { type: "string", demandOption: true, describe: "Joined Allure results" })
+            .option("sha", sha)
+            .option("run-id", { type: "string", demandOption: true })
+            .option("expected", { type: "array", string: true, default: [], choices: sources })
+            .option("selection", { type: "string", describe: "CI selection JSON, which adds expected sources" })
+            .option("summary", { type: "string", describe: "Write the Markdown summary" })
+            .option("evidence", { type: "string", describe: "Write the machine-readable evidence" }),
+        (args) => {
+          const selected = args.selection ? JSON.parse(args.selection).selected : [];
+          const named = args.expected.map((source) => ({ source }));
+          const merged = merge({ ...args, expected: [...named, ...expectedResults(selected)] });
+          const reused = args.selection ? (JSON.parse(args.selection).reused ?? []) : [];
+          const text = summarizeResults({ ...merged, reused });
+          if (args.summary) writeFileSync(args.summary, text);
+          else process.stdout.write(text);
+          if (args.evidence) {
+            const { results, ...rest } = merged;
+            writeFileSync(args.evidence, JSON.stringify({ schema: 1, ...rest, totals: totals(results) }) + "\n");
+          }
+        },
       )
       .demandCommand(1)
       .strict(),

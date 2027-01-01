@@ -22,6 +22,7 @@
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
+    "allure-playwright": "3.17.0",
     "orval": "8.52.0",
     "typescript": "7.1.2"
   }

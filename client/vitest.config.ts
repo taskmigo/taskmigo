@@ -19,32 +19,46 @@ const features = JSON.parse(readFileSync(`${import.meta.dirname}/../testing/feat
 
 const colorRoundTrips = "test/appearance-color-roundtrip-*.unit.test.ts";
 
+// CI sets the directory to collect execution evidence. See docs/engineering/standards/test-reporting.md.
+const allureResults = process.env["ALLURE_RESULTS_DIR"];
+const allureSetup = allureResults ? [`${import.meta.dirname}/test/allure-setup.ts`] : [];
+
 export default defineConfig({
   test: {
-    reporters:
-      process.env["GITHUB_ACTIONS"] === "true"
+    reporters: [
+      ...(process.env["GITHUB_ACTIONS"] === "true"
         ? ["agent", "github-actions", "./test/stalled-files-reporter.ts"]
-        : ["agent"],
+        : ["agent"]),
+      // Assertion steps would record the compared values, which can be credentials or personal data.
+      ...(allureResults
+        ? [
+            ["allure-vitest/reporter", { resultsDir: allureResults, reportMatchers: false }] satisfies [
+              string,
+              Record<string, unknown>,
+            ],
+          ]
+        : []),
+    ],
     environment: "node",
     tags: Object.entries(features).map(([name, description]) => ({ name: `feature/${name}`, description })),
     projects: [
       {
         test: {
           name: "unit",
-          setupFiles: ["./test/setup.ts"],
+          setupFiles: ["./test/setup.ts", ...allureSetup],
           include: ["**/*.unit.test.{ts,tsx}"],
           exclude: [...configDefaults.exclude, colorRoundTrips],
         },
       },
       {
         // Exhaustive and outside the coverage scope.
-        test: { name: "color", include: [colorRoundTrips] },
+        test: { name: "color", setupFiles: allureSetup, include: [colorRoundTrips] },
       },
       {
         // These tests need Docker. Without it, run `pnpm test --project '!integration'`.
         test: {
           name: "integration",
-          setupFiles: ["./test/setup.ts"],
+          setupFiles: ["./test/setup.ts", ...allureSetup],
           include: ["**/*.integration.test.ts"],
           // Discovery only lists these tests, so it needs no server.
           globalSetup: process.env["TEST_CASE_DISCOVERY"] ? [] : ["./packages/redis/test/redis-server.ts"],
@@ -59,12 +73,18 @@ export default defineConfig({
         // Vite does not find these before the suites start, and finding one during a run reloads the tests.
         optimizeDeps: {
           entries: ["packages/ui/src/**/index.ts"],
-          include: ["@taskmigo/language > antlr4", "ky", "vscode-languageserver/browser"],
+          // The Allure setup file imports the last one. Found late, Vite would reload the page and fail the run.
+          include: [
+            "@taskmigo/language > antlr4",
+            "ky",
+            "vscode-languageserver/browser",
+            ...(allureResults ? ["allure-js-commons"] : []),
+          ],
         },
         test: {
           name: "browser",
           include: ["{packages,hosts}/*/src/**/*.browser.test.tsx", "packages/kernel/src/communication.unit.test.ts"],
-          setupFiles: ["./test/browser-setup.ts"],
+          setupFiles: ["./test/browser-setup.ts", ...allureSetup],
           sequence: { groupOrder: 2 },
           browser: {
             enabled: true,
@@ -94,8 +114,10 @@ export default defineConfig({
       {
         // Every story renders without an error and passes axe-core.
         plugins: [storybookTest({ configDir: `${import.meta.dirname}/packages/ui/.storybook` })],
+        optimizeDeps: { include: allureResults ? ["allure-js-commons"] : [] },
         test: {
           name: "storybook",
+          setupFiles: allureSetup,
           sequence: { groupOrder: 3 },
           browser: {
             enabled: true,

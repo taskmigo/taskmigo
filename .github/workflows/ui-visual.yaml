@@ -177,6 +177,15 @@ jobs:
       - name: Combine the captures
         run: node visual/capture/combine.ts
 
+      # The screen tests, which declare their Test Cases, ran in the shards. Before the comparison writes its own results.
+      - name: Convert the captured tests to Allure results
+        id: captured
+        if: ${{ hashFiles('visual/captures/blobs/*.zip') != '' }}
+        continue-on-error: true
+        run: |
+          pnpm --dir visual exec playwright merge-reports --reporter=allure-playwright captures/blobs
+          mv visual/allure-results visual/allure-capture
+
       - name: Require every capture
         id: capture
         env:
@@ -187,7 +196,7 @@ jobs:
         id: compare
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: results/report.json
-        run: pnpm --dir visual run compare --reporter=list,json
+        run: pnpm --dir visual run compare --reporter=list,json,allure-playwright
 
       # Only a reproduction runs the applications again.
       - name: Install client dependencies
@@ -220,6 +229,24 @@ jobs:
       - name: Highlight screenshot differences
         if: ${{ !cancelled() && steps.compare.outcome == 'failure' }}
         run: node visual/review/highlight.ts visual/results
+
+      - name: Collect the results of the captured tests
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/collect-test-results
+        with:
+          source: playwright-visual
+          variant: capture
+          input: visual/allure-capture
+          job-status: ${{ steps.captured.outcome == 'success' && needs.capture.result || 'failure' }}
+
+      - name: Collect test results
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/collect-test-results
+        with:
+          source: playwright-visual
+          variant: compare
+          input: visual/allure-results
+          job-status: ${{ steps.compare.outcome == 'skipped' && 'cancelled' || steps.compare.outcome }}
 
       - name: Record visual run status
         if: ${{ always() }}

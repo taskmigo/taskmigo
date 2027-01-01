@@ -330,6 +330,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
+        with:
+          # This job runs the report packages and has a token that can write. Nothing here needs it from Git.
+          persist-credentials: false
 
       - name: Set up mise
         uses: jdx/mise-action@v5.6.2
@@ -474,3 +477,22 @@ jobs:
         env:
           RESULT: ${{ needs.integration.result }}
         run: test "$RESULT" = success
+
+      # After the status is published, so that the reporting packages can change neither it nor the script that writes it.
+      - name: Convert the parts to Allure results
+        id: convert
+        if: ${{ !cancelled() && steps.merge.outcome != 'skipped' }}
+        continue-on-error: true
+        run: pnpm --dir e2e exec playwright merge-reports --reporter=allure-playwright blob-reports
+
+      - name: Collect test results
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/collect-test-results
+        with:
+          source: playwright-e2e
+          variant: ${{ inputs.id }}
+          input: e2e/allure-results
+          # A merge that found a part missing makes the evidence incomplete, whatever the parts reported.
+          job-status: >-
+            ${{ steps.merge.outcome == 'success' && steps.convert.outcome == 'success' && needs.integration.result
+            || 'failure' }}

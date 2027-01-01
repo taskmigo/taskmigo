@@ -25,3 +25,10 @@ visual/generated/
 visual/results/
 .playwright-mcp/
 __pycache__/
+
+# Allure results and reports
+allure-results/
+allure-capture/
+allure-upload/
+allure-report/
+allure-history.jsonl

@@ -28,6 +28,7 @@
     "@msw/source": "0.7.0",
     "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
+    "allure-playwright": "3.17.0",
     "express": "5.2.1",
     "msw": "3.0.9",
     "oidc-provider": "9.16.0",

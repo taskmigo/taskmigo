@@ -37,7 +37,7 @@ test("real CI and retarget share supersession, metadata edits never cancel verif
   visit(ci);
   visit(retarget);
   assert.ok(seen.has("ci-verification.yaml"));
-  assert.equal(seen.size, 16);
+  assert.equal(seen.size, 17);
 });
 
 test("metadata edits use a different workflow identity, never a newer suite for CI", () => {
@@ -69,7 +69,7 @@ test("metadata edits use a different workflow identity, never a newer suite for 
 test("both event paths retain the full fail-closed graph without duplicate reports", () => {
   assert.ok(verification.includes("on:\n  workflow_call:"));
   assert.doesNotMatch(verification, /github\.event\.changes\.base|Ignored \/|^    name:.*\$\{\{/m);
-  assert.equal(jobs(verification).length, 18);
+  assert.equal(jobs(verification).length, 19);
   assert.ok(verification.includes("    name: Change impact\n    runs-on:"));
   assert.ok(verification.includes("    name: CI gate\n    if: " + expression("always()")));
   const leaves = [...verification.matchAll(/^  ([a-z_]+):\n    name: .*\n    needs: plan\n    if: (.+)$/gm)];

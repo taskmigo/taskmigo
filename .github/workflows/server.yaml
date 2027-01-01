@@ -125,7 +125,7 @@ jobs:
         run: |
           set +e
           ./gradlew --daemon --console=plain --build-cache --profile \
-            -PtaskmigoServerCi --continue $GRADLE_TASKS \
+            -PtaskmigoServerCi -PallureResults=build/allure-results --continue $GRADLE_TASKS \
             > "$RUNNER_TEMP/server-build.log" 2>&1
           exit_code=$?
           tail -n 300 "$RUNNER_TEMP/server-build.log" || true
@@ -251,6 +251,15 @@ jobs:
           path: server/build/reports/profile/
           if-no-files-found: ignore
           retention-days: 1
+
+      - name: Collect test results
+        if: ${{ always() }}
+        uses: ./.github/actions/collect-test-results
+        with:
+          source: junit
+          variant: ${{ matrix.id }}
+          input: server/build/allure-results
+          job-status: ${{ job.status }}
 
       - name: Agent failure summary
         if: ${{ failure() }}

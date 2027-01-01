@@ -199,6 +199,18 @@ jobs:
       pull-requests: read
     uses: ./.github/workflows/ui-visual.yaml
 
+  # Presents what ran. The gate does not depend on it, so it can neither pass nor fail a change.
+  test_report:
+    name: Test report
+    needs: [plan, client, server, kubernetes_integration, kubernetes_sandbox, ui_visual]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/test-report.yaml
+    with:
+      selection: ${{ needs.plan.outputs.selection }}
+
   gate:
     name: CI gate
     if: ${{ always() }}
