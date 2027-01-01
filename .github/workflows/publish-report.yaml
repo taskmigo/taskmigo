@@ -1,0 +1,170 @@
+---
+name: Publish report
+
+# Apart from CI, so that no run of a pull request declares a deployment permission, and a failed deployment changes no
+# check. GitHub reads this file from the default branch only.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [next]
+
+permissions: {}
+
+jobs:
+  publish:
+    name: GitHub Pages
+    # A maintainer opts in, after checking who can read the site.
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'next' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion != 'cancelled' &&
+      vars.PUBLISH_ALLURE_REPORT == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # One publication at a time, so that none reads the site while another replaces it.
+    concurrency:
+      group: publish-report
+      cancel-in-progress: false
+      queue: max
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    # This job can deploy, so it installs nothing and runs code of the default branch only.
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download the report of the run
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: allure-report
+          path: artifact
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Keep the newest report
+        id: decide
+        uses: actions/github-script@v9.0.0
+        with:
+          script: |
+            const { cp, mkdir, readFile, writeFile } = await import("node:fs/promises");
+            const { isFromNext, provenance, readPublished, reasonToKeep } = await import(
+              process.env.GITHUB_WORKSPACE + "/scripts/test-report/publish.mjs"
+            );
+            const { data: pages } = await github.rest.repos.getPages(context.repo);
+            // A site that GitHub builds from a branch replaces every deployment of this workflow.
+            if (pages.build_type !== "workflow") {
+              throw new Error("Set Settings > Pages > Source to GitHub Actions");
+            }
+            const base = pages.html_url.replace(/\/?$/, "/");
+            const run = context.payload.workflow_run;
+            const { data: tip } = await github.rest.git.getRef({ ...context.repo, ref: "heads/next" });
+            const { data: compared } = await github.rest.repos.compareCommitsWithBasehead({
+              ...context.repo,
+              basehead: `${run.head_sha}...${tip.object.sha}`,
+            });
+            // A tag named next starts a run that looks like one of the branch, with a workflow of any commit.
+            if (!isFromNext(run.path, compared.status)) {
+              throw new Error(`Revision ${run.head_sha} of ${run.path} is not a CI run of the branch next`);
+            }
+            const evidence = JSON.parse(await readFile("artifact/allure-evidence.json", "utf8"));
+            const next = provenance(evidence, {
+              sha: run.head_sha,
+              id: run.id,
+              number: run.run_number,
+            });
+            const published = await readPublished(`${base}allure/provenance.json`);
+            const reason = reasonToKeep(next, published);
+            if (reason) {
+              await core.summary.addRaw(`The published report stays: ${reason}.`, true).write();
+              return;
+            }
+            await mkdir("site/allure", { recursive: true });
+            await cp("artifact/allure-report", "site/allure", { recursive: true });
+            await writeFile("site/allure/provenance.json", JSON.stringify(next));
+            core.setOutput("publish", "true");
+            core.setOutput("base", base);
+            core.setOutput("attempt", next.runAttempt);
+
+      - name: Upload the site
+        if: steps.decide.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          # A job that is run again cannot upload a second artifact of one name.
+          name: github-pages-${{ github.run_attempt }}
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        if: steps.decide.outputs.publish == 'true'
+        uses: actions/deploy-pages@v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+
+      - name: Verify and link the published report
+        if: steps.decide.outputs.publish == 'true'
+        uses: actions/github-script@v9.0.0
+        env:
+          BASE_URL: ${{ steps.decide.outputs.base }}
+          ATTEMPT: ${{ steps.decide.outputs.attempt }}
+        with:
+          script: |
+            const { readPublished } = await import(process.env.GITHUB_WORKSPACE + "/scripts/test-report/publish.mjs");
+            const run = context.payload.workflow_run;
+            const report = process.env.BASE_URL + "allure/";
+            const served = async () => {
+              const page = await fetch(report, { cache: "no-store" });
+              const found = await readPublished(report + "provenance.json");
+              return page.ok && found?.runId === run.id && found.runAttempt === Number(process.env.ATTEMPT) ? found : null;
+            };
+            let found = null;
+            // The CDN of GitHub Pages can serve what it had for ten minutes, and ignores a query string.
+            for (let attempt = 0; !found && attempt < 66; attempt += 1) {
+              if (attempt) await new Promise((resolve) => setTimeout(resolve, 10_000));
+              found = await served().catch(() => null);
+            }
+            if (!found) throw new Error("GitHub Pages does not serve the deployed report: " + report);
+            const incomplete = found.incomplete.length
+              ? " Its evidence is **incomplete**, which is not a pass."
+              : "";
+            await core.summary
+              .addRaw(
+                `[Open the Allure report of \`next\`](${report}): revision \`${found.sha}\`, CI run ` +
+                  `[${found.runNumber} attempt ${found.runAttempt}](${run.html_url}).${incomplete}`,
+                true,
+              )
+              .write();
+
+      # The order of publications rests on what the site serves, and its CDN keeps the previous report for ten minutes.
+      - name: Hold the next publication until no cache serves the previous report
+        if: ${{ !cancelled() && steps.deploy.outcome == 'success' }}
+        run: sleep 600
+
+      - name: Link the artifact
+        if: ${{ !cancelled() }}
+        uses: actions/github-script@v9.0.0
+        env:
+          FAILED: ${{ job.status != 'success' }}
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              ...context.repo,
+              run_id: run.id,
+              per_page: 100,
+            });
+            const report = artifacts.find(({ name, expired }) => name === "allure-report" && !expired);
+            const fallback = report
+              ? `[Download the Allure report](${run.html_url}/artifacts/${report.id}).`
+              : `[The CI run](${run.html_url}) has no report artifact.`;
+            const failed = process.env.FAILED === "true" ? "The report was not published or not verified. " : "";
+            await core.summary.addRaw(`\n${failed}${fallback}`, true).write();

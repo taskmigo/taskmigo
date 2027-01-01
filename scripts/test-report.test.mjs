@@ -15,6 +15,7 @@ import {
   testKey,
   totals,
 } from "./test-report/results.mjs";
+import { isFromNext, provenance, readPublished, reasonToKeep } from "./test-report/publish.mjs";
 
 const raw = (overrides) => ({
   uuid: "a",
@@ -307,4 +308,72 @@ test("a job without the reporter answers with its status alone", (context) => {
   const report = (jobStatus) => collect({ ...job, input, output: uploaded(root), statusOnly: true, jobStatus });
   assert.equal(report("success").complete, true);
   assert.equal(report("failure").complete, false);
+});
+
+const run = { sha: "abc", id: 7, number: 10 };
+const evidence = { sha: "abc", runId: "7", runAttempt: "1", totals: { tests: 1, failed: 1 }, gaps: [] };
+
+test("a published report names its own run, and incomplete evidence", () => {
+  const gaps = [{ source: "junit", variant: "build", reason: "Job cancelled", sha: "abc" }];
+  const next = provenance({ ...evidence, gaps, reused: ["client"] }, run);
+  assert.equal(next.sha, "abc");
+  assert.equal(next.runNumber, 10);
+  assert.deepEqual(next.incomplete, [{ source: "junit", variant: "build", reason: "Job cancelled" }]);
+  assert.deepEqual(next.reused, ["client"]);
+  // A later attempt that left the report of the first one must not publish it as its own.
+  assert.equal(provenance(evidence, { ...run, attempt: 2 }).runAttempt, 1);
+  assert.throws(() => provenance({ ...evidence, runAttempt: undefined }, run), /no attempt/u);
+  assert.throws(() => provenance({ ...evidence, sha: "other" }, run), /not of run 7/u);
+  assert.throws(() => provenance({ ...evidence, runId: "8" }, run), /not of run 7/u);
+});
+
+test("an older run or attempt never replaces a newer report, and a run without results replaces none", () => {
+  const next = provenance(evidence, run);
+  const at = (runNumber, runAttempt) => reasonToKeep(next, { runNumber, runAttempt });
+  assert.equal(reasonToKeep(next, null), null);
+  assert.equal(at(9, 3), null);
+  assert.equal(at(10, 1), null);
+  assert.match(at(10, 2), /newer/u);
+  assert.match(at(11, 1), /newer/u);
+  assert.match(reasonToKeep({ ...next, totals: { tests: 0 } }, null), /no test result/u);
+  const gap = [{ source: "junit" }];
+  assert.equal(reasonToKeep({ ...next, totals: { tests: 0 }, incomplete: gap }, null), null);
+});
+
+test("only a CI run of a commit on the branch next may publish", () => {
+  const ci = ".github/workflows/ci.yaml";
+  assert.ok(isFromNext(ci, "identical"));
+  assert.ok(isFromNext(ci, "ahead"));
+  // A tag named next on a commit that the branch does not hold.
+  assert.ok(!isFromNext(ci, "diverged"));
+  assert.ok(!isFromNext(ci, "behind"));
+  assert.ok(!isFromNext(".github/workflows/other.yaml", "identical"));
+});
+
+test("only a missing file means that nothing is published", async () => {
+  const answer = (status, body) => async () => ({ status, ok: status < 300, json: async () => body });
+  assert.equal(await readPublished("u", answer(404)), null);
+  assert.deepEqual(await readPublished("u", answer(200, { runNumber: 1, runAttempt: 1 })), {
+    runNumber: 1,
+    runAttempt: 1,
+  });
+  await assert.rejects(readPublished("u", answer(503)), /503/u);
+  await assert.rejects(readPublished("u", answer(200, {})), /names no run/u);
+});
+
+test("only a push to next of this repository can deploy, without installing anything", () => {
+  const workflow = readFileSync(new URL("../.github/workflows/publish-report.yaml", import.meta.url), "utf8");
+  assert.match(workflow, /^ {4}branches: \[next\]$/mu);
+  for (const condition of [
+    "workflow_run.event == 'push'",
+    "workflow_run.head_branch == 'next'",
+    "workflow_run.head_repository.full_name == github.repository",
+    "workflow_run.conclusion != 'cancelled'",
+    "vars.PUBLISH_ALLURE_REPORT == 'true'",
+  ]) {
+    assert.ok(workflow.includes(condition), condition);
+  }
+  assert.match(workflow, /if \(!isFromNext\(run\.path, compared\.status\)\)/u);
+  // A cache is unpacked anywhere, so a poisoned one would run code with the deployment credential.
+  assert.doesNotMatch(workflow, /pull_request|pnpm|mise-action|actions\/cache|^\s+ref:/mu);
 });

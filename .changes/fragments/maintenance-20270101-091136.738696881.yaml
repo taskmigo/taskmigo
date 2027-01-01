@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: CI can publish the latest Allure report of next to GitHub Pages once a maintainer enables it, so that failures, retries and trends are readable in a browser without downloading artifacts.
+time: 2027-01-01T09:11:36.737259159Z
