@@ -7,6 +7,7 @@ export const Features = {
   Architecture: "feature/architecture",
   Audit: "feature/audit",
   Authentication: "feature/authentication",
+  Email: "feature/email",
   General: "feature/general",
   Installation: "feature/installation",
   Organizations: "feature/organizations",

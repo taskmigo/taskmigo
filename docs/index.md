@@ -41,6 +41,7 @@ Start with the affected capability. These documents define approved business beh
 - [Ticket screens](product/ticket-screens.md): layout, controls, interaction, responsive states and visual acceptance.
 - [Finding resources](product/search.md): filters, sorting, authorized counts and pagination.
 - [Audit history](product/audit.md): business change history and privacy.
+- [Email](product/email.md): the Instance mail server, test email and message delivery.
 
 Use the [design system](../DESIGN.md) for common visual roles and [approved visual references](design/README.md) for the actual appearance. Product behavior and UI changes are reviewed with their implementation and tests in the same PR.
 
@@ -92,6 +93,8 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 ## Operations and troubleshooting
 
 - [Redis](runbooks/redis.md): requirements, topologies, configuration, failure behavior and telemetry.
+- [RabbitMQ and email delivery](runbooks/rabbitmq.md): requirements, permissions, failure behavior and telemetry.
+- [Keys for stored secrets](runbooks/secret-keys.md): create, supply and replace the keys that encrypt the mail password.
 - [HTTP sessions](runbooks/http-sessions.md): deployment, persistence, and session lifecycle.
 - [CI runbook](runbooks/ci/README.md): PR delivery, current-head diagnostics, canonical CI artifacts and commit ownership.
 - [E2E diagnostics evidence](runbooks/ci/e2e-diagnostics.md): OpenTelemetry artifact from the original failed E2E execution and its offline CLI.
