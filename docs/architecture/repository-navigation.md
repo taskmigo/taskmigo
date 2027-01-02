@@ -16,6 +16,7 @@ This is a navigation guide to architecture and source ownership, not a new sourc
 ### Start with the boundary
 
 - [Client](../../client/): frontend application code and its packages and tests.
+- [Design library](../../design/README.md): the OpenPencil components and screens that follow DESIGN.md, and the tooling that checks them.
 - [Web application](../../server/apps/web/): REST adapters, OAuth endpoints, HTTP transport, and OpenAPI configuration. An HTTP-specific DTO or controller belongs here, not in a reusable feature module.
 - [Worker application](../../server/apps/worker/): background processing.
 - [Migration application](../../server/apps/migration/): database migration and initial provisioning.

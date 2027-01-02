@@ -1,0 +1,26 @@
+{
+  "name": "taskmigo-design",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": "26.15.0",
+    "pnpm": "12.29.0"
+  },
+  "scripts": {
+    "sync": "node cli.mjs sync",
+    "check": "node cli.mjs check",
+    "list": "node cli.mjs list",
+    "render": "node cli.mjs render",
+    "diff": "node cli.mjs diff",
+    "openpencil": "node --import ./offline.mjs node_modules/@open-pencil/cli/bin/openpencil.js",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@open-pencil/cli": "0.19.0",
+    "culori": "4.0.2",
+    "postcss": "8.5.35",
+    "yaml": "2.9.1"
+  }
+}

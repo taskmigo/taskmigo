@@ -1,0 +1,45 @@
+{
+  "theme": "client/packages/ui/src/theme.css",
+  "colors": {
+    "primary": "--primary",
+    "primary-foreground": "--primary-foreground",
+    "background": "--background",
+    "surface": "--card",
+    "foreground": "--foreground",
+    "muted-foreground": "--muted-foreground",
+    "border": "--border",
+    "input-border": "--input",
+    "accent": "--accent",
+    "accent-foreground": "--accent-foreground",
+    "destructive": "--destructive",
+    "destructive-foreground": "--destructive-foreground",
+    "success": "--x-success",
+    "success-surface": "--x-success-surface",
+    "warning": "--x-warning",
+    "warning-surface": "--x-warning-surface",
+    "info": null,
+    "info-surface": null,
+    "focus": "--ring",
+    "x-canvas": null,
+    "x-muted": "--muted",
+    "x-secondary": "--secondary"
+  },
+  "derived": {
+    "x-primary-hover": {
+      "property": "--x-primary-hover",
+      "of": "--primary",
+      "ofToken": "primary",
+      "with": "--foreground",
+      "withToken": "foreground",
+      "amount": 0.1
+    }
+  },
+  "rounded": {
+    "sm": "--radius-sm",
+    "md": "--radius-md",
+    "lg": "--radius-lg",
+    "xl": "--radius-xl",
+    "full": null
+  },
+  "pending": []
+}

@@ -25,6 +25,7 @@ const componentExample = ".agents/skills/component-specification-writer/referenc
 const architectureWriter = ".agents/skills/architecture-documentation-writer/SKILL.md";
 const issueAuditor = ".agents/skills/github-issue-auditor/SKILL.md";
 const dependencyUpgrader = ".agents/skills/dependency-upgrader/SKILL.md";
+const openPencil = ".agents/skills/openpencil/SKILL.md";
 const architectureTemplate = ".agents/skills/architecture-documentation-writer/references/template.md";
 const architectureExample = ".agents/skills/architecture-documentation-writer/references/example.md";
 const architectureEvaluation = ".agents/skills/architecture-documentation-writer/references/evaluation.md";
@@ -59,7 +60,7 @@ const required = [
 test("only approved project skills are tracked", () => {
   assert.deepEqual(
     files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path)).sort(),
-    [writer, componentWriter, e2eWriter, architectureWriter, issueAuditor, dependencyUpgrader].sort(),
+    [writer, componentWriter, e2eWriter, architectureWriter, issueAuditor, dependencyUpgrader, openPencil].sort(),
   );
   for (const path of required) {
     assert.ok(files.includes(path), "Missing policy owner: " + path);
@@ -335,32 +336,33 @@ test("every test file names its layer", () => {
   assert.deepEqual(misnamed, []);
 });
 
-// The UX role relies on one command for the running application, so the command must exist.
-test("the UX role inspects the application with the repository command", () => {
-  assert.match(read(".claude/agents/ux.md"), /`pnpm --dir visual run inspect`/);
+// The Designer relies on one command for the running application, so the command must exist.
+test("the Designer inspects the application with the repository command", () => {
+  assert.match(read(".claude/agents/designer.md"), /`pnpm --dir visual run inspect`/);
   assert.equal(JSON.parse(read("visual/package.json")).scripts.inspect, "node inspect/run.ts");
 });
 
-// The UX role browses the served application with Playwright MCP, so it needs the tools and the command that serves it.
-test("the UX role can browse the served application", () => {
-  const role = read(".claude/agents/ux.md");
+// The Designer browses the served application with Playwright MCP, so it needs the tools and the command that serves it.
+test("the Designer can browse the served application", () => {
+  const role = read(".claude/agents/designer.md");
   const tools = role.match(/^tools: (.+)$/m)[1].split(", ");
   assert.ok(tools.includes("mcp__playwright__browser_navigate"));
   assert.ok(tools.includes("mcp__playwright__browser_snapshot"));
-  // The reviewer does not edit, so it gets no tool that runs arbitrary code in the browser process.
+  // No mode needs it, so the role gets no tool that runs arbitrary code in the browser process.
   assert.ok(!tools.includes("mcp__playwright__browser_run_code_unsafe"));
   assert.match(role, /`pnpm --dir visual run inspect --serve`/);
   // With a saved browser profile, clicks on the served application do nothing and still report success.
   assert.ok(JSON.parse(read(".mcp.json")).mcpServers.playwright.args.includes("--isolated"));
 });
 
-// The independent UX role must remain discoverable from the contribution policy and knowledge index.
-test("independent UX review is routed through the repository guidance", () => {
-  assert.match(read(".claude/agents/ux.md"), /name: ux/);
-  assert.match(read("AGENTS.md"), /\.claude\/agents\/ux\.md/);
-  assert.match(read("CONTRIBUTING.md"), /\.claude\/agents\/ux\.md/);
-  assert.match(read("docs/index.md"), /\.claude\/agents\/ux\.md/);
-  assert.match(read(".github/pull_request_template.md"), /## UX/);
+// The Designer must remain discoverable from the contribution policy and knowledge index.
+test("design work is routed to the one Designer role", () => {
+  assert.match(read(".claude/agents/designer.md"), /name: designer/);
+  assert.ok(!existsSync(resolve(root, ".claude/agents/ux.md")));
+  assert.match(read("AGENTS.md"), /\.claude\/agents\/designer\.md/);
+  assert.match(read("CONTRIBUTING.md"), /\.claude\/agents\/designer\.md/);
+  assert.match(read("docs/index.md"), /\.claude\/agents\/designer\.md/);
+  assert.match(read(".github/pull_request_template.md"), /## Design/);
 });
 
 // Security review must remain discoverable and its evidence visible to reviewers.

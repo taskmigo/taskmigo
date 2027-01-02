@@ -1,0 +1,13 @@
+---
+kind: added
+body: |-
+  Add a version-controlled OpenPencil design library that follows DESIGN.md.
+
+  - Every approved desktop screen is drawn in the library, with canvas, muted and secondary colors in
+    DESIGN.md.
+  - Token synchronization, ownership and reuse checks, semantic design diffs and a Design check in CI.
+  - DESIGN.md colors now match the running theme.
+  - One Designer agent replaces the UX review agent; it authors and reviews UI and UX. Only the Designer
+    evaluates design work; Software Architect, Quality Control and Security Reviewer review implementation.
+  - CODEOWNERS is removed, so GitHub no longer asks for a code-owner review.
+time: 2027-01-02T11:50:00.000000000Z

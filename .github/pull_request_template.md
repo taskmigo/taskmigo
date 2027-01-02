@@ -55,10 +55,10 @@ The result of the independent Quality Control (docs/engineering/standards/indepe
 Report what Quality Control returned, including findings you disagree with. `N/A` with a reason when users cannot notice the change.
 -->
 
-## UX
+## Design
 
 <!--
-For material user experience changes, report independent UX verdict, exact base/head, evidence, findings and unchecked areas. State INCOMPLETE when review or required evidence is unavailable. Otherwise write N/A with the impact-based reason. Human visual baseline approval remains separate.
+For material user experience changes, report the independent Designer verdict, exact base/head, evidence, findings and unchecked areas. State INCOMPLETE when review or required evidence is unavailable. Otherwise write N/A with the impact-based reason. Human visual baseline approval remains separate.
 -->
 
 ## Breaking Changes & Risk Assessment

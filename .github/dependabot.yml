@@ -25,6 +25,7 @@ updates:
     directories:
       - /
       - /client
+      - /design
       - /e2e
       - /visual
     versioning-strategy: increase

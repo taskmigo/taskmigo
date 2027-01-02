@@ -9,3 +9,6 @@
 *.jar binary
 *.png binary
 *.webp binary
+
+# The design document is binary: Git must not merge or rewrite it.
+*.fig binary

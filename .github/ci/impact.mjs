@@ -8,6 +8,7 @@ import { inputs } from "./inputs.mjs";
 
 export const checks = [
   "client",
+  "design",
   "dockerfiles",
   "formatting",
   "kubernetes_integration",

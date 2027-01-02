@@ -57,6 +57,14 @@ jobs:
       contents: read
     uses: ./.github/workflows/client.yaml
 
+  design:
+    name: Design
+    needs: plan
+    if: ${{ needs.plan.result == 'success' && contains(fromJSON(needs.plan.outputs.selection).selected, 'design') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/design.yaml
+
   react_doctor:
     name: React Doctor
     needs: plan
@@ -218,6 +226,7 @@ jobs:
       - plan
       - policy
       - client
+      - design
       - react_doctor
       - dockerfiles
       - formatting
