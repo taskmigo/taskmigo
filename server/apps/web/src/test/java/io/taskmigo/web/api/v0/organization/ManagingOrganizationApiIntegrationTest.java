@@ -78,11 +78,13 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
     }
 
     private String credential(UUID person) {
-        return Objects.requireNonNull(this.jdbc.queryForObject(
-            "select concat(password_hash, ':', credential_revision) from users where id = ?",
-            String.class,
-            person
-        ));
+        return Objects.requireNonNull(
+            this.jdbc.queryForObject(
+                "select concat(password_hash, ':', credential_revision) from users where id = ?",
+                String.class,
+                person
+            )
+        );
     }
 
     @Test
@@ -182,8 +184,7 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
             List<Answer> answers = atOnce(
                 List.of(
                     () -> this.set(this.administrator, person, target.id(), null),
-                    () ->
-                        this.call(this.operator, "POST", "/api/v0/organizations/" + target.id() + "/archive", null)
+                    () -> this.call(this.operator, "POST", "/api/v0/organizations/" + target.id() + "/archive", null)
                 )
             );
 
@@ -209,7 +210,9 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
         for (UUID target : List.of(this.administrator, system, retained, tombstone)) {
             for (Object organization : new Object[] { this.organization.id(), null }) {
                 Answer answer = this.set(this.administrator, target, organization, null);
-                assertThat(answer.status()).as(target + " " + answer.json()).isIn(403, 404, 422);
+                assertThat(answer.status())
+                    .as(target + " " + answer.json())
+                    .isIn(403, 404, 422);
             }
             assertThat(this.managedBy(target)).isNull();
             assertThat(this.managementHistory(target)).isEmpty();
@@ -228,7 +231,11 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
         if (access.equals("role")) {
             this.giveInstanceRoles(person, role);
         } else {
-            UUID group = this.group(this.instance, unique("team"), access.equals("group") ? new UUID[] { role } : new UUID[0]);
+            UUID group = this.group(
+                this.instance,
+                unique("team"),
+                access.equals("group") ? new UUID[] { role } : new UUID[0]
+            );
             if (access.equals("child group")) {
                 UUID child = this.group(this.instance, unique("child"), role);
                 assertThat(
@@ -317,7 +324,9 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
     }
 
     private void lockInstanceAccess(Connection connection) throws SQLException {
-        try (PreparedStatement lock = connection.prepareStatement("select id from access_scopes where id = ? for update")) {
+        try (
+            PreparedStatement lock = connection.prepareStatement("select id from access_scopes where id = ? for update")
+        ) {
             lock.setObject(1, this.instance.id());
             lock.executeQuery();
         }
@@ -379,7 +388,9 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
                 managingOrganization(person) + query,
                 change(this.otherOrganization.id(), this.organization.id())
             );
-            assertThat(answer.status()).as(query + answer.json()).isIn(403, 404);
+            assertThat(answer.status())
+                .as(query + answer.json())
+                .isIn(403, 404);
         }
         assertThat(this.managedBy(person)).isEqualTo(this.organization.id());
         assertThat(this.managementHistory(person)).hasSize(1);
@@ -406,7 +417,11 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
             case "current administrator" -> this.organization.administrator();
             case "custom role" -> {
                 UUID caller = this.person();
-                this.permit(this.organization, caller, allow("managing", "PUT", "/api/v0/users/[^/]+/managing-organization"));
+                this.permit(
+                    this.organization,
+                    caller,
+                    allow("managing", "PUT", "/api/v0/users/[^/]+/managing-organization")
+                );
                 yield caller;
             }
             case "user editor" -> {
@@ -447,7 +462,9 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
 
                 Answer answer = this.set(caller, person, this.organization.id(), null);
 
-                assertThat(answer.status()).as(installedRole + answer.json()).isIn(403, 404);
+                assertThat(answer.status())
+                    .as(installedRole + answer.json())
+                    .isIn(403, 404);
             }
         }
         assertThat(this.managedBy(person)).isNull();
@@ -524,7 +541,9 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
         );
 
         List<String> history = this.managementHistory(person);
-        assertThat(history).hasSize(3).allSatisfy(event -> assertThat(event).startsWith(this.operator + " UPDATE"));
+        assertThat(history)
+            .hasSize(3)
+            .allSatisfy(event -> assertThat(event).startsWith(this.operator + " UPDATE"));
         assertThat(history.get(0)).contains(this.organization.id().toString());
         assertThat(history.get(1))
             .contains(this.organization.id().toString())

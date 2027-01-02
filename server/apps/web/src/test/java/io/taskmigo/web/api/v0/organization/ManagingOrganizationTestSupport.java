@@ -39,11 +39,7 @@ abstract class ManagingOrganizationTestSupport extends OrganizationPeopleTestSup
     }
 
     final @Nullable UUID managedBy(UUID person) {
-        return this.jdbc.queryForObject(
-            "select managing_organization_id from users where id = ?",
-            UUID.class,
-            person
-        );
+        return this.jdbc.queryForObject("select managing_organization_id from users where id = ?", UUID.class, person);
     }
 
     final Answer user(UUID by, UUID person) {

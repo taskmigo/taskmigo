@@ -117,16 +117,10 @@ public class UserManagingOrganizationApplicationService implements UserManagingO
         }
         for (UUID groupId : this.memberships.groupsForUser(AccessScope.INSTANCE, userId)) {
             if (!groupId.equals(globalId)) {
-                this.add(
-                    this.access.ofGroup(AccessScope.INSTANCE, IdentitySubjects.group(groupId)),
-                    roles,
-                    statements
-                );
+                this.add(this.access.ofGroup(AccessScope.INSTANCE, IdentitySubjects.group(groupId)), roles, statements);
             }
         }
-        if (
-            !baseline.roles().keySet().containsAll(roles) || !baseline.statements().keySet().containsAll(statements)
-        ) {
+        if (!baseline.roles().keySet().containsAll(roles) || !baseline.statements().keySet().containsAll(statements)) {
             throw new UserException(
                 UserException.Type.UNPROCESSABLE,
                 "An account with Instance access beyond that of every User is managed by the Instance"

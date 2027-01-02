@@ -94,10 +94,7 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
             this.listAuthorizationBinder.bind(authorization),
             this.listFilterBinder.bind(query.predicate())
         );
-        var result = this.users.findAll(
-            present.and(authorized).and(ordering),
-            PageRequest.of(page - 1, perPage, sort)
-        );
+        var result = this.users.findAll(present.and(authorized).and(ordering), PageRequest.of(page - 1, perPage, sort));
         return new OffsetPage<>(
             result.map(JpaUserQueryRepository::info).getContent(),
             result.getTotalElements(),

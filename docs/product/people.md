@@ -112,7 +112,7 @@ An account can have at most one **managing Organization**, the Organization that
 
 **Actor:** A manager of the Instance who may set it. The installed Administrator and System Operator may; no access given in an Organization or a Project does.
 
-**Preconditions:** The target is another human User that is neither RETAINED nor TOMBSTONE, is not the protected System User and has no Instance access beyond that of the [Global Group](#user-br-0005): no Role or Group of the Instance that gives more than Basic User. The new Organization, if any, exists and is not archived.
+**Preconditions:** The target is another human User that is neither RETAINED nor TOMBSTONE, is not the protected System User and has no Instance access beyond that of the [Global Group](#global-membership): no Role or Group of the Instance that gives more than Basic User. The new Organization, if any, exists and is not archived.
 
 **Business rules (USER-FR-0014):** The manager sets a managing Organization, changes it directly to another, also away from an archived one, or returns the account to Instance management. Neither Organization accepts the change, and it takes effect with the next request. The change names the managing Organization that the manager read; when it is no longer the stored one, the change is refused and nothing changes. Choosing the stored Organization again changes and records nothing. Every refusal of the target also applies to a direct request and while other changes run at the same time. Access given later does not clear the relationship. Each change and its audit succeed or fail together; the audit belongs to the person and records the old and new Organization.
 

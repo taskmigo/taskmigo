@@ -52,8 +52,9 @@ class ManagedAccountPeopleIntegrationTest extends ManagingOrganizationTestSuppor
 
         assertThat(this.listedIds(answer)).containsExactlyInAnyOrder(admin, none, ended, current, holder);
         assertThat(total(answer)).isEqualTo(5);
-        assertThat(this.listedIds(this.people(this.organization, admin, search(this.username(none).substring(7, 20)))))
-            .containsExactly(none);
+        assertThat(
+            this.listedIds(this.people(this.organization, admin, search(this.username(none).substring(7, 20))))
+        ).containsExactly(none);
         assertThat(this.listedIds(answer)).doesNotContain(stranger);
         assertThat(
             this.call(this.operator, "PATCH", "/api/v0/users/" + none, Map.of("firstName", "Zephyrine")).status()
@@ -123,8 +124,12 @@ class ManagedAccountPeopleIntegrationTest extends ManagingOrganizationTestSuppor
             this.makeUnavailable(person, status);
 
             JsonNode listed = item(this.people(this.organization, admin, "&pageSize=100"), person);
-            assertThat(listed.path("roles").valueStream().map(entry -> entry.path("id").asString()))
-                .containsExactly(role.toString());
+            assertThat(
+                listed
+                    .path("roles")
+                    .valueStream()
+                    .map(entry -> entry.path("id").asString())
+            ).containsExactly(role.toString());
         }
     }
 
@@ -246,9 +251,7 @@ class ManagedAccountPeopleIntegrationTest extends ManagingOrganizationTestSuppor
             StandardCharsets.UTF_8
         );
         assertThat(this.people(this.organization, admin, "&filterBy=" + filter).status()).isEqualTo(400);
-        assertThat(
-            this.people(this.organization, admin, "&sortBy=managingOrganizationId").status()
-        ).isEqualTo(400);
+        assertThat(this.people(this.organization, admin, "&sortBy=managingOrganizationId").status()).isEqualTo(400);
         assertThat(Set.of(page.path("userId").asString())).containsExactly(managed.toString());
     }
 
