@@ -31,9 +31,11 @@ One failed test therefore reads as one tree: test, SDK call, Kernel handler, Nex
 
 Every test attempt has its own trace ID derived from the run, job, shard, Playwright invocation, project, test and retry. Playwright passes the invocation ID from the runner configuration metadata to its reporter and workers. The fixture sends it as W3C `traceparent` with every request of the browser context, Workers included, so a failed first attempt stays separate from the passing retry and parallel tests never share a trace. A Worker cannot override that header, so the Kernel names its own span in `tracestate` and the offline tools re-parent the Next.js span to it. An ephemeral Collector (`deploy/diagnostics`) with bounded memory writes OTLP JSONL files; nothing is stored outside the job artifact.
 
+The fixture enables RPC recording only in documents whose origin matches the configured application base URL. Its context-wide HTTP header is still sent to other origins, including redirect targets; this is an unresolved privacy limitation tracked in #880. Do not interpret the origin restriction on RPC initialization as an HTTP propagation restriction.
+
 RPC tracing is absent from release bundles. Only the integration image is built with `TASKMIGO_RPC_DIAGNOSTICS=1`, and `check-production-rpc.mjs` fails any other production build that contains it. The integration client bundle therefore differs from a release bundle by these trace calls.
 
-Redaction happens before export: credentials, cookies, tokens, authorization headers, query strings, bodies, RPC payloads and SQL parameters never reach the files. The Collector deletes the same attributes again and scrubs URL queries, credentials, email addresses and SQL literals from the remaining text. All of them follow the [shared redaction rules](../../architecture/redaction.md).
+The producer omits bodies and RPC payloads and applies the [shared redaction rules](../../architecture/redaction.md) before writing browser records. These rules recognize known sensitive patterns; they cannot identify every unlabeled value in untrusted console records. The Collector deletes sensitive attributes and scrubs URL queries, credentials, email addresses and SQL literals again. Restrict access to diagnostics artifacts while the remaining untrusted-record gap in #880 is unresolved.
 
 ## React render evidence
 

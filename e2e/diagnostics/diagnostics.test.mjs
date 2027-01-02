@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, truncateSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 
 import { collectorFile, withRedaction } from "./collector-redaction.mjs";
 import { collectorStatus, droppedCounts } from "./collector-status.mjs";
@@ -308,9 +309,13 @@ function fakeContext() {
   const listeners = {};
   const context = {
     listeners,
+    scripts: [],
     on: (event, listener) => (listeners[event] = listener),
     setExtraHTTPHeaders: async (headers) => (context.headers = headers),
-    addInitScript: async (_script, value) => (context.initValue = value),
+    addInitScript: async (script, value) => {
+      context.scripts.push({ script, value });
+      context.initValue = value;
+    },
   };
   return context;
 }
@@ -320,8 +325,34 @@ test("fixture sends one W3C parent with every request and enables RPC tracing wi
   const testInfo = { testId: "t1", retry: 1, project: { name: "chromium" }, annotations: [] };
   const result = await traceExecution(context, testInfo, env);
   assert.deepEqual(context.headers, { traceparent: result.traceparent });
-  assert.equal(context.initValue, result.traceparent);
+  assert.equal(context.initValue.parent, result.traceparent);
   assert.equal(testInfo.annotations[0].description, result.traceId);
+});
+
+test("the RPC initialization script writes trace context only to the application origin", async () => {
+  const context = fakeContext();
+  const testInfo = {
+    testId: "origins",
+    retry: 0,
+    project: { name: "chromium", use: { baseURL: "https://app.example:8443/" } },
+    annotations: [],
+  };
+  const result = await traceExecution(context, testInfo, env);
+  const { script, value } = context.scripts.at(-1);
+  for (const [origin, expected] of [
+    ["https://app.example:8443", true],
+    ["https://app.example", false],
+    ["https://other.example", false],
+    ["null", false],
+  ]) {
+    const writes = [];
+    runInNewContext(`(${script})(${JSON.stringify(value)})`, {
+      location: { origin },
+      sessionStorage: { setItem: (...args) => writes.push(args) },
+    });
+    assert.equal(writes.length, expected ? 1 : 0, origin);
+    if (expected) assert.equal(JSON.parse(writes[0][1]).traceparent, result.traceparent);
+  }
 });
 
 test("RPC records become linked SDK, Kernel, Next.js and backend spans, and a hung call stays visible", async () => {
@@ -407,6 +438,123 @@ test("RPC records become linked SDK, Kernel, Next.js and backend spans, and a hu
       JSON.parse(out).entries.map((span) => span.spanId),
       [connection, kernel, hung],
     );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("known credential patterns in browser records are redacted and foreign trace IDs are rejected", async () => {
+  const dir = workspace();
+  try {
+    const context = fakeContext();
+    const testInfo = { testId: "untrusted", retry: 0, project: { name: "chromium" }, annotations: [] };
+    const trace = await traceExecution(context, testInfo, { ...env, E2E_DIAGNOSTICS_DIR: dir });
+    const rpc = (record) =>
+      context.listeners.console({ type: () => "debug", text: () => `[rpc] ${JSON.stringify(record)}` });
+    const record = {
+      traceId: trace.traceId,
+      spanId: "a".repeat(16),
+      parentSpanId: trace.spanId,
+      time: 1000,
+      kind: "request",
+      realm: "Main",
+      connection: 1,
+      phase: "send",
+      outcome: "ok",
+      id: "1",
+      method: "password=hunter2-password",
+    };
+    rpc(record);
+    rpc({ ...record, traceId: "e".repeat(32), spanId: "b".repeat(16) });
+    context.listeners.console({
+      type: () => "debug",
+      text: () =>
+        `[render] ${JSON.stringify({ time: 1000, duration: 1, components: [["password=hunter2-password", 1, 0, 1, {}, ""]] })}`,
+    });
+    trace.flush();
+    const text = readFileSync(join(dir, "telemetry", "traces.browser.jsonl"), "utf8");
+    assert.ok(!text.includes("hunter2-password"));
+    assert.ok(!text.includes("e".repeat(32)));
+    assert.ok(text.includes(trace.traceId));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("malformed render evidence is dropped and cannot fail the test", async () => {
+  const dir = workspace();
+  try {
+    const context = fakeContext();
+    const testInfo = { testId: "bad-render", retry: 0, project: { name: "chromium" }, annotations: [] };
+    const trace = await traceExecution(context, testInfo, { ...env, E2E_DIAGNOSTICS_DIR: dir });
+    context.listeners.console({ type: () => "debug", text: () => '[render] {"time":1,"duration":1,"components":[1]}' });
+    assert.doesNotThrow(() => trace.flush());
+    const logs = loadTelemetry(dir).logs;
+    assert.ok(logs.some((record) => record.attributes["diagnostics.dropped"] === 1));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("failed telemetry writes remain reported after the destination recovers", async () => {
+  const dir = workspace();
+  try {
+    const context = fakeContext();
+    const testInfo = { testId: "write-failure", retry: 0, project: { name: "chromium" }, annotations: [] };
+    const trace = await traceExecution(context, testInfo, { ...env, E2E_DIAGNOSTICS_DIR: dir });
+    writeFileSync(join(dir, "telemetry"), "not a directory");
+    context.listeners.console({ type: () => "debug", text: () => '[render] {"time":1,"duration":1,"components":[1]}' });
+    assert.doesNotThrow(() => trace.flush());
+    rmSync(join(dir, "telemetry"));
+    mkdirSync(join(dir, "telemetry"));
+    assert.doesNotThrow(() => trace.flush());
+    assert.ok(loadTelemetry(dir).logs.some((record) => record.attributes["diagnostics.dropped"] === 1));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("failed browser span writes are counted as dropped evidence", async () => {
+  const dir = workspace();
+  try {
+    const context = fakeContext();
+    const testInfo = { testId: "span-write-failure", retry: 0, project: { name: "chromium" }, annotations: [] };
+    const trace = await traceExecution(context, testInfo, { ...env, E2E_DIAGNOSTICS_DIR: dir });
+    mkdirSync(join(dir, "telemetry"));
+    mkdirSync(join(dir, "telemetry", "traces.browser.jsonl"));
+    context.listeners.console({
+      type: () => "debug",
+      text: () =>
+        `[rpc] ${JSON.stringify({ traceId: trace.traceId, spanId: "a".repeat(16), time: 1, kind: "request", realm: "Main", connection: 1, phase: "send", outcome: "ok" })}`,
+    });
+    assert.doesNotThrow(() => trace.flush());
+    const logs = readFileSync(join(dir, "telemetry", "logs.browser.jsonl"), "utf8");
+    assert.ok(logs.includes("diagnostics.dropped"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the browser record queue has a total byte limit", async () => {
+  const dir = workspace();
+  try {
+    const context = fakeContext();
+    const testInfo = { testId: "queue-budget", retry: 0, project: { name: "chromium" }, annotations: [] };
+    const trace = await traceExecution(context, testInfo, { ...env, E2E_DIAGNOSTICS_DIR: dir });
+    const record = {
+      traceId: trace.traceId,
+      spanId: "a".repeat(16),
+      time: 1,
+      kind: "request",
+      realm: "Main",
+      phase: "send",
+      outcome: "ok",
+      method: "a".repeat(900_000),
+    };
+    const text = `[rpc] ${JSON.stringify(record)}`;
+    for (let i = 0; i < 6; i++) context.listeners.console({ type: () => "debug", text: () => text });
+    trace.flush();
+    assert.ok(loadTelemetry(dir).logs.some((record) => record.attributes["diagnostics.dropped"] > 0));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

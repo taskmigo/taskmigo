@@ -1,4 +1,4 @@
 ---
 kind: fixed
-body: Keep diagnostics traces distinct when separate Playwright invocations run the same test.
+body: Keep diagnostics traces distinct across Playwright invocations and harden browser evidence handling.
 time: 2027-01-02T06:33:09.275752893Z

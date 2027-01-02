@@ -26,6 +26,9 @@ Feature: End-to-end test telemetry
     @feature/platform @feature/tooling @none @e2e @high
     Scenario: E2E-TELEMETRY-TC-0007: Requests and redirects to unrelated origins receive no test trace headers.
 
+    @feature/platform @feature/tooling @none @e2e @high
+    Scenario: E2E-TELEMETRY-TC-0015: [#880] Test RPC context is initialized only on the approved application origin, including when frames or navigation reach another origin.
+
     @feature/platform @feature/tooling @none @integration @high
     Scenario: E2E-TELEMETRY-TC-0008: Credentials, tokens, cookies, authorization headers, sensitive payloads and SQL parameter values never appear in exported telemetry or diagnostics artifacts.
 
@@ -45,6 +48,9 @@ Feature: End-to-end test telemetry
 
     @feature/platform @feature/tooling @none @integration @high
     Scenario: E2E-TELEMETRY-TC-0013: A failing Collector leaves the functional test result unchanged and reports incomplete capture.
+
+    @feature/platform @feature/tooling @none @integration @high
+    Scenario: E2E-TELEMETRY-TC-0016: [#880] Malformed browser diagnostic records do not change the test result and are reported as dropped evidence.
 
     @feature/platform @feature/tooling @none @integration @high
     Scenario: E2E-TELEMETRY-TC-0014: Dropped telemetry is counted and reported as incomplete capture.
