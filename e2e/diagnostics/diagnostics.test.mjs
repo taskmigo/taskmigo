@@ -56,6 +56,9 @@ test("execution identity is deterministic per attempt and distinct across retrie
   assert.deepEqual(first, executionIdentity({ runId: "1", testId: "t", retry: 0 }));
   assert.notEqual(first.traceId, executionIdentity({ runId: "1", testId: "t", retry: 1 }).traceId);
   assert.notEqual(first.traceId, executionIdentity({ runId: "2", testId: "t", retry: 0 }).traceId);
+  assert.notEqual(first.traceId, executionIdentity({ runId: "1", testId: "t", job: "other" }).traceId);
+  assert.notEqual(first.traceId, executionIdentity({ runId: "1", testId: "t", shard: "2/2" }).traceId);
+  assert.notEqual(first.traceId, executionIdentity({ runId: "1", testId: "t", invocation: "another" }).traceId);
   assert.deepEqual(parseTraceparent(formatTraceparent(first)), {
     traceId: first.traceId,
     spanId: first.spanId,
@@ -109,6 +112,35 @@ test("reporter keeps the failed first attempt when the retry passes and never le
       const text = readFileSync(join(dir, file), "utf8");
       for (const secret of secrets) assert.ok(!text.includes(secret), `${file} leaked ${secret}`);
     }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("only a later passing retry in the same invocation counts as recovery", () => {
+  const dir = workspace();
+  try {
+    const t = fakeTest("same", "same test");
+    const first = new DiagnosticsReporter({ outputDir: dir, env });
+    first.onBegin({ metadata: { diagnosticsInvocationId: "first" } });
+    first.onTestEnd(t, fakeResult(0, "failed", "failure"));
+    first.onEnd();
+    const second = new DiagnosticsReporter({ outputDir: dir, env });
+    second.onBegin({ metadata: { diagnosticsInvocationId: "second" } });
+    second.onTestEnd(t, fakeResult(0, "passed"));
+    second.onEnd();
+    assert.equal(buildDiagnostics(dir, { env }).summary.failedExecutions[0].recoveredOnRetry, false);
+    const retry = new DiagnosticsReporter({ outputDir: dir, env });
+    retry.onBegin({ metadata: { diagnosticsInvocationId: "first" } });
+    retry.onTestEnd(t, fakeResult(1, "passed"));
+    retry.onEnd();
+    assert.equal(buildDiagnostics(dir, { env }).summary.failedExecutions[0].recoveredOnRetry, true);
+    const path = join(dir, "test-index.json");
+    const index = JSON.parse(readFileSync(path, "utf8"));
+    index.executions = index.executions.filter((execution) => execution.invocationId === "first");
+    for (const execution of index.executions) delete execution.invocationId;
+    writeFileSync(path, JSON.stringify(index));
+    assert.equal(buildDiagnostics(dir, { env }).summary.failedExecutions[0].recoveredOnRetry, true);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -491,6 +523,59 @@ test("reporter works with the installed Playwright reporter API", () => {
     const failed = executions.find((execution) => execution.status === "failed");
     assert.equal(failed.project, "chromium");
     assert.match(failed.title, /^chromium > sample\.spec\.ts > fails$/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("reporter and worker share an invocation identity while separate Playwright runs do not", () => {
+  const dir = workspace();
+  try {
+    mkdirSync(join(dir, "tests"));
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ type: "module" }));
+    const playwrightModule = fileURLToPath(new URL("../node_modules/@playwright/test/index.mjs", import.meta.url));
+    const fixture = fileURLToPath(new URL("./fixture.mjs", import.meta.url));
+    const config = fileURLToPath(new URL("../playwright.config.ts", import.meta.url));
+    const reporter = fileURLToPath(new URL("./reporter.mjs", import.meta.url));
+    const playwright = fileURLToPath(new URL("../node_modules/.bin/playwright", import.meta.url));
+    writeFileSync(
+      join(dir, "tests", "identity.spec.ts"),
+      `
+      import { test } from ${JSON.stringify(playwrightModule)};
+      import { writeFileSync } from "node:fs";
+      import { traceExecution } from ${JSON.stringify(fixture)};
+      test("identity", async ({}, testInfo) => {
+        const context = { on() {}, async setExtraHTTPHeaders() {}, async addInitScript() {} };
+        const result = await traceExecution(context, testInfo);
+        writeFileSync(process.env.WORKER_TRACE_FILE, result.traceId);
+      });
+    `,
+    );
+    writeFileSync(
+      join(dir, "playwright.config.ts"),
+      `
+      import config from ${JSON.stringify(config)};
+      export default { ...config, testDir: "./tests", reporter: [[${JSON.stringify(reporter)}]], retries: 0 };
+    `,
+    );
+    const traces = [];
+    for (let i = 0; i < 2; i++) {
+      const out = join(dir, `out-${i}`);
+      const workerFile = join(dir, `worker-${i}.txt`);
+      const runEnv = { ...process.env, E2E_DIAGNOSTICS: "1", E2E_DIAGNOSTICS_DIR: out, WORKER_TRACE_FILE: workerFile };
+      runEnv.E2E_DIAGNOSTICS_INVOCATION_ID = "inherited-value";
+      const run = spawnSync(playwright, ["test", "--config", join(dir, "playwright.config.ts")], {
+        cwd: dir,
+        env: runEnv,
+        encoding: "utf8",
+      });
+      assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
+      const index = JSON.parse(readFileSync(join(out, "test-index.json"), "utf8"));
+      assert.equal(index.executions.length, 1);
+      assert.equal(index.executions[0].traceId, readFileSync(workerFile, "utf8"));
+      traces.push(index.executions[0].traceId);
+    }
+    assert.notEqual(traces[0], traces[1]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -19,6 +19,9 @@ export async function traceExecution(context, testInfo, env = process.env) {
   const { traceId, spanId } = executionIdentity({
     runId: ci.runId,
     runAttempt: ci.runAttempt,
+    job: ci.job,
+    shard: ci.shard,
+    invocation: testInfo.config?.metadata?.diagnosticsInvocationId ?? "local",
     testId: testInfo.testId,
     retry: testInfo.retry,
     project: testInfo.project.name,

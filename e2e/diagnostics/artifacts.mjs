@@ -66,9 +66,13 @@ export function buildDiagnostics(directory, { env = process.env, now = new Date(
     truncated,
   });
 
-  const passedKeys = new Set(
-    executions.filter((e) => e.status === e.expectedStatus).map((e) => `${e.project}\u0000${e.testId}`),
-  );
+  const retryKey = (e) => JSON.stringify([e.project, e.testId, e.invocationId ?? null]);
+  const passingRetries = new Map();
+  for (const execution of executions) {
+    if (execution.status !== execution.expectedStatus) continue;
+    const key = retryKey(execution);
+    passingRetries.set(key, Math.max(passingRetries.get(key) ?? -1, execution.retry ?? 0));
+  }
   const failed = executions
     .filter((e) => e.status !== e.expectedStatus && e.status !== "skipped")
     .map((e) => {
@@ -84,7 +88,7 @@ export function buildDiagnostics(directory, { env = process.env, now = new Date(
         traceId: e.traceId,
         errorFingerprint: e.errorFingerprint,
         errorMessage: e.errorMessage,
-        recoveredOnRetry: passedKeys.has(`${e.project}\u0000${e.testId}`),
+        recoveredOnRetry: (passingRetries.get(retryKey(e)) ?? -1) > (e.retry ?? 0),
         evidence: {
           spans: related.length,
           services: [...new Set(related.map((span) => span.resource["service.name"]).filter(Boolean))].sort(),

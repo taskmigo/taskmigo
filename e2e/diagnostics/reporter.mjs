@@ -23,6 +23,7 @@ export default class DiagnosticsReporter {
     this.executions = [];
     this.writeFailures = 0;
     this.shard = undefined;
+    this.invocation = "local";
   }
 
   printsToStdio() {
@@ -30,6 +31,7 @@ export default class DiagnosticsReporter {
   }
 
   onBegin(config) {
+    this.invocation = config.metadata?.diagnosticsInvocationId ?? "local";
     this.shard = config.shard ? `${config.shard.current}/${config.shard.total}` : undefined;
     this.safely(() => mkdirSync(join(this.outputDir, "telemetry"), { recursive: true }));
     // CI calls Playwright twice, smoke scenarios first, and one index holds the attempts of both calls.
@@ -49,6 +51,9 @@ export default class DiagnosticsReporter {
     const { traceId, spanId, executionId } = executionIdentity({
       runId: ci.runId,
       runAttempt: ci.runAttempt,
+      job: ci.job,
+      shard: ci.shard,
+      invocation: this.invocation,
       testId: test.id,
       retry: result.retry,
       project,
@@ -101,6 +106,7 @@ export default class DiagnosticsReporter {
     }
     this.executions.push({
       executionId,
+      invocationId: this.invocation,
       testId: test.id,
       title: attributes["test.title"],
       file: attributes["test.file"],
