@@ -423,7 +423,6 @@
       "current": "Hiện tại: {name}",
       "effect": "Việc quản lý không cấp quyền truy cập cho ai và không tạo tư cách thành viên hay hợp tác.",
       "unchanged": "Hồ sơ, quyền truy cập, phiên đăng nhập và mật khẩu được giữ nguyên.",
-      "listed": "Danh sách người của tổ chức được chọn sẽ có tài khoản này, còn tổ chức trước đó thì không.",
       "confirm": "Xác nhận thay đổi",
       "saving": "Đang lưu…",
       "cancel": "Hủy",
@@ -433,7 +432,12 @@
       "anyOrganization": "Mọi tổ chức",
       "account": "Tài khoản được quản lý",
       "refused": "Tài khoản có quyền Instance vượt mức Global, hoặc tổ chức được chọn đã lưu trữ hay không tồn tại. Chưa có gì được lưu.",
-      "notAllowed": "Bạn không được đổi đơn vị quản lý tài khoản này, hoặc tài khoản không còn khả dụng."
+      "notAllowed": "Bạn không được đổi đơn vị quản lý tài khoản này, hoặc tài khoản không còn khả dụng.",
+      "listedBy": "Danh sách người của {name} sẽ có tài khoản này.",
+      "keptBy": "{name} chỉ tiếp tục liệt kê tài khoản nếu tài khoản còn hồ sơ hoặc quyền truy cập ở đó.",
+      "retry": "Thử lại",
+      "readOnlyRecords": "Chỉ thay đổi được tư cách thành viên và hợp tác khi tài khoản đang hoạt động.",
+      "archivedName": "{name} (đã lưu trữ)"
     }
   },
   "accessResources": {

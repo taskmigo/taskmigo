@@ -88,7 +88,7 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
         Set<UUID> visible =
             access == null
                 ? Set.of()
-                : this.people.visible(shown.stream().filter(grants::containsKey).toList(), access);
+                : this.people.visible(shown.stream().filter(grants::containsKey).toList(), organizationId, access);
         Map<UUID, List<Affiliation>> records = this.affiliations
             .of(owner, shown)
             .stream()
@@ -142,7 +142,7 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
         UUID userId,
         @Nullable ObjectAuthorizationPredicate<UserInfo> access
     ) {
-        if (access == null || !this.people.visible(Set.of(userId), access).contains(userId)) {
+        if (access == null || !this.people.visible(Set.of(userId), accessScope.id(), access).contains(userId)) {
             return false;
         }
         return (

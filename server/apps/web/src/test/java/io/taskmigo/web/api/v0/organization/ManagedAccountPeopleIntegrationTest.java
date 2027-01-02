@@ -55,6 +55,11 @@ class ManagedAccountPeopleIntegrationTest extends ManagingOrganizationTestSuppor
         assertThat(this.listedIds(this.people(this.organization, admin, search(this.username(none).substring(7, 20)))))
             .containsExactly(none);
         assertThat(this.listedIds(answer)).doesNotContain(stranger);
+        assertThat(
+            this.call(this.operator, "PATCH", "/api/v0/users/" + none, Map.of("firstName", "Zephyrine")).status()
+        ).isEqualTo(200);
+        String byName = URLEncoder.encode("contains(object.firstName, \"phyrin\")", StandardCharsets.UTF_8);
+        assertThat(this.listedIds(this.people(this.organization, admin, "&filterBy=" + byName))).containsExactly(none);
         JsonNode account = item(answer, none).path("managedAccount");
         assertThat(account.path("status").asString()).isEqualTo("ACTIVE");
         assertThat(account.path("emails").isArray()).isTrue();
@@ -70,6 +75,7 @@ class ManagedAccountPeopleIntegrationTest extends ManagingOrganizationTestSuppor
         for (String status : List.of("SUSPENDED", "DISABLED")) {
             UUID person = this.person();
             this.manage(person, this.organization);
+            UUID upcoming = this.joined(this.organization, person, today().plusDays(5), null);
             this.makeUnavailable(person, status);
 
             assertThat(
@@ -81,6 +87,17 @@ class ManagedAccountPeopleIntegrationTest extends ManagingOrganizationTestSuppor
             assertThat(this.person(this.organization, admin, person).status()).isEqualTo(200);
             assertThat(this.join(this.organization, person, today(), null).status()).isEqualTo(404);
             assertThat(this.engage(this.organization, person, "GUEST", today(), null).status()).isEqualTo(404);
+            assertThat(
+                this.change(
+                    this.organization,
+                    admin,
+                    person,
+                    MEMBERSHIPS,
+                    upcoming,
+                    days(today().plusDays(6), null, 0)
+                ).status()
+            ).isEqualTo(404);
+            assertThat(this.remove(this.organization, admin, person, MEMBERSHIPS, upcoming).status()).isEqualTo(404);
         }
         for (String status : List.of("RETAINED", "TOMBSTONE")) {
             UUID person = this.person();
@@ -90,6 +107,24 @@ class ManagedAccountPeopleIntegrationTest extends ManagingOrganizationTestSuppor
 
             assertThat(total(this.people(this.organization, admin, ""))).isEqualTo(before - 1);
             assertThat(this.person(this.organization, admin, person).status()).isEqualTo(404);
+        }
+    }
+
+    @Test
+    @Tag("requirement:USER-FR-0011")
+    @DisplayName("shows the access that a suspended or disabled managed account still has")
+    void shouldShowAccessOfInactiveAccounts() {
+        UUID admin = this.organization.administrator();
+        UUID role = this.role(this.organization, unique("reader"));
+        for (String status : List.of("SUSPENDED", "DISABLED")) {
+            UUID person = this.person();
+            this.manage(person, this.organization);
+            assertThat(this.grant(admin, this.organization, person, role).status()).isEqualTo(200);
+            this.makeUnavailable(person, status);
+
+            JsonNode listed = item(this.people(this.organization, admin, "&pageSize=100"), person);
+            assertThat(listed.path("roles").valueStream().map(entry -> entry.path("id").asString()))
+                .containsExactly(role.toString());
         }
     }
 
@@ -168,6 +203,11 @@ class ManagedAccountPeopleIntegrationTest extends ManagingOrganizationTestSuppor
             ).status()
         ).isEqualTo(200);
         this.manage(person, child);
+        UUID above = this.person();
+        this.manage(above, this.organization);
+        UUID below = this.viewer(child);
+        assertThat(this.listedIds(this.people(child, below, ""))).doesNotContain(above);
+        assertThat(this.person(child, below, above).status()).isEqualTo(404);
 
         for (Place place : List.of(this.organization, this.otherOrganization)) {
             UUID viewer = this.viewer(place);

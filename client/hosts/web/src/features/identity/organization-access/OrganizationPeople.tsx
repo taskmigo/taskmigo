@@ -86,7 +86,7 @@ function ManagedAccount({ person }: { person: OrganizationPersonSummary }) {
   const unrecorded = person.membership !== "CURRENT" && person.engagements.length === 0;
 
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs whitespace-normal">
+    <span className="flex max-w-64 flex-wrap items-center gap-x-2 gap-y-1 text-xs whitespace-normal">
       {account.emails.map((email) => (
         <span key={email} className="break-all text-muted-foreground">
           {email}

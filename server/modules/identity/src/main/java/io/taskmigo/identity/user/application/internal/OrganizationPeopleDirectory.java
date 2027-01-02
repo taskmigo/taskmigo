@@ -55,7 +55,9 @@ public interface OrganizationPeopleDirectory {
     ) {}
 
     /// Returns which of these Users the caller may see the access of.
-    Set<UUID> visible(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> access);
+    ///
+    /// @param managedBy the Organization whose managed accounts count while they are inactive, or null
+    Set<UUID> visible(Collection<UUID> ids, @Nullable UUID managedBy, ObjectAuthorizationPredicate<UserInfo> access);
 
     /// Returns whether the caller may see this User in the list of the People of the Instance.
     boolean listable(UUID id, ObjectAuthorizationPredicate<UserInfo> listing);

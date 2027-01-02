@@ -82,7 +82,8 @@ test.describe("Managing Organization of an account", { tag: ["@feature/organizat
           await second.page.goto(`/org/${second.key}/members`);
           await expect(second.page.getByRole("row", { name: row })).toContainText("Managed account");
           await second.page.reload();
-          await expect(second.page.getByRole("row", { name: row })).toBeVisible();
+          await second.page.getByRole("row", { name: row }).getByRole("link").click();
+          await expect(second.page).toHaveURL(new RegExp(`/org/${second.key}/members/${person.id}$`));
 
           await first.page.goto(`/org/${first.key}/members`);
           await expect(first.page.getByRole("row", { name: new RegExp(first.manager.username) })).toBeVisible();

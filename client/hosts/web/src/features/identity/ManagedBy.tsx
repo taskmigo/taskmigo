@@ -94,14 +94,6 @@ function ManagedByDialog({
       .map((organization) => ({ value: organization.id, label: organization.name })),
   ];
 
-  let notice: string | undefined;
-
-  if (organizations.isPending) {
-    notice = t("loading");
-  } else if (organizations.isError) {
-    notice = t("loadFailed");
-  }
-
   const chosenName = options.find((option) => option.value === chosen)?.label ?? current?.name;
   const unchanged = chosen === (current?.id ?? instance);
 
@@ -151,7 +143,7 @@ function ManagedByDialog({
             matches={({ label }, search) => label.toLowerCase().includes(search.toLowerCase())}
             searchLabel={t("search")}
             disabled={dialog.pending}
-            notice={notice}
+            {...(organizations.isPending && { notice: t("loading") })}
             onValueChange={(next) => {
               dialog.clearError();
               setChosen(next);
@@ -160,10 +152,21 @@ function ManagedByDialog({
             {chosenName}
           </SearchSelect>
         </div>
+        {organizations.isError && (
+          <Alert variant="destructive">
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+              {t("loadFailed")}
+              <Button type="button" variant="outline" onClick={() => void organizations.refetch()}>
+                {t("retry")}
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
           <li>{t("effect")}</li>
           <li>{t("unchanged")}</li>
-          <li>{t("listed")}</li>
+          {!unchanged && chosen !== instance && <li>{t("listedBy", { name: chosenName ?? "" })}</li>}
+          {!unchanged && current && <li>{t("keptBy", { name: current.name })}</li>}
         </ul>
         {(stale || failure) && (
           <Alert variant="destructive">

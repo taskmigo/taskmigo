@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.ApplicationContext;
+import tools.jackson.databind.JsonNode;
 
 /// Sets, changes and clears the managing Organization of accounts.
 @Tag("feature/access")
@@ -518,20 +519,35 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
         this.manage(person, this.organization);
         this.manage2(person, this.otherOrganization, this.organization);
         assertThat(this.set(this.operator, person, null, this.otherOrganization.id()).status()).isEqualTo(200);
-        assertThat(this.set(this.operator, person, this.organization.id(), this.organization.id()).status()).isIn(
-            200,
+        assertThat(this.set(this.operator, person, this.organization.id(), this.organization.id()).status()).isEqualTo(
             409
         );
 
         List<String> history = this.managementHistory(person);
-        assertThat(history).hasSizeGreaterThanOrEqualTo(3);
-        assertThat(history.get(0))
-            .startsWith(this.operator + " UPDATE")
-            .contains(this.organization.id().toString());
+        assertThat(history).hasSize(3).allSatisfy(event -> assertThat(event).startsWith(this.operator + " UPDATE"));
+        assertThat(history.get(0)).contains(this.organization.id().toString());
         assertThat(history.get(1))
             .contains(this.organization.id().toString())
             .contains(this.otherOrganization.id().toString());
         assertThat(history.get(2)).contains(this.otherOrganization.id().toString());
+    }
+
+    @Test
+    @Tag("requirement:USER-FR-0014")
+    @Tag("testcase:MANAGING-ORGANIZATION-TC-0045:NdrQNn00")
+    @DisplayName("names the managing Organization in the details of a person and tells whether it is archived")
+    void shouldNameManagingOrganization() {
+        UUID person = this.person();
+        this.manage(person, this.organization);
+
+        JsonNode active = this.user(this.operator, person).data().path("managingOrganization");
+        this.archive(this.organization);
+        JsonNode archived = this.user(this.operator, person).data().path("managingOrganization");
+
+        assertThat(active.path("id").asString()).isEqualTo(this.organization.id().toString());
+        assertThat(active.path("name").asString()).isNotBlank();
+        assertThat(active.path("archived").asBoolean()).isFalse();
+        assertThat(archived.path("archived").asBoolean()).isTrue();
     }
 
     @Test

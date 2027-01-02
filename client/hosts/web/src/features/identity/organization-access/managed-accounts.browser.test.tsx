@@ -114,6 +114,11 @@ test(
     open("ada");
     await expect.element(page.getByText("ada@acme.example")).toBeVisible();
     await expect.element(page.getByText("DISABLED")).toBeVisible();
+
+    await expect
+      .element(page.getByText("Memberships and engagements can be changed only while the account is active."))
+      .toBeVisible();
+
     await expect.element(page.getByText("Managed account")).toBeVisible();
     cleanup();
 

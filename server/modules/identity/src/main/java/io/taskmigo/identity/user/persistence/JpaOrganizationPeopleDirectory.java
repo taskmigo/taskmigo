@@ -199,12 +199,16 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
     }
 
     @Override
-    public Set<UUID> visible(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> access) {
+    public Set<UUID> visible(
+        Collection<UUID> ids,
+        @Nullable UUID managedBy,
+        ObjectAuthorizationPredicate<UserInfo> access
+    ) {
         if (ids.isEmpty()) {
             return Set.of();
         }
         return this.users
-            .findAll(eligible(ids).and(this.accessAuthorizationBinder.bind(access)))
+            .findAll(readable(ids, managedBy).and(this.accessAuthorizationBinder.bind(access)))
             .stream()
             .map(UserEntity::id)
             .collect(Collectors.toSet());
@@ -226,11 +230,7 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
         @Nullable UUID managedBy,
         ObjectAuthorizationPredicate<UserInfo> authorization
     ) {
-        Specification<UserEntity> target = eligible(List.of(id));
-        if (managedBy != null) {
-            target = target.or(among(List.of(id)).and(managed(managedBy)));
-        }
-        return this.one(target, this.readAuthorizationBinder, authorization);
+        return this.one(readable(List.of(id), managedBy), this.readAuthorizationBinder, authorization);
     }
 
     @Override
@@ -304,6 +304,12 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
                 root.get(UserEntity_.status).in(UserStatus.ACTIVE, UserStatus.SUSPENDED, UserStatus.DISABLED),
                 builder.notEqual(root.get(UserEntity_.username), Username.SYSTEM)
             );
+    }
+
+    /// Active people, and also the accounts that the Organization manages while they are inactive.
+    private static Specification<UserEntity> readable(Collection<UUID> ids, @Nullable UUID managedBy) {
+        Specification<UserEntity> active = eligible(ids);
+        return managedBy == null ? active : active.or(among(ids).and(managed(managedBy)));
     }
 
     private static Specification<UserEntity> eligible(Collection<UUID> ids) {

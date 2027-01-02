@@ -107,7 +107,10 @@ export function usePeopleColumns(
                     filter: {
                       kind: "select",
                       anyLabel: managedBy("anyOrganization"),
-                      options: organizations.map(({ id, name }) => ({ value: id, label: name })),
+                      options: organizations.map(({ id, name, status }) => ({
+                        value: id,
+                        label: status === "ARCHIVED" ? managedBy("archivedName", { name }) : name,
+                      })),
                     },
                   },
                 }),

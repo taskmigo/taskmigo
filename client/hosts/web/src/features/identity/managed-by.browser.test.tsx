@@ -42,10 +42,11 @@ interface Setup {
   userId?: string;
   denied?: readonly string[];
   results?: readonly object[];
+  list?: () => Promise<object>;
 }
 
 /** Opens the page of a person on a fake server that keeps who manages the account. */
-function open({ person = {}, managedBy = acme, userId = "grace", denied = [], results = [] }: Setup = {}) {
+function open({ person = {}, managedBy = acme, userId = "grace", denied = [], results = [], list }: Setup = {}) {
   let current: ReturnType<typeof organization> | undefined = managedBy ?? undefined;
   const queued = [...results];
   const organizations = [acme, globex, initech];
@@ -79,15 +80,23 @@ function open({ person = {}, managedBy = acme, userId = "grace", denied = [], re
     }),
   };
 
-  const view = render(
-    <FeatureTestProvider sdk={{ users, organizations: { list: async () => ok(organizations) } }}>
+  const screen = () => (
+    <FeatureTestProvider sdk={{ users, organizations: { list: list ?? (async () => ok(organizations)) } }}>
       <DecidedUi denied={denied}>
         <PersonDetail id="ada" userId={userId} />
       </DecidedUi>
-    </FeatureTestProvider>,
+    </FeatureTestProvider>
   );
 
-  return { save: users.setManagingOrganization, view };
+  render(screen());
+
+  /** Opens the page anew against the same server, as a reload does. */
+  const reload = () => {
+    cleanup();
+    render(screen());
+  };
+
+  return { save: users.setManagingOrganization, reload };
 }
 
 const card = () => page.getByRole("region", { name: "Managed by" });
@@ -120,8 +129,15 @@ test(
     await expect.element(card()).toMatchTextContent("Archived");
     cleanup();
 
-    open({ managedBy: nobody });
+    const { reload } = open({ managedBy: nobody });
     await expect.element(card()).toMatchTextContent("Instance administration");
+
+    await userEvent.click(change());
+    await choose("Globex");
+    await userEvent.click(confirm());
+    await expect.element(card()).toMatchTextContent("Globex");
+    reload();
+    await expect.element(card()).toMatchTextContent("Globex");
   },
 );
 
@@ -152,7 +168,13 @@ test(
 
 test(
   "offers the Instance and Organizations that are not archived and saves only after confirmation",
-  { ...fine, meta: meta("MANAGING-ORGANIZATION-TC-0035:-YfQRhEn") },
+  {
+    ...fine,
+    meta: {
+      requirement: ["USER-UI-0010"],
+      testcase: ["MANAGING-ORGANIZATION-TC-0035:-YfQRhEn", "MANAGING-ORGANIZATION-TC-0043:DWhf7Y_U"],
+    },
+  },
   async () => {
     const { save } = open();
     await userEvent.click(change());
@@ -165,6 +187,11 @@ test(
 
     await expect.element(dialog()).toMatchTextContent("gives nobody access");
     await expect.element(dialog()).toMatchTextContent("Records, access, sessions and password stay as they are");
+    await expect.element(dialog()).toMatchTextContent("Globex will list the account in its People.");
+    await expect.element(dialog()).toMatchTextContent("Acme keeps listing it only if it has records or access there.");
+    await choose("Instance administration");
+    await expect.element(dialog()).not.toMatchTextContent("will list the account");
+    await expect.element(dialog()).toMatchTextContent("Acme keeps listing it only if it has records or access there.");
     await userEvent.click(dialog().getByRole("button", { name: "Cancel" }));
     expect(save).not.toHaveBeenCalled();
 
@@ -201,17 +228,28 @@ test(
   "keeps the choice after a refusal, says why, sends once while saving and can be tried again",
   { ...fine, meta: meta("MANAGING-ORGANIZATION-TC-0037:bxjXUxDb") },
   async () => {
-    const { save } = open({ results: [{ ok: false, status: 403 }] });
+    const { save } = open({
+      results: [
+        { ok: false, status: 403 },
+        { ok: false, status: 422 },
+        { ok: false, status: 500 },
+      ],
+    });
+
     await userEvent.click(change());
     await choose("Globex");
     await userEvent.dblClick(confirm());
 
-    await expect.element(dialog().getByRole("alert")).toBeVisible();
+    await expect.element(dialog().getByRole("alert")).toMatchTextContent("You may not change");
     await expect.element(chooser()).toMatchTextContent("Globex");
     // The page behind the dialog still shows what is saved.
     await expect.element(dialog()).toMatchTextContent("Currently: Acme");
     expect(save).toHaveBeenCalledTimes(1);
 
+    await userEvent.click(confirm());
+    await expect.element(dialog().getByRole("alert")).toMatchTextContent("beyond the Global baseline");
+    await userEvent.click(confirm());
+    await expect.element(dialog().getByRole("alert")).toMatchTextContent("Unable to change");
     await userEvent.click(confirm());
     await expect.element(dialog()).not.toBeInTheDocument();
     await expect.element(card()).toMatchTextContent("Globex");
@@ -240,6 +278,17 @@ test(
     await expect.element(dialog()).not.toBeInTheDocument();
     await expect.element(change()).toHaveFocus();
     expect(save).not.toHaveBeenCalled();
+
+    await userEvent.keyboard("{Enter}");
+    (chooser().element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("Globex");
+    await userEvent.keyboard("{Enter}");
+    (confirm().element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(card()).toMatchTextContent("Globex");
+    await expect.element(change()).toHaveFocus();
+    expect(save).toHaveBeenCalledTimes(1);
   },
 );
 
@@ -261,6 +310,9 @@ test(
       expect(right).toBeLessThanOrEqual(window.innerWidth);
     }
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    const box = dialog().element();
+    expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+    await expect.element(dialog().getByText("Globex will list the account in its People.")).toBeVisible();
     await userEvent.click(confirm());
     await expect.element(card()).toMatchTextContent("Globex");
     expect(save).toHaveBeenCalledTimes(1);
@@ -313,5 +365,22 @@ test(
     await userEvent.click(page.getByRole("option", { name: "Any Organization" }));
     await userEvent.click(page.getByRole("button", { name: "Apply filters" }));
     await vi.waitFor(() => expect(lastInput()).not.toHaveProperty("basic"));
+  },
+);
+
+test(
+  "Organizations that cannot be read are offered again, and the Instance can still be chosen",
+  { ...fine, meta: meta("MANAGING-ORGANIZATION-TC-0044:Vr1IXAey") },
+  async () => {
+    let reads = 0;
+    open({ list: async () => (reads++ === 0 ? { ok: false, status: 500 } : ok([acme, globex])) });
+    await userEvent.click(change());
+    await expect.element(dialog().getByRole("alert")).toMatchTextContent("Unable to load the Organizations.");
+    await userEvent.click(chooser());
+    await userEvent.click(page.getByRole("option", { name: "Instance administration" }));
+
+    await userEvent.click(dialog().getByRole("button", { name: "Try again" }));
+    await userEvent.click(chooser());
+    await expect.element(page.getByRole("option", { name: "Globex" })).toBeVisible();
   },
 );

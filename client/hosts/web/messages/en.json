@@ -423,7 +423,6 @@
       "current": "Currently: {name}",
       "effect": "Managing gives nobody access and creates no membership or engagement.",
       "unchanged": "Records, access, sessions and password stay as they are.",
-      "listed": "People of the chosen Organization will list the account, and the previous one no longer will.",
       "confirm": "Confirm change",
       "saving": "Saving…",
       "cancel": "Cancel",
@@ -433,7 +432,12 @@
       "anyOrganization": "Any Organization",
       "account": "Managed account",
       "refused": "The account has Instance access beyond the Global baseline, or the chosen Organization is archived or unknown. Nothing was saved.",
-      "notAllowed": "You may not change who manages this account, or it is no longer available."
+      "notAllowed": "You may not change who manages this account, or it is no longer available.",
+      "listedBy": "{name} will list the account in its People.",
+      "keptBy": "{name} keeps listing it only if it has records or access there.",
+      "retry": "Try again",
+      "readOnlyRecords": "Memberships and engagements can be changed only while the account is active.",
+      "archivedName": "{name} (Archived)"
     }
   },
   "accessResources": {

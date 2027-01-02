@@ -134,9 +134,13 @@ function Records({ person, hasAccess }: { person: OrganizationPerson; hasAccess:
   const showsMemberships = useShown(organizationPersonParts.memberships);
   const showsEngagements = useShown(organizationPersonParts.engagements);
   const active = !person.managedAccount || person.managedAccount.status === "ACTIVE";
+  const t = useTranslations("people.managedBy");
 
   return (
     <>
+      {!active && (showsMemberships || showsEngagements) && (
+        <p className="text-sm text-muted-foreground">{t("readOnlyRecords")}</p>
+      )}
       {showsMemberships && (
         <OrganizationAffiliationCard
           kind="membership"
