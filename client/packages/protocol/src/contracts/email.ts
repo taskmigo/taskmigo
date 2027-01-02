@@ -20,7 +20,7 @@ export const emailServer = z.object({
 
 export const emailConfiguration = z.object({
   server: emailServer,
-  setup: z.object({ broker: z.boolean(), activeKey: z.boolean(), publicAddress: z.boolean() }),
+  setup: z.object({ activeKey: z.boolean(), publicAddress: z.boolean() }),
   permissions: z.object({ change: z.boolean(), remove: z.boolean(), test: z.boolean() }),
 });
 

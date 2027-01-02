@@ -55,3 +55,8 @@ dependencies {
     testImplementation(libs.flyway.postgresql)
     testImplementation(libs.spring.boot.starter.jdbc)
 }
+
+tasks.test {
+    // Cached test contexts run side by side, so each takes a free health port.
+    systemProperty("taskmigo.health.port", "0")
+}

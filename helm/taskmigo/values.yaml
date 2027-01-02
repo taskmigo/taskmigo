@@ -60,8 +60,8 @@ redis:
     caSecret: ""
     caKey: ca.crt
 
-# External RabbitMQ 4.3 or newer that carries email work. Without a host, email is not set up. See
-# docs/runbooks/rabbitmq.md.
+# External RabbitMQ 4.3 or newer. Required, like PostgreSQL and Redis: the chart deploys no broker, and web and worker do
+# not start without one. See docs/runbooks/rabbitmq.md.
 rabbitmq:
   host: ""
   port: 5672

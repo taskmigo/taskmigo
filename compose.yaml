@@ -18,11 +18,19 @@ services:
     ports:
       - 6379:6379
 
-  # Carries email work to the Worker. Development and testing only: a deployment brings its own broker.
+  # Web and Worker do not start without it. Development and testing only: a deployment brings its own broker.
   rabbitmq:
     image: rabbitmq:4.3-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: taskmigo
+      RABBITMQ_DEFAULT_PASS: taskmigo
     ports:
       - 5672:5672
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
 
   # Writes a certificate authority and a certificate for the development mail server into .dev/mail.
   mail-certificates:

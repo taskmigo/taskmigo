@@ -15,7 +15,7 @@ application:
 
 - **Option A: Kind (full stack).** Builds the real container images and deploys them with Helm, exactly like CI.
   Use it to check a change end to end or to run the E2E suite.
-- **Option B: Development mode.** Runs PostgreSQL and Redis in Docker Compose and the server and client directly from source.
+- **Option B: Development mode.** Runs PostgreSQL, Redis and RabbitMQ in Docker Compose and the server and client directly from source.
   Use it for day-to-day coding with fast restarts.
 
 ## Quick start
@@ -27,10 +27,10 @@ repository is in `~/src/taskmigo`, as in section 2.
 whole backend, so allow about five minutes.
 
 ```bash
-# Terminal 1: PostgreSQL, Redis, sign-in page and database migration (exits when done)
+# Terminal 1: PostgreSQL, Redis, RabbitMQ, sign-in page and database migration (exits when done)
 cd ~/src/taskmigo
 export TM_SYSTEM_PASSWORD=taskmigo TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret TM_BROWSER_HOST_NAME=http://localhost:3000
-docker compose up -d
+docker compose up -d --wait
 (cd client && pnpm build:authorization)
 (cd server && ./gradlew --no-daemon :apps:migration:bootRun)
 ```
@@ -40,6 +40,9 @@ docker compose up -d
 cd ~/src/taskmigo/server
 SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER=http://localhost:8080 \
 TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE=true \
+SPRING_RABBITMQ_HOST=localhost \
+SPRING_RABBITMQ_USERNAME=taskmigo \
+SPRING_RABBITMQ_PASSWORD=taskmigo \
 ./gradlew :apps:web:bootRun
 ```
 
@@ -189,7 +192,7 @@ task kubernetes:deploy
 ```
 
 This builds the `migration`, `web`, `worker` and `client` images with Docker Buildx, loads them onto every Kind node,
-creates the `taskmigo-local` namespace, local credentials, PostgreSQL and Redis, installs Envoy Gateway, installs the Helm
+creates the `taskmigo-local` namespace, local credentials, PostgreSQL, Redis and RabbitMQ, installs Envoy Gateway, installs the Helm
 chart and verifies the deployment. The first run downloads a lot and can take 15 minutes or more.
 
 When it finishes, it prints the endpoints and the `system` user's password, for example:
@@ -277,12 +280,12 @@ export TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret
 export TM_BROWSER_HOST_NAME=http://localhost:3000
 ```
 
-### B1. Start PostgreSQL and Redis
+### B1. Start PostgreSQL, Redis and RabbitMQ
 
 From the repository root:
 
 ```bash
-docker compose up -d
+docker compose up -d --wait
 docker compose ps
 ```
 
@@ -320,14 +323,17 @@ In a new terminal, from `server/`:
 ```bash
 export SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER=http://localhost:8080
 export TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE=true
+export SPRING_RABBITMQ_HOST=localhost SPRING_RABBITMQ_USERNAME=taskmigo SPRING_RABBITMQ_PASSWORD=taskmigo
 ./gradlew :apps:web:bootRun
 ```
 
 The first start creates an OAuth signing key under `server/apps/web/data/`, which Git ignores. The API reference is at
 <http://localhost:8080/api/docs>.
 
-The background `worker` application is optional for most UI work. Start it in another terminal with
-`./gradlew :apps:worker:bootRun` when you need it.
+Neither `web` nor `worker` starts without a RabbitMQ, and Taskmigo has no default one.
+
+The background `worker` application is optional for most UI work. Start it in another terminal, with the same
+`SPRING_RABBITMQ_*` variables, with `./gradlew :apps:worker:bootRun` when you need it.
 
 ### B5. Start the client
 
@@ -347,12 +353,11 @@ The dev server touches `client/hosts/web/next-env.d.ts`; do not commit that chan
 
 ### Email (optional)
 
-Email needs RabbitMQ, a key that encrypts the mail password and a mail server. `docker compose up -d` starts RabbitMQ
-and [Mailpit](https://mailpit.axllent.org/docs/), which only catches mail and shows it at <http://localhost:8025>. Before
-you start `web` and `worker`, export the same values for both:
+Email needs a key that encrypts the mail password and a mail server. `docker compose up -d` starts
+[Mailpit](https://mailpit.axllent.org/docs/), which only catches mail and shows it at <http://localhost:8025>. Before
+you start `web` and `worker`, export the same key for both:
 
 ```bash
-export SPRING_RABBITMQ_HOST=localhost
 export TASKMIGO_SECRET_KEY="dev:$(openssl rand -base64 32)"   # keep it: a new key cannot read a saved password
 ```
 
@@ -389,7 +394,7 @@ export them before you start VS Code or add them to the configuration's `env`.
 ### B8. Stop and reset
 
 ```bash
-docker compose down        # stop PostgreSQL and Redis and keep the database
+docker compose down        # stop the services and keep the database
 docker compose down -v     # also delete the database volume, for a fresh installation
 ```
 

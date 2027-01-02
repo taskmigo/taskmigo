@@ -1,11 +1,11 @@
 # Taskmigo Helm chart
 
-This chart deploys the Taskmigo migration job, web server, worker, and browser client. PostgreSQL and Redis are external to the chart. PostgreSQL is external so schema migration can run as a Helm `pre-install` / `pre-upgrade` hook before runtime workloads are created.
+This chart deploys the Taskmigo migration job, web server, worker, and browser client. PostgreSQL, Redis and RabbitMQ are external to the chart. PostgreSQL is external so schema migration can run as a Helm `pre-install` / `pre-upgrade` hook before runtime workloads are created.
 
 To choose and install a deployment step by step, follow the [deployment guide](../../docs/user-guide/deployment.md).
 
 For a complete local Kind deployment, run `task kubernetes:deploy` from the repository root. The Taskfile builds and
-loads the local images, provisions PostgreSQL, Redis and credentials, installs Envoy Gateway, installs this chart, and verifies
+loads the local images, provisions PostgreSQL, Redis, RabbitMQ and credentials, installs Envoy Gateway, installs this chart, and verifies
 the deployed stack.
 
 ## Prerequisites
@@ -14,6 +14,7 @@ the deployed stack.
 - Helm 4 or a compatible Helm 3 release.
 - A reachable PostgreSQL database.
 - A reachable Redis 8 or newer service that meets the requirements in the [Redis runbook](../../docs/runbooks/redis.md).
+- A reachable RabbitMQ 4.3 or newer that meets the requirements in the [RabbitMQ runbook](../../docs/runbooks/rabbitmq.md).
 - A Kubernetes Secret containing Taskmigo runtime credentials.
 - When Gateway API routing is enabled, Gateway API CRDs and a conformant Gateway controller installed in the cluster.
 
@@ -27,6 +28,7 @@ The default Secret name is `taskmigo-secrets` and the chart expects these keys:
 | `auth-session-secret`   | Client session encryption; must be at least 32 characters               |
 | `redis-web-password`    | Redis user of the web application                                       |
 | `redis-client-password` | Redis user of the client application                                    |
+| `rabbitmq-password`     | RabbitMQ user of the web and worker applications                        |
 
 ## Redis
 
@@ -34,13 +36,19 @@ The default Secret name is `taskmigo-secrets` and the chart expects these keys:
 values for both, including credentials and TLS. Give each installation that shares a Redis service its own
 `redis.keyPrefix`, and use the same prefix in the [Redis permissions](../../docs/runbooks/redis.md#permissions).
 
+## RabbitMQ
+
+The chart deploys no broker and does not render without `rabbitmq.host`. `rabbitmq.username`, `rabbitmq.existingSecret`,
+`rabbitmq.passwordKey`, `rabbitmq.port` and `rabbitmq.virtualHost` have defaults and cannot be empty. Web and worker do
+not start without the broker, and are not ready while it is unavailable. See the
+[RabbitMQ runbook](../../docs/runbooks/rabbitmq.md).
+
 ## Email
 
-Email needs an external RabbitMQ 4.3 or newer (`rabbitmq.host`), and a key that encrypts the mail password
-(`email.secretKeys`). Set `client.publicUrl` for links in mail, and `email.certificateAuthorities.secret` when the mail
-server's certificate comes from a private authority. Without these values the installation works and the Email page says
-what is missing. The chart's RabbitMQ password comes from the `rabbitmq-password` key of `taskmigo-secrets`. See the
-[RabbitMQ runbook](../../docs/runbooks/rabbitmq.md) and the [keys runbook](../../docs/runbooks/secret-keys.md).
+Email needs a key that encrypts the mail password (`email.secretKeys`) and a mail server that a System Operator saves in
+Taskmigo. Set `client.publicUrl` for links in mail, and `email.certificateAuthorities.secret` when the mail server's
+certificate comes from a private authority. Without these values the installation works and the Email page says what is
+missing. See the [keys runbook](../../docs/runbooks/secret-keys.md).
 
 ## Signing key and rolling updates
 

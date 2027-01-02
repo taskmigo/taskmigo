@@ -1,4 +1,4 @@
-/// Wires email to Spring, and holds the conditions that runtime applications share.
+/// Wires email to Spring, and holds the broker that runtime applications require.
 @NamedInterface("email-runtime")
 @NullMarked
 package io.taskmigo.email.delivery.configuration;

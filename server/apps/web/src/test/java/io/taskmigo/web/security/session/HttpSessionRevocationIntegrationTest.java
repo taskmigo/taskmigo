@@ -3,6 +3,7 @@ package io.taskmigo.web.security.session;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.RabbitTestConfiguration;
 import io.taskmigo.TaskmigoApplication;
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
@@ -34,6 +35,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -166,13 +168,18 @@ class HttpSessionRevocationIntegrationTest extends ApiIntegrationTestSupport {
         Browser browser = this.login(user.username());
         try (
             var context = new SpringApplicationBuilder(TaskmigoApplication.class).run(
-                "--server.port=0",
-                "--spring.datasource.url=" + this.postgres.getJdbcUrl(),
-                "--spring.datasource.username=" + this.postgres.getUsername(),
-                "--spring.datasource.password=" + this.postgres.getPassword(),
-                "--spring.flyway.enabled=false",
-                "--taskmigo.oauth.signing-key-file=build/test-data/oauth-signing-key.pem",
-                "--taskmigo.oauth.signing-key-auto-create=true"
+                Stream.concat(
+                    Stream.of(
+                        "--server.port=0",
+                        "--spring.datasource.url=" + this.postgres.getJdbcUrl(),
+                        "--spring.datasource.username=" + this.postgres.getUsername(),
+                        "--spring.datasource.password=" + this.postgres.getPassword(),
+                        "--spring.flyway.enabled=false",
+                        "--taskmigo.oauth.signing-key-file=build/test-data/oauth-signing-key.pem",
+                        "--taskmigo.oauth.signing-key-auto-create=true"
+                    ),
+                    RabbitTestConfiguration.arguments()
+                ).toArray(String[]::new)
             )
         ) {
             int otherPort = Objects.requireNonNull(

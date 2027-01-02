@@ -2188,7 +2188,6 @@
     "reload": "Reload",
     "setup": {
       "notSetUp": "Email is not set up",
-      "broker": "The deployment sets no RabbitMQ, so no email can be sent.",
       "activeKey": "The deployment supplies no active secret key, so no password can be stored.",
       "publicAddressTitle": "Mail with links is unavailable",
       "publicAddress": "The deployment sets no public address of Taskmigo.",
@@ -2260,7 +2259,6 @@
         "nothingSaved": "Save a mail server first.",
         "unsaved": "Save your changes first.",
         "keyUnavailable": "The key of the stored password is missing. Enter the password again and save.",
-        "broker": "RabbitMQ is not set.",
         "sending": "The last test is being sent."
       },
       "last": "Last test",

@@ -213,7 +213,7 @@ public class DeliveryTransitions {
             }
         } else if (delivery.deadLettered()) {
             delivery.fail(EmailReasons.PROCESSING_ERROR, now);
-        } else if (delivery.isRepublishDue(now) && this.publications.available()) {
+        } else if (delivery.isRepublishDue(now)) {
             delivery.republish(now);
             this.deliveries.save(delivery);
             this.publications.publish(delivery.id(), delivery.attempt(), 0);

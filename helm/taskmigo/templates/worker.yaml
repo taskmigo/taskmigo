@@ -44,11 +44,20 @@ spec:
           imagePullPolicy: {{ .Values.worker.image.pullPolicy }}
           securityContext:
             {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          ports:
+            - name: health
+              containerPort: 8082
+              protocol: TCP
+          # Not ready while RabbitMQ is unavailable. There is no liveness probe, so an outage restarts nothing.
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: health
+            periodSeconds: 5
+            timeoutSeconds: 2
           env:
             {{- include "taskmigo.databaseEnv" . | nindent 12 }}
-            {{- with include "taskmigo.emailEnv" . }}
-            {{- . | trim | nindent 12 }}
-            {{- end }}
+            {{- include "taskmigo.emailEnv" . | trim | nindent 12 }}
             {{- with .Values.email.certificateAuthorities.secret }}
             - name: TASKMIGO_EMAIL_CA_FILE
               value: /etc/taskmigo/email/ca.crt

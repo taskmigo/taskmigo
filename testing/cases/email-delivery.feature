@@ -138,7 +138,7 @@ Feature: Email delivery
   Rule: Interruptions
 
     @feature/email @EMAIL-FR-0006 @integration @high
-    Scenario: EMAIL-DELIVERY-TC-0021: An email that is requested while RabbitMQ is down is accepted, the applications stay ready, and it is sent once when RabbitMQ is back, also when the application was restarted in between.
+    Scenario: EMAIL-DELIVERY-TC-0021: A request for an email that reaches a running Web while RabbitMQ is down is accepted and stored, and the email is sent once when RabbitMQ is back, also when Web and Worker were stopped during the outage and started after it.
 
     @feature/email @EMAIL-FR-0006 @integration @high
     Scenario Outline: EMAIL-DELIVERY-TC-0022: An email whose message RabbitMQ <problem> is published again and sent once.
@@ -183,8 +183,8 @@ Feature: Email delivery
     @feature/email @EMAIL-FR-0006 @integration @medium
     Scenario: EMAIL-DELIVERY-TC-0032: Two Workers that clean up at the same time end each overdue email once.
 
-    @feature/email @EMAIL-FR-0009 @integration @high
-    Scenario: EMAIL-DELIVERY-TC-0033: Without RabbitMQ settings Web and Worker start, stay ready, try no default broker and say that email is not set up.
+    @feature/email @EMAIL-FR-0006 @integration @medium
+    Scenario: EMAIL-DELIVERY-TC-0034: When a RabbitMQ older than 4.3 replaces the one that a running Worker used, the Worker reports the version, is not ready and sends nothing, and the waiting emails are sent once when a supported one is back.
 
-    @feature/email @EMAIL-FR-0009 @integration @medium
-    Scenario: EMAIL-DELIVERY-TC-0034: With a RabbitMQ older than 4.3 the Worker reports it and sends nothing, its other jobs still run, and the emails keep waiting.
+    @feature/email @EMAIL-FR-0006 @integration @high @automated
+    Scenario: EMAIL-DELIVERY-TC-0035: A feature that requests an email outside a transaction is refused, and no email is stored or sent.

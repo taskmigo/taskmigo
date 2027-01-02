@@ -120,7 +120,7 @@ class EmailController {
         return this.responses.ok(
             new ConfigurationResponse(
                 Server.of(settings),
-                new Setup(this.setup.broker(), this.setup.activeKey(), this.setup.publicAddress()),
+                new Setup(this.setup.activeKey(), this.setup.publicAddress()),
                 new Permissions(
                     this.permits(authentication, "PUT", path),
                     this.permits(authentication, "DELETE", path),
@@ -244,7 +244,7 @@ class EmailController {
         HttpStatus status = switch (exception.code()) {
             case NOT_ALLOWED -> HttpStatus.FORBIDDEN;
             case TOO_MANY_TESTS -> HttpStatus.TOO_MANY_REQUESTS;
-            case VERSION_CONFLICT, NOT_CONFIGURED, KEY_UNAVAILABLE, BROKER_NOT_SET, TEST_SENDING -> HttpStatus.CONFLICT;
+            case VERSION_CONFLICT, NOT_CONFIGURED, KEY_UNAVAILABLE, TEST_SENDING -> HttpStatus.CONFLICT;
             case
                 INVALID_HOST,
                 INVALID_PORT,
@@ -267,14 +267,7 @@ class EmailController {
             case INVALID_USERNAME -> "username";
             case INVALID_PASSWORD, PASSWORD_REQUIRED -> "password";
             case INVALID_ADDRESS -> "recipientEmail";
-            case
-                NOT_ALLOWED,
-                TOO_MANY_TESTS,
-                VERSION_CONFLICT,
-                NOT_CONFIGURED,
-                KEY_UNAVAILABLE,
-                BROKER_NOT_SET,
-                TEST_SENDING -> null;
+            case NOT_ALLOWED, TOO_MANY_TESTS, VERSION_CONFLICT, NOT_CONFIGURED, KEY_UNAVAILABLE, TEST_SENDING -> null;
         };
         return this.responses.failure(
             status,
@@ -392,7 +385,7 @@ class EmailController {
     }
 
     @Schema(name = "EmailSetup")
-    record Setup(boolean broker, boolean activeKey, boolean publicAddress) {}
+    record Setup(boolean activeKey, boolean publicAddress) {}
 
     @Schema(name = "EmailPermissions")
     record Permissions(boolean change, boolean remove, boolean test) {}

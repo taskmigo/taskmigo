@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
+import io.taskmigo.RabbitTestConfiguration;
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
 import io.taskmigo.audit.context.AuditContexts;
@@ -52,17 +53,11 @@ import tools.jackson.databind.json.JsonMapper;
 
 /// The email API with the Statements that the product installs.
 ///
-/// The broker address leads nowhere, so a test is accepted and waits, as it does while RabbitMQ is down. Claiming it
+/// Nothing consumes from the broker, so a test is accepted and waits, as it does while the Worker is down. Claiming it
 /// here does what the Worker does.
 @NullMarked
 @Tag("feature/email")
-@TestPropertySource(
-    properties = {
-        "spring.rabbitmq.host=localhost",
-        "spring.rabbitmq.port=1",
-        "taskmigo.secrets.active-key=test:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
-    }
-)
+@TestPropertySource(properties = { "taskmigo.secrets.active-key=test:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=" })
 class EmailApiIntegrationTest extends ApiIntegrationTestSupport {
 
     private static final String CONFIGURATION = "/api/v0/email/configuration";
@@ -201,7 +196,7 @@ class EmailApiIntegrationTest extends ApiIntegrationTestSupport {
     /**
      * Verifies the life of a test email before it is sent.
      *
-     * Given: a saved server and a broker that is down.
+     * Given: a saved server and no Worker.
      * Expect: a test waits, a newer one cancels it, a change of the server cancels the waiting one, and the sixth test
      * within ten minutes is refused.
      */
@@ -228,6 +223,32 @@ class EmailApiIntegrationTest extends ApiIntegrationTestSupport {
         assertThat(changed).isEqualTo("CANCELLED configuration_changed");
         assertThat(sixth.statusCode()).isEqualTo(429);
         assertThat(sixth.body()).contains("EMAIL_TOO_MANY_TESTS");
+    }
+
+    /**
+     * Verifies that an outage of the broker refuses no request that still arrives.
+     *
+     * Given: a saved server, and RabbitMQ stopped.
+     * Expect: a test is accepted and stored.
+     */
+    @Test
+    @Tag("requirement:EMAIL-FR-0006")
+    @DisplayName("accepts and stores a test while RabbitMQ is down")
+    void shouldStoreTestWhenBrokerIsDown() throws Exception {
+        // Arrange
+        this.send(this.operator, "PUT", CONFIGURATION, server(0, "smtp.example.com", null));
+        RabbitTestConfiguration.control("stop_app");
+
+        // Act
+        UUID requested;
+        try {
+            requested = this.requestTest(1);
+        } finally {
+            RabbitTestConfiguration.control("start_app");
+        }
+
+        // Assert
+        assertThat(this.state(requested)).startsWith("QUEUED");
     }
 
     /**

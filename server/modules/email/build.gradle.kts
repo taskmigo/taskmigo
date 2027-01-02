@@ -16,6 +16,7 @@ dependencies {
     implementation(platform(libs.spring.boot.bom))
     implementation(platform(libs.spring.modulith.bom))
     api(project(":modules:foundation:core"))
+    implementation(project(":modules:foundation:spring"))
     api(project(":modules:authorization"))
     api(project(":modules:query"))
     implementation(project(":modules:audit"))

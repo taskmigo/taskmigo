@@ -42,7 +42,7 @@ These documents own the current deployment decisions, and this page does not rep
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | SELF-01 | Taskmigo's images and chart are published under an immutable version. An operator does not need to clone the repository or build.                                       |
 | SELF-02 | An installation needs few required values. The others have safe defaults, and a missing or contradictory value fails at render or install with a message that names it. |
-| SELF-03 | A sandbox has a short, documented path to the first sign-in with the operator's own PostgreSQL and Redis.                                                               |
+| SELF-03 | A sandbox has a short, documented path to the first sign-in with the operator's own PostgreSQL, Redis and RabbitMQ.                                                     |
 | SELF-04 | Creating each secret is documented, an upgrade never regenerates one, and an operator can supply their own Secret.                                                      |
 | SELF-05 | Upgrade, rollback, backup and restore are documented, including what the operator backs up and what a user loses, such as a sign-in.                                    |
 | SELF-06 | An installation can be checked with a documented step, and a failure points the operator to the cause.                                                                  |

@@ -107,7 +107,7 @@ const emailConfiguration: EmailConfiguration = {
     passwordSet: true,
     passwordUsable: true,
   },
-  setup: { broker: true, activeKey: true, publicAddress: true },
+  setup: { activeKey: true, publicAddress: true },
   permissions: { change: true, remove: true, test: true },
 };
 const emailTest: EmailTestStatus = {

@@ -1,7 +1,9 @@
 package io.taskmigo.testing.postgres;
 
 import com.zaxxer.hikari.HikariDataSource;
+import com.zaxxer.hikari.HikariPoolMXBean;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
@@ -13,6 +15,7 @@ public final class PostgresDatabaseReset implements AutoCloseable {
 
     static final String DATABASE = "resettable_test";
     private static final String TEMPLATE = "resettable_test_baseline";
+    private static final Duration RETURN_LIMIT = Duration.ofSeconds(10);
     private static final Logger LOGGER = LoggerFactory.getLogger(PostgresDatabaseReset.class);
 
     private final PostgreSQLContainer postgres;
@@ -46,9 +49,7 @@ public final class PostgresDatabaseReset implements AutoCloseable {
         boolean capturedTemplate;
         ReplacementTiming replacement;
         try {
-            if (pool.getActiveConnections() != 0) {
-                throw new IllegalStateException("Cannot reset a database with borrowed connections");
-            }
+            awaitReturned(pool);
 
             pool.softEvictConnections();
             evicted = System.nanoTime();
@@ -156,6 +157,28 @@ public final class PostgresDatabaseReset implements AutoCloseable {
 
     private static long elapsedMillis(long started) {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+    }
+
+    /// A job that the application runs when it starts may still hold a connection. No new one can be borrowed while the
+    /// pool is suspended, so a connection that does not come back within the limit is a leak.
+    private static void awaitReturned(HikariPoolMXBean pool) {
+        long deadline = System.nanoTime() + RETURN_LIMIT.toNanos();
+        while (pool.getActiveConnections() != 0) {
+            if (System.nanoTime() >= deadline) {
+                throw new IllegalStateException("Cannot reset a database with borrowed connections");
+            }
+            pause();
+        }
+    }
+
+    /// The pool reports no returned connection, so its count has to be read again after a moment.
+    private static void pause() {
+        try {
+            Thread.sleep(10);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while waiting for borrowed connections", exception);
+        }
     }
 
     private static long micros(long nanos) {

@@ -33,7 +33,7 @@ const empty: EmailServer = { version: 0, passwordSet: false, passwordUsable: fal
 function configuration(server: EmailServer, changes: Partial<EmailConfiguration> = {}): EmailConfiguration {
   return {
     server,
-    setup: { broker: true, activeKey: true, publicAddress: true },
+    setup: { activeKey: true, publicAddress: true },
     permissions: { change: true, remove: true, test: true },
     ...changes,
   };

@@ -21,7 +21,6 @@ Feature: Email page
       Examples:
         | missing                       | effect                                |
         | an active key                 | a password cannot be saved            |
-        | RabbitMQ settings             | a test cannot be sent                 |
         | a public address              | only mail with links is not available |
         | the key of the saved password | the password has to be entered again  |
 
@@ -82,7 +81,6 @@ Feature: Email page
         | no mail server is saved                  | a mail server has to be saved first    |
         | a setting is changed but not saved       | the changes have to be saved first     |
         | the key of the saved password is missing | the password has to be entered again   |
-        | RabbitMQ is not set                      | RabbitMQ has to be set                 |
         | the last test is being sent              | the test that is being sent has to end |
 
     @feature/email @EMAIL-UI-0002 @browser:fine @medium

@@ -75,7 +75,7 @@ function SendForm({
   const locale = useLocale();
   const errorText = useErrorText();
   const queries = useQueryClient();
-  const { server, setup } = configuration;
+  const { server } = configuration;
 
   const send = useMutation({
     networkMode: "always",
@@ -107,10 +107,6 @@ function SendForm({
 
     if (server.passwordSet && !server.passwordUsable) {
       return t("blocked.keyUnavailable");
-    }
-
-    if (!setup.broker) {
-      return t("blocked.broker");
     }
 
     return sending ? t("blocked.sending") : undefined;

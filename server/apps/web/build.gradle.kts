@@ -64,11 +64,14 @@ dependencies {
     testImplementation(libs.flyway.postgresql)
     testImplementation(libs.testcontainers.junit.jupiter)
     testImplementation(libs.testcontainers.postgresql)
+    testImplementation(libs.testcontainers.rabbitmq)
 }
 
 tasks.test {
     // The log writes in the background and would hold connections while the test database is replaced.
     systemProperty("taskmigo.acl-log.recording", "false")
+    // Cached test contexts run side by side, so each takes a free health port.
+    systemProperty("taskmigo.health.port", "0")
 }
 
 // Tests that check what an installed Role may do read the definitions that the migration application installs.

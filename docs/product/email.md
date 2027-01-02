@@ -14,7 +14,7 @@ tags:
 
 A System Operator configures one mail server for the Instance and sends a test email to check it. Taskmigo records every message that it is asked to send, sends it in the background and reports what happened. Features that need to send mail later use the same delivery without knowing anything about the mail server. Organizations and Projects have no mail settings of their own.
 
-The mail server itself and RabbitMQ are services that the installation's operator provides and runs.
+The mail server itself and RabbitMQ are services that the installation's operator provides and runs. RabbitMQ is required: Taskmigo does not run without it. The mail server is optional.
 
 ## Actors and Permissions
 
@@ -97,7 +97,7 @@ Only a System Operator can see or change the mail server, send a test email or s
 
 ### EMAIL-FR-0006 — Survive interruptions
 
-- **EMAIL-FR-0006:** A request for a message is stored together with the change that caused it. While RabbitMQ is down, requests are accepted and sent after it returns. A database outage fails no message. Stopping the application waits for messages being sent. When a process is lost before sending, the message is sent by another one; when it is lost while sending, the message is Unknown. Lost or undeliverable queue messages are found again or ended with a reason, and one message that cannot be processed does not block the others. The application stays ready while RabbitMQ is unavailable. Waiting, failed, unknown and undeliverable messages are measured and logged.
+- **EMAIL-FR-0006:** A request for a message is stored together with the change that caused it. While RabbitMQ is down, requests are accepted and sent after it returns. A database outage fails no message. Stopping the application waits for messages being sent. When a process is lost before sending, the message is sent by another one; when it is lost while sending, the message is Unknown. Lost or undeliverable queue messages are found again or ended with a reason, and one message that cannot be processed does not block the others. While RabbitMQ is unavailable, the Web and Worker applications stay alive but are not ready, and they are ready again without a restart once it returns. Work that is stored by then is kept. Waiting, failed, unknown and undeliverable messages are measured and logged.
 
 ### EMAIL-FR-0007 — Remove finished messages after 90 days
 
@@ -107,9 +107,9 @@ Only a System Operator can see or change the mail server, send a test email or s
 
 - **EMAIL-FR-0008:** When a User is tombstoned, unfinished messages where that User is the recipient or the requester are cancelled as `account_erased`, the addresses of all such messages are erased, and the last test is cleared if that User requested it. A message already being sent cannot be recalled, and its later outcome restores no address.
 
-### EMAIL-FR-0009 — Work without setup
+### EMAIL-FR-0009 — Require the broker, work without a mail server
 
-- **EMAIL-FR-0009:** Without RabbitMQ settings the application starts, connects to no default server and reports that email is not set up. Without an active key, a configuration without authentication can still be saved and removed, and a password cannot be saved. Without a public address, mail that would contain links is not available.
+- **EMAIL-FR-0009:** The Web and Worker applications require a RabbitMQ 4.3 or newer. Without its address, a user name and a password, or while that broker cannot be reached or refuses the application, they do not start, and they say why without showing a configured value. They never connect to a default server. No mail server is needed: without one the applications run and report that email is not set up. The migration needs no RabbitMQ. Without an active key, a configuration without authentication can still be saved and removed, and a password cannot be saved. Without a public address, mail that would contain links is not available.
 
 ## User Experience
 
@@ -120,13 +120,13 @@ Only a System Operator can see or change the mail server, send a test email or s
   - A saved password shows as **Password set** with **Replace**. A blank field never clears it. Changing the host, port, user name or transport asks for the password again and says why, until the change is undone. The entered password is cleared after a failed save.
   - A successful save is announced. When somebody else saved meanwhile, the entered values stay, the page explains it and offers to load the saved ones.
   - Removing the configuration and turning authentication off ask for confirmation, which says that waiting messages will fail and that email will not be set up after removal.
-  - When email is not set up, the page says which deployment value is missing. A missing public address only warns that mail with links is unavailable. A stored password whose key is missing asks to enter the password again.
+  - When no mail server is saved, the page says that email is not set up. It also names a missing deployment value and what cannot be done without it. A missing public address only warns that mail with links is unavailable. A stored password whose key is missing asks to enter the password again.
   - Actions that the User may not take are not shown; a User who may only view sees a read-only page.
   - Leaving with unsaved changes warns as described in [WORKSPACE-UI-0007](workspace.md#workspace-ui-0007--warn-before-losing-unsaved-changes).
 
 ### EMAIL-UI-0002 — Send a test from the page
 
-- **EMAIL-UI-0002:** The test address is not part of the form: editing it does not disable **Send test email** and does not warn on leaving. It starts as the requester's first email address in alphabetical order, or empty. **Send test email** is disabled, with the reason, when nothing is saved, there are unsaved changes, the key of the password is unavailable, RabbitMQ is not set up, or the last test is being sent. The page shows the last test's address, state and time in the User's time zone with its offset, refreshes it while it can still change (every 2 seconds while waiting or being sent, every 30 seconds while retrying), announces only changes of state and says when a refresh failed, with a way to try again.
+- **EMAIL-UI-0002:** The test address is not part of the form: editing it does not disable **Send test email** and does not warn on leaving. It starts as the requester's first email address in alphabetical order, or empty. **Send test email** is disabled, with the reason, when nothing is saved, there are unsaved changes, the key of the password is unavailable, or the last test is being sent. The page shows the last test's address, state and time in the User's time zone with its offset, refreshes it while it can still change (every 2 seconds while waiting or being sent, every 30 seconds while retrying), announces only changes of state and says when a refresh failed, with a way to try again.
 
 | State     | Shown                                                                                     |
 | --------- | ----------------------------------------------------------------------------------------- |

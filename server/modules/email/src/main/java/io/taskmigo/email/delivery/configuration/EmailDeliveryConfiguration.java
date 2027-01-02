@@ -36,7 +36,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
-import org.springframework.core.env.Environment;
 import org.springframework.modulith.events.FailedEventPublications;
 
 @Configuration(proxyBeanMethods = false)
@@ -59,21 +58,16 @@ class EmailDeliveryConfiguration {
     }
 
     @Bean
-    EmailSetup emailSetup(
-        Environment environment,
-        SecretKeyRing keys,
-        @Value("${taskmigo.public-url:}") String publicUrl
-    ) {
-        return new EmailSetup(BrokerSet.in(environment), keys.canEncrypt(), !publicUrl.isBlank());
+    EmailSetup emailSetup(SecretKeyRing keys, @Value("${taskmigo.public-url:}") String publicUrl) {
+        return new EmailSetup(keys.canEncrypt(), !publicUrl.isBlank());
     }
 
     @Bean
     EmailPublications emailPublications(
         ApplicationEventPublisher events,
-        ObjectProvider<FailedEventPublications> failed,
-        Environment environment
+        ObjectProvider<FailedEventPublications> failed
     ) {
-        return new OutboxEmailPublications(events, failed::getObject, BrokerSet.in(environment));
+        return new OutboxEmailPublications(events, failed::getObject);
     }
 
     @Bean
@@ -97,11 +91,10 @@ class EmailDeliveryConfiguration {
     EmailDeliveryService emailDeliveryService(
         DeliveryRepository deliveries,
         DeliveryJournal journal,
-        EmailPublications publications,
         ObjectProvider<EmailClock> clock,
         DatabaseClock database
     ) {
-        return new DefaultEmailDeliveryService(deliveries, journal, publications, clock(clock, database));
+        return new DefaultEmailDeliveryService(deliveries, journal, clock(clock, database));
     }
 
     @Bean

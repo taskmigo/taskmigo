@@ -1,0 +1,4 @@
+---
+kind: breaking
+body: RabbitMQ 4.3 or newer is now required, like PostgreSQL and Redis. Web and Worker do not start without its address, user name and password, and are not ready while it is unavailable. Provide the broker before you upgrade an installation that has none, set rabbitmq.host in the Helm values and add rabbitmq-password to the Secret. This replaces the earlier note that Taskmigo runs without RabbitMQ. The email API no longer reports setup.broker.
+time: 2027-01-02T07:55:05Z

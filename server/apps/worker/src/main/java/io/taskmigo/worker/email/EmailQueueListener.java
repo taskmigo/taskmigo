@@ -5,7 +5,6 @@ import io.taskmigo.email.delivery.application.api.EmailDispatchService;
 import io.taskmigo.email.delivery.application.api.EmailMessage;
 import io.taskmigo.email.delivery.application.api.EmailSendResult;
 import io.taskmigo.email.delivery.application.api.EmailTransmission;
-import io.taskmigo.email.delivery.configuration.ConditionalOnEmailBroker;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
@@ -17,7 +16,6 @@ import org.springframework.stereotype.Component;
 
 /// Handles one message at a time on each consumer: claim in a transaction, send without one, record the result.
 @Component
-@ConditionalOnEmailBroker
 class EmailQueueListener {
 
     static final String WORK_ID = "email-work";

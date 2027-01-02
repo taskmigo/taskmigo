@@ -5,6 +5,7 @@
 @ApplicationModule(
     allowedDependencies = {
         "foundation",
+        "foundation :: health",
         "audit :: context",
         "audit :: model",
         "audit :: record",

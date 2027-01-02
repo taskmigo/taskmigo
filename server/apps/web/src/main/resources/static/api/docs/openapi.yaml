@@ -14115,8 +14115,6 @@ components:
     EmailSetup:
       type: object
       properties:
-        broker:
-          type: boolean
         activeKey:
           type: boolean
         publicAddress:

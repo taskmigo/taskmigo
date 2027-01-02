@@ -4,9 +4,6 @@ import java.util.UUID;
 
 /// Lets a feature ask for email. A request joins the transaction of the business change that causes it.
 public interface EmailDeliveryService {
-    /// Whether the deployment has a broker to deliver through.
-    boolean available();
-
     /// Stores the request and its publication.
     UUID request(EmailRequest request);
 

@@ -1,6 +1,7 @@
 package io.taskmigo.worker.email;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.taskmigo.TaskmigoWorkerApplication;
 import io.taskmigo.audit.context.AuditCause;
@@ -59,6 +60,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestConstructor;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.rabbitmq.RabbitMQContainer;
 
@@ -201,6 +203,34 @@ class EmailDeliveryIntegrationTest {
         this.await(id, "SENT");
         assertThat(this.server.messages()).hasSize(1);
         assertThat(this.number("select attempt from email_deliveries where id = ?", id)).isGreaterThan(1);
+    }
+
+    /**
+     * Verifies that a feature cannot ask for an email apart from the change that causes it.
+     *
+     * Given: no transaction.
+     * Expect: the request is refused and leaves no delivery.
+     */
+    @Test
+    @Tag("testcase:EMAIL-DELIVERY-TC-0035:sy7wv_By")
+    @Tag("requirement:EMAIL-FR-0006")
+    @DisplayName("refuses a request outside a transaction")
+    void shouldRefuseRequestWhenNoTransactionIsActive() {
+        // Arrange
+        EmailRequest request = new EmailRequest(
+            FixtureHandler.TEMPLATE,
+            EmailCategory.OPERATIONAL,
+            null,
+            RECIPIENT,
+            null,
+            "en",
+            Instant.now().plus(Duration.ofHours(1)),
+            null
+        );
+
+        // Act + Assert
+        assertThatThrownBy(() -> this.deliveries.request(request)).isInstanceOf(IllegalTransactionStateException.class);
+        assertThat(this.jdbc.queryForObject("select count(*) from email_deliveries", Integer.class)).isZero();
     }
 
     @Test

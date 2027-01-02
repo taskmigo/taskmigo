@@ -31,16 +31,10 @@ export function EmailView() {
       )}
       {data && (
         <>
-          {data.setup.broker && !data.server.host && (
+          {!data.server.host && (
             <Alert>
               <AlertTitle>{t("setup.notSetUp")}</AlertTitle>
               <AlertDescription>{t("setup.noServer")}</AlertDescription>
-            </Alert>
-          )}
-          {!data.setup.broker && (
-            <Alert>
-              <AlertTitle>{t("setup.notSetUp")}</AlertTitle>
-              <AlertDescription>{t("setup.broker")}</AlertDescription>
             </Alert>
           )}
           {!data.setup.activeKey && (

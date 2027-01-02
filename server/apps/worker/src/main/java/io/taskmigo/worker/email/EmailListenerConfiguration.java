@@ -1,6 +1,5 @@
 package io.taskmigo.worker.email;
 
-import io.taskmigo.email.delivery.configuration.ConditionalOnEmailBroker;
 import java.time.Duration;
 import org.springframework.amqp.core.AcknowledgeMode;
 import org.springframework.amqp.core.Message;
@@ -13,7 +12,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnEmailBroker
 class EmailListenerConfiguration {
 
     /// Long enough for the send that is running to finish, so that a shutdown leaves nothing Unknown.

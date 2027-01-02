@@ -2,6 +2,7 @@ package io.taskmigo.web.api.v0;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.taskmigo.RabbitTestConfiguration;
 import io.taskmigo.WebDatabaseTestConfiguration;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import io.taskmigo.web.api.v0.support.response.ApiResponse;
@@ -26,7 +27,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
         "taskmigo.oauth.signing-key-auto-create=true",
     }
 )
-@Import(WebDatabaseTestConfiguration.class)
+@Import({ WebDatabaseTestConfiguration.class, RabbitTestConfiguration.class })
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @Tag("feature/platform")
 class ApiV0ResponseContractIntegrationTest {

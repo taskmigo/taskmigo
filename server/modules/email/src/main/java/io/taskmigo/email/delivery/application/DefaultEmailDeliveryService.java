@@ -15,25 +15,12 @@ public class DefaultEmailDeliveryService implements EmailDeliveryService {
 
     private final DeliveryRepository deliveries;
     private final DeliveryJournal journal;
-    private final EmailPublications publications;
     private final Clock clock;
 
-    public DefaultEmailDeliveryService(
-        DeliveryRepository deliveries,
-        DeliveryJournal journal,
-        EmailPublications publications,
-        Clock clock
-    ) {
+    public DefaultEmailDeliveryService(DeliveryRepository deliveries, DeliveryJournal journal, Clock clock) {
         this.deliveries = deliveries;
         this.journal = journal;
-        this.publications = publications;
         this.clock = clock;
-    }
-
-    @Transactional(propagation = Propagation.SUPPORTS)
-    @Override
-    public boolean available() {
-        return this.publications.available();
     }
 
     @Override

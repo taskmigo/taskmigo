@@ -30,36 +30,53 @@ tasks:
     preconditions:
       - sh: command -v helm >/dev/null
         msg: Helm is required. Install it before running this task.
+    vars:
+      # The chart does not render without the broker that every installation needs.
+      BROKER: --set-string rabbitmq.host=rabbitmq
     cmds:
       - |
         set -euo pipefail
-        {{.HELM}} lint helm/taskmigo
-        {{.HELM}} template taskmigo helm/taskmigo \
+        {{.HELM}} lint helm/taskmigo {{.BROKER}}
+        # Every required broker value is refused when it is missing.
+        for value in host port virtualHost username existingSecret passwordKey; do
+          if refusal="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --set-string "rabbitmq.$value=" 2>&1)"; then
+            echo "The chart must refuse to render without rabbitmq.$value." >&2
+            exit 1
+          fi
+          grep -q "rabbitmq.$value is required" <<<"$refusal"
+        done
+        # A certificate authority without TLS would be ignored and the password sent in plain text.
+        if refusal="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --set-string rabbitmq.tls.caSecret=ca 2>&1)"; then
+          echo "The chart must refuse rabbitmq.tls.caSecret without rabbitmq.tls.enabled." >&2
+          exit 1
+        fi
+        grep -q "rabbitmq.tls.enabled must be true" <<<"$refusal"
+        {{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} \
           --set tests.enabled=true \
           >/dev/null
-        {{.HELM}} template taskmigo helm/taskmigo \
+        {{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} \
           --set gateway.enabled=true \
           --set gateway.create=true \
           --set gateway.className=test-gateway-class \
           --set-string 'gateway.addresses[0].type=IPAddress' \
           --set-string 'gateway.addresses[0].value=192.0.2.1' \
           >/dev/null
-        {{.HELM}} template taskmigo helm/taskmigo \
+        {{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} \
           --set gateway.enabled=true \
           --set gateway.create=false \
           --set gateway.name=shared-gateway \
           --set gateway.namespace=gateway-system \
           >/dev/null
-        {{.HELM}} template taskmigo helm/taskmigo \
+        {{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} \
           --set gateway.enabled=true \
           --set gateway.create=true \
           --set gateway.className=test-gateway-class \
           --set-string gateway.clientHost=taskmigo.internal.com \
           --set-string gateway.webHost=taskmigo.internal.com \
           >/dev/null
-        {{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+        {{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --show-only templates/client.yaml \
           | grep -A1 'name: KEEP_ALIVE_TIMEOUT' | grep -q 'value: "3605000"'
-        shared="$({{.HELM}} template taskmigo helm/taskmigo \
+        shared="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} \
           --set web.replicas=2 \
           --set-string web.signingKey.existingSecret=taskmigo-signing-key \
           --set redis.tls.enabled=true \
@@ -69,16 +86,16 @@ tasks:
           echo "A shared signing key must not create a volume claim." >&2
           exit 1
         fi
-        {{.HELM}} lint helm/taskmigo --quiet \
+        {{.HELM}} lint helm/taskmigo {{.BROKER}} --quiet \
           --set redis.mode=sentinel \
           --set-string redis.sentinel.nodes[0]=redis:26379 \
           --set-string redis.sentinel.master=primary
-        if {{.HELM}} template taskmigo helm/taskmigo --set redis.mode=sentinel >/dev/null 2>&1; then
+        if {{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --set redis.mode=sentinel >/dev/null 2>&1; then
           echo "Redis Sentinel must require its nodes." >&2
           exit 1
         fi
         # A volume that one node owns cannot move to a new pod before the old pod is gone.
-        {{.HELM}} template taskmigo helm/taskmigo --show-only templates/web.yaml | grep -q 'type: Recreate'
+        {{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --show-only templates/web.yaml | grep -q 'type: Recreate'
         if grep -q 'type: Recreate' <<<"$shared"; then
           echo "A shared signing key must allow rolling updates." >&2
           exit 1
@@ -87,41 +104,41 @@ tasks:
         grep -q 'name: NODE_EXTRA_CA_CERTS' <<<"$shared"
         grep -q 'name: SPRING_SSL_BUNDLE_PEM_REDIS_TRUSTSTORE_CERTIFICATE' <<<"$shared"
         # `helm test` passes without running anything when the chart has no test hook.
-        smoke="$({{.HELM}} template taskmigo helm/taskmigo --set tests.enabled=true --show-only templates/smoke-test.yaml)"
+        smoke="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --set tests.enabled=true --show-only templates/smoke-test.yaml)"
         grep -q 'helm.sh/hook: test' <<<"$smoke"
         # Replicas that create a key on a shared volume at the same time can overwrite each other's.
         for access in ReadWriteOnce ReadWriteMany; do
-          if refusal="$({{.HELM}} template taskmigo helm/taskmigo --set web.replicas=2 \
+          if refusal="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --set web.replicas=2 \
             --set "web.persistence.accessModes[0]=$access" 2>&1)"; then
             echo "Several web replicas must require a shared signing key, also with a $access volume." >&2
             exit 1
           fi
           grep -q 'needs web.signingKey.existingSecret' <<<"$refusal"
         done
-        aliases="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+        aliases="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --show-only templates/client.yaml \
           --set-string 'client.hostAliases[0].ip=192.0.2.1' --set-string 'client.hostAliases[0].hostnames[0]=a.example')"
         grep -q 'hostAliases:' <<<"$aliases"
-        https="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+        https="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --show-only templates/client.yaml \
           --set-string web.publicUrl=https://a.example --set-string client.publicUrl=https://a.example)"
         grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$https" | grep -q 'value: "true"'
         grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$https" | grep -q 'value: "false"'
-        http="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml)"
+        http="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --show-only templates/client.yaml)"
         grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$http" | grep -q 'value: "false"'
         grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$http" | grep -q 'value: "true"'
         # The cookie follows the client URL, the transport the issuer, and schemes ignore case.
-        split="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+        split="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --show-only templates/client.yaml \
           --set-string client.publicUrl=HTTPS://a.example)"
         grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$split" | grep -q 'value: "true"'
         grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$split" | grep -q 'value: "true"'
-        strict="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+        strict="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --show-only templates/client.yaml \
           --set client.auth.allowInsecureRequests=false)"
         grep -A1 'name: TASKMIGO_AUTH_ALLOW_INSECURE_REQUESTS' <<<"$strict" | grep -q 'value: "false"'
-        explicit="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/client.yaml \
+        explicit="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --show-only templates/client.yaml \
           --set-string client.publicUrl=https://a.example --set client.auth.cookie.secure=false)"
         grep -A1 'name: TASKMIGO_AUTH_COOKIE_SECURE' <<<"$explicit" | grep -q 'value: "false"'
-        all="$({{.HELM}} template taskmigo helm/taskmigo --set tests.enabled=true)"
+        all="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --set tests.enabled=true)"
         test "$(grep -c 'automountServiceAccountToken: false' <<<"$all")" -eq 5
-        replicated="$({{.HELM}} template taskmigo helm/taskmigo \
+        replicated="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} \
           --set web.replicas=2 --set worker.replicas=2 --set client.replicas=2 \
           --set-string web.signingKey.existingSecret=taskmigo-signing-key)"
         test "$(grep -c 'kind: PodDisruptionBudget' <<<"$replicated")" -eq 3
@@ -131,16 +148,16 @@ tasks:
           exit 1
         fi
         # A budget must select the pods of its own application.
-        budgets="$({{.HELM}} template taskmigo helm/taskmigo --show-only templates/disruption-budgets.yaml \
+        budgets="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --show-only templates/disruption-budgets.yaml \
           --set web.replicas=2 --set worker.replicas=2 --set client.replicas=2 \
           --set-string web.signingKey.existingSecret=taskmigo-signing-key)"
         for component in web worker client; do
           test "$(grep -c "app.kubernetes.io/component: $component" <<<"$budgets")" -eq 2
         done
-        without="$({{.HELM}} template taskmigo helm/taskmigo --set worker.replicas=2 --set client.replicas=2 \
+        without="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --set worker.replicas=2 --set client.replicas=2 \
           --set client.enabled=false)"
         test "$(grep -c 'kind: PodDisruptionBudget' <<<"$without")" -eq 1
-        optout="$({{.HELM}} template taskmigo helm/taskmigo --set worker.replicas=2 \
+        optout="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}} --set worker.replicas=2 \
           --set podDisruptionBudget.enabled=false \
           --set-string 'worker.topologySpreadConstraints[0].topologyKey=example.com/rack')"
         grep -q 'topologyKey: example.com/rack' <<<"$optout"
@@ -148,7 +165,7 @@ tasks:
           echo "An operator must be able to turn the disruption budgets off." >&2
           exit 1
         fi
-        single="$({{.HELM}} template taskmigo helm/taskmigo)"
+        single="$({{.HELM}} template taskmigo helm/taskmigo {{.BROKER}})"
         if grep -q 'PodDisruptionBudget' <<<"$single"; then
           echo "A single replica must get no disruption budget." >&2
           exit 1
@@ -241,7 +258,7 @@ tasks:
         done
 
   kubernetes:prepare:services:
-    desc: Prepare PostgreSQL, Redis and Envoy Gateway on the running Kind cluster
+    desc: Prepare PostgreSQL, Redis, RabbitMQ and Envoy Gateway on the running Kind cluster
     deps:
       - kubernetes:database:start
       - kubernetes:gateway-controller:start
@@ -290,7 +307,7 @@ tasks:
         done
 
   kubernetes:database:start:
-    desc: Create local credentials and start PostgreSQL and Redis
+    desc: Create local credentials and start PostgreSQL, Redis and RabbitMQ
     internal: true
     deps:
       - kubernetes:cluster:ready
@@ -361,7 +378,7 @@ tasks:
           -f deploy/kind/rabbitmq.yaml -f deploy/kind/mailpit.yaml
 
   kubernetes:database:ready:
-    desc: Wait until PostgreSQL and Redis are ready
+    desc: Wait until PostgreSQL, Redis and RabbitMQ are ready
     internal: true
     cmds:
       - '{{.KUBECTL}} -n "{{.NAMESPACE}}" rollout status deployment/redis --timeout=120s'

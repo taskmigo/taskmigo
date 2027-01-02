@@ -14,6 +14,7 @@ dependencies {
     implementation(libs.springdoc.openapi.starter.webmvc.api)
     implementation(libs.spring.boot.starter.webmvc)
 
+    testImplementation(project(":modules:email"))
     testImplementation(project(":modules:identity"))
     testImplementation(project(":testing:postgres"))
     testImplementation(libs.jackson.databind)
@@ -49,6 +50,7 @@ tasks.register<Test>("generateOpenApi") {
         includeTestsMatching("io.taskmigo.openapi.OpenApiGenerationIntegrationTest")
     }
     systemProperty("taskmigo.openapi.output", openApiSnapshot.asFile.absolutePath)
+    systemProperty("taskmigo.health.port", "0")
     outputs.file(openApiSnapshot)
     outputs.upToDateWhen { false }
 }
