@@ -1,7 +1,12 @@
 ---
-# Email. RabbitMQ is optional: it is used only when spring.rabbitmq.host or spring.rabbitmq.addresses is set.
+# Email. RabbitMQ is required: an application that imports this file does not start without
+# spring.rabbitmq.host or spring.rabbitmq.addresses, a user name, a password and a broker that accepts them.
 spring:
   rabbitmq:
+    # Bounded, so that a broker that stopped answering is noticed and a start does not wait for it.
+    connection-timeout: 5s
+    channel-rpc-timeout: 10s
+    requested-heartbeat: 10s
     publisher-confirm-type: correlated
     publisher-returns: true
     template:
@@ -11,13 +16,10 @@ spring:
       # A publication is deleted once the broker confirmed its message.
       completion-mode: delete
 
-# The broker is in neither liveness nor readiness: a request is accepted while it is down.
-management:
-  health:
-    rabbit:
-      enabled: false
-
 taskmigo:
+  broker:
+    # How long a start waits for a broker that cannot be reached yet.
+    startup-timeout: ${TASKMIGO_BROKER_STARTUP_TIMEOUT:60s}
   public-url: ${TASKMIGO_PUBLIC_URL:}
   # Keys that encrypt stored secrets, each written as <identifier>:<Base64 of 32 bytes>.
   secrets:

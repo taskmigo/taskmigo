@@ -1,3 +1,4 @@
 io.taskmigo.foundation.spring.FoundationAutoConfiguration
 io.taskmigo.foundation.spring.LogExportAutoConfiguration
 io.taskmigo.foundation.spring.QueryOriginAutoConfiguration
+io.taskmigo.foundation.spring.HealthAutoConfiguration

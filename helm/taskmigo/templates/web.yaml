@@ -75,12 +75,14 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
+            # Probes only: no Service or route publishes it.
+            - name: health
+              containerPort: 8081
+              protocol: TCP
           env:
             {{- include "taskmigo.databaseEnv" . | nindent 12 }}
             {{- include "taskmigo.redisEnv" (list . "web") | nindent 12 }}
-            {{- with include "taskmigo.emailEnv" . }}
-            {{- . | trim | nindent 12 }}
-            {{- end }}
+            {{- include "taskmigo.emailEnv" . | trim | nindent 12 }}
             - name: SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER
               value: {{ include "taskmigo.webUrl" . | quote }}
             - name: TASKMIGO_OAUTH_SIGNING_KEY_FILE
@@ -99,9 +101,11 @@ spec:
               port: http
             failureThreshold: 30
             periodSeconds: 5
+          # Not ready while RabbitMQ is unavailable. Liveness does not depend on it, so an outage restarts nothing.
           readinessProbe:
-            tcpSocket:
-              port: http
+            httpGet:
+              path: /health/ready
+              port: health
             periodSeconds: 5
             timeoutSeconds: 2
           livenessProbe:

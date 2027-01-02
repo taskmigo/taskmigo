@@ -54,7 +54,6 @@ Feature: Test email
 
       Examples:
         | state                                          |
-        | RabbitMQ is not set                            |
         | no mail server is saved                        |
         | the key of the saved password is missing       |
         | the mail server changed since the page read it |

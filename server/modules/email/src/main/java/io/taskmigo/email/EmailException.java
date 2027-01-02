@@ -26,7 +26,6 @@ public final class EmailException extends DomainException {
         VERSION_CONFLICT(DomainFailureType.CONFLICT),
         NOT_CONFIGURED(DomainFailureType.CONFLICT),
         KEY_UNAVAILABLE(DomainFailureType.CONFLICT),
-        BROKER_NOT_SET(DomainFailureType.CONFLICT),
         TEST_SENDING(DomainFailureType.CONFLICT),
         /// The requester has used up the accepted tests of the current window.
         TOO_MANY_TESTS(DomainFailureType.CONFLICT),

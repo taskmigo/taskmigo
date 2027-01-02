@@ -1,4 +1,6 @@
 ---
+# Development and testing only: the services that Taskmigo needs. A deployment brings its own. The ports open on this
+# machine alone, because the passwords here are public.
 services:
   postgres:
     image: postgres:18.4-alpine
@@ -7,47 +9,73 @@ services:
       POSTGRES_USER: taskmigo
       POSTGRES_PASSWORD: taskmigo
     ports:
-      - 5432:5432
+      - "127.0.0.1:5432:5432"
     volumes:
       - taskmigo-postgres:/var/lib/postgresql
+    healthcheck:
+      # Over TCP, which the temporary server of the first initialization does not listen on.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "taskmigo", "-d", "taskmigo"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
   # Shared sessions and locks. Without persistence, a restart signs every browser out.
   redis:
     image: redis:8.8.6-alpine
     command: ["redis-server", "--save", "", "--maxmemory-policy", "noeviction"]
     ports:
-      - 6379:6379
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
-  # Carries email work to the Worker. Development and testing only: a deployment brings its own broker.
+  # The broker of email. Web and Worker do not start without it.
   rabbitmq:
     image: rabbitmq:4.3-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: taskmigo
+      RABBITMQ_DEFAULT_PASS: taskmigo
     ports:
-      - 5672:5672
+      - "127.0.0.1:5672:5672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
 
-  # Writes a certificate authority and a certificate for the development mail server into .dev/mail.
-  mail-certificates:
-    image: rabbitmq:4.3-alpine
-    entrypoint: ["sh", "/certificates.sh", "/mail"]
-    volumes:
-      - ./deploy/mail/certificates.sh:/certificates.sh:ro
-      - ./.dev/mail:/mail
-
-  # Catches every email that Taskmigo sends, at http://localhost:8025. Development and testing only.
+  # Catches every email that Taskmigo sends and shows it at http://localhost:8025. It needs the certificate that
+  # `sh deploy/mail/certificates.sh` writes, so run that once before the first start.
   mailpit:
     image: axllent/mailpit:v1.31.0
-    depends_on:
-      mail-certificates:
-        condition: service_completed_successfully
     environment:
       MP_SMTP_TLS_CERT: /mail/server.crt
       MP_SMTP_TLS_KEY: /mail/server.key
       MP_SMTP_REQUIRE_STARTTLS: "true"
       MP_SMTP_AUTH: "taskmigo:taskmigo"
-    volumes:
-      - ./.dev/mail:/mail:ro
     ports:
-      - 1025:1025
-      - 8025:8025
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    volumes:
+      # Docker must not create what is missing: without the certificate the start fails here and names the path.
+      - type: bind
+        source: ./.dev/mail/server.crt
+        target: /mail/server.crt
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.dev/mail/server.key
+        target: /mail/server.key
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
 volumes:
   taskmigo-postgres:

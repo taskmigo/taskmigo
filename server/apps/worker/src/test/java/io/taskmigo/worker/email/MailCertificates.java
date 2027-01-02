@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
 import javax.net.ssl.KeyManagerFactory;
@@ -18,7 +19,7 @@ import org.jspecify.annotations.NullMarked;
 /// @param authority the PEM file of the authority
 /// @param server the TLS context of a server that holds the certificate
 @NullMarked
-record MailCertificates(Path authority, SSLContext server) {
+record MailCertificates(Path authority, SSLContext server, Path certificate, Path key) {
     private static final String PASSWORD = "test-only";
 
     static MailCertificates create(Path directory) {
@@ -64,7 +65,12 @@ record MailCertificates(Path authority, SSLContext server) {
             keys.init(store, PASSWORD.toCharArray());
             SSLContext context = SSLContext.getInstance("TLS");
             context.init(keys.getKeyManagers(), null, null);
-            return new MailCertificates(authority, context);
+            Path key = directory.resolve("server.key");
+            String encoded = Base64.getMimeEncoder(64, new byte[] { '\n' }).encodeToString(
+                Objects.requireNonNull(store.getKey("server", PASSWORD.toCharArray())).getEncoded()
+            );
+            Files.writeString(key, "-----BEGIN PRIVATE KEY-----\n" + encoded + "\n-----END PRIVATE KEY-----\n");
+            return new MailCertificates(authority, context, signed, key);
         } catch (IOException | GeneralSecurityException exception) {
             throw new IllegalStateException(exception);
         }

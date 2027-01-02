@@ -72,6 +72,9 @@ jdbc:
   includes: connection, query
 
 taskmigo:
+  # Liveness and readiness probes, on a port that no Service or route publishes.
+  health:
+    port: ${TASKMIGO_HEALTH_PORT:8081}
   audit:
     enabled: true
   acl-log:

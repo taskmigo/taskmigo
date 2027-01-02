@@ -31,7 +31,7 @@ import org.springframework.test.context.TestConstructor;
         "taskmigo.oauth.signing-key-auto-create=true",
     }
 )
-@Import(WebDatabaseTestConfiguration.class)
+@Import({ WebDatabaseTestConfiguration.class, RabbitTestConfiguration.class })
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @Tag("feature/people")
 class GroupHierarchyIntegrationTest {

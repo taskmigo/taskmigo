@@ -50,9 +50,6 @@ Feature: Email server settings
     @feature/email @EMAIL-FR-0009 @integration @medium
     Scenario: EMAIL-SETTINGS-TC-0008: Without an active key, saving a password is refused and changes nothing, while saving without authentication and removing still work.
 
-    @feature/email @EMAIL-FR-0009 @integration @medium
-    Scenario: EMAIL-SETTINGS-TC-0009: Without RabbitMQ settings a mail server can still be saved and removed.
-
   Rule: Password
 
     @feature/email @EMAIL-BR-0005 @integration @high

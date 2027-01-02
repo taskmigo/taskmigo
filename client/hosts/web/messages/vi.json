@@ -2188,7 +2188,6 @@
     "reload": "Tải lại",
     "setup": {
       "notSetUp": "Chưa thiết lập email",
-      "broker": "Bản triển khai chưa khai báo RabbitMQ nên không gửi được email.",
       "activeKey": "Bản triển khai chưa cung cấp khóa bí mật đang dùng nên không lưu được mật khẩu.",
       "publicAddressTitle": "Chưa gửi được thư có liên kết",
       "publicAddress": "Bản triển khai chưa khai báo địa chỉ công khai của Taskmigo.",
@@ -2260,7 +2259,6 @@
         "nothingSaved": "Hãy lưu máy chủ thư trước.",
         "unsaved": "Hãy lưu thay đổi trước.",
         "keyUnavailable": "Thiếu khóa của mật khẩu đã lưu. Hãy nhập lại mật khẩu rồi lưu.",
-        "broker": "Chưa khai báo RabbitMQ.",
         "sending": "Lần thử gần nhất đang được gửi."
       },
       "last": "Lần thử gần nhất",

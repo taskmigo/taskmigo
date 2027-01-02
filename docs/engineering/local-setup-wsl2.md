@@ -15,7 +15,7 @@ application:
 
 - **Option A: Kind (full stack).** Builds the real container images and deploys them with Helm, exactly like CI.
   Use it to check a change end to end or to run the E2E suite.
-- **Option B: Development mode.** Runs PostgreSQL and Redis in Docker Compose and the server and client directly from source.
+- **Option B: Development mode.** Runs PostgreSQL, Redis and RabbitMQ in Docker Compose and the server and client directly from source.
   Use it for day-to-day coding with fast restarts.
 
 ## Quick start
@@ -27,10 +27,11 @@ repository is in `~/src/taskmigo`, as in section 2.
 whole backend, so allow about five minutes.
 
 ```bash
-# Terminal 1: PostgreSQL, Redis, sign-in page and database migration (exits when done)
+# Terminal 1: PostgreSQL, Redis, RabbitMQ, sign-in page and database migration (exits when done)
 cd ~/src/taskmigo
 export TM_SYSTEM_PASSWORD=taskmigo TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret TM_BROWSER_HOST_NAME=http://localhost:3000
-docker compose up -d
+sh deploy/mail/certificates.sh
+docker compose up -d --wait
 (cd client && pnpm build:authorization)
 (cd server && ./gradlew --no-daemon :apps:migration:bootRun)
 ```
@@ -40,6 +41,9 @@ docker compose up -d
 cd ~/src/taskmigo/server
 SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER=http://localhost:8080 \
 TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE=true \
+SPRING_RABBITMQ_HOST=localhost \
+SPRING_RABBITMQ_USERNAME=taskmigo \
+SPRING_RABBITMQ_PASSWORD=taskmigo \
 ./gradlew :apps:web:bootRun
 ```
 
@@ -132,13 +136,23 @@ and file watching for the Next.js dev server is unreliable there.
 
 ```bash
 mkdir -p ~/src && cd ~/src
-git config --global core.autocrlf input
 git clone https://github.com/taskmigo/taskmigo.git
 cd taskmigo
 ```
 
-`core.autocrlf input` keeps shell scripts and `gradlew` with Unix line endings. If you see `/bin/bash^M: bad
-interpreter`, line endings were converted. Fix the setting and clone again.
+[`.gitattributes`](../../.gitattributes) keeps Unix line endings whatever Git is set to do. A checkout that is older than
+that file can still hold Windows line endings, which show as `set: illegal option -` from a container or `/bin/bash^M:
+bad interpreter`. Commit or stash your changes, then check every file out again:
+
+```bash
+git rm --cached -r -q . && git reset --hard
+```
+
+The Compose services and `server/gradlew.bat` also run from a checkout on Windows itself. From PowerShell, write the
+mail certificate with the shell of Git for Windows:
+`& "$env:ProgramFiles\Git\bin\sh.exe" deploy/mail/certificates.sh`, or run `sh deploy/mail/certificates.sh` in Git Bash. The commands in this guide are
+Bash, so run them in WSL or Git Bash. For a checkout on Windows, run
+`git config --global core.longpaths true` before you clone, because some paths are long. The Kubernetes tasks need WSL.
 
 To edit in VS Code on Windows, install the **WSL** extension and run `code .` from the repository in Ubuntu.
 
@@ -189,7 +203,7 @@ task kubernetes:deploy
 ```
 
 This builds the `migration`, `web`, `worker` and `client` images with Docker Buildx, loads them onto every Kind node,
-creates the `taskmigo-local` namespace, local credentials, PostgreSQL and Redis, installs Envoy Gateway, installs the Helm
+creates the `taskmigo-local` namespace, local credentials, PostgreSQL, Redis and RabbitMQ, installs Envoy Gateway, installs the Helm
 chart and verifies the deployment. The first run downloads a lot and can take 15 minutes or more.
 
 When it finishes, it prints the endpoints and the `system` user's password, for example:
@@ -277,14 +291,18 @@ export TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret
 export TM_BROWSER_HOST_NAME=http://localhost:3000
 ```
 
-### B1. Start PostgreSQL and Redis
+### B1. Start PostgreSQL, Redis and RabbitMQ
 
 From the repository root:
 
 ```bash
-docker compose up -d
+sh deploy/mail/certificates.sh
+docker compose up -d --wait
 docker compose ps
 ```
+
+The first command writes the certificate of the test mail server into `.dev/mail/`, which Git ignores. It keeps a
+certificate that is still valid. Without one, `docker compose up` stops and names the missing file.
 
 [`compose.yaml`](../../compose.yaml) creates the `taskmigo` database, user and password, which match the server defaults
 in `application-database.yaml`. Override them with `TASKMIGO_DATABASE_URL`, `TASKMIGO_DATABASE_USERNAME` and
@@ -320,14 +338,17 @@ In a new terminal, from `server/`:
 ```bash
 export SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER=http://localhost:8080
 export TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE=true
+export SPRING_RABBITMQ_HOST=localhost SPRING_RABBITMQ_USERNAME=taskmigo SPRING_RABBITMQ_PASSWORD=taskmigo
 ./gradlew :apps:web:bootRun
 ```
 
 The first start creates an OAuth signing key under `server/apps/web/data/`, which Git ignores. The API reference is at
 <http://localhost:8080/api/docs>.
 
-The background `worker` application is optional for most UI work. Start it in another terminal with
-`./gradlew :apps:worker:bootRun` when you need it.
+Neither `web` nor `worker` starts without a RabbitMQ, and Taskmigo has no default one.
+
+The background `worker` application is optional for most UI work. Start it in another terminal, with the same
+`SPRING_RABBITMQ_*` variables, with `./gradlew :apps:worker:bootRun` when you need it.
 
 ### B5. Start the client
 
@@ -347,16 +368,15 @@ The dev server touches `client/hosts/web/next-env.d.ts`; do not commit that chan
 
 ### Email (optional)
 
-Email needs RabbitMQ, a key that encrypts the mail password and a mail server. `docker compose up -d` starts RabbitMQ
-and [Mailpit](https://mailpit.axllent.org/docs/), which only catches mail and shows it at <http://localhost:8025>. Before
-you start `web` and `worker`, export the same values for both:
+Email needs a key that encrypts the mail password and a mail server. `docker compose up -d` (after `sh deploy/mail/certificates.sh`) starts
+[Mailpit](https://mailpit.axllent.org/docs/), which only catches mail and shows it at <http://localhost:8025>. Before
+you start `web` and `worker`, export the same key for both:
 
 ```bash
-export SPRING_RABBITMQ_HOST=localhost
 export TASKMIGO_SECRET_KEY="dev:$(openssl rand -base64 32)"   # keep it: a new key cannot read a saved password
 ```
 
-The Worker also has to trust the certificate that compose wrote for Mailpit:
+The Worker also has to trust the authority that signed the certificate of Mailpit:
 
 ```bash
 export TASKMIGO_EMAIL_CA_FILE="$(git rev-parse --show-toplevel)/.dev/mail/ca.crt"
@@ -389,7 +409,7 @@ export them before you start VS Code or add them to the configuration's `env`.
 ### B8. Stop and reset
 
 ```bash
-docker compose down        # stop PostgreSQL and Redis and keep the database
+docker compose down        # stop the services and keep the database
 docker compose down -v     # also delete the database volume, for a fresh installation
 ```
 
@@ -411,18 +431,21 @@ Install the browsers once, from `client/`: `pnpm exec playwright install --with-
 
 ## Troubleshooting
 
-| Symptom                                                               | Fix                                                                                                                                                                                       |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mise` uses the wrong Java or Node version                            | Run `mise ls --current`. Remove other versions from `PATH` (`nvm`, SDKMAN, `apt` packages), or prefix commands with `mise exec --`.                                                       |
-| `/bin/bash^M: bad interpreter` or `./gradlew: not found`              | The clone has Windows line endings. Set `git config --global core.autocrlf input` and clone again inside the Linux file system.                                                           |
-| Builds are very slow, or the dev server misses file changes           | The repository is under `/mnt/c`. Move it to `~/src`.                                                                                                                                     |
-| `Build @taskmigo/authorization before packaging the web application.` | Run `pnpm build:authorization` in `client/` (step B2).                                                                                                                                    |
-| `web` fails with a Hibernate schema validation error                  | The schema is missing or out of date. Run the migration (step B3). For a clean start, `docker compose down -v` first.                                                                     |
-| Port `5432` is already in use                                         | Another PostgreSQL runs on Windows or in WSL. Stop it, or change the published port in a local Compose override and set `TASKMIGO_DATABASE_URL` to match.                                 |
-| The client exits with a Zod configuration error                       | A variable in `client/hosts/web/.env.local` is missing or invalid. `TASKMIGO_AUTH_SESSION_SECRET` must be at least 32 characters.                                                         |
-| Sign-in fails with `invalid_client` or a redirect URI error           | `TASKMIGO_AUTH_CLIENT_SECRET` must equal `TM_BROWSER_CLIENT_SECRET`, and `TM_BROWSER_HOST_NAME` must be `http://localhost:3000` when the migration runs. Fix the values and run it again. |
-| Sign-in fails with an issuer mismatch                                 | `TASKMIGO_AUTH_ISSUER` and `SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER` must both be `http://localhost:8080`.                                                                      |
-| Windows browser cannot open `localhost:3000` or `localhost:8080`      | Run `wsl --update`. If it still fails, check that the process listens on `0.0.0.0` or `127.0.0.1`, or try `networkingMode=mirrored` in `.wslconfig`.                                      |
-| `taskmigo.internal.com` does not load on Windows (Option A)           | Keep the port forward from step A3 running and check the Windows `hosts` entry points to `127.0.0.1`.                                                                                     |
-| `task kubernetes:deploy` fails or Kind pods are `OOMKilled`           | Give WSL more memory (`.wslconfig`), then recreate the cluster. Run `task kubernetes:diagnostics` for logs.                                                                               |
-| Kind cannot pull images behind a corporate proxy or VPN               | Configure the Docker daemon proxy, or disconnect the VPN for the first deployment, then run `task kubernetes:cluster:create` again.                                                       |
+| Symptom                                                                           | Fix                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mise` uses the wrong Java or Node version                                        | Run `mise ls --current`. Remove other versions from `PATH` (`nvm`, SDKMAN, `apt` packages), or prefix commands with `mise exec --`.                                                       |
+| `/bin/bash^M: bad interpreter`, `set: illegal option -` or `./gradlew: not found` | The checkout is older than `.gitattributes` and has Windows line endings. Check the files out again as in [step 2](#2-clone-the-repository-into-the-linux-file-system).                   |
+| A test email fails with an invalid certificate a month after the first start      | The certificate of Mailpit is valid for 30 days. Run `sh deploy/mail/certificates.sh`, then `docker compose up -d --force-recreate mailpit`, and restart the Worker.                      |
+| `bind source path does not exist: …/.dev/mail` from Compose                       | Write the mail certificate first: `sh deploy/mail/certificates.sh`.                                                                                                                       |
+| `Permission denied` from `deploy/mail/certificates.sh`                            | An earlier Compose service wrote `.dev/mail` as root. Remove it once with `sudo rm -rf .dev/mail` and run the script again.                                                               |
+| Builds are very slow, or the dev server misses file changes                       | The repository is under `/mnt/c`. Move it to `~/src`.                                                                                                                                     |
+| `Build @taskmigo/authorization before packaging the web application.`             | Run `pnpm build:authorization` in `client/` (step B2).                                                                                                                                    |
+| `web` fails with a Hibernate schema validation error                              | The schema is missing or out of date. Run the migration (step B3). For a clean start, `docker compose down -v` first.                                                                     |
+| Port `5432` is already in use                                                     | Another PostgreSQL runs on Windows or in WSL. Stop it, or change the published port in a local Compose override and set `TASKMIGO_DATABASE_URL` to match.                                 |
+| The client exits with a Zod configuration error                                   | A variable in `client/hosts/web/.env.local` is missing or invalid. `TASKMIGO_AUTH_SESSION_SECRET` must be at least 32 characters.                                                         |
+| Sign-in fails with `invalid_client` or a redirect URI error                       | `TASKMIGO_AUTH_CLIENT_SECRET` must equal `TM_BROWSER_CLIENT_SECRET`, and `TM_BROWSER_HOST_NAME` must be `http://localhost:3000` when the migration runs. Fix the values and run it again. |
+| Sign-in fails with an issuer mismatch                                             | `TASKMIGO_AUTH_ISSUER` and `SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER` must both be `http://localhost:8080`.                                                                      |
+| Windows browser cannot open `localhost:3000` or `localhost:8080`                  | Run `wsl --update`. If it still fails, check that the process listens on `0.0.0.0` or `127.0.0.1`, or try `networkingMode=mirrored` in `.wslconfig`.                                      |
+| `taskmigo.internal.com` does not load on Windows (Option A)                       | Keep the port forward from step A3 running and check the Windows `hosts` entry points to `127.0.0.1`.                                                                                     |
+| `task kubernetes:deploy` fails or Kind pods are `OOMKilled`                       | Give WSL more memory (`.wslconfig`), then recreate the cluster. Run `task kubernetes:diagnostics` for logs.                                                                               |
+| Kind cannot pull images behind a corporate proxy or VPN                           | Configure the Docker daemon proxy, or disconnect the VPN for the first deployment, then run `task kubernetes:cluster:create` again.                                                       |

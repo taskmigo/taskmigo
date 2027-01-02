@@ -5,6 +5,7 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.taskmigo.RabbitTestConfiguration;
 import io.taskmigo.WebDatabaseTestConfiguration;
 import io.taskmigo.audit.application.append.AuditAppendService;
 import io.taskmigo.audit.application.privacy.AuditPrivacyService;
@@ -51,7 +52,7 @@ import org.springframework.transaction.support.TransactionTemplate;
         "taskmigo.oauth.signing-key-auto-create=true",
     }
 )
-@Import(WebDatabaseTestConfiguration.class)
+@Import({ WebDatabaseTestConfiguration.class, RabbitTestConfiguration.class })
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 @NullMarked
 @Tag("feature/audit")

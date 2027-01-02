@@ -21,6 +21,7 @@ This guide installs Taskmigo on Kubernetes with the [Helm chart](../../helm/task
 | Redis                | One server (`standalone`)                                        | A primary, replicas and at least three Sentinels (`sentinel`) |
 | A pod fails          | Unavailable until it runs again                                  | The other pod continues                                       |
 | Redis server fails   | Unavailable until it runs again. Users may have to sign in again | Unavailable for a few seconds, until a replica takes over     |
+| RabbitMQ fails       | Unavailable until it runs again                                  | Unavailable until it runs again                               |
 | Update of Taskmigo   | Short interruption                                               | No interruption                                               |
 
 Taskmigo does not support Redis Cluster. Both deployments work the same way for users.
@@ -30,8 +31,9 @@ Taskmigo does not support Redis Cluster. Both deployments work the same way for 
 No release publishes the images yet. [Build them](../engineering/standards/versioning.md#build-artifacts), push them to a registry that
 the cluster can reach, and set `image.repository` and `image.tag` for `migration`, `web`, `worker` and `client`.
 
-Meet the [chart prerequisites](../../helm/taskmigo/README.md#prerequisites), which include your own PostgreSQL and Redis.
-Then prepare Redis:
+Meet the [chart prerequisites](../../helm/taskmigo/README.md#prerequisites), which include your own PostgreSQL, Redis and
+RabbitMQ. [Prepare RabbitMQ](../runbooks/rabbitmq.md#permissions) with a virtual host and user of its own, then
+prepare Redis:
 
 - Create the users `web` and `client` with the [documented permissions](../runbooks/redis.md#permissions).
 - Set `maxmemory-policy noeviction`. Another policy can sign users out at random.
@@ -46,7 +48,8 @@ kubectl -n taskmigo create secret generic taskmigo-secrets \
   --from-literal=auth-client-secret='replace-me' \
   --from-literal=auth-session-secret='replace-with-at-least-32-characters' \
   --from-literal=redis-web-password='replace-me' \
-  --from-literal=redis-client-password='replace-me'
+  --from-literal=redis-client-password='replace-me' \
+  --from-literal=rabbitmq-password='replace-me'
 ```
 
 `system-user-password` is the first password of the user `system`.
@@ -69,6 +72,12 @@ database:
   url: jdbc:postgresql://postgresql.example.internal:5432/taskmigo
   username: taskmigo
 
+rabbitmq:
+  host: rabbitmq.example.internal
+  port: 5672
+  username: taskmigo
+  virtualHost: taskmigo
+
 redis:
   mode: standalone
   host: redis.example.internal
@@ -90,6 +99,12 @@ client:
 database:
   url: jdbc:postgresql://postgresql.example.internal:5432/taskmigo
   username: taskmigo
+
+rabbitmq:
+  host: rabbitmq.example.internal
+  port: 5672
+  username: taskmigo
+  virtualHost: taskmigo
 
 redis:
   mode: sentinel
@@ -161,13 +176,9 @@ With Sentinel, this encrypts the connections to the Sentinels as well. Every cer
 
 ## Email
 
-Taskmigo runs without email. To send mail, provide RabbitMQ as described in the
-[RabbitMQ runbook](../runbooks/rabbitmq.md), create a key as described in the [keys runbook](../runbooks/secret-keys.md),
-add the broker password to `taskmigo-secrets` as `rabbitmq-password`, and add the values:
+To send mail, create a key as described in the [keys runbook](../runbooks/secret-keys.md) and add the values:
 
 ```yaml
-rabbitmq:
-  host: rabbitmq.example.internal
 email:
   secretKeys:
     existingSecret: taskmigo-email-keys
@@ -176,7 +187,7 @@ email:
     secret: mail-ca
 ```
 
-Then save the mail server under **System settings → Email** and send a test.
+Then save the mail server under **System settings → Email** and send a test. Taskmigo runs without a mail server.
 
 ## 4. Install and check
 
@@ -188,6 +199,10 @@ Then open Taskmigo and sign in as `system`.
 
 To check the applications from inside the cluster, add `tests.enabled: true` to the values, install again and run
 `helm test taskmigo --namespace taskmigo --logs`.
+
+**Web and worker do not start without RabbitMQ.** If their pods restart, `kubectl logs --previous` ends with which
+[broker setting](../runbooks/rabbitmq.md#start) to check. An installation that has no RabbitMQ yet has to provide one
+before it upgrades: the migration succeeds without it, and the new pods then fail.
 
 **Sign-in is the check for Redis.** The pods start even when the Redis settings are wrong. If the page answers HTTP 503, follow [configuration problems](../runbooks/redis.md#configuration-problems).
 

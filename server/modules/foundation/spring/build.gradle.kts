@@ -5,6 +5,8 @@ plugins {
 description = "Taskmigo Spring Boot foundation and shared runtime defaults"
 
 dependencies {
+    compileOnly(platform(libs.spring.modulith.bom))
+    compileOnly(libs.spring.modulith.starter.core)
     api(project(":modules:foundation:core"))
     api(platform(libs.spring.boot.bom))
     api("org.springframework.boot:spring-boot-autoconfigure")

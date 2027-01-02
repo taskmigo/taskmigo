@@ -15,34 +15,19 @@ public final class OutboxEmailPublications implements EmailPublications {
 
     private final ApplicationEventPublisher events;
     private final Supplier<FailedEventPublications> failed;
-    private final boolean brokerSet;
 
-    public OutboxEmailPublications(
-        ApplicationEventPublisher events,
-        Supplier<FailedEventPublications> failed,
-        boolean brokerSet
-    ) {
+    public OutboxEmailPublications(ApplicationEventPublisher events, Supplier<FailedEventPublications> failed) {
         this.events = events;
         this.failed = failed;
-        this.brokerSet = brokerSet;
     }
 
     @Override
     public void publish(UUID deliveryId, int attempt, int retryStep) {
-        if (this.brokerSet) {
-            this.events.publishEvent(new EmailPublicationRequested(deliveryId, attempt, retryStep));
-        }
+        this.events.publishEvent(new EmailPublicationRequested(deliveryId, attempt, retryStep));
     }
 
     @Override
     public void resubmitIncomplete() {
-        if (this.brokerSet) {
-            this.failed.get().resubmit(ResubmissionOptions.defaults().withMinAge(UNCONFIRMED));
-        }
-    }
-
-    @Override
-    public boolean available() {
-        return this.brokerSet;
+        this.failed.get().resubmit(ResubmissionOptions.defaults().withMinAge(UNCONFIRMED));
     }
 }

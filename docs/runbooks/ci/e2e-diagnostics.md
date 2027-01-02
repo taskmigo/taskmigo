@@ -99,5 +99,5 @@ With diagnostics on, every `query` span carries `code.stacktrace`: the applicati
 
 ```bash
 cd e2e && pnpm run diagnostics:test
-helm lint helm/taskmigo && helm template taskmigo helm/taskmigo --set diagnostics.enabled=true
+helm lint helm/taskmigo --set-string rabbitmq.host=rabbitmq && helm template taskmigo helm/taskmigo --set-string rabbitmq.host=rabbitmq --set diagnostics.enabled=true
 ```

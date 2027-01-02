@@ -6,6 +6,7 @@ import com.scalar.maven.webmvc.ScalarWebMvcController;
 import com.scalar.maven.webmvc.SpringBootScalarProperties;
 import io.swagger.v3.core.util.Yaml;
 import io.taskmigo.TaskmigoApplication;
+import io.taskmigo.email.delivery.configuration.RequiredBroker;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -29,6 +30,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -50,6 +52,9 @@ import tools.jackson.databind.node.ObjectNode;
 @Import({ OpenApiGenerationConfiguration.class, OpenApiGenerationIntegrationTest.ScalarTestConfiguration.class })
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Tag("feature/platform")
+// Generating the document is a build step, which must not need a RabbitMQ. This replaces the part of the application
+// that refuses to start without one.
+@MockitoBean(types = RequiredBroker.class)
 class OpenApiGenerationIntegrationTest {
 
     private static final Path OPENAPI_FILE = Path.of(

@@ -749,6 +749,14 @@
       "ids": {
         "ACCESS-TC-0160": ["ACCESS-TC-0167"]
       }
+    },
+    {
+      "issue": 882,
+      "reason": "RabbitMQ is required: Web and Worker no longer start without its settings, so nothing can be saved without them.",
+      "ids": {
+        "EMAIL-DELIVERY-TC-0033": ["MESSAGE-BROKER-TC-0001"],
+        "EMAIL-SETTINGS-TC-0009": []
+      }
     }
   ]
 }

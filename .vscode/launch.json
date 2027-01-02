@@ -23,7 +23,10 @@
         "TASKMIGO_DATABASE_URL": "jdbc:postgresql://localhost:5432/taskmigo",
         "TASKMIGO_DATABASE_USERNAME": "taskmigo",
         "TASKMIGO_DATABASE_PASSWORD": "taskmigo",
-        "TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE": "true"
+        "TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE": "true",
+        "SPRING_RABBITMQ_HOST": "localhost",
+        "SPRING_RABBITMQ_USERNAME": "taskmigo",
+        "SPRING_RABBITMQ_PASSWORD": "taskmigo"
       }
     },
     {
@@ -36,7 +39,10 @@
       "env": {
         "TASKMIGO_DATABASE_URL": "jdbc:postgresql://localhost:5432/taskmigo",
         "TASKMIGO_DATABASE_USERNAME": "taskmigo",
-        "TASKMIGO_DATABASE_PASSWORD": "taskmigo"
+        "TASKMIGO_DATABASE_PASSWORD": "taskmigo",
+        "SPRING_RABBITMQ_HOST": "localhost",
+        "SPRING_RABBITMQ_USERNAME": "taskmigo",
+        "SPRING_RABBITMQ_PASSWORD": "taskmigo"
       }
     }
   ]

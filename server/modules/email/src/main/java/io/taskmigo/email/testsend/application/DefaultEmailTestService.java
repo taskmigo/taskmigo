@@ -84,9 +84,6 @@ public class DefaultEmailTestService implements EmailTestService {
         this.access.lock(AccessScope.INSTANCE);
         this.require(recheck.get());
         Optional<UUID> previous = this.lastTests.lock();
-        if (!this.delivery.available()) {
-            throw new EmailException(Code.BROKER_NOT_SET, "The deployment sets no RabbitMQ");
-        }
         String recipient = EmailAddresses.normalize(address).orElseThrow(() ->
             new EmailException(Code.INVALID_ADDRESS, "Enter one email address")
         );

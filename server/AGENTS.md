@@ -29,7 +29,7 @@ Put reusable feature behavior in its owning module and HTTP-specific behavior in
 
 ## Quick verification
 
-Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for root tooling, formatting, and server build commands. Spring integration tests use Testcontainers and require Docker. When running the application locally, start PostgreSQL and Redis from the repository root with `docker compose up -d`. Run verification sequentially.
+Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for root tooling, formatting, and server build commands. Spring integration tests use Testcontainers and require Docker. When running the application locally, start PostgreSQL, Redis and RabbitMQ from the repository root with `sh deploy/mail/certificates.sh && docker compose up -d --wait`, and give Web and Worker the `SPRING_RABBITMQ_HOST`, `_USERNAME` and `_PASSWORD` of it. Run verification sequentially.
 
 ## HTTP module ownership
 

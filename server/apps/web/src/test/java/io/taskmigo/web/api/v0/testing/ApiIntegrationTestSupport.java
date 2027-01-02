@@ -1,5 +1,6 @@
 package io.taskmigo.web.api.v0.testing;
 
+import io.taskmigo.RabbitTestConfiguration;
 import io.taskmigo.RedisTestConfiguration;
 import io.taskmigo.WebDatabaseTestConfiguration;
 import io.taskmigo.testing.postgres.ResettablePostgresTest;
@@ -24,7 +25,7 @@ import org.springframework.test.context.TestConstructor;
         "taskmigo.oauth.signing-key-auto-create=true",
     }
 )
-@Import({ WebDatabaseTestConfiguration.class, RedisTestConfiguration.class })
+@Import({ WebDatabaseTestConfiguration.class, RedisTestConfiguration.class, RabbitTestConfiguration.class })
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
 public abstract class ApiIntegrationTestSupport {
 

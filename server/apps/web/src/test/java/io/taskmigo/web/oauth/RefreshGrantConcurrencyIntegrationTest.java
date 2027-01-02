@@ -3,6 +3,7 @@ package io.taskmigo.web.oauth;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.micrometer.core.instrument.MeterRegistry;
+import io.taskmigo.RabbitTestConfiguration;
 import io.taskmigo.TaskmigoApplication;
 import io.taskmigo.audit.context.AuditCause;
 import io.taskmigo.audit.context.AuditContext;
@@ -28,6 +29,7 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -460,7 +462,9 @@ class RefreshGrantConcurrencyIntegrationTest extends ApiIntegrationTestSupport {
             "--taskmigo.oauth.signing-key-auto-create=true"
         );
         return new SpringApplicationBuilder(TaskmigoApplication.class).run(
-            Stream.concat(arguments, Stream.of(redis)).toArray(String[]::new)
+            Stream.of(arguments, RabbitTestConfiguration.arguments(), Stream.of(redis))
+                .flatMap(Function.identity())
+                .toArray(String[]::new)
         );
     }
 
