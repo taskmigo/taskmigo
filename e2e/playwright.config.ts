@@ -1,8 +1,11 @@
+import { randomUUID } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
 import { scenarioPart } from "./scenario-parts.ts";
 
 export default defineConfig({
+  // Playwright serializes runner metadata into each worker configuration.
+  metadata: process.env["E2E_DIAGNOSTICS"] === "1" ? { diagnosticsInvocationId: randomUUID() } : {},
   testDir: "./tests",
   ...scenarioPart(process.env["E2E_PART"]),
   fullyParallel: true,

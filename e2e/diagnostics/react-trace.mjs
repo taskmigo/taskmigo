@@ -12,7 +12,22 @@ export function parseRenderRecord(text) {
   if (!text.startsWith(prefix)) return undefined;
   try {
     const record = JSON.parse(text.slice(prefix.length - 1));
-    const valid = Number.isFinite(record.time) && Number.isFinite(record.duration) && Array.isArray(record.components);
+    const validComponent = (component) =>
+      Array.isArray(component) &&
+      component.length === 6 &&
+      typeof component[0] === "string" &&
+      component.slice(1, 4).every(Number.isFinite) &&
+      component[4] !== null &&
+      typeof component[4] === "object" &&
+      !Array.isArray(component[4]) &&
+      Object.values(component[4]).every(Number.isFinite) &&
+      typeof component[5] === "string";
+    const valid =
+      Number.isFinite(record.time) &&
+      Number.isFinite(record.duration) &&
+      Array.isArray(record.components) &&
+      record.components.length <= 5000 &&
+      record.components.every(validComponent);
     return valid ? record : undefined;
   } catch {
     return undefined;

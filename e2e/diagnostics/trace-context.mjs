@@ -10,9 +10,18 @@ function digest(parts) {
  * Identity of one test execution (one attempt of one test in one project). The reporter and the
  * browser fixture run in different processes, so both derive the identity from the same inputs.
  */
-export function executionIdentity({ runId = "local", runAttempt = "1", testId, retry = 0, project = "" }) {
+export function executionIdentity({
+  runId = "local",
+  runAttempt = "1",
+  job = "local",
+  shard = "1/1",
+  invocation = "local",
+  testId,
+  retry = 0,
+  project = "",
+}) {
   if (!testId) throw new Error("testId is required to derive an execution identity.");
-  const seed = [runId, runAttempt, project, testId, String(retry)];
+  const seed = [runId, runAttempt, job, shard, invocation, project, testId, String(retry)];
   const traceId = digest(["trace", ...seed]).slice(0, 32);
   const spanId = digest(["span", ...seed]).slice(0, 16);
   return { traceId, spanId, executionId: digest(["execution", ...seed]).slice(0, 16) };

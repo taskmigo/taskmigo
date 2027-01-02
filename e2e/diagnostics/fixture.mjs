@@ -5,7 +5,7 @@ import { maxRpcRecords, parseRpcRecord, rpcSpans } from "./browser-trace.mjs";
 import { logLine, spanLine } from "./otlp.mjs";
 import { installRenderRecorder } from "./react-recorder.mjs";
 import { maxRenderRecords, parseRenderRecord, renderSpans } from "./react-trace.mjs";
-import { redactString, sanitizeUrl } from "./redact.mjs";
+import { redactString, redactStrings, sanitizeUrl } from "./redact.mjs";
 import { ciIdentity, executionIdentity, formatTraceparent } from "./trace-context.mjs";
 
 /**
@@ -19,6 +19,9 @@ export async function traceExecution(context, testInfo, env = process.env) {
   const { traceId, spanId } = executionIdentity({
     runId: ci.runId,
     runAttempt: ci.runAttempt,
+    job: ci.job,
+    shard: ci.shard,
+    invocation: testInfo.config?.metadata?.diagnosticsInvocationId ?? "local",
     testId: testInfo.testId,
     retry: testInfo.retry,
     project: testInfo.project.name,
@@ -29,13 +32,24 @@ export async function traceExecution(context, testInfo, env = process.env) {
   observe(context, log);
   await context.setExtraHTTPHeaders({ traceparent });
   await context.addInitScript(installRenderRecorder);
-  await context.addInitScript((value) => {
-    try {
-      sessionStorage.setItem("taskmigo.rpc", JSON.stringify({ level: "verbose", traceparent: value }));
-    } catch {
-      // Opaque origins have no storage and run no application code.
-    }
-  }, traceparent);
+  let appOrigin;
+  try {
+    const url = new URL(testInfo.project.use?.baseURL ?? env.E2E_BASE_URL);
+    if (url.protocol === "http:" || url.protocol === "https:") appOrigin = url.origin;
+  } catch {
+    // An unavailable or invalid application URL must not enable tracing on unknown origins.
+  }
+  await context.addInitScript(
+    ({ parent, origin }) => {
+      if (!origin || location.origin !== origin) return;
+      try {
+        sessionStorage.setItem("taskmigo.rpc", JSON.stringify({ level: "verbose", traceparent: parent }));
+      } catch {
+        // Storage can be unavailable even for a valid application origin.
+      }
+    },
+    { parent: traceparent, origin: appOrigin },
+  );
   testInfo.annotations.push({ type: "trace-id", description: traceId });
   return { traceId, spanId, traceparent, flush };
 }
@@ -47,55 +61,109 @@ function recordBrowser({ traceId, spanId }, env) {
   const renders = [];
   let dropped = 0;
   let droppedRenders = 0;
+  let droppedLogs = 0;
+  let queuedBytes = 0;
+  const maxQueuedBytes = 4 * 1024 * 1024;
 
   const append = (file, lines) => {
     try {
       mkdirSync(directory, { recursive: true });
       appendFileSync(join(directory, file), lines.map((line) => `${line}\n`).join(""));
+      return true;
     } catch {
       // Diagnostics must never fail a test.
+      return false;
     }
   };
-  const write = (severity, body, attributes = {}) =>
+  const writeLog = (severity, body, attributes = {}) =>
     append("logs.browser.jsonl", [
       logLine({
         resource,
         record: { time: Date.now(), traceId, spanId, severity, body: redactString(body), attributes },
       }),
     ]);
+  const write = (severity, body, attributes = {}) => {
+    if (writeLog(severity, body, attributes)) return true;
+    droppedLogs += 1;
+    return false;
+  };
 
   return {
     log: {
       write,
       rpc(text) {
-        const record = parseRpcRecord(text);
-        if (!record) return;
-        if (records.length < maxRpcRecords) records.push(record);
-        else dropped += 1;
+        if (!text.startsWith("[rpc] ")) return;
+        const bytes = Buffer.byteLength(text);
+        const record = bytes <= 1_000_000 && queuedBytes + bytes <= maxQueuedBytes ? parseRpcRecord(text) : undefined;
+        if (!record || record.traceId !== traceId) {
+          dropped += 1;
+          return;
+        }
+        if (records.length < maxRpcRecords) {
+          records.push(record);
+          queuedBytes += bytes;
+        } else dropped += 1;
       },
       render(text) {
-        const record = parseRenderRecord(text);
-        if (!record) return;
-        if (renders.length < maxRenderRecords) renders.push(record);
-        else droppedRenders += 1;
+        if (!text.startsWith("[render] ")) return;
+        const bytes = Buffer.byteLength(text);
+        const record =
+          bytes <= 1_000_000 && queuedBytes + bytes <= maxQueuedBytes ? parseRenderRecord(text) : undefined;
+        if (!record) {
+          droppedRenders += 1;
+          return;
+        }
+        if (renders.length < maxRenderRecords) {
+          renders.push(record);
+          queuedBytes += bytes;
+        } else droppedRenders += 1;
       },
     },
     flush() {
-      if (dropped > 0) {
-        write("WARN", `dropped ${dropped} RPC records`, { "diagnostics.dropped": dropped });
-      }
-      if (droppedRenders > 0) {
-        write("WARN", `dropped ${droppedRenders} render records`, { "diagnostics.dropped": droppedRenders });
-      }
       const writeSpans = (scope, spans) => {
-        if (spans.length === 0) return;
-        append(
+        if (spans.length === 0) return true;
+        return append(
           "traces.browser.jsonl",
           spans.map((span) => spanLine({ resource, scope, span })),
         );
       };
-      writeSpans("taskmigo.rpc", rpcSpans(records.splice(0), spanId));
-      writeSpans("taskmigo.react", renderSpans(renders.splice(0), { traceId, spanId }));
+      const rpc = records.splice(0);
+      const render = renders.splice(0);
+      queuedBytes = 0;
+      try {
+        if (!writeSpans("taskmigo.rpc", rpcSpans(rpc, spanId).map(redactStrings))) dropped += rpc.length;
+      } catch {
+        dropped += rpc.length;
+      }
+      try {
+        const sanitized = render.map((record) => ({
+          ...record,
+          components: record.components.map(([name, count, parentOnly, time, reasons, parent]) => [
+            redactString(name),
+            count,
+            parentOnly,
+            time,
+            Object.fromEntries(Object.entries(reasons).map(([reason, count]) => [redactString(reason), count])),
+            redactString(parent),
+          ]),
+        }));
+        if (!writeSpans("taskmigo.react", renderSpans(sanitized, { traceId, spanId }))) droppedRenders += render.length;
+      } catch {
+        droppedRenders += render.length;
+      }
+      if (dropped > 0) {
+        if (writeLog("WARN", `dropped ${dropped} RPC records`, { "diagnostics.dropped": dropped })) dropped = 0;
+      }
+      if (droppedRenders > 0) {
+        if (writeLog("WARN", `dropped ${droppedRenders} render records`, { "diagnostics.dropped": droppedRenders }))
+          droppedRenders = 0;
+      }
+      if (
+        droppedLogs > 0 &&
+        writeLog("WARN", `dropped ${droppedLogs} browser logs`, { "diagnostics.dropped": droppedLogs })
+      ) {
+        droppedLogs = 0;
+      }
     },
   };
 }
