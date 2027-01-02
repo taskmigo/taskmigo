@@ -9,7 +9,7 @@ import { checkDocument } from "./model/checks.mjs";
 import { diff } from "./model/diff.mjs";
 import { label, library } from "./model/library.mjs";
 import { usedNames } from "./model/tree.mjs";
-import { applyOperations, openpencil, readModel } from "./openpencil.mjs";
+import { applyOperations, exportImages, readModel, report as reportOf, substitutedFonts } from "./openpencil.mjs";
 import { documentPath, project, readJson, readText, root } from "./project.mjs";
 import { checkCss } from "./tokens/css.mjs";
 import { desired } from "./tokens/desired.mjs";
@@ -59,12 +59,7 @@ function sync() {
 
 // Errors block; warnings are advice.
 function lint() {
-  let output;
-  try {
-    output = openpencil(["lint", file, "--preset", "strict", "--json"]);
-  } catch (error) {
-    output = error.stdout;
-  }
+  const output = reportOf(["lint", file, "--preset", "strict", "--json"]);
   const report = JSON.parse(output.slice(output.indexOf("\n{") + 1 || output.indexOf("{")));
   const describeMessage = (item) => oneLine(`${item.ruleId}: ${item.nodePath.join(" / ")}: ${item.message}`);
   const warnings = report.messages.filter((item) => item.severity !== "error");
@@ -109,17 +104,15 @@ const slug = (text) =>
 
 function render(source, directory, nodes) {
   mkdirSync(directory, { recursive: true });
+  if (nodes.length === 0) return;
+  const substituted = substitutedFonts(source);
+  if (substituted.length > 0) throw new Error(`Font substitution: ${substituted.join(", ")}`);
+  const images = exportImages(
+    source,
+    nodes.map((node) => node.nodeId),
+  );
   for (const { nodeId, name } of nodes) {
-    openpencil([
-      "export",
-      source,
-      "--node",
-      nodeId,
-      "--font-policy",
-      "strict",
-      "-o",
-      join(directory, slug(name) + ".png"),
-    ]);
+    writeFileSync(join(directory, slug(name) + ".png"), images.get(nodeId));
     console.log("Rendered " + name);
   }
 }

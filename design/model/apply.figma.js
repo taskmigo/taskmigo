@@ -56,5 +56,7 @@ for (const operation of operations) {
     style.letterSpacing = { unit: "PIXELS", value: operation.letterSpacing };
   }
 }
-for (const { node, field, paints } of translucent) node[field] = paints;
+for (const { node, field, paints } of translucent) {
+  node[field] = node[field].map((paint, index) => ({ ...paint, opacity: paints[index].opacity }));
+}
 return operations.length;

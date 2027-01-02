@@ -11,7 +11,8 @@ jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The tests and the renders open the whole document many times.
+    timeout-minutes: 30
     env:
       MISE_ENABLE_TOOLS: node,pnpm
       OPENPENCIL_FONT_DIRS: /usr/share/fonts/opentype/noto
