@@ -31,6 +31,7 @@ export const routes = {
   configuration: "/instance/configuration",
   userAuditLogs: "/instance/audit-logs/users",
   instanceSettings: "/instance/settings",
+  email: "/instance/settings/email",
   organizationSettings: "/org/settings",
 } as const;
 

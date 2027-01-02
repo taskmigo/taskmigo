@@ -154,6 +154,20 @@ export {
   commentRetentionEnvelope,
 } from "#/contracts/system.ts";
 export {
+  emailContract,
+  emailConfigurationEnvelope,
+  emailServerEnvelope,
+  emailTestEnvelope,
+  emailTestStatusEnvelope,
+  type EmailConfiguration,
+  type EmailServer,
+  type EmailServerInput,
+  type EmailState,
+  type EmailTest,
+  type EmailTestStatus,
+  type EmailTransport,
+} from "#/contracts/email.ts";
+export {
   ticket,
   ticketType,
   templateField,

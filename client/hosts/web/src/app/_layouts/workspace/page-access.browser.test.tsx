@@ -84,6 +84,7 @@ const pages: Record<string, string[]> = {
   "instance/access-rules": ["access-rules.page"],
   "instance/audit-logs/users": ["audit-history.page"],
   "instance/configuration": ["configuration.page"],
+  "instance/settings/email": ["email.page"],
   "instance/organizations": ["organizations.page"],
   "instance/groups/[groupId]/edit": ["groups.page", "groups.actions.edit"],
   "instance/groups/[groupId]": ["groups.page"],

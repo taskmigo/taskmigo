@@ -37,6 +37,7 @@ dependencies {
     implementation(project(":modules:identity"))
     implementation(project(":modules:organization"))
     implementation(project(":modules:ticket"))
+    implementation(project(":modules:email"))
     // Provides datasource/JPA runtime configuration; apps/migration owns migration execution.
     runtimeOnly(project(":modules:database"))
     runtimeOnly(libs.jspecify)

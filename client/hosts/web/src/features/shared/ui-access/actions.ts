@@ -154,6 +154,17 @@ export const changeActions = {
     label: "Change the comment retention time",
     context: "instance",
   }),
+  changeEmail: defineUIResource({
+    id: "email.actions.change",
+    label: "Save the mail server",
+    context: "instance",
+  }),
+  removeEmail: defineUIResource({
+    id: "email.actions.remove",
+    label: "Remove the mail server",
+    context: "instance",
+  }),
+  testEmail: defineUIResource({ id: "email.actions.test", label: "Send a test email", context: "instance" }),
   createTicketType: defineUIResource({
     id: "ticket-types.actions.create",
     label: "Add a ticket type",

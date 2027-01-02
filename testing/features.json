@@ -2,6 +2,7 @@
   "access": "Authorization: Roles, Statements, access scopes, delegation, UI access, the ACL log and request IDs",
   "audit": "Audit history: records, privacy and browsing",
   "authentication": "Sign-in, sessions, sign-out, temporary passwords, OAuth and the browser's connection to the application",
+  "email": "Email: the Instance mail server, test email and message delivery",
   "general": "Behavior of every screen: text, names, language, theme, time zone, the workspace shell and unsaved changes",
   "installation": "Installation and upgrade: the migration application and product versions",
   "organizations": "Organizations and Projects: hierarchy, archive, access to an Organization and Instance administration",

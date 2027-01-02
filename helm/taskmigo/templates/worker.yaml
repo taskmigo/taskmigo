@@ -25,6 +25,8 @@ spec:
       {{- end }}
     spec:
       serviceAccountName: {{ include "taskmigo.serviceAccountName" . }}
+      # Longer than the time the Worker waits for emails that are being sent.
+      terminationGracePeriodSeconds: 90
       automountServiceAccountToken: {{ default false .Values.automountServiceAccountToken }}
       {{- with .Values.worker.topologySpreadConstraints }}
       topologySpreadConstraints:
@@ -44,9 +46,41 @@ spec:
             {{- toYaml .Values.containerSecurityContext | nindent 12 }}
           env:
             {{- include "taskmigo.databaseEnv" . | nindent 12 }}
+            {{- with include "taskmigo.emailEnv" . }}
+            {{- . | trim | nindent 12 }}
+            {{- end }}
+            {{- with .Values.email.certificateAuthorities.secret }}
+            - name: TASKMIGO_EMAIL_CA_FILE
+              value: /etc/taskmigo/email/ca.crt
+            {{- end }}
             {{- include "taskmigo.diagnosticsEnv" (list . "worker") | nindent 12 }}
             {{- with .Values.worker.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
+          {{- if or .Values.email.certificateAuthorities.secret (include "taskmigo.rabbitmqCaMount" .) }}
+          volumeMounts:
+            {{- with .Values.email.certificateAuthorities.secret }}
+            - name: email-ca
+              mountPath: /etc/taskmigo/email
+              readOnly: true
+            {{- end }}
+            {{- with include "taskmigo.rabbitmqCaMount" . }}
+            {{- . | trim | nindent 12 }}
+            {{- end }}
+          {{- end }}
           resources:
             {{- toYaml .Values.worker.resources | nindent 12 }}
+      {{- if or .Values.email.certificateAuthorities.secret (include "taskmigo.rabbitmqCaVolume" .) }}
+      volumes:
+        {{- with .Values.email.certificateAuthorities.secret }}
+        - name: email-ca
+          secret:
+            secretName: {{ . | quote }}
+            items:
+              - key: {{ $.Values.email.certificateAuthorities.secretKey | quote }}
+                path: ca.crt
+        {{- end }}
+        {{- with include "taskmigo.rabbitmqCaVolume" . }}
+        {{- . | trim | nindent 8 }}
+        {{- end }}
+      {{- end }}

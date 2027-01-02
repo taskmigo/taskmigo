@@ -1,0 +1,61 @@
+# Catches the email of a Kind installation instead of sending it. For local use and tests only.
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mailpit
+spec:
+  selector:
+    app: mailpit
+  ports:
+    - name: smtp
+      port: 1025
+      targetPort: 1025
+    - name: http
+      port: 8025
+      targetPort: 8025
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mailpit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mailpit
+  template:
+    metadata:
+      labels:
+        app: mailpit
+    spec:
+      containers:
+        - name: mailpit
+          image: axllent/mailpit:v1.31.0
+          ports:
+            - name: smtp
+              containerPort: 1025
+            - name: http
+              containerPort: 8025
+          env:
+            - name: MP_SMTP_TLS_CERT
+              value: /etc/mailpit/tls.crt
+            - name: MP_SMTP_TLS_KEY
+              value: /etc/mailpit/tls.key
+            - name: MP_SMTP_REQUIRE_STARTTLS
+              value: "true"
+            # The account that the E2E scenario signs in with. It protects nothing.
+            - name: MP_SMTP_AUTH
+              value: taskmigo:taskmigo
+          readinessProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 2
+          volumeMounts:
+            - name: certificate
+              mountPath: /etc/mailpit
+              readOnly: true
+      volumes:
+        - name: certificate
+          secret:
+            secretName: mailpit-tls

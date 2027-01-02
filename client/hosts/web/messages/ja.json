@@ -38,7 +38,8 @@
       "organizationSettings": "組織の設定",
       "projectSettings": "プロジェクトの設定",
       "organizationProjects": "プロジェクト",
-      "projectMembers": "メンバー"
+      "projectMembers": "メンバー",
+      "email": "メール"
     },
     "breadcrumb": "パンくずリスト"
   },
@@ -85,7 +86,8 @@
     "projectSettings": "プロジェクトの設定",
     "organizationProjects": "プロジェクト",
     "projectMembers": "メンバー",
-    "projectMember": "メンバー"
+    "projectMember": "メンバー",
+    "email": "メール"
   },
   "account": {
     "title": "アカウント",
@@ -187,7 +189,8 @@
       "organizationRoles": "組織のアクセスルールをロールにまとめます。",
       "organizationRules": "組織のロールが許可または拒否する内容を定義します。",
       "organizationProjects": "組織のプロジェクトを作成、アーカイブします。",
-      "projectMembers": "プロジェクトのメンバーを登録します。"
+      "projectMembers": "プロジェクトのメンバーを登録します。",
+      "email": "メールサーバーを設定し、テスト送信します"
     },
     "accessIn": "{name} のアクセス",
     "instance": {
@@ -2139,5 +2142,137 @@
     "through": "経由先：",
     "sourcesFailed": "組織を読み込めませんでした。",
     "retry": "再試行"
+  },
+  "email": {
+    "title": "メール",
+    "loading": "メールサーバーを読み込んでいます…",
+    "loadFailed": "メールサーバーを読み込めませんでした。",
+    "retry": "再試行",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "saving": "保存中…",
+    "saved": "保存しました。次のメールからこの設定を使います。",
+    "saveFailed": "メールサーバーを保存できませんでした。",
+    "refused": "Taskmigo はこれらの値を受け付けませんでした。各項目を確認してください。",
+    "stale": "ほかの人がメールサーバーを変更しました。再読み込みすると、入力内容は保存済みの設定に置き換わります。",
+    "reload": "再読み込み",
+    "setup": {
+      "notSetUp": "メールは未設定です",
+      "broker": "デプロイに RabbitMQ が設定されていないため、メールを送信できません。",
+      "activeKey": "デプロイに有効な暗号化キーがないため、パスワードを保存できません。",
+      "publicAddressTitle": "リンクを含むメールは利用できません",
+      "publicAddress": "デプロイに Taskmigo の公開アドレスが設定されていません。",
+      "noServer": "メールサーバーが保存されていないため、メールを送信できません。",
+      "activeKeyTitle": "パスワードを保存できません"
+    },
+    "server": {
+      "title": "サーバー"
+    },
+    "authentication": {
+      "title": "認証",
+      "hint": "サーバーが認証を必要としない場合は、ユーザー名を空にしてください。",
+      "passwordSet": "パスワード設定済み",
+      "replace": "置き換える",
+      "enterAgain": "パスワードをもう一度入力してください。その鍵は提供されていません。",
+      "requiredAgain": "ホスト、ポート、ユーザー名、通信方式を変更する場合は、パスワードの再入力が必要です。",
+      "turnOffTitle": "認証をオフにしますか？",
+      "turnOffDescription": "保存されたユーザー名とパスワードは削除されます。送信待ちのメールは失敗します。",
+      "turnOffConfirm": "オフにする",
+      "keep": "保存済みのパスワードを使う"
+    },
+    "sender": {
+      "title": "差出人"
+    },
+    "fields": {
+      "host": "ホスト",
+      "port": "ポート",
+      "transport": "通信方式",
+      "username": "ユーザー名",
+      "password": "パスワード",
+      "senderName": "差出人名",
+      "senderEmail": "差出人のメールアドレス",
+      "replyToEmail": "返信先アドレス（任意）"
+    },
+    "transport": {
+      "STARTTLS": "STARTTLS",
+      "TLS": "TLS"
+    },
+    "problems": {
+      "host": "ホスト名または IP アドレスを入力してください。",
+      "port": "1 から 65535 のポートを入力してください。",
+      "username": "このパスワードのユーザー名を入力してください。",
+      "password": "パスワードを入力してください。",
+      "senderName": "差出人名を入力してください。",
+      "senderEmail": "差出人アドレスを入力してください。",
+      "noActiveKey": "有効な暗号化キーがないため、パスワードを保存できません。ユーザー名を空にするか、キーの提供を依頼してください。",
+      "address": "メールアドレスを1つ入力してください。"
+    },
+    "remove": {
+      "action": "削除",
+      "title": "メールサーバーを削除しますか？",
+      "description": "送信待ちのメールは失敗し、各機能はメール未設定と表示します。",
+      "confirm": "削除",
+      "removing": "削除中…",
+      "failed": "メールサーバーを削除できませんでした。"
+    },
+    "test": {
+      "title": "テスト",
+      "loading": "前回のテストを読み込んでいます…",
+      "address": "テストメールの送信先",
+      "send": "テストメールを送信",
+      "requesting": "依頼中…",
+      "refreshFailed": "前回のテストを更新できませんでした。",
+      "retry": "再試行",
+      "tooMany": "テストが多すぎます。数分お待ちください。",
+      "invalidAddress": "メールアドレスを1つ入力してください。",
+      "failed": "テストは受け付けられませんでした。現在の状態を表示しています。",
+      "blocked": {
+        "nothingSaved": "先にメールサーバーを保存してください。",
+        "unsaved": "先に変更を保存してください。",
+        "keyUnavailable": "保存したパスワードの鍵がありません。パスワードを再入力して保存してください。",
+        "broker": "RabbitMQ が設定されていません。",
+        "sending": "前回のテストを送信中です。"
+      },
+      "last": "前回のテスト",
+      "to": "宛先: {address}",
+      "requested": "依頼日時",
+      "nextAttempt": "次回の送信",
+      "earlier": "このテストは以前の設定を使いました。",
+      "stalled": "通常より時間がかかっています。Worker または RabbitMQ が利用できない可能性があります。",
+      "states": {
+        "QUEUED": "待機中",
+        "SENDING": "送信中",
+        "RETRYING": "再送予定",
+        "SENT": "サーバーがメールを受け付けました。受信箱を確認してください。到着は保証されません。",
+        "FAILED": "失敗",
+        "UNKNOWN": "サーバーが受け付けたかどうか分かりません。再送する前に受信箱を確認してください。",
+        "CANCELLED": "キャンセル済み",
+        "EXPIRED": "24時間以内に送信できませんでした。Worker と RabbitMQ を確認してください。"
+      },
+      "reasons": {
+        "connection_failed": "接続に失敗しました。ホスト、ポート、通信方式、ファイアウォールを確認してください。",
+        "temporary_server_error": "サーバーで一時的なエラーが発生しました。メールサーバーのログを確認してください。",
+        "tls_unavailable": "サーバーが暗号化に対応していません。通信方式とポートを確認してください。",
+        "certificate_invalid": "証明書が受け付けられません。ホスト名、有効期限、内部 CA の設定を確認してください。",
+        "authentication_failed": "認証に失敗しました。ユーザー名、パスワード、サーバーの認証対応を確認してください。",
+        "sender_refused": "差出人が拒否されました。差出人アドレスとサーバーの規則を確認してください。",
+        "recipient_refused": "宛先が拒否されました。宛先アドレスとサーバーの規則を確認してください。",
+        "server_refused": "サーバーが接続を拒否しました。メールサーバーのログを確認してください。",
+        "message_rejected": "メールが拒否されました。メールサーバーのログを確認してください。",
+        "secret_unreadable": "パスワードを読み取れません。デプロイの鍵を確認し、パスワードを再入力してください。",
+        "invalid_recipient": "この宛先アドレスは使用できません。",
+        "processing_error": "処理に失敗しました。Worker のログを確認してください。",
+        "send_interrupted": "送信が中断されました。受信箱を確認してください。",
+        "not_configured": "設定を保存してください。",
+        "key_unavailable": "パスワードの鍵がありません。デプロイの鍵を確認し、パスワードを再入力してください。",
+        "configuration_changed": "メールサーバーが変更されました。",
+        "superseded": "新しいテストに置き換えられました。",
+        "requester_not_allowed": "依頼者には送信する権限がなくなりました。",
+        "account_erased": "このメールに関係するアカウントが消去されました。"
+      },
+      "conflict": "設定または前回のテストが変わったため、テストは受け付けられませんでした。確認してもう一度送信してください。"
+    },
+    "removed": "メールサーバーを削除しました。",
+    "passwordCleared": "パスワード欄を消去しました。もう一度入力してください。"
   }
 }

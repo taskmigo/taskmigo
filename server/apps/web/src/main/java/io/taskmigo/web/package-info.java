@@ -3,6 +3,10 @@
     allowedDependencies = {
         "foundation",
         "audit :: context",
+        "email",
+        "email :: delivery-use-cases",
+        "email :: mail-server-use-cases",
+        "email :: test-send-use-cases",
         "audit :: model",
         "audit :: query",
         "query",

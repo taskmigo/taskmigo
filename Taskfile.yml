@@ -328,13 +328,37 @@ tasks:
             --from-literal=redis-web-password="$(openssl rand -hex 16)" \
             --from-literal=redis-client-password="$(openssl rand -hex 16)" \
             --from-literal=redis-sentinel-password="$(openssl rand -hex 16)" \
+            --from-literal=rabbitmq-password="$(openssl rand -hex 16)" \
+            --from-literal=email-secret-key="kind:$(openssl rand -base64 32)" \
             --from-literal=oauth-signing-key="$signing_key"
+        fi
+
+        # A cluster that an older checkout created has no keys for email yet.
+        add_missing_key() {
+          if [ -z "$({{.KUBECTL}} -n "{{.NAMESPACE}}" get secret taskmigo-secrets -o "jsonpath={.data.$1}")" ]; then
+            {{.KUBECTL}} -n "{{.NAMESPACE}}" patch secret taskmigo-secrets \
+              -p "{\"stringData\":{\"$1\":\"$2\"}}"
+          fi
+        }
+        add_missing_key rabbitmq-password "$(openssl rand -hex 16)"
+        add_missing_key email-secret-key "kind:$(openssl rand -base64 32)"
+
+        # The test mail server and the Worker share a certificate authority that exists only for this cluster.
+        if ! {{.KUBECTL}} -n "{{.NAMESPACE}}" get secret mailpit-tls >/dev/null 2>&1; then
+          certificates="$(mktemp -d)"
+          sh deploy/mail/certificates.sh "$certificates"
+          {{.KUBECTL}} -n "{{.NAMESPACE}}" create secret tls mailpit-tls \
+            --cert="$certificates/server.crt" --key="$certificates/server.key"
+          {{.KUBECTL}} -n "{{.NAMESPACE}}" create secret generic mail-ca --from-file=ca.crt="$certificates/ca.crt" \
+            --dry-run=client -o yaml | {{.KUBECTL}} -n "{{.NAMESPACE}}" apply -f -
+          rm -rf "$certificates"
         fi
 
         {{.KUBECTL}} -n "{{.NAMESPACE}}" create configmap redis-start --dry-run=client -o yaml \
           --from-file=deploy/redis/start.sh --from-literal=mode="{{.REDIS_MODE}}" \
           | {{.KUBECTL}} -n "{{.NAMESPACE}}" apply -f -
-        {{.KUBECTL}} -n "{{.NAMESPACE}}" apply -f deploy/kind/postgresql.yaml -f deploy/kind/redis.yaml
+        {{.KUBECTL}} -n "{{.NAMESPACE}}" apply -f deploy/kind/postgresql.yaml -f deploy/kind/redis.yaml \
+          -f deploy/kind/rabbitmq.yaml -f deploy/kind/mailpit.yaml
 
   kubernetes:database:ready:
     desc: Wait until PostgreSQL and Redis are ready
@@ -342,6 +366,8 @@ tasks:
     cmds:
       - '{{.KUBECTL}} -n "{{.NAMESPACE}}" rollout status deployment/redis --timeout=120s'
       - '{{.KUBECTL}} -n "{{.NAMESPACE}}" rollout status deployment/postgresql --timeout=120s'
+      - '{{.KUBECTL}} -n "{{.NAMESPACE}}" rollout status deployment/rabbitmq --timeout=180s'
+      - '{{.KUBECTL}} -n "{{.NAMESPACE}}" rollout status deployment/mailpit --timeout=120s'
 
   kubernetes:gateway-controller:start:
     desc: Start Envoy Gateway and create the local GatewayClass
@@ -423,6 +449,10 @@ tasks:
           --set migration.image.repository=taskmigo-migration \
           --set migration.image.tag={{.IMAGE_TAG}} \
           --set migration.image.pullPolicy=Never \
+          --set-string rabbitmq.host=rabbitmq \
+          --set-string email.secretKeys.existingSecret=taskmigo-secrets \
+          --set-string email.secretKeys.activeKey=email-secret-key \
+          --set-string email.certificateAuthorities.secret=mail-ca \
           --set redis.mode={{.REDIS_MODE}} \
           --set-string redis.sentinel.nodes[0]=redis:26379 \
           --set-string redis.sentinel.master=taskmigo \

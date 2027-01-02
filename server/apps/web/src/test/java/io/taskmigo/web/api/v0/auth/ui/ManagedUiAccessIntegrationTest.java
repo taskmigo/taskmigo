@@ -20,6 +20,7 @@ import org.springframework.context.ApplicationContext;
 
 /// Reads through the real API what the installed Roles of the product show, with the real parts of the user interface.
 @Tag("feature/access")
+@Tag("feature/email")
 @Tag("feature/organizations")
 class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
 
@@ -31,6 +32,10 @@ class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
         "acl-log.page",
         "configuration.actions.change-comment-retention",
         "configuration.detail.comment-retention",
+        "email.actions.change",
+        "email.actions.remove",
+        "email.actions.test",
+        "email.page",
         "people.detail.effective-statements",
         "statement-playground.actions.create",
         "statement-playground.page"
@@ -41,6 +46,7 @@ class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
         Map.entry("access-rules.page", "statements"),
         Map.entry("audit-history.page", "audit/user/logs"),
         Map.entry("configuration.page", "configuration"),
+        Map.entry("email.page", "email/configuration"),
         Map.entry("groups.page", "groups"),
         Map.entry("organization-directory.page", "organization-directory/people"),
         Map.entry("organization-groups.page", "groups"),
@@ -106,9 +112,12 @@ class ManagedUiAccessIntegrationTest extends AccessScopeTestSupport {
         );
         this.assertThatPagesAnswer(this.administrator, this.instance, ofInstance);
         assertThat(
-            Stream.of("acl-logs", "statement-playground/operations", "configuration/comment-retention").map(path ->
-                this.get(this.administrator, this.instance.at(path)).status()
-            )
+            Stream.of(
+                "acl-logs",
+                "statement-playground/operations",
+                "configuration/comment-retention",
+                "email/configuration"
+            ).map(path -> this.get(this.administrator, this.instance.at(path)).status())
         ).containsOnly(403);
 
         for (Place place : List.of(this.organization, this.project)) {

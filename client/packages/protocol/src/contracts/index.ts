@@ -12,6 +12,7 @@ import {
   statementsContract,
 } from "#/contracts/authorization.ts";
 import { auditContract, configurationContract } from "#/contracts/system.ts";
+import { emailContract } from "#/contracts/email.ts";
 
 import { organizationsContract } from "#/contracts/organizations.ts";
 import { projectMembersContract, projectsContract } from "#/contracts/projects.ts";
@@ -42,5 +43,6 @@ export const contracts = Object.freeze({
   aclLogs: aclLogsContract,
   audit: auditContract,
   configuration: configurationContract,
+  email: emailContract,
   uiAccess: uiAccessContract,
 });

@@ -8,6 +8,7 @@
     - ticket_history_request_creator
     - ticket_history_object_creator
     - user_password_deny_non_system_operator
+    - email_deny_non_system_operator
     - system_operator_role_deny_create
     - system_operator_role_deny_user_update
     - system_operator_role_deny_group_update
@@ -32,6 +33,8 @@
     - user_update_deny_retained
     - user_update_deny_system
     - user_update_deny_self
+    - email_request_allow
+    - email_object_allow
     - user_password_request_allow
     - user_password_permission_request_allow
     - user_password_object_allow
@@ -69,6 +72,7 @@
     - administrator_deny_statement_playground
     - administrator_deny_acl_log
     - administrator_deny_comment_retention
+    - administrator_deny_email
     - system_operator_role_deny_create
     - system_operator_role_deny_user_update
     - system_operator_role_deny_group_update
@@ -79,3 +83,4 @@
     - administrator_ui_deny_comment_retention
     - administrator_ui_deny_comment_retention_change
     - administrator_ui_deny_user_effective_statements
+    - administrator_ui_deny_email

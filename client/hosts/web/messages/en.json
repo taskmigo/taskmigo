@@ -38,7 +38,8 @@
       "organizationSettings": "Organization settings",
       "projectSettings": "Project settings",
       "organizationProjects": "Projects",
-      "projectMembers": "Members"
+      "projectMembers": "Members",
+      "email": "Email"
     },
     "breadcrumb": "breadcrumb"
   },
@@ -85,7 +86,8 @@
     "projectSettings": "Project settings",
     "organizationProjects": "Projects",
     "projectMembers": "Members",
-    "projectMember": "Member"
+    "projectMember": "Member",
+    "email": "Email"
   },
   "account": {
     "title": "Account",
@@ -187,7 +189,8 @@
       "organizationRoles": "Combine access rules of the organization into roles.",
       "organizationRules": "Define what roles of the organization allow or refuse.",
       "organizationProjects": "Create and archive the projects of the organization.",
-      "projectMembers": "Record who is a member of the project."
+      "projectMembers": "Record who is a member of the project.",
+      "email": "Configure the mail server and send a test"
     },
     "accessIn": "Access in {name}",
     "instance": {
@@ -2139,5 +2142,137 @@
     "through": "through",
     "sourcesFailed": "Organizations could not be loaded.",
     "retry": "Try again"
+  },
+  "email": {
+    "title": "Email",
+    "loading": "Loading the mail server…",
+    "loadFailed": "The mail server could not be read.",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved. The next email uses these settings.",
+    "saveFailed": "The mail server could not be saved.",
+    "refused": "Taskmigo did not accept these values. Check each field.",
+    "stale": "Someone else changed the mail server. Reloading replaces your entries with the saved settings.",
+    "reload": "Reload",
+    "setup": {
+      "notSetUp": "Email is not set up",
+      "broker": "The deployment sets no RabbitMQ, so no email can be sent.",
+      "activeKey": "The deployment supplies no active secret key, so no password can be stored.",
+      "publicAddressTitle": "Mail with links is unavailable",
+      "publicAddress": "The deployment sets no public address of Taskmigo.",
+      "noServer": "No mail server is saved, so no email can be sent.",
+      "activeKeyTitle": "Passwords cannot be stored"
+    },
+    "server": {
+      "title": "Server"
+    },
+    "authentication": {
+      "title": "Authentication",
+      "hint": "Leave the user name empty when the server needs no authentication.",
+      "passwordSet": "Password set",
+      "replace": "Replace",
+      "enterAgain": "Enter the password again. Its key is no longer supplied.",
+      "requiredAgain": "Changing the host, port, user name or transport requires the password again.",
+      "turnOffTitle": "Turn authentication off?",
+      "turnOffDescription": "The stored user name and password are removed. Waiting email will fail.",
+      "turnOffConfirm": "Turn off",
+      "keep": "Keep the saved password"
+    },
+    "sender": {
+      "title": "Sender"
+    },
+    "fields": {
+      "host": "Host",
+      "port": "Port",
+      "transport": "Transport",
+      "username": "User name",
+      "password": "Password",
+      "senderName": "Sender name",
+      "senderEmail": "Sender email address",
+      "replyToEmail": "Reply-to address (optional)"
+    },
+    "transport": {
+      "STARTTLS": "STARTTLS",
+      "TLS": "TLS"
+    },
+    "problems": {
+      "host": "Enter a host name or IP address.",
+      "port": "Enter a port from 1 to 65535.",
+      "username": "Enter the user name for this password.",
+      "password": "Enter the password.",
+      "senderName": "Enter a sender name.",
+      "senderEmail": "Enter the sender address.",
+      "noActiveKey": "No password can be stored without an active secret key. Leave the user name empty, or ask for a key to be supplied.",
+      "address": "Enter one email address."
+    },
+    "remove": {
+      "action": "Remove",
+      "title": "Remove the mail server?",
+      "description": "Waiting email will fail and features will report that email is not set up.",
+      "confirm": "Remove",
+      "removing": "Removing…",
+      "failed": "The mail server could not be removed."
+    },
+    "test": {
+      "title": "Test",
+      "loading": "Loading the last test…",
+      "address": "Send a test email to",
+      "send": "Send test email",
+      "requesting": "Requesting…",
+      "refreshFailed": "The last test could not be refreshed.",
+      "retry": "Try again",
+      "tooMany": "Too many tests. Wait a few minutes.",
+      "invalidAddress": "Enter one email address.",
+      "failed": "The test was not accepted. The page shows the current state.",
+      "blocked": {
+        "nothingSaved": "Save a mail server first.",
+        "unsaved": "Save your changes first.",
+        "keyUnavailable": "The key of the stored password is missing. Enter the password again and save.",
+        "broker": "RabbitMQ is not set.",
+        "sending": "The last test is being sent."
+      },
+      "last": "Last test",
+      "to": "To {address}",
+      "requested": "Requested",
+      "nextAttempt": "Next attempt",
+      "earlier": "This test used earlier settings.",
+      "stalled": "This takes longer than usual. The Worker or RabbitMQ may be unavailable.",
+      "states": {
+        "QUEUED": "Waiting",
+        "SENDING": "Being sent",
+        "RETRYING": "Trying again",
+        "SENT": "The server accepted the message. Check the inbox; arrival is not guaranteed.",
+        "FAILED": "Failed",
+        "UNKNOWN": "The server may or may not have accepted it. Check the inbox before trying again.",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Not sent within 24 hours. Check the Worker and RabbitMQ."
+      },
+      "reasons": {
+        "connection_failed": "Connection failed. Check the host, port, transport and firewall.",
+        "temporary_server_error": "The server had a temporary error. Check the mail server's log.",
+        "tls_unavailable": "The server offers no encryption here. Check the transport and port.",
+        "certificate_invalid": "The certificate is not accepted. Check the host name, the certificate's validity and the internal CA setting.",
+        "authentication_failed": "Sign-in failed. Check the user name and password, and whether the server offers authentication.",
+        "sender_refused": "The sender was refused. Check the sender address and the server's rules.",
+        "recipient_refused": "The recipient was refused. Check the recipient address and the server's rules.",
+        "server_refused": "The server refused the connection. Check the mail server's log.",
+        "message_rejected": "The message was rejected. Check the mail server's log.",
+        "secret_unreadable": "The password cannot be read. Check the deployment keys and enter the password again.",
+        "invalid_recipient": "The recipient address cannot be used.",
+        "processing_error": "Processing failed. Check the Worker's logs.",
+        "send_interrupted": "The send was interrupted. Check the inbox.",
+        "not_configured": "Save a configuration.",
+        "key_unavailable": "The key of the password is missing. Check the deployment keys and enter the password again.",
+        "configuration_changed": "The mail server changed.",
+        "superseded": "A newer test replaced it.",
+        "requester_not_allowed": "The person who asked for it may no longer send it.",
+        "account_erased": "An account that this email belonged to was erased."
+      },
+      "conflict": "The test was not accepted because the settings or the last test changed. Check them and send again."
+    },
+    "removed": "The mail server was removed.",
+    "passwordCleared": "The password field was cleared. Enter the password again."
   }
 }
