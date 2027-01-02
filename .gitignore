@@ -39,3 +39,6 @@ qc-verified.json
 
 # Files that development services generate on this machine.
 .dev/
+
+# Renders and reports of the design tooling.
+design/results/

@@ -84,6 +84,7 @@ Use the [design system](../DESIGN.md) for common visual roles and [approved visu
 - [Infrastructure advisor](../.claude/agents/infra.md): advice on self-hosting, Helm and Kubernetes design.
 - [Deployment design criteria](engineering/standards/deployment-design.md): goals, product boundary and criteria for packaging and running Taskmigo.
 - [Independent security review](../.claude/agents/security-reviewer.md): adversarial review of security-sensitive changes; [activation](../CONTRIBUTING.md#change-quality) and [review regression scenarios](engineering/standards/security-review-scenarios.md).
+- [Design library](../design/README.md): the OpenPencil components and screens that follow DESIGN.md, their checks and their [skill](../.agents/skills/openpencil/SKILL.md).
 - [Designer](../.claude/agents/designer.md): UI and UX design, and the evidence-based review of material user experience changes; activation and independence are governed by the [contribution guide](../CONTRIBUTING.md#change-quality).
 - [Test cases](../testing/cases/README.md): what must be true for each capability and which test proves it.
 - [E2E test writer](../.agents/skills/e2e-test-writer/SKILL.md): specification-driven business scenarios and requirement traceability.

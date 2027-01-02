@@ -21,6 +21,7 @@ Taskmigo is developed as a monorepo. The main areas are:
 - [`helm/`](helm/) and [`deploy/`](deploy/) — Deployment resources.
 - [`e2e/`](e2e/) — End-to-end tests.
 - [`visual/`](visual/) — Screenshot tests.
+- [`design/`](design/) — OpenPencil design library and its checks.
 - [`testing/cases/`](testing/cases/README.md) — Product Test Case catalogues and their traceability to tests.
 
 Explore the [engineering knowledge base](docs/index.md) for architecture, implementation guides, troubleshooting, and operational references.

@@ -1,0 +1,4 @@
+---
+kind: added
+body: Add a version-controlled OpenPencil design library that follows DESIGN.md, with token synchronization, ownership and reuse checks, semantic design diffs and a Design check in CI.
+time: 2027-01-02T11:50:00.000000000Z
