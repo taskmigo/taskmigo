@@ -101,7 +101,8 @@ function open({ person = {}, managedBy = acme, userId = "grace", denied = [], re
 
 const card = () => page.getByRole("region", { name: "Managed by" });
 const change = () => card().getByRole("button", { name: "Change" });
-const dialog = () => page.getByRole("dialog");
+// Named, because WebKit can keep the popup of the chooser, also a dialog, while it closes.
+const dialog = () => page.getByRole("dialog", { name: /Change who manages/ });
 const chooser = () => dialog().getByRole("combobox", { name: "Managed by" });
 const confirm = () => dialog().getByRole("button", { name: "Confirm change" });
 

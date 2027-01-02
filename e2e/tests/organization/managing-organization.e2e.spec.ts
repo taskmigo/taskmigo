@@ -72,6 +72,7 @@ test.describe("Managing Organization of an account", { tag: ["@feature/organizat
           await expect(first.page.getByRole("row", { name: row })).toContainText("Managed account");
           await first.page.getByRole("row", { name: row }).getByRole("link").click();
           await expect(first.page).toHaveURL(new RegExp(`/org/${first.key}/members/${person.id}$`));
+          await expect(first.page.getByRole("heading", { level: 1, name: "Milo Adler" })).toBeVisible();
         });
 
         await test.step("When the administrator moves the responsibility to the second one", async () => {
@@ -84,6 +85,7 @@ test.describe("Managing Organization of an account", { tag: ["@feature/organizat
           await second.page.reload();
           await second.page.getByRole("row", { name: row }).getByRole("link").click();
           await expect(second.page).toHaveURL(new RegExp(`/org/${second.key}/members/${person.id}$`));
+          await expect(second.page.getByRole("heading", { level: 1, name: "Milo Adler" })).toBeVisible();
 
           await first.page.goto(`/org/${first.key}/members`);
           await expect(first.page.getByRole("row", { name: new RegExp(first.manager.username) })).toBeVisible();

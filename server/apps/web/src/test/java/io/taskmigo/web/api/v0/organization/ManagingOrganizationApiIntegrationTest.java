@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -191,7 +193,24 @@ class ManagingOrganizationApiIntegrationTest extends ManagingOrganizationTestSup
             assertThat(answers.get(1).status()).isEqualTo(200);
             assertThat(answers.get(0).status()).isIn(200, 422);
             assertThat(this.managedBy(person)).isEqualTo(answers.get(0).status() == 200 ? target.id() : null);
+            if (answers.get(0).status() == 200) {
+                assertThat(this.recordedAt("user", person)).isBeforeOrEqualTo(
+                    this.recordedAt("organization", target.id())
+                );
+            }
         }
+    }
+
+    /// Returns when the last change of an entity was written to the history.
+    private Instant recordedAt(String type, UUID id) {
+        return Objects.requireNonNull(
+            this.jdbc.queryForObject(
+                "select max(occurred_at) from audit_logs where entity_type = ? and entity_id = ?",
+                Timestamp.class,
+                type,
+                id.toString()
+            )
+        ).toInstant();
     }
 
     @Test

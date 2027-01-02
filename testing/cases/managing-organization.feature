@@ -31,7 +31,7 @@ Feature: Managing Organization of an account
     @feature/people @feature/organizations @USER-FR-0014 @integration @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0007: An archived or unknown Organization cannot be set as the managing Organization.
 
-    @feature/people @feature/organizations @USER-FR-0014 @integration @medium
+    @feature/people @feature/organizations @USER-FR-0014 @integration @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0008: An Organization that is archived while it is being set as managing Organization is either set before the archiving or refused.
 
   Rule: Accounts that cannot be given a managing Organization
@@ -202,5 +202,5 @@ Feature: Managing Organization of an account
 
   Rule: Journey
 
-    @feature/people @feature/organizations @USER-FR-0014 @USER-AC-0023 @e2e @high
+    @feature/people @feature/organizations @USER-FR-0014 @USER-AC-0023 @e2e @high @automated
     Scenario: MANAGING-ORGANIZATION-TC-0042: An administrator makes Organization A responsible for a person without a record, A's manager finds and opens them, and after a move to B only B's manager does, also after a reload.
