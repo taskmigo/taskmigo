@@ -20,7 +20,7 @@ Every change follows one risk-driven, design-first, test-driven workflow. The ma
 | [Software Architect](../../../.claude/agents/software-architect.md) | Architecture, ownership, contracts, authorization architecture                                         | Conformance, dependency direction, enforcement integration, no parallel policy   |
 | [Security Reviewer](../../../.claude/agents/security-reviewer.md)   | Threat model, trust boundaries, security invariants                                                    | Adversarial verification, bypasses, privilege escalation, scope isolation, abuse |
 | [Quality Control](independent-quality-control.md)                   | The acceptance and regression test cases                                                               | Independent functional verification and test evidence                            |
-| UX or Designer                                                      | Interaction and visual design, under the [contribution guide](../../../CONTRIBUTING.md#change-quality) | Design conformance, under the same rules                                         |
+| [Designer](../../../.claude/agents/designer.md)                     | Interaction and visual design, under the [contribution guide](../../../CONTRIBUTING.md#change-quality) | Design conformance, under the same rules                                         |
 | [Infra](../../../.claude/agents/infra.md)                           | Advice on deployment design, when needed                                                               | Advice on infrastructure impact, when needed                                     |
 
 Software Architect and Security Reviewer may share facts, but each reaches its own conclusions. Security Reviewer gives regression scenarios to the main agent, which passes them to Quality Control as a requirement. A reviewer does not start, message or review another reviewer, and does not review the work of the Designer. The product behavior and security boundaries that are built from a design stay open to review.
@@ -80,6 +80,7 @@ Read the specification, architecture, access scope, authorization, testing, desi
 
 - Software Architect critiques material architecture decisions, and Security Reviewer models threats of material security decisions. Give them the requirement and the proposed plan. The plan is what they criticize, not evidence that something holds.
 - Quality Control writes the cases before any behavior-changing code. Give it the requirement, not the plan.
+- When the change needs a visual design or changes a user journey, the [Designer](../../../.claude/agents/designer.md) works on it in design mode and the maintainer approves it before implementation.
 - Reviews with stable inputs may run at the same time. Settle what a case depends on before Quality Control finishes it.
 - Resolve blocking findings before coding. Resume the affected reviewer for a follow-up.
 - After two rounds without progress, or on a disagreement that stays open, the maintainer decides.
@@ -106,7 +107,7 @@ Collect every applicable verdict, then fix all findings together. Resume only th
 
 Quality Control's final verification starts new so that its own test design does not steer it. Independence means independence from the author of the change, not a new context each time.
 
-These rules cover Software Architect, Security Reviewer and Quality Control. A UX or Designer review follows the [contribution guide](../../../CONTRIBUTING.md#change-quality).
+These rules cover Software Architect, Security Reviewer and Quality Control. A Designer review follows the [contribution guide](../../../CONTRIBUTING.md#change-quality).
 
 Start a new reviewer when:
 
@@ -141,6 +142,7 @@ These restrictions govern the agents. They are not a security boundary, so check
 - Permission rules and the Bash sandbox apply to the whole session, so they cannot limit one reviewer without limiting the main agent too. This repository sets neither for reviewers.
 - Only Software Architect sets a permission mode, and the other two run in the mode of the main session. Claude Code ignores `permissionMode: plan` when the main session is in auto, accept-edits or bypass mode. Where [plan mode](https://code.claude.com/docs/en/permission-modes) applies, a shell command that writes can still run: after the auto mode classifier or a person approves it, or with neither when an allow rule matches or bypass is available.
 - A main session in plan mode keeps every subagent in plan mode. Leave plan mode before Quality Control writes cases.
+- The Designer has `Edit` and `Write` for design mode. That it changes design assets only, and nothing in review mode, is an instruction.
 - The tool list and the permission mode belong to these three agent types. A role that another agent type follows has neither: say so in the PR.
 - An approval that you give a reviewer for the rest of the session applies to the main session too.
 - `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, `CLAUDE_CODE_EFFORT_LEVEL` and `CLAUDE_CODE_SUBAGENT_EFFORT` override inheritance.

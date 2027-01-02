@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: Replace the UX review agent with one Designer agent that authors and reviews UI and UX. Only the Designer evaluates design work; Software Architect, Quality Control and Security Reviewer review implementation.
+time: 2027-01-02T09:53:28.000000000Z

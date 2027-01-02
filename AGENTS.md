@@ -18,6 +18,6 @@
 - Build such a change [test first](docs/engineering/standards/test-driven-development.md); find its cases with `pnpm -s run repo cases` instead of reading whole catalogue files.
 - Independent Software Architect reviews implementation changes and refactorings before readiness, using `.claude/agents/software-architect.md` as the role definition and following the review policy in CONTRIBUTING.md.
 - Independent Security Reviewer reviews security-sensitive changes before readiness, using `.claude/agents/security-reviewer.md` and the impact-based policy in CONTRIBUTING.md.
-- Start fresh independent UX before readiness for material user experience changes, using `.claude/agents/ux.md` and the impact-based review policy in CONTRIBUTING.md.
+- Design UI and UX with `.claude/agents/designer.md`. Start a fresh Designer in review mode before readiness for material user experience changes, following the impact-based review policy in CONTRIBUTING.md.
 - For infrastructure, self-hosting, Helm and Kubernetes design questions, the advisory role in `.claude/agents/infra.md` is available. It does not replace a required review.
 - Keep changes focused, run affected verification sequentially, and resolve current-head CI failures. Report missing evidence or unavailable independent review; never claim completion without required checks.
