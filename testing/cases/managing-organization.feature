@@ -106,7 +106,7 @@ Feature: Managing Organization of an account
     @feature/people @feature/organizations @USER-BR-0009 @USER-RETENTION-FR-0010 @integration @high @automated
     Scenario: MANAGING-ORGANIZATION-TC-0020: An account that is deleted while its managing Organization is being set never ends up tombstoned with a managing Organization.
 
-    @feature/people @feature/organizations @feature/audit @USER-FR-0014 @integration @high
+    @feature/people @feature/organizations @feature/audit @USER-FR-0014 @integration @high @automated
     Scenario: MANAGING-ORGANIZATION-TC-0021: Each set, change and clear records one audit event on the account with the actor and the old and new Organization, and a refused request records none.
 
     @feature/people @feature/organizations @feature/audit @USER-FR-0014 @integration @high @automated
@@ -114,7 +114,7 @@ Feature: Managing Organization of an account
 
   Rule: Managed accounts in People of an Organization
 
-    @feature/people @feature/organizations @USER-FR-0011 @integration @high
+    @feature/people @feature/organizations @USER-FR-0011 @integration @high @automated
     Scenario: MANAGING-ORGANIZATION-TC-0023: People of an Organization lists each account that it manages once, in the items and in the total, whether it has no record, an ended record, a current record or only access there.
       Given Organization A manages accounts with each of these
       And a person with no record, access or managing relationship there
@@ -122,7 +122,7 @@ Feature: Managing Organization of an account
       Then each managed account is listed exactly once and the other person is not
       And the search finds a managed account without a record by a part of its username or name
 
-    @feature/people @feature/organizations @USER-FR-0011 @integration @high
+    @feature/people @feature/organizations @USER-FR-0011 @integration @high @automated
     Scenario: MANAGING-ORGANIZATION-TC-0024: A managed account that is suspended or disabled is listed and opens with its status and refuses every change of its records, and a retained or tombstoned one is neither listed, counted nor opened.
 
     @feature/people @feature/organizations @USER-FR-0011 @integration @high @automated
@@ -141,7 +141,7 @@ Feature: Managing Organization of an account
     @feature/people @feature/organizations @feature/access @USER-FR-0011 @integration @high @automated
     Scenario: MANAGING-ORGANIZATION-TC-0027: A Deny that hides an account from a viewer of People also hides it when the Organization manages it, in the items, the total, the search and the account's page.
 
-    @feature/people @feature/organizations @USER-FR-0011 @integration @high
+    @feature/people @feature/organizations @USER-FR-0011 @integration @high @automated
     Scenario: MANAGING-ORGANIZATION-TC-0028: A managed account is not listed, counted or opened in the parent or child of its managing Organization, in a Project's Members or in another Organization.
 
     @feature/people @feature/organizations @feature/access @USER-FR-0011 @integration @high @automated
@@ -149,6 +149,9 @@ Feature: Managing Organization of an account
       Given a person with a membership in Organization A whom Organization B manages
       When a manager of A lists, searches and opens them and tries to filter or sort by the managing Organization
       Then no answer names B or differs from that for a person managed by the Instance
+
+    @feature/people @feature/organizations @feature/access @USER-FR-0011 @integration @medium
+    Scenario: MANAGING-ORGANIZATION-TC-0046: A viewer who may list access sees the Groups and Roles that a suspended or disabled managed account has in the Organization, in the People list and on the account's page.
 
     @feature/people @feature/organizations @USER-UI-0008 @browser:fine @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0030: People of an Organization and the page of a person show a managed account with its email addresses, its status unless it is ACTIVE and the label Managed account only without a current membership or engagement, and show none of these for an account that it does not manage.
@@ -161,34 +164,34 @@ Feature: Managing Organization of an account
 
   Rule: Managed by in Instance administration
 
-    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium
+    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0033: A person's page shows Managed by with the managing Organization, marked when it is archived, or Instance administration, and shows the same after a reload.
 
-    @feature/people @feature/organizations @USER-UI-0010 @integration @medium
+    @feature/people @feature/organizations @USER-UI-0010 @integration @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0045: The details of a person name the Organization that manages the account and tell whether it is archived.
 
     @feature/people @feature/organizations @feature/access @USER-UI-0010 @browser:fine @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0034: Change at Managed by is offered only to somebody who may set it, never for the signed-in person, the System User or a retained person.
 
-    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @high
+    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @high @automated
     Scenario: MANAGING-ORGANIZATION-TC-0035: The Managed by dialog offers Instance administration and the Organizations that are not archived, says what the change does and does not affect and saves only after confirmation, and cancelling sends nothing.
 
-    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium
+    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0043: Before confirming, the Managed by dialog does not claim that the previous Organization stops listing an account that it still lists for its records or access, and names no new list when Instance administration is chosen.
 
     @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0036: A change that is refused as out of date is explained, the dialog shows the current managing Organization and nothing is saved until the administrator confirms again.
 
-    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium
+    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0037: A save of Managed by that fails or is refused for another reason claims no success, keeps the choice, says why and can be tried again, and a second press while saving sends nothing.
 
-    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium
+    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0044: When the Organizations cannot be read, the Managed by dialog says so, and they can be read again without reloading the page.
 
-    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium
+    @feature/people @feature/organizations @USER-UI-0010 @browser:fine @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0038: Managed by can be chosen, confirmed and cancelled with the keyboard alone, has no automated accessibility violation and returns focus to its control.
 
-    @feature/people @feature/organizations @USER-UI-0010 @browser:touch @medium
+    @feature/people @feature/organizations @USER-UI-0010 @browser:touch @medium @automated
     Scenario: MANAGING-ORGANIZATION-TC-0039: On a narrow screen, Managed by can be changed by tapping, and the choice, the summary and both confirmation buttons are reachable without scrolling sideways.
 
     @feature/people @feature/organizations @USER-UI-0001 @integration @medium @automated

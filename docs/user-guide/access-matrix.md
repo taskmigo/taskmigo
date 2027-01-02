@@ -51,7 +51,7 @@ OA and PA add nothing here: they have the BU column.
 |               | Delete                                    | ❌   | ✅ ⁴  | ✅ ⁴  |
 |               | Set password                              | ❌   | ❌    | ✅ ⁵  |
 |               | Read effective Statements                 | ❌   | ❌    | ✅    |
-|               | Set the managing Organization             | ❌   | ✅ ¹¹ | ✅ ¹¹ |
+|               | Set the managing Organization             | ❌   | ✅ ¹³ | ✅ ¹³ |
 | Groups        | List                                      | ✅ ⁶ | ✅    | ✅    |
 |               | View, create                              | ❌   | ✅ ³  | ✅    |
 |               | Edit, delete                              | ❌   | ✅ ⁷  | ✅ ⁷  |
@@ -103,9 +103,9 @@ This table covers the work that the Organization itself owns; without a selectio
 - ⁸ BU allows the history of a Ticket you created, but it also needs read access to that Ticket, which BU alone does not give.
 - ⁹ This is what the product does. [Editing a comment](../product/access.md#installed-access-defaults) says that no installed Role can, and the same section says SO's Object Allow covers every action here; the two statements disagree.
 - ¹⁰ Never your own. Only active Users other than `system` receive grants. OA also has the limits of ³.
-- ¹¹ Never your own, `system`, a retained User or an account with Instance access beyond that of every User.
 - ¹¹ Rename, archive, restore, history and inviting need an Organization that owns the Project. An Organization that only contributes can leave it. Accepting or declining is done in the invited Organization. Sharing gives nobody access in the Project.
 - ¹² Opening the directory shows nothing by itself. It shows the people of an Organization only to who may list People there, a Project only through one where they may list Projects, and its members only to who may view them in that Project. A role in a parent Organization gives nothing below it.
+- ¹³ Never your own, `system`, a retained User or an account with Instance access beyond that of every User.
 
 ## Inside a Project
 
