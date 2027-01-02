@@ -54,7 +54,7 @@ jobs:
           set -euo pipefail
           root_node=$(mise ls --current --json | jq -er '.node[0].version')
           root_pnpm=$(mise ls --current --json | jq -er '.pnpm[0].version')
-          for directory in . client e2e visual; do
+          for directory in . client design e2e visual; do
             (
               cd "$directory"
               test "$(jq -r .engines.node package.json)" = "$root_node"

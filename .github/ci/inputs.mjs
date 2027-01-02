@@ -50,6 +50,7 @@ export const inputs = {
     "!.github/ci/integration/**",
     "!.github/workflows/policy.yaml",
     "!.github/workflows/client.yaml",
+    "!.github/workflows/design.yaml",
     "!.github/workflows/dockerfiles.yaml",
     "!.github/workflows/kubernetes-integration.yaml",
     "!.github/workflows/markdown.yaml",
@@ -120,6 +121,16 @@ export const inputs = {
   ],
   // React Doctor reads only client code. Product documents and the other Client gate inputs do not change its result.
   react_doctor: ["client/**", "!client/**/*.md", ".github/workflows/react-doctor.yaml"],
+  // The design document names source files, and its checks read the tokens, the theme and the messages.
+  design: [
+    "design/**",
+    "DESIGN.md",
+    "client/packages/**",
+    "client/hosts/**",
+    "!client/**/*.md",
+    "docs/product/**",
+    ".github/workflows/design.yaml",
+  ],
   dockerfiles: ["**/Dockerfile", ".github/workflows/dockerfiles.yaml"],
   kubernetes_integration: deployment,
   kubernetes_sandbox: deployment,
@@ -129,6 +140,8 @@ export const inputs = {
     "client/pnpm-lock.yaml",
     "client/pnpm-workspace.yaml",
     "client/patches/**",
+    "design/package.json",
+    "design/pnpm-lock.yaml",
     "e2e/package.json",
     "e2e/pnpm-lock.yaml",
     "e2e/pnpm-workspace.yaml",
