@@ -17,9 +17,8 @@ const files = execFileSync("git", ["ls-files", "-z"], {
 const writer = ".agents/skills/product-specification-writer/SKILL.md";
 const template = ".agents/skills/product-specification-writer/references/template.md";
 const e2eWriter = ".agents/skills/e2e-test-writer/SKILL.md";
-const testCaseWriter = ".agents/skills/test-case-writer/SKILL.md";
-const qcAgent = ".claude/agents/qc.md";
-const qcStandard = "docs/engineering/standards/independent-qc.md";
+const qualityControlAgent = ".claude/agents/quality-control.md";
+const qualityControlStandard = "docs/engineering/standards/independent-quality-control.md";
 const componentWriter = ".agents/skills/component-specification-writer/SKILL.md";
 const componentTemplate = ".agents/skills/component-specification-writer/references/template.md";
 const componentExample = ".agents/skills/component-specification-writer/references/example.md";
@@ -39,9 +38,8 @@ const required = [
   template,
   componentWriter,
   e2eWriter,
-  testCaseWriter,
-  qcAgent,
-  qcStandard,
+  qualityControlAgent,
+  qualityControlStandard,
   "testing/cases/README.md",
   componentTemplate,
   componentExample,
@@ -61,7 +59,7 @@ const required = [
 test("only approved project skills are tracked", () => {
   assert.deepEqual(
     files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path)).sort(),
-    [writer, componentWriter, e2eWriter, testCaseWriter, architectureWriter, issueAuditor, dependencyUpgrader].sort(),
+    [writer, componentWriter, e2eWriter, architectureWriter, issueAuditor, dependencyUpgrader].sort(),
   );
   for (const path of required) {
     assert.ok(files.includes(path), "Missing policy owner: " + path);
@@ -89,7 +87,6 @@ test("Claude knowledge routing stays scoped and points to existing repository kn
       assert.ok(existsSync(resolve(root, target)), path + " points to missing knowledge: " + target);
     }
   }
-  assert.match(read(qcAgent), /\nskills:\n  - test-case-writer\n/);
 });
 
 test("product authoring has one routed template", () => {
@@ -111,11 +108,11 @@ test("component authoring has a discoverable skill and visual-first template", (
   assert.ok(read(componentTemplate).includes("## Architecture"));
 });
 
-test("agents are routed to an independent QC that knows its method", () => {
-  assert.ok(read("AGENTS.md").includes(qcStandard));
-  assert.ok(read(qcStandard).includes(qcAgent));
-  assert.ok(read(qcAgent).includes(testCaseWriter));
-  assert.match(read(".github/pull_request_template.md"), /^## QC$/m);
+test("agents are routed to independent Quality Control that knows its method", () => {
+  assert.ok(read("AGENTS.md").includes(qualityControlStandard));
+  assert.ok(read(qualityControlStandard).includes(qualityControlAgent));
+  assert.ok(read(qualityControlAgent).includes("independent-quality-control.md#design-the-cases"));
+  assert.match(read(".github/pull_request_template.md"), /^## Quality Control$/m);
 });
 
 test("every product specification has test cases, and every file of test cases names one", () => {
@@ -181,6 +178,7 @@ test("active instructions and workflows do not route to retired skills", () => {
     "github-actions-qodana-results-artifact",
     "spring-boot-testing",
     "java-javadoc",
+    "test-case-writer",
   ];
   const tick = String.fromCharCode(96);
   const active = files.filter(
@@ -367,9 +365,26 @@ test("independent UX review is routed through the repository guidance", () => {
 
 // Security review must remain discoverable and its evidence visible to reviewers.
 test("independent security review is routed through the repository guidance", () => {
-  assert.match(read(".claude/agents/sec.md"), /name: sec/);
-  assert.match(read("AGENTS.md"), /\.claude\/agents\/sec\.md/);
-  assert.match(read("CONTRIBUTING.md"), /\.claude\/agents\/sec\.md/);
-  assert.match(read("docs/index.md"), /\.claude\/agents\/sec\.md/);
-  assert.match(read(".github/pull_request_template.md"), /independent SEC verdict/);
+  assert.match(read(".claude/agents/security-reviewer.md"), /name: security-reviewer/);
+  assert.match(read("AGENTS.md"), /\.claude\/agents\/security-reviewer\.md/);
+  assert.match(read("CONTRIBUTING.md"), /\.claude\/agents\/security-reviewer\.md/);
+  assert.match(read("docs/index.md"), /\.claude\/agents\/security-reviewer\.md/);
+  assert.match(read(".github/pull_request_template.md"), /independent Security Reviewer verdict/);
+});
+
+// #885: the native restrictions of the reviewers. None lists `Agent`, so none can use it to start another reviewer.
+test("reviewer roles keep their names, tools and permission modes, inherit model and effort and keep no memory", () => {
+  const roles = {
+    "software-architect": { tools: "Read, Grep, Glob, Bash", permissionMode: "plan" },
+    "security-reviewer": { tools: "Read, Grep, Glob, Bash" },
+    "quality-control": { tools: "Read, Grep, Glob, Bash, Edit, Write" },
+  };
+  for (const [name, { tools, permissionMode }] of Object.entries(roles)) {
+    const frontmatter = read(".claude/agents/" + name + ".md").split("\n---\n")[0];
+    assert.match(frontmatter, new RegExp("^name: " + name + "$", "m"), name);
+    assert.match(frontmatter, new RegExp("^tools: " + tools + "$", "m"), name);
+    assert.match(frontmatter, /^model: inherit$/m, name);
+    assert.doesNotMatch(frontmatter, /^(effort|maxTurns|memory|background|hooks|mcpServers):/m, name);
+    assert.equal(/^permissionMode: (.+)$/m.exec(frontmatter)?.[1], permissionMode, name);
+  }
 });

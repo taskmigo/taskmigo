@@ -33,7 +33,7 @@ Parsing every file takes 46 ms. Only 124 cases have steps: the rest are one tag 
 | Concurrency requirements                             | Stated in the title or steps; no separate field has been needed                                                  |
 | Merge conflicts                                      | Eight files, and features share a file. Splitting files needs no new format                                      |
 | Identity, traceability, fingerprint, stale detection | In place, with retired IDs kept across revisions                                                                 |
-| File granularity                                     | One file for each product specification, which QC owns                                                           |
+| File granularity                                     | One file for each product specification, which Quality Control owns                                              |
 
 The fingerprint is computed from the parsed `[layer, title, scenario]`, so a later migration could keep every fingerprint. It would still cost a new parser and schema, a rewrite of eight files and every open branch, and it would gain nothing measured here. A YAML catalogue is also no step toward execution: no format here is executable, and none should be.
 

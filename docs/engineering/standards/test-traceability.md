@@ -16,7 +16,7 @@ Every test that verifies product intent or was written for a bug declares what i
 Use requirement metadata in every framework:
 
 - **`requirement`:** an active Product Specification ID, such as `TICKET-FIELD-BR-0002`. Prefer the exact AC when the test proves it, otherwise the relevant BR, FR or UI ID. Never use a retired ID, invent one, or name a broader requirement than the assertions support. A test that verifies purely technical behavior declares none.
-- **Bug provenance:** QC prefixes each regression case title with `[#123]`, using the GitHub bug issue number when available and the fixing PR number only when no issue exists. Never use both for the same bug. For multiple distinct bugs, retain each prefix. If neither number exists yet, finalize the title and reviewed references before the PR is ready. Automated test names use the same prefixes: the test or `describe` title in Vitest and Playwright, such as `[#665] a chosen language stays`, and `@DisplayName("[#665] …")` in JUnit. An issue that only asks for a feature or an enhancement is not a bug and gets no prefix. Ordinary cases need no prefix. Preserve provenance when refactoring. Do not declare separate issue metadata.
+- **Bug provenance:** Quality Control prefixes each regression case title with `[#123]`, using the GitHub bug issue number when available and the fixing PR number only when no issue exists. Never use both for the same bug. For multiple distinct bugs, retain each prefix. If neither number exists yet, finalize the title and reviewed references before the PR is ready. Automated test names use the same prefixes: the test or `describe` title in Vitest and Playwright, such as `[#665] a chosen language stays`, and `@DisplayName("[#665] …")` in JUnit. An issue that only asks for a feature or an enhancement is not a bug and gets no prefix. Ordinary cases need no prefix. Preserve provenance when refactoring. Do not declare separate issue metadata.
 
 | Framework        | How to declare                                                                                                                                                                                                            |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -30,7 +30,7 @@ Declare the metadata on the test, not on a comment. A `///` or `//` line may add
 
 ## Test Case Traceability
 
-Traceability answers whether a catalogue case has an implementation and which version of its specification that implementation declares. It does not say whether the test passes, is flaky or asserts the right thing; the test runners and CI own execution, and QC owns correctness. **A matching fingerprint is a declaration that someone reviewed the test against that specification, not proof that the test is correct.**
+Traceability answers whether a catalogue case has an implementation and which version of its specification that implementation declares. It does not say whether the test passes, is flaky or asserts the right thing; the test runners and CI own execution, and Quality Control owns correctness. **A matching fingerprint is a declaration that someone reviewed the test against that specification, not proof that the test is correct.**
 
 The [catalogue](../../../testing/cases/README.md) is the expected side: ID, fingerprint and layer. The runners' own discovery is the actual side. Test source is never parsed.
 
@@ -69,11 +69,11 @@ A fingerprint is written by the author of the test, person or Coding Agent, afte
 
 ### Author a test for a case
 
-1. Write or change the case in the catalogue (QC).
+1. Write or change the case in the catalogue (Quality Control).
 2. Get its fingerprint with `--fingerprint`.
 3. Write or review the test.
 4. Declare the reviewed reference.
-5. QC reviews the test and tags the case `@automated`. Until then the gate reports the reference as `TC_CATALOGUE_OUTDATED`.
+5. Quality Control reviews the test and tags the case `@automated`. Until then the gate reports the reference as `TC_CATALOGUE_OUTDATED`.
 6. Run `node .github/policy/test-cases.mjs --trace`, which lists the references with each runner and validates them.
 
 ### How references are listed

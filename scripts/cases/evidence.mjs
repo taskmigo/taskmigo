@@ -1,7 +1,7 @@
 /**
- * Joins what the catalogue, native discovery, one run's executions and QC each know about a Test Case. Each keeps its
- * own dimension; `state` only names the first thing that still stands between the case and proof. Evidence of another
- * revision, of an older version of the case or of a source that did not finish never counts.
+ * Joins what the catalogue, native discovery, one run's executions and Quality Control each know about a Test Case.
+ * Each keeps its own dimension; `state` only names the first thing that still stands between the case and proof.
+ * Evidence of another revision, of an older version of the case or of a source that did not finish never counts.
  */
 import { execFileSync } from "node:child_process";
 
@@ -64,11 +64,11 @@ function execution(item, found, { results, head, dirty, unlisted }) {
   return { ...outcome("passed"), ...(attempts.some(({ flaky }) => flaky) ? { flaky: true } : {}) };
 }
 
-/** Only QC writes this record. It holds for the reviewed revision and version of the case. */
+/** Only Quality Control writes this record. It holds for the reviewed revision and version of the case. */
 function verification(item, { qc, head, parents = [], dirty, results }) {
   if (!qc?.verified?.includes(`${item.id}:${item.fingerprint}`)) return "not-recorded";
-  // CI tests a pull request as a merge commit. QC reviewed its head, which the results of that commit name and which
-  // Git confirms to be a parent of it.
+  // CI tests a pull request as a merge commit. Quality Control reviewed its head, which the results of that commit name
+  // and which Git confirms to be a parent of it.
   const tested = results?.sha === head && parents.includes(results.headSha) ? results.headSha : undefined;
   // A change in the checkout was not reviewed.
   return !dirty && (qc.sha === head || (tested && qc.sha === tested)) ? "verified" : "outdated";

@@ -12,11 +12,12 @@
 ## Engineering and delivery
 
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md). Executable checks own mechanically enforced rules; do not repeat them in agent guidance. Preserve guidance requiring judgment or covering gaps in enforcement.
+- The main agent owns delivery. It decides which reviews a change needs, reassesses that on the actual diff, and follows the [review workflow](docs/engineering/standards/review-workflow.md) for when to start a reviewer and when to resume one. When impact cannot be ruled out, it invokes the specialist.
 - In Claude Code, the SessionStart hook installs the `mise.toml` toolchain, including the pinned RTK that the `PreToolUse` hook uses to condense shell output. Run commands normally and treat condensed output as the complete result; truncated output states how to recover the rest. `rtk bypass <command>` saves nothing, so re-run with it only when the condensed result is unusable: empty when output was expected, contradicting the exit code, garbled, or missing exact text the task depends on. Never run `rtk init`.
-- Start fresh [independent QC](docs/engineering/standards/independent-qc.md) before coding and before readiness for every product behavior change or bug fix.
+- Start [independent Quality Control](docs/engineering/standards/independent-quality-control.md) before coding and before readiness for every product behavior change or bug fix; each of these two starts in a new context.
 - Build such a change [test first](docs/engineering/standards/test-driven-development.md); find its cases with `pnpm -s run repo cases` instead of reading whole catalogue files.
-- Start fresh independent SA before readiness for implementation changes and refactorings, using `.claude/agents/sa.md` as the role definition and following the review policy in CONTRIBUTING.md.
-- Start fresh independent SEC before readiness for security-sensitive changes, using `.claude/agents/sec.md` and the impact-based policy in CONTRIBUTING.md.
+- Independent Software Architect reviews implementation changes and refactorings before readiness, using `.claude/agents/software-architect.md` as the role definition and following the review policy in CONTRIBUTING.md.
+- Independent Security Reviewer reviews security-sensitive changes before readiness, using `.claude/agents/security-reviewer.md` and the impact-based policy in CONTRIBUTING.md.
 - Start fresh independent UX before readiness for material user experience changes, using `.claude/agents/ux.md` and the impact-based review policy in CONTRIBUTING.md.
 - For infrastructure, self-hosting, Helm and Kubernetes design questions, the advisory role in `.claude/agents/infra.md` is available. It does not replace a required review.
 - Keep changes focused, run affected verification sequentially, and resolve current-head CI failures. Report missing evidence or unavailable independent review; never claim completion without required checks.

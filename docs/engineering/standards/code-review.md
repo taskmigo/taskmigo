@@ -1,7 +1,7 @@
 ---
 type: Engineering Standard
 title: "Code review criteria"
-description: "Performance, code quality, structure and design pattern criteria for independent SA review."
+description: "Performance, code quality, structure and design pattern criteria for independent Software Architect review."
 tags:
   - review
   - performance
@@ -10,7 +10,7 @@ tags:
 
 # Code review criteria
 
-The [independent SA](../../../.claude/agents/sa.md) applies these criteria to every implementation change and refactoring, and authors can use them before review. They ask for judgment that automated checks cannot give. Formatting, lint, nullness and other mechanically enforced rules stay with those checks.
+The [independent Software Architect](../../../.claude/agents/software-architect.md) applies these criteria to every implementation change and refactoring, and authors can use them before review. They ask for judgment that automated checks cannot give. Formatting, lint, nullness and other mechanically enforced rules stay with those checks.
 
 The criteria add to the documents that own the decisions, such as [server architecture](../../../server/ARCHITECTURE.md), [integration contracts](../../architecture/integration-contracts.md) and the [client instructions](../../../client/AGENTS.md). When one of them disagrees with this page, the owner wins; report the conflict.
 
@@ -43,13 +43,13 @@ Read the code on every review. Follow each changed path from its entry point to 
 
 Only the end-to-end run in CI records OpenTelemetry data. Use it when it is there to confirm or reject what the code suggests. When it is not there, review from the code alone and write `Telemetry: not available` in the report. Missing telemetry alone never makes a review `INCOMPLETE` or blocks it.
 
-The SA only reads files, so the caller prepares the reports:
+The Software Architect only reads files, so the caller prepares the reports:
 
 1. Take an `e2e-diagnostics-*` artifact from a run whose `head_sha` in the GitHub API is the reviewed head. On a pull request the `sha` in `manifest.json` names GitHub's merge commit, so it does not match the head. The [diagnostics runbook](../../runbooks/ci/e2e-diagnostics.md) explains how to retrieve it.
 2. Unpack it outside the working tree and save the reports next to it, for example `node e2e/diagnostics/cli.mjs queries --dir <artifact> > <artifact>/queries.json`. Do the same for `summary`, and for `renders` when the client changed. Raise `--limit` when `total` is larger than `shown`.
-3. Give the SA the folder path and the run's `head_sha` with the base and head. Do not add your own reading of the reports.
+3. Give the Software Architect the folder path and the run's `head_sha` with the base and head. Do not add your own reading of the reports.
 
-The SA uses the reports this way:
+The Software Architect uses the reports this way:
 
 - `queries` shows for each route how many statements the worst request ran, which ones repeated and which code ran them. It is the main evidence for PERF-01 to PERF-03.
 - `renders` lists components that rendered although their inputs did not change. These are candidates for PERF-06, not proof.

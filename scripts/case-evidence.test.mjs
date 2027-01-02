@@ -114,7 +114,7 @@ test("an implementation that only skipped is not covered by another that passed"
   assert.equal(await stateOf(executions, {}, { names: ["one", "two"] }), "Skipped");
 });
 
-test("QC records the pull request head, which the results of its merge commit name", async () => {
+test("Quality Control records the pull request head, which the results of its merge commit name", async () => {
   const merged = results([ran("passed")], { headSha: "c".repeat(40) });
   const qc = { sha: "c".repeat(40), verified: [reference] };
   const ofMerge = { ...current, parents: ["d".repeat(40), "c".repeat(40)] };
@@ -157,7 +157,7 @@ test("two implementations with one name cannot prove each other", async () => {
   assert.equal(entry.state, "Insufficient evidence");
 });
 
-test("a QC record does not verify a checkout with changes", async () => {
+test("a Quality Control record does not verify a checkout with changes", async () => {
   const qc = { sha: current.head, verified: [reference] };
   const changed = await evidenceOf({ results: results([ran("passed")]), qc, current: { ...current, dirty: true } });
   assert.equal(changed.qc, "outdated");
@@ -168,7 +168,7 @@ test("a runner that was not listed leaves the evidence insufficient", async () =
   assert.deepEqual([limited.state, limited.discovery], ["Insufficient evidence", "incomplete"]);
 });
 
-test("QC verification is its own dimension, for one revision and version", async () => {
+test("Quality Control verification is its own dimension, for one revision and version", async () => {
   const passed = results([ran("passed")]);
   const qc = { sha: current.head, verified: [reference] };
   assert.equal((await evidenceOf({ results: passed, qc })).state, "QC-verified");

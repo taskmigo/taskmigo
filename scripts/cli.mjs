@@ -237,12 +237,12 @@ const cli = yargs(hideBin(process.argv))
       )
       .command(
         "evidence [ids..]",
-        "Join the catalogue, native discovery, one run's results and QC for cases",
+        "Join the catalogue, native discovery, one run's results and Quality Control for cases",
         (cmd) =>
           source(ids(cmd))
             .option("requirement", { type: "string", describe: "Every case of this requirement, with its coverage" })
             .option("results", { type: "string", describe: "allure-evidence.json of a run of this revision" })
-            .option("qc", { type: "string", describe: "QC's record of the cases it verified" }),
+            .option("qc", { type: "string", describe: "Quality Control's record of the cases it verified" }),
         async (args) => {
           const root = rootOf(args);
           const catalogue = loadCatalogue(root);
