@@ -40,6 +40,9 @@ class AuthorizationObjectSchemaConfiguration {
             );
             case "identity.users.update" -> List.of(new Route("PATCH", "/api/v0/users/{userId}", schema));
             case "identity.users.password" -> List.of(new Route("POST", "/api/v0/users/{userId}/password", schema));
+            case "identity.users.managing-organization" -> List.of(
+                new Route("PUT", "/api/v0/users/{userId}/managing-organization", schema)
+            );
             case "identity.users.delete" -> List.of(new Route("DELETE", "/api/v0/users/{userId}", schema));
             case "identity.users.grants.list" -> List.of(new Route("GET", "/api/v0/grants/users", schema));
             case "identity.users.grants.read" -> List.of(new Route("GET", "/api/v0/grants/users/{userId}", schema));

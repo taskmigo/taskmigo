@@ -14,7 +14,8 @@ public record UserInfo(
     Set<String> emails,
     String displayName,
     UserStatus status,
-    @Nullable Instant retainedAt
+    @Nullable Instant retainedAt,
+    @Nullable UUID managingOrganizationId
 ) {
     public UserInfo(
         UUID id,
@@ -24,6 +25,6 @@ public record UserInfo(
         Set<String> emails,
         String displayName
     ) {
-        this(id, username, firstName, lastName, emails, displayName, UserStatus.ACTIVE, null);
+        this(id, username, firstName, lastName, emails, displayName, UserStatus.ACTIVE, null, null);
     }
 }

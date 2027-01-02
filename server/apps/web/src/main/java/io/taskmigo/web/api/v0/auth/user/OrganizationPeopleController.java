@@ -126,7 +126,7 @@ class OrganizationPeopleController {
             page
                 .items()
                 .stream()
-                .map(person -> summary(person, groups, roles))
+                .map(person -> summary(person, groups, roles, accessScope))
                 .toList(),
             new ApiResponse.OffsetPagination(pagination, page),
             "resource.organization-person.listed",
@@ -176,7 +176,8 @@ class OrganizationPeopleController {
                 person.user().username(),
                 person.user().displayName(),
                 records(person, AffiliationKind.MEMBERSHIP),
-                records(person, AffiliationKind.ENGAGEMENT)
+                records(person, AffiliationKind.ENGAGEMENT),
+                managedAccount(person, accessScope)
             ),
             "resource.organization-person.read",
             "Person read"
@@ -437,7 +438,8 @@ class OrganizationPeopleController {
     private static PersonSummaryResponse summary(
         OrganizationPerson person,
         Map<UUID, AccessSet.Reference> groups,
-        Map<UUID, AccessSet.Reference> roles
+        Map<UUID, AccessSet.Reference> roles,
+        AccessScope accessScope
     ) {
         ScopedGrants grants = person.grants();
         AffiliationState membership = person.membership();
@@ -448,7 +450,19 @@ class OrganizationPeopleController {
             membership,
             person.currentEngagements().stream().map(EngagementType::of).toList(),
             grants == null ? null : named(grants.groupIds(), groups),
-            grants == null ? null : named(grants.roleIds(), roles)
+            grants == null ? null : named(grants.roleIds(), roles),
+            managedAccount(person, accessScope)
+        );
+    }
+
+    /// Only the Organization that manages an account learns that it does and what the account is.
+    private static @Nullable ManagedAccountResponse managedAccount(OrganizationPerson person, AccessScope accessScope) {
+        if (!accessScope.id().equals(person.user().managingOrganizationId())) {
+            return null;
+        }
+        return new ManagedAccountResponse(
+            person.user().emails().stream().sorted().toList(),
+            AccountStatus.valueOf(person.user().status().name())
         );
     }
 
@@ -508,7 +522,8 @@ class OrganizationPeopleController {
         @Nullable AffiliationState membership,
         List<EngagementType> engagements,
         @Nullable List<AccessSet.Reference> groups,
-        @Nullable List<AccessSet.Reference> roles
+        @Nullable List<AccessSet.Reference> roles,
+        @Nullable ManagedAccountResponse managedAccount
     ) {}
 
     @Schema(name = "OrganizationPerson", description = "A person with their memberships and engagements.")
@@ -517,8 +532,22 @@ class OrganizationPeopleController {
         String username,
         String displayName,
         List<RecordResponse> memberships,
-        List<RecordResponse> engagements
+        List<RecordResponse> engagements,
+        @Nullable ManagedAccountResponse managedAccount
     ) {}
+
+    @Schema(name = "ManagedAccountStatus")
+    enum AccountStatus {
+        ACTIVE,
+        SUSPENDED,
+        DISABLED,
+    }
+
+    @Schema(
+        name = "ManagedAccount",
+        description = "The account of a person whom the selected Organization manages, and absent for everybody else."
+    )
+    record ManagedAccountResponse(List<String> emails, AccountStatus status) {}
 
     @Schema(name = "FoundOrganizationPerson")
     record FoundPersonResponse(UUID userId, String username, String displayName) {}

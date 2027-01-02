@@ -64,6 +64,8 @@ System Operator and Administrator have broad action grants and read visibility t
 
 Setting another User's password is kept for System Operators ([USER-FR-0009](people.md#user-fr-0009--set-a-persons-password)). The installed System Operator receives explicit password-setting Request and Object grants and permission-check Request access. Basic User, which every User has, denies the change and the permission check to everyone who does not have the System Operator Role, directly or inherited, so no other grant opens them. The same decision governs both action visibility and mutation. Self, protected System User and inactive targets remain ineligible regardless of grants. See [People](people.md).
 
+System Operator and Administrator receive explicit Request and Object grants for setting the [managing Organization](people.md#user-fr-0014--set-the-managing-organization-of-an-account) of an account, with their own Denies for the signed-in User, the protected System User and retained Users. It is an operation of the Instance, so no access given in an Organization or a Project opens it.
+
 The [mail server](email.md) and test email are kept for System Operators. The installed System Operator receives explicit Request and Object grants for them. Basic User denies them to everyone who does not have the System Operator Role, and Administrator has a Deny of its own, so that no other grant opens them.
 
 System Operator has its Request and Object Allows in every access scope, and it may make every change of access. In an Organization or a Project its Object Allow covers every action. An applicable Deny still wins, also over a System Operator.

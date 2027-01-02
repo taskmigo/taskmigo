@@ -41,6 +41,7 @@ export { offsetPage, type OffsetPage, type ResourceEnvelope } from "#/contracts/
 export {
   userListEnvelope,
   userDetailEnvelope,
+  type ManagingOrganization,
   type AccessReference,
   type AccessInherited,
   type AccessSet,

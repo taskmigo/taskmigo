@@ -1,6 +1,7 @@
 "use client";
 
 import { createColumnHelper } from "@tanstack/react-table";
+import type { Organization } from "@taskmigo/protocol";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { Checkbox } from "@taskmigo/ui/Checkbox";
@@ -23,11 +24,14 @@ export function usePeopleColumns(
   page: PageSelection & { selectableCount: number },
   /** Whether rows can be selected, which only deleting needs. */
   selecting: boolean,
+  /** The choices of the Managed by filter; absent for a viewer who cannot read them. */
+  organizations: readonly Organization[] | undefined,
 ) {
   const { allChecked, someChecked, onToggleAll, selectableCount } = page;
   const { disabled } = row;
   const t = useTranslations("people.columns");
   const statusLabels = useTranslations("people.status");
+  const managedBy = useTranslations("people.managedBy");
 
   return useMemo(
     () =>
@@ -91,6 +95,24 @@ export function usePeopleColumns(
             },
             cell: ({ getValue }) => <StatusBadge status={getValue()} />,
           }),
+          // Only a filter: the list does not show or sort by who manages an account.
+          ...(organizations
+            ? [
+                columnHelper.display({
+                  id: "managedBy",
+                  enableColumnFilter: true,
+                  meta: {
+                    label: managedBy("filter"),
+                    filterOnly: true,
+                    filter: {
+                      kind: "select",
+                      anyLabel: managedBy("anyOrganization"),
+                      options: organizations.map(({ id, name }) => ({ value: id, label: name })),
+                    },
+                  },
+                }),
+              ]
+            : []),
           columnHelper.accessor("retainedAt", {
             header: t("retainedAt"),
             meta: { label: t("retainedAt") },
@@ -112,6 +134,8 @@ export function usePeopleColumns(
       row.onToggle,
       t,
       statusLabels,
+      managedBy,
+      organizations,
     ],
   );
 }

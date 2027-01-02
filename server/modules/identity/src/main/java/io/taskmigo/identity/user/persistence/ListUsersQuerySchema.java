@@ -36,7 +36,8 @@ final class ListUsersQuerySchema extends QuerySchema<UserEntity> {
             field(UserEntity_.firstName).operators(EQ, NE, CONTAINS).sortable(),
             field(UserEntity_.lastName).operators(EQ, NE, CONTAINS).sortable(),
             field(UserEntity_.status).operators(EQ, NE).sortable(),
-            field(UserEntity_.retainedAt).operators(EQ, NE, GT, GTE, LT, LTE).sortable()
+            field(UserEntity_.retainedAt).operators(EQ, NE, GT, GTE, LT, LTE).sortable(),
+            field(UserEntity_.managingOrganizationId).operators(EQ, NE)
         );
     }
 

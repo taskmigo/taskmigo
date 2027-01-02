@@ -84,6 +84,10 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
         if (access != null && !holders.isEmpty()) {
             belonging = belonging.or(among(holders).and(this.accessAuthorizationBinder.bind(access)));
         }
+        Specification<UserEntity> present = active().and(belonging);
+        if (owner.projectId() == null) {
+            present = present.or(managed(owner.organizationId()));
+        }
         Sort sort = JpaQuerySortSpecifications.hasSorting(query) ? Sort.unsorted() : Sort.by("id");
         Specification<UserEntity> ordering = JpaQuerySortSpecifications.bind(query, this.listSchema);
         Specification<UserEntity> authorized = JpaQuerySpecifications.authorized(
@@ -91,7 +95,7 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
             this.listFilterBinder.bind(query.predicate())
         );
         var result = this.users.findAll(
-            active().and(belonging).and(authorized).and(ordering),
+            present.and(authorized).and(ordering),
             PageRequest.of(page - 1, perPage, sort)
         );
         return new OffsetPage<>(
@@ -217,8 +221,16 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
     }
 
     @Override
-    public Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
-        return this.one(eligible(List.of(id)), this.readAuthorizationBinder, authorization);
+    public Optional<UserInfo> findForRead(
+        UUID id,
+        @Nullable UUID managedBy,
+        ObjectAuthorizationPredicate<UserInfo> authorization
+    ) {
+        Specification<UserEntity> target = eligible(List.of(id));
+        if (managedBy != null) {
+            target = target.or(among(List.of(id)).and(managed(managedBy)));
+        }
+        return this.one(target, this.readAuthorizationBinder, authorization);
     }
 
     @Override
@@ -282,6 +294,16 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
                 builder.like(builder.lower(root.get(UserEntity_.username)), pattern, '\\')
             );
         };
+    }
+
+    /// The accounts that an Organization manages and that still have an identity to show.
+    private static Specification<UserEntity> managed(UUID organizationId) {
+        return (root, query, builder) ->
+            builder.and(
+                builder.equal(root.get(UserEntity_.managingOrganizationId), organizationId),
+                root.get(UserEntity_.status).in(UserStatus.ACTIVE, UserStatus.SUSPENDED, UserStatus.DISABLED),
+                builder.notEqual(root.get(UserEntity_.username), Username.SYSTEM)
+            );
     }
 
     private static Specification<UserEntity> eligible(Collection<UUID> ids) {

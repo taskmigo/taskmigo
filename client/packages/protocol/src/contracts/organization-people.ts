@@ -24,6 +24,9 @@ const affiliationRecord = z.object({
 
 export type AffiliationRecord = z.infer<typeof affiliationRecord>;
 
+/** Present only for a person whom the selected Organization manages. */
+const managedAccount = z.object({ status: z.enum(["ACTIVE", "SUSPENDED", "DISABLED"]), emails: z.array(z.string()) });
+
 const personSummary = z.object({
   userId: z.string(),
   username: z.string(),
@@ -35,6 +38,7 @@ const personSummary = z.object({
   /** Absent for a viewer who may not list access. */
   groups: z.array(accessReference).nullish(),
   roles: z.array(accessReference).nullish(),
+  managedAccount: managedAccount.nullish(),
 });
 
 export type OrganizationPersonSummary = z.infer<typeof personSummary>;
@@ -45,6 +49,7 @@ const person = z.object({
   displayName: z.string(),
   memberships: z.array(affiliationRecord),
   engagements: z.array(affiliationRecord),
+  managedAccount: managedAccount.nullish(),
 });
 
 export type OrganizationPerson = z.infer<typeof person>;

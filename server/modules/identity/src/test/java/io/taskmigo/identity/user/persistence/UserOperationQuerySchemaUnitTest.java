@@ -41,6 +41,9 @@ class UserOperationQuerySchemaUnitTest {
     @Mock
     private SingularAttribute<UserEntity, Instant> retainedAt;
 
+    @Mock
+    private SingularAttribute<UserEntity, UUID> managingOrganizationId;
+
     @BeforeEach
     void configureGeneratedMetamodel() {
         configure(this.id, "id", UUID.class, false);
@@ -49,12 +52,14 @@ class UserOperationQuerySchemaUnitTest {
         configure(this.lastName, "lastName", String.class, true);
         configure(this.status, "status", UserStatus.class, false);
         configure(this.retainedAt, "retainedAt", Instant.class, true);
+        configure(this.managingOrganizationId, "managingOrganizationId", UUID.class, true);
         UserEntity_.id = this.id;
         UserEntity_.username = this.username;
         UserEntity_.firstName = this.firstName;
         UserEntity_.lastName = this.lastName;
         UserEntity_.status = this.status;
         UserEntity_.retainedAt = this.retainedAt;
+        UserEntity_.managingOrganizationId = this.managingOrganizationId;
     }
 
     @Test

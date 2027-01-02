@@ -59,6 +59,17 @@ export class Users implements ContractHandler<UserContract> {
     return http.post(`/users/${encodeURIComponent(id)}/password`, { signal, schema: userUpdateEnvelope, body });
   }
 
+  setManagingOrganization(
+    { id, ...body }: HandlerInput<UserContract["setManagingOrganization"]>,
+    { signal }: HandlerContext,
+  ) {
+    return http.put(`/users/${encodeURIComponent(id)}/managing-organization`, {
+      signal,
+      schema: userUpdateEnvelope,
+      body,
+    });
+  }
+
   delete({ id }: HandlerInput<UserContract["delete"]>, { signal }: HandlerContext) {
     return http.delete(`/users/${encodeURIComponent(id)}`, { signal, schema: userDeletionEnvelope });
   }

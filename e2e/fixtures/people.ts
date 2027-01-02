@@ -33,3 +33,12 @@ export const organizationPeople = defineFixture({
     member: { firstName: "Milo", lastName: "Adler" },
   },
 });
+
+/** Two managers, each of a new Organization, and a person who has nothing anywhere. */
+export const managedPeople = defineFixture({
+  users: {
+    first_manager: { firstName: "Priya", lastName: "Raman" },
+    second_manager: { firstName: "Jonas", lastName: "Berg" },
+    member: { firstName: "Milo", lastName: "Adler" },
+  },
+});

@@ -226,6 +226,61 @@
   policy: object.id == principal.id
   absent: false
 
+- code: user_managing_organization_request_allow
+  description: Allows setting the managing Organization of a User.
+  effect: allow
+  scope: request
+  target:
+    api:
+      method: PUT
+      path: /api/v0/users/[^/]+/managing-organization
+  policy: return true;
+  absent: false
+
+- code: user_managing_organization_object_allow
+  description: Allows targeting Users whose managing Organization is set.
+  effect: allow
+  scope: object
+  target:
+    api:
+      method: PUT
+      path: /api/v0/users/[^/]+/managing-organization
+  policy: true
+  absent: false
+
+- code: user_managing_organization_deny_self
+  description: Prevents a User from choosing who manages their own account.
+  effect: deny
+  scope: object
+  target:
+    api:
+      method: PUT
+      path: /api/v0/users/[^/]+/managing-organization
+  policy: object.id == principal.id
+  absent: false
+
+- code: user_managing_organization_deny_system
+  description: Keeps the system User managed by the Instance.
+  effect: deny
+  scope: object
+  target:
+    api:
+      method: PUT
+      path: /api/v0/users/[^/]+/managing-organization
+  policy: object.username == "system"
+  absent: false
+
+- code: user_managing_organization_deny_retained
+  description: Prevents changes to retained Users, which are read-only.
+  effect: deny
+  scope: object
+  target:
+    api:
+      method: PUT
+      path: /api/v0/users/[^/]+/managing-organization
+  policy: object.status == "RETAINED"
+  absent: false
+
 - code: ticket_update_object_allow
   description: Allows System Operator and Administrator to update Ticket objects.
   effect: allow

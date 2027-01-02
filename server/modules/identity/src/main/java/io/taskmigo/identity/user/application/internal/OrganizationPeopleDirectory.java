@@ -14,10 +14,11 @@ import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/// Finds the Users who can be people of an Organization: the active ones other than the System User.
+/// Finds the Users who can be people of an Organization: the active ones other than the System User, and the accounts
+/// that an Organization manages, which it keeps showing while they are suspended or disabled.
 public interface OrganizationPeopleDirectory {
-    /// Lists everybody with a record of the owner, and those of the access holders whose access the caller may
-    /// see.
+    /// Lists everybody with a record of the owner, those of the access holders whose access the caller may
+    /// see and, for an Organization, the accounts that it manages.
     OffsetPage<UserInfo> list(
         OwnershipContext owner,
         Set<UUID> holders,
@@ -63,7 +64,13 @@ public interface OrganizationPeopleDirectory {
     boolean findable(UUID id, ObjectAuthorizationPredicate<UserInfo> finding);
 
     /// Resolves and locks a person who is read.
-    Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+    ///
+    /// @param managedBy the Organization whose managed accounts may be read while they are inactive, or null
+    Optional<UserInfo> findForRead(
+        UUID id,
+        @Nullable UUID managedBy,
+        ObjectAuthorizationPredicate<UserInfo> authorization
+    );
 
     /// Resolves and locks a person whose records change.
     Optional<UserInfo> findForChange(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);

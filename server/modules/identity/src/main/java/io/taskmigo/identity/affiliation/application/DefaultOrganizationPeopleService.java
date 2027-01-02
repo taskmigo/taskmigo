@@ -122,10 +122,11 @@ public class DefaultOrganizationPeopleService implements OrganizationPeopleServi
     ) {
         UUID organizationId = organizationId(accessScope);
         UserInfo user = this.people
-            .findForRead(userId, authorization)
+            .findForRead(userId, organizationId, authorization)
             .orElseThrow(DefaultOrganizationPeopleService::unknownUser);
         List<Affiliation> records = this.affiliations.of(OwnershipContext.organization(organizationId), userId);
         boolean known =
+            organizationId.equals(user.managingOrganizationId()) ||
             !records.isEmpty() ||
             (listing != null && this.people.listable(userId, listing)) ||
             (finding != null && this.people.findable(userId, finding)) ||

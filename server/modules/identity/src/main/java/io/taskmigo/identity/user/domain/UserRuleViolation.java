@@ -14,6 +14,7 @@ public final class UserRuleViolation extends RuntimeException {
         SYSTEM_INITIAL_PASSWORD_REQUIRED,
         SYSTEM_USER_DELETION_FORBIDDEN,
         RETAINED_USER_READ_ONLY,
+        SYSTEM_USER_MANAGEMENT_FORBIDDEN,
     }
 
     private final Reason reason;
@@ -50,6 +51,13 @@ public final class UserRuleViolation extends RuntimeException {
 
     static UserRuleViolation systemUserDeletionForbidden() {
         return new UserRuleViolation(Reason.SYSTEM_USER_DELETION_FORBIDDEN, "The system user cannot be deleted");
+    }
+
+    static UserRuleViolation systemUserManagementForbidden() {
+        return new UserRuleViolation(
+            Reason.SYSTEM_USER_MANAGEMENT_FORBIDDEN,
+            "The system user is managed by the Instance"
+        );
     }
 
     static UserRuleViolation retainedUserReadOnly() {

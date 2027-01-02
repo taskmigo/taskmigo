@@ -170,10 +170,10 @@ Feature: Memberships and engagements
   Rule: List of the people of an Organization
 
     @feature/people @feature/organizations @USER-FR-0011 @integration @high @automated
-    Scenario: PEOPLE-TC-0127: For a viewer with every permission there, the list has each ACTIVE person once who has a membership or an engagement of any date, or a Group or a Role there, and nobody else, in the pages and in the total.
+    Scenario: PEOPLE-TC-0127: For a viewer with every permission there, in an Organization that manages no account, the list has each ACTIVE person once who has a membership or an engagement of any date, or a Group or a Role there, and nobody else, in the pages and in the total.
 
     @feature/people @feature/organizations @USER-FR-0011 @integration @high @automated
-    Scenario: PEOPLE-TC-0128: Suspended, disabled and retained people are missing from the items and the total, also while records of theirs are stored.
+    Scenario: PEOPLE-TC-0128: Suspended, disabled and retained people whom the Organization does not manage are missing from the items and the total, also while records of theirs are stored.
 
     @feature/people @feature/organizations @USER-FR-0011 @integration @high @automated
     Scenario: PEOPLE-TC-0129: A viewer who may not list access there gets no Groups or Roles of anybody, and neither the list, its total, its search nor a direct request tells that somebody has only those.
@@ -212,7 +212,7 @@ Feature: Memberships and engagements
     Scenario: PEOPLE-TC-0136: The People entry, the list and a person's page look as approved on desktop and mobile, in both themes.
 
     @feature/people @feature/organizations @USER-FR-0011 @integration @high @automated
-    Scenario: PEOPLE-TC-0154: The page of somebody who has nothing in the Organization opens for a manager who may list People or find them by username, and is answered to any other viewer like that of an unknown person.
+    Scenario: PEOPLE-TC-0154: The page of somebody who has nothing in the Organization and is not managed by it opens for a manager who may list People or find them by username, and is answered to any other viewer like that of an unknown person.
 
     @feature/people @feature/organizations @USER-FR-0011 @integration @high @automated
     Scenario: PEOPLE-TC-0159: Somebody whose only Groups and Roles are in a Project is not among the people of its Organization, and is not counted there.

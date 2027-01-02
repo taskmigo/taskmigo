@@ -32,6 +32,7 @@ import {
   type PeopleColumn,
 } from "./people-search-model.ts";
 import { useDeletePeople } from "./people-queries.ts";
+import { useManagingOrganizations } from "./managing-organizations.ts";
 import { selectableIds } from "./people-selection.ts";
 import { useErrorText } from "#/internal/shared/resources/use-error-text.ts";
 
@@ -50,6 +51,7 @@ export function PeopleList({ userId }: { userId: string }) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const { open, isOpen } = useDialogs();
   const deletion = useDeletePeople();
+  const organizations = useManagingOrganizations();
 
   const input = listInput(applied, pagination.pageIndex + 1, pagination.pageSize);
 
@@ -115,6 +117,7 @@ export function PeopleList({ userId }: { userId: string }) {
       onToggleAll: (next) => setSelected(next ? new Set(selectable) : new Set()),
     },
     canDelete,
+    organizations.data,
   );
 
   const rowCount = query.data?.meta.pagination?.offset?.totalItems;

@@ -33,6 +33,11 @@
     - user_update_deny_retained
     - user_update_deny_system
     - user_update_deny_self
+    - user_managing_organization_request_allow
+    - user_managing_organization_object_allow
+    - user_managing_organization_deny_self
+    - user_managing_organization_deny_system
+    - user_managing_organization_deny_retained
     - email_request_allow
     - email_object_allow
     - user_password_request_allow
@@ -63,6 +68,11 @@
     - user_update_deny_retained
     - user_update_deny_system
     - user_update_deny_self
+    - user_managing_organization_request_allow
+    - user_managing_organization_object_allow
+    - user_managing_organization_deny_self
+    - user_managing_organization_deny_system
+    - user_managing_organization_deny_retained
     - ticket_update_object_allow
     - group_update_object_allow
     - group_delete_object_allow

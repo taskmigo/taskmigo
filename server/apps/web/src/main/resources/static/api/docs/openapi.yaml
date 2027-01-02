@@ -7,6 +7,78 @@ info:
 security:
 - taskmigoOAuth: []
 paths:
+  /api/v0/users/{userId}/managing-organization:
+    put:
+      tags:
+      - User
+      summary: Set the managing Organization of a user
+      operationId: setUserManagingOrganization
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetManagingOrganizationRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "400":
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "406":
+          description: Not Acceptable
+        "409":
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "415":
+          description: Unsupported Media Type
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
+        "500":
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoidBasicMeta"
   /api/v0/organizations/{organizationId}/parent:
     put:
       tags:
@@ -293,6 +365,9 @@ paths:
           - EQ
           - NE
           - CONTAINS
+          managingOrganizationId:
+          - EQ
+          - NE
           retainedAt:
           - EQ
           - NE
@@ -9450,6 +9525,17 @@ components:
       required:
       - code
       - text
+    SetManagingOrganizationRequest:
+      type: object
+      description: The managing Organization as it should be and as it was read. Absent
+        means the Instance.
+      properties:
+        organizationId:
+          type: string
+          format: uuid
+        expectedOrganizationId:
+          type: string
+          format: uuid
     MoveOrganizationRequest:
       type: object
       properties:
@@ -11875,6 +11961,20 @@ components:
       - meta
       - statusCode
       - success
+    ManagingOrganization:
+      type: object
+      description: The Organization that is responsible for the account. It gives
+        nobody any access.
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        archived:
+          type: boolean
     UserDetail:
       type: object
       properties:
@@ -11908,6 +12008,8 @@ components:
           $ref: "#/components/schemas/AccessSet"
         roles:
           $ref: "#/components/schemas/AccessSet"
+        managingOrganization:
+          $ref: "#/components/schemas/ManagingOrganization"
     ApiResponseEffectiveStatementsBasicMeta:
       type: object
       properties:
@@ -13153,6 +13255,21 @@ components:
       - meta
       - statusCode
       - success
+    ManagedAccount:
+      type: object
+      description: "The account of a person whom the selected Organization manages,\
+        \ and absent for everybody else."
+      properties:
+        emails:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - SUSPENDED
+          - DISABLED
     OrganizationPersonSummary:
       type: object
       description: "A person of an Organization. Membership is CURRENT, UPCOMING or\
@@ -13190,6 +13307,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AccessReference"
+        managedAccount:
+          $ref: "#/components/schemas/ManagedAccount"
     ApiResponseOrganizationPersonBasicMeta:
       type: object
       properties:
@@ -13240,6 +13359,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AffiliationRecord"
+        managedAccount:
+          $ref: "#/components/schemas/ManagedAccount"
     ApiResponseFoundOrganizationPersonBasicMeta:
       type: object
       properties:

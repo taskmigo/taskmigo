@@ -1,0 +1,4 @@
+---
+kind: added
+body: Make an Organization responsible for a person's account with Managed by in Instance administration, filter Users by it, and see the accounts that an Organization manages in its People, without giving anybody access.
+time: 2027-01-02T05:16:31Z

@@ -52,6 +52,9 @@ public class UserAttributeSource implements ObjectAttributeSource {
         if (user.retainedAt() != null) {
             attributes.put("retainedAt", user.retainedAt());
         }
+        if (user.managingOrganizationId() != null) {
+            attributes.put("managingOrganizationId", user.managingOrganizationId());
+        }
         return attributes;
     }
 }

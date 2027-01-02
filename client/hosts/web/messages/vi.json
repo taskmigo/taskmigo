@@ -408,6 +408,32 @@
       "description": "Mô tả",
       "subject": "statement",
       "defaultSort": "Mã, A đến Z"
+    },
+    "managedBy": {
+      "title": "Được quản lý bởi",
+      "instance": "Quản trị Instance",
+      "archived": "Đã lưu trữ",
+      "change": "Thay đổi",
+      "dialogTitle": "Thay đổi đơn vị quản lý {name}",
+      "description": "Tổ chức quản lý chịu trách nhiệm về tài khoản.",
+      "label": "Được quản lý bởi",
+      "search": "Tìm tổ chức",
+      "loading": "Đang tải danh sách tổ chức…",
+      "loadFailed": "Không tải được danh sách tổ chức.",
+      "current": "Hiện tại: {name}",
+      "effect": "Việc quản lý không cấp quyền truy cập cho ai và không tạo tư cách thành viên hay hợp tác.",
+      "unchanged": "Hồ sơ, quyền truy cập, phiên đăng nhập và mật khẩu được giữ nguyên.",
+      "listed": "Danh sách người của tổ chức được chọn sẽ có tài khoản này, còn tổ chức trước đó thì không.",
+      "confirm": "Xác nhận thay đổi",
+      "saving": "Đang lưu…",
+      "cancel": "Hủy",
+      "stale": "Người khác vừa thay đổi giá trị này. Chưa có gì được lưu.",
+      "failed": "Không thể thay đổi đơn vị quản lý tài khoản này.",
+      "filter": "Được quản lý bởi",
+      "anyOrganization": "Mọi tổ chức",
+      "account": "Tài khoản được quản lý",
+      "refused": "Tài khoản có quyền Instance vượt mức Global, hoặc tổ chức được chọn đã lưu trữ hay không tồn tại. Chưa có gì được lưu.",
+      "notAllowed": "Bạn không được đổi đơn vị quản lý tài khoản này, hoặc tài khoản không còn khả dụng."
     }
   },
   "accessResources": {

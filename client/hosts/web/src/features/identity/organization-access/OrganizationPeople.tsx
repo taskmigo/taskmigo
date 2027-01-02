@@ -24,7 +24,7 @@ import { organizationPersonPath } from "#/routes.ts";
 import { useAccessPlace } from "../access-resource/access-place.ts";
 import { AssignmentPicker } from "../AssignmentPicker.tsx";
 import { EmptyPage } from "../PeopleEmpty.tsx";
-import { PersonAvatar } from "../PersonParts.tsx";
+import { PersonAvatar, StatusBadge } from "../PersonParts.tsx";
 import { FindPersonDialog } from "./FindPersonDialog.tsx";
 import { organizationPersonParts } from "./organization-person-parts.ts";
 
@@ -74,6 +74,30 @@ function Names({ items }: { items: readonly AccessReference[] }) {
   );
 }
 
+/** What only the managing Organization is told about an account. */
+function ManagedAccount({ person }: { person: OrganizationPersonSummary }) {
+  const t = useTranslations("people.managedBy");
+  const account = person.managedAccount;
+
+  if (!account) {
+    return;
+  }
+
+  const unrecorded = person.membership !== "CURRENT" && person.engagements.length === 0;
+
+  return (
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs whitespace-normal">
+      {account.emails.map((email) => (
+        <span key={email} className="break-all text-muted-foreground">
+          {email}
+        </span>
+      ))}
+      {account.status !== "ACTIVE" && <StatusBadge status={account.status} />}
+      {unrecorded && <Badge variant="outline">{t("account")}</Badge>}
+    </span>
+  );
+}
+
 function PersonCell({ person }: { person: OrganizationPersonSummary }) {
   const workPath = useWorkPath();
 
@@ -88,6 +112,7 @@ function PersonCell({ person }: { person: OrganizationPersonSummary }) {
           {person.displayName}
         </Link>
         <span className="block truncate text-xs text-muted-foreground">{person.username}</span>
+        <ManagedAccount person={person} />
       </span>
     </span>
   );

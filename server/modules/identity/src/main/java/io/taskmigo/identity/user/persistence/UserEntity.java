@@ -68,6 +68,10 @@ public class UserEntity {
     @Column(name = "credential_revision", nullable = false)
     long credentialRevision;
 
+    @Nullable
+    @Column(name = "managing_organization_id")
+    UUID managingOrganizationId;
+
     protected UserEntity() {}
 
     private UserEntity(
@@ -95,7 +99,7 @@ public class UserEntity {
     }
 
     static UserEntity from(User user) {
-        return new UserEntity(
+        var entity = new UserEntity(
             user.id(),
             user.status() == UserStatus.TOMBSTONE ? null : user.username().value(),
             user.status() == UserStatus.TOMBSTONE ? Set.of() : user.profile().emails(),
@@ -106,13 +110,15 @@ public class UserEntity {
             user.tombstonedAt(),
             user.credential()
         );
+        entity.managingOrganizationId = user.managingOrganizationId();
+        return entity;
     }
 
     User toDomain() {
         if (this.status == UserStatus.TOMBSTONE) {
             return User.restoreTombstone(this.id, this.retainedAt, Objects.requireNonNull(this.tombstonedAt));
         }
-        return User.restoreWithCredential(
+        User user = User.restoreWithCredential(
             this.id,
             Objects.requireNonNull(this.username),
             Set.copyOf(this.emails),
@@ -123,6 +129,7 @@ public class UserEntity {
             this.tombstonedAt,
             new UserCredential(this.passwordHash, this.passwordChangeRequired, this.credentialRevision)
         );
+        return user.restoreManagingOrganization(this.managingOrganizationId);
     }
 
     UUID id() {
@@ -150,6 +157,11 @@ public class UserEntity {
 
     UserStatus status() {
         return this.status;
+    }
+
+    @Nullable
+    UUID managingOrganizationId() {
+        return this.managingOrganizationId;
     }
 
     @Nullable
