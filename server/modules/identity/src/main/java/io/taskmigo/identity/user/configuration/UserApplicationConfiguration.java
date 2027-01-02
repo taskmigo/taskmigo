@@ -29,6 +29,7 @@ import io.taskmigo.identity.user.application.UserCommandRepository;
 import io.taskmigo.identity.user.application.UserCredentialMutationService;
 import io.taskmigo.identity.user.application.UserDisplayRepository;
 import io.taskmigo.identity.user.application.UserLanguageRepository;
+import io.taskmigo.identity.user.application.UserManagingOrganizationApplicationService;
 import io.taskmigo.identity.user.application.UserOrderingRepository;
 import io.taskmigo.identity.user.application.UserQueryRepository;
 import io.taskmigo.identity.user.application.UserRegistrationApplicationService;
@@ -43,6 +44,7 @@ import io.taskmigo.identity.user.application.api.UserDisplayService;
 import io.taskmigo.identity.user.application.api.UserErasureListener;
 import io.taskmigo.identity.user.application.api.UserLanguageService;
 import io.taskmigo.identity.user.application.api.UserLockService;
+import io.taskmigo.identity.user.application.api.UserManagingOrganizationService;
 import io.taskmigo.identity.user.application.api.UserOrderingService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserRetentionService;
@@ -53,6 +55,7 @@ import io.taskmigo.identity.user.application.api.UserUpdateService;
 import io.taskmigo.identity.user.application.internal.UserCommandService;
 import io.taskmigo.identity.user.application.internal.UserDeletionLifecycleService;
 import io.taskmigo.identity.user.application.internal.UserTombstoneService;
+import io.taskmigo.organization.application.api.WorkOwnershipService;
 import java.time.Clock;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
@@ -221,6 +224,29 @@ class UserApplicationConfiguration {
             groups,
             memberships,
             access,
+            audits
+        );
+    }
+
+    @Bean
+    UserManagingOrganizationService userManagingOrganizationApplicationService(
+        UserQueryRepository queries,
+        UserCommandService users,
+        SubjectGrantQueryService grantQueries,
+        MembershipService memberships,
+        GroupService groups,
+        AccessInventory access,
+        WorkOwnershipService ownership,
+        AuditRecorder audits
+    ) {
+        return new UserManagingOrganizationApplicationService(
+            queries,
+            users,
+            grantQueries,
+            memberships,
+            groups,
+            access,
+            ownership,
             audits
         );
     }

@@ -84,16 +84,17 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
         if (access != null && !holders.isEmpty()) {
             belonging = belonging.or(among(holders).and(this.accessAuthorizationBinder.bind(access)));
         }
+        Specification<UserEntity> present = active().and(belonging);
+        if (owner.projectId() == null) {
+            present = present.or(managed(owner.organizationId()));
+        }
         Sort sort = JpaQuerySortSpecifications.hasSorting(query) ? Sort.unsorted() : Sort.by("id");
         Specification<UserEntity> ordering = JpaQuerySortSpecifications.bind(query, this.listSchema);
         Specification<UserEntity> authorized = JpaQuerySpecifications.authorized(
             this.listAuthorizationBinder.bind(authorization),
             this.listFilterBinder.bind(query.predicate())
         );
-        var result = this.users.findAll(
-            active().and(belonging).and(authorized).and(ordering),
-            PageRequest.of(page - 1, perPage, sort)
-        );
+        var result = this.users.findAll(present.and(authorized).and(ordering), PageRequest.of(page - 1, perPage, sort));
         return new OffsetPage<>(
             result.map(JpaUserQueryRepository::info).getContent(),
             result.getTotalElements(),
@@ -195,12 +196,16 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
     }
 
     @Override
-    public Set<UUID> visible(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> access) {
+    public Set<UUID> visible(
+        Collection<UUID> ids,
+        @Nullable UUID managedBy,
+        ObjectAuthorizationPredicate<UserInfo> access
+    ) {
         if (ids.isEmpty()) {
             return Set.of();
         }
         return this.users
-            .findAll(eligible(ids).and(this.accessAuthorizationBinder.bind(access)))
+            .findAll(readable(ids, managedBy).and(this.accessAuthorizationBinder.bind(access)))
             .stream()
             .map(UserEntity::id)
             .collect(Collectors.toSet());
@@ -217,8 +222,12 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
     }
 
     @Override
-    public Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
-        return this.one(eligible(List.of(id)), this.readAuthorizationBinder, authorization);
+    public Optional<UserInfo> findForRead(
+        UUID id,
+        @Nullable UUID managedBy,
+        ObjectAuthorizationPredicate<UserInfo> authorization
+    ) {
+        return this.one(readable(List.of(id), managedBy), this.readAuthorizationBinder, authorization);
     }
 
     @Override
@@ -282,6 +291,22 @@ class JpaOrganizationPeopleDirectory implements OrganizationPeopleDirectory {
                 builder.like(builder.lower(root.get(UserEntity_.username)), pattern, '\\')
             );
         };
+    }
+
+    /// The accounts that an Organization manages and that still have an identity to show.
+    private static Specification<UserEntity> managed(UUID organizationId) {
+        return (root, query, builder) ->
+            builder.and(
+                builder.equal(root.get(UserEntity_.managingOrganizationId), organizationId),
+                root.get(UserEntity_.status).in(UserStatus.ACTIVE, UserStatus.SUSPENDED, UserStatus.DISABLED),
+                builder.notEqual(root.get(UserEntity_.username), Username.SYSTEM)
+            );
+    }
+
+    /// Active people, and also the accounts that the Organization manages while they are inactive.
+    private static Specification<UserEntity> readable(Collection<UUID> ids, @Nullable UUID managedBy) {
+        Specification<UserEntity> active = eligible(ids);
+        return managedBy == null ? active : active.or(among(ids).and(managed(managedBy)));
     }
 
     private static Specification<UserEntity> eligible(Collection<UUID> ids) {

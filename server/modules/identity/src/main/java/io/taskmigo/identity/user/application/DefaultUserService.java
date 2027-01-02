@@ -195,7 +195,10 @@ public class DefaultUserService implements UserService {
 
     private static UserException translate(UserRuleViolation violation) {
         UserException.Type type = switch (violation.reason()) {
-            case SYSTEM_USER_DELETION_FORBIDDEN, RETAINED_USER_READ_ONLY -> UserException.Type.CONFLICT;
+            case
+                SYSTEM_USER_DELETION_FORBIDDEN,
+                SYSTEM_USER_MANAGEMENT_FORBIDDEN,
+                RETAINED_USER_READ_ONLY -> UserException.Type.CONFLICT;
             case
                 REQUIRED_FIELD,
                 RESERVED_SYSTEM_USERNAME,

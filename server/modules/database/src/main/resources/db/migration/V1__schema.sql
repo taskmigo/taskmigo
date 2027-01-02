@@ -131,11 +131,14 @@ CREATE TABLE users (
     password_hash VARCHAR(255),
     password_change_required BOOLEAN NOT NULL DEFAULT FALSE,
     credential_revision BIGINT NOT NULL DEFAULT 0,
+    -- The Organization that is responsible for the account, or none while the Instance manages it.
+    managing_organization_id UUID REFERENCES organizations(id),
     CONSTRAINT ck_users_credential CHECK (
         credential_revision >= 0 AND
         (password_hash IS NOT NULL OR (NOT password_change_required AND credential_revision = 0))
     ),
     CONSTRAINT uk_users_username UNIQUE (username),
+    CONSTRAINT ck_users_managing_organization CHECK (status <> 'TOMBSTONE' OR managing_organization_id IS NULL),
     CONSTRAINT ck_users_status CHECK (status IN ('ACTIVE', 'SUSPENDED', 'DISABLED', 'RETAINED', 'TOMBSTONE')),
     CONSTRAINT ck_users_identity CHECK ((status = 'TOMBSTONE' AND username IS NULL AND first_name IS NULL AND last_name IS NULL AND password_hash IS NULL) OR (status <> 'TOMBSTONE' AND username IS NOT NULL AND first_name IS NOT NULL AND last_name IS NOT NULL AND btrim(first_name) <> '' AND btrim(last_name) <> '')),
     CONSTRAINT ck_users_lifecycle_timestamps CHECK (
@@ -144,6 +147,8 @@ CREATE TABLE users (
         OR (status NOT IN ('RETAINED', 'TOMBSTONE') AND retained_at IS NULL AND tombstoned_at IS NULL)
     )
 );
+
+CREATE INDEX ix_users_managing_organization_id ON users(managing_organization_id);
 
 CREATE TABLE user_settings (
     user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

@@ -9,9 +9,12 @@ import io.taskmigo.authorization.request.AuthorizationContext;
 import io.taskmigo.foundation.OffsetPage;
 import io.taskmigo.identity.membership.application.api.MembershipService;
 import io.taskmigo.identity.user.UserInfo;
+import io.taskmigo.identity.user.application.api.UserManagingOrganizationService;
 import io.taskmigo.identity.user.application.api.UserRegistrationService;
 import io.taskmigo.identity.user.application.api.UserService;
 import io.taskmigo.identity.user.application.api.UserUpdateService;
+import io.taskmigo.organization.application.api.OrganizationService;
+import io.taskmigo.organization.model.OrganizationInfo;
 import io.taskmigo.query.ListQuerySpec;
 import io.taskmigo.query.QueryOperation;
 import io.taskmigo.web.api.support.objectauthorization.ObjectAuthorizationResolver;
@@ -50,6 +53,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -66,6 +70,8 @@ class UserController {
     private final AccessAssembler access;
     private final UserRegistrationService registrations;
     private final UserUpdateService updates;
+    private final UserManagingOrganizationService managingOrganizations;
+    private final OrganizationService organizations;
     private final ListQueryResolver queryResolver;
     private final ObjectAuthorizationResolver objectAuthorization;
     private final ApiResponseFactory responses;
@@ -76,6 +82,8 @@ class UserController {
         AccessAssembler access,
         UserRegistrationService registrations,
         UserUpdateService updates,
+        UserManagingOrganizationService managingOrganizations,
+        OrganizationService organizations,
         ListQueryResolver queryResolver,
         ObjectAuthorizationResolver objectAuthorization,
         ApiResponseFactory responses
@@ -85,6 +93,8 @@ class UserController {
         this.access = access;
         this.registrations = registrations;
         this.updates = updates;
+        this.managingOrganizations = managingOrganizations;
+        this.organizations = organizations;
         this.queryResolver = queryResolver;
         this.objectAuthorization = objectAuthorization;
         this.responses = responses;
@@ -126,7 +136,41 @@ class UserController {
             this.memberships.groupsForUser(AccessScope.INSTANCE, userId),
             this.users.roleIds(userId)
         );
-        return this.responses.ok(Detail.from(user, access.groups(), access.roles()), "resource.user.read", "User read");
+        UUID managingId = user.managingOrganizationId();
+        ManagingOrganization managing =
+            managingId == null
+                ? null
+                : this.organizations.find(managingId).map(ManagingOrganization::from).orElse(null);
+        return this.responses.ok(
+            Detail.from(user, access.groups(), access.roles(), managing),
+            "resource.user.read",
+            "User read"
+        );
+    }
+
+    @PutMapping(value = "/users/{userId}/managing-organization", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @QueryOperation("identity.users.managing-organization")
+    @Operation(summary = "Set the managing Organization of a user", operationId = "setUserManagingOrganization")
+    @OpenApiNotFound
+    @OpenApiConflict
+    @OpenApiUnsupportedMediaType
+    @ResponseStatus(HttpStatus.OK)
+    ResponseEntity<ApiResponse<Void, ApiResponse.BasicMeta>> setManagingOrganization(
+        @PathVariable UUID userId,
+        @Valid @RequestBody ManagingOrganizationRequest request,
+        JwtAuthenticationToken authentication,
+        HttpServletRequest httpRequest
+    ) {
+        ResolvedObjectAuthorization<UserInfo> authorization = this.objectAuthorization.resolve();
+        AuditContexts.run(RequestAuditContexts.of(authentication, httpRequest), () ->
+            this.managingOrganizations.set(
+                userId,
+                authorization.predicate(),
+                request.organizationId(),
+                request.expectedOrganizationId()
+            )
+        );
+        return this.responses.ok("resource.user.managing-organization.set", "Managing organization set");
     }
 
     @PatchMapping(value = "/users/{userId}", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -242,9 +286,15 @@ class UserController {
         @Schema(allowableValues = { "ACTIVE", "SUSPENDED", "DISABLED", "RETAINED" }) String status,
         @Nullable Instant retainedAt,
         AccessSet groups,
-        AccessSet roles
+        AccessSet roles,
+        @Nullable ManagingOrganization managingOrganization
     ) {
-        static Detail from(UserInfo user, AccessSet groups, AccessSet roles) {
+        static Detail from(
+            UserInfo user,
+            AccessSet groups,
+            AccessSet roles,
+            @Nullable ManagingOrganization managingOrganization
+        ) {
             return new Detail(
                 user.id(),
                 user.username(),
@@ -255,10 +305,32 @@ class UserController {
                 user.status().name(),
                 user.retainedAt(),
                 groups,
-                roles
+                roles,
+                managingOrganization
             );
         }
     }
+
+    @Schema(
+        name = "ManagingOrganization",
+        description = "The Organization that is responsible for the account. It gives nobody any access."
+    )
+    record ManagingOrganization(UUID id, String key, String name, boolean archived) {
+        static ManagingOrganization from(OrganizationInfo organization) {
+            return new ManagingOrganization(
+                organization.id(),
+                organization.key(),
+                organization.name(),
+                !organization.active()
+            );
+        }
+    }
+
+    @Schema(
+        name = "SetManagingOrganizationRequest",
+        description = "The managing Organization as it should be and as it was read. Absent means the Instance."
+    )
+    record ManagingOrganizationRequest(@Nullable UUID organizationId, @Nullable UUID expectedOrganizationId) {}
 
     @Schema(name = "CreateUserRequest")
     record Request(

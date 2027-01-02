@@ -1,5 +1,5 @@
 {
-  "version": "fb73f0f69c011d123f63dcb14bd5c15b1d114620fe7e1e07010edad288a46847",
+  "version": "dfc75ad6420c750945a6399778e05866f55b580899b706b9240e0d6d5e2e8b0f",
   "resources": [
     {
       "id": "access-rules.page",
@@ -314,6 +314,12 @@
       "replaces": []
     },
     {
+      "id": "people.actions.set-managing-organization",
+      "label": "Set the managing Organization of an account",
+      "context": "instance",
+      "replaces": []
+    },
+    {
       "id": "people.actions.set-password",
       "label": "Set the password of a person",
       "context": "instance",
@@ -370,6 +376,12 @@
     {
       "id": "people.detail.fields.username",
       "label": "Username of a person",
+      "context": "instance",
+      "replaces": []
+    },
+    {
+      "id": "people.detail.managed-by",
+      "label": "Managing Organization of a person",
       "context": "instance",
       "replaces": []
     },

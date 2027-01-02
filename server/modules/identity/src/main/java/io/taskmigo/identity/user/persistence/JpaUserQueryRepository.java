@@ -39,6 +39,7 @@ public class JpaUserQueryRepository implements UserQueryRepository {
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> passwordAuthorizationBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> readAuthorizationBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> effectiveStatementsAuthorizationBinder;
+    private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> managingAuthorizationBinder;
     private final ListScopedGrantsQuerySchema grantsListSchema;
     private final QueryPredicateBinder<UserInfo, UserEntity> grantsListFilterBinder;
     private final ObjectAuthorizationPredicateBinder<UserInfo, UserEntity> grantsListAuthorizationBinder;
@@ -55,7 +56,8 @@ public class JpaUserQueryRepository implements UserQueryRepository {
         UserEffectiveStatementsQuerySchema effectiveStatementsSchema,
         ListScopedGrantsQuerySchema grantsListSchema,
         ReadScopedGrantsQuerySchema grantsReadSchema,
-        UpdateScopedGrantsQuerySchema grantsUpdateSchema
+        UpdateScopedGrantsQuerySchema grantsUpdateSchema,
+        SetManagingOrganizationQuerySchema managingSchema
     ) {
         this.users = users;
         this.listSchema = listSchema;
@@ -69,6 +71,7 @@ public class JpaUserQueryRepository implements UserQueryRepository {
             UserInfo.class,
             effectiveStatementsSchema
         );
+        this.managingAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(UserInfo.class, managingSchema);
         this.grantsListSchema = grantsListSchema;
         this.grantsListFilterBinder = new JpaQueryPredicateBinder<>(UserInfo.class, grantsListSchema);
         this.grantsListAuthorizationBinder = new JpaObjectAuthorizationPredicateBinder<>(
@@ -134,6 +137,11 @@ public class JpaUserQueryRepository implements UserQueryRepository {
     @Override
     public Optional<User> findForPassword(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
         return this.authorizedFind(id, authorization, this.passwordAuthorizationBinder).map(UserEntity::toDomain);
+    }
+
+    @Override
+    public Optional<User> findForManagingOrganization(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization) {
+        return this.authorizedFind(id, authorization, this.managingAuthorizationBinder).map(UserEntity::toDomain);
     }
 
     @Override
@@ -268,7 +276,8 @@ public class JpaUserQueryRepository implements UserQueryRepository {
             profile.emails(),
             profile.displayName(),
             user.status(),
-            user.retainedAt()
+            user.retainedAt(),
+            user.managingOrganizationId()
         );
     }
 

@@ -44,6 +44,11 @@ export const changeActions = {
     label: "Set the password of a person",
     context: "instance",
   }),
+  setManagingOrganization: defineUIResource({
+    id: "people.actions.set-managing-organization",
+    label: "Set the managing Organization of an account",
+    context: "instance",
+  }),
   changeAccess: defineUIResource({
     id: "organization-people.actions.edit",
     label: "Change the access of a person",

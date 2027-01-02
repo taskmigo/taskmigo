@@ -154,7 +154,7 @@ class OrganizationPeoplePermissionIntegrationTest extends OrganizationPeopleTest
 
     @Test
     @Tag("requirement:USER-FR-0011")
-    @Tag("testcase:PEOPLE-TC-0154:YWMNOB4a")
+    @Tag("testcase:PEOPLE-TC-0154:11gZkoD1")
     @DisplayName("opens somebody with nothing there only for a manager who may list or find them")
     void shouldOpenOnlyFindablePeople() {
         UUID person = this.person();

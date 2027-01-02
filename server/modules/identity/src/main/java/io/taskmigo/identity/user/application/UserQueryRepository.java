@@ -24,6 +24,8 @@ public interface UserQueryRepository {
     /// Resolves and locks a User whose grants in an access scope are read.
     Optional<User> findForGrantsRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
 
+    Optional<User> findForManagingOrganization(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+
     /// Resolves and locks a User whose grants in an access scope change.
     Optional<User> findForGrantsUpdate(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
     Optional<User> findForUpdate(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);

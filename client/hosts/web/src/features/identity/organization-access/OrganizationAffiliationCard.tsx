@@ -15,11 +15,14 @@ export function OrganizationAffiliationCard({
   personId,
   records,
   hasAccess,
+  active,
 }: {
   kind: AffiliationKind;
   personId: string;
   records: readonly AffiliationRecord[];
   hasAccess: boolean | undefined;
+  /** The records of a suspended or disabled account can only be read. */
+  active: boolean;
 }) {
   const sdk = useSDK();
   const { organizationId = "", readOnly } = useAccessPlace();
@@ -29,7 +32,7 @@ export function OrganizationAffiliationCard({
     <AffiliationCard
       kind={kind}
       store={organizationAffiliations(sdk, organizationId, kind, personId)}
-      editable={mayChange && !readOnly}
+      editable={mayChange && !readOnly && active}
       records={records}
       hasAccess={hasAccess}
     />

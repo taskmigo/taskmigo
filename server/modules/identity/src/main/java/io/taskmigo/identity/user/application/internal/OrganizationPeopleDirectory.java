@@ -14,10 +14,11 @@ import java.util.Set;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
-/// Finds the Users who can be people of an Organization: the active ones other than the System User.
+/// Finds the Users who can be people of an Organization: the active ones other than the System User, and the accounts
+/// that an Organization manages, which it keeps showing while they are suspended or disabled.
 public interface OrganizationPeopleDirectory {
-    /// Lists everybody with a record of the owner, and those of the access holders whose access the caller may
-    /// see.
+    /// Lists everybody with a record of the owner, those of the access holders whose access the caller may
+    /// see and, for an Organization, the accounts that it manages.
     OffsetPage<UserInfo> list(
         OwnershipContext owner,
         Set<UUID> holders,
@@ -54,7 +55,9 @@ public interface OrganizationPeopleDirectory {
     ) {}
 
     /// Returns which of these Users the caller may see the access of.
-    Set<UUID> visible(Collection<UUID> ids, ObjectAuthorizationPredicate<UserInfo> access);
+    ///
+    /// @param managedBy the Organization whose managed accounts count while they are inactive, or null
+    Set<UUID> visible(Collection<UUID> ids, @Nullable UUID managedBy, ObjectAuthorizationPredicate<UserInfo> access);
 
     /// Returns whether the caller may see this User in the list of the People of the Instance.
     boolean listable(UUID id, ObjectAuthorizationPredicate<UserInfo> listing);
@@ -63,7 +66,13 @@ public interface OrganizationPeopleDirectory {
     boolean findable(UUID id, ObjectAuthorizationPredicate<UserInfo> finding);
 
     /// Resolves and locks a person who is read.
-    Optional<UserInfo> findForRead(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);
+    ///
+    /// @param managedBy the Organization whose managed accounts may be read while they are inactive, or null
+    Optional<UserInfo> findForRead(
+        UUID id,
+        @Nullable UUID managedBy,
+        ObjectAuthorizationPredicate<UserInfo> authorization
+    );
 
     /// Resolves and locks a person whose records change.
     Optional<UserInfo> findForChange(UUID id, ObjectAuthorizationPredicate<UserInfo> authorization);

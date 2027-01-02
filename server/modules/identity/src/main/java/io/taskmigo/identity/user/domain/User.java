@@ -18,6 +18,7 @@ public final class User {
     private @Nullable Instant retainedAt;
     private @Nullable Instant tombstonedAt;
     private UserCredential credential;
+    private @Nullable UUID managingOrganizationId;
 
     private User(
         UUID id,
@@ -157,6 +158,32 @@ public final class User {
         return restore(id, username, emails, firstName, lastName, status, null, null, passwordHash);
     }
 
+    /// Restores which Organization is responsible for the account, for the persistence layer.
+    public User restoreManagingOrganization(@Nullable UUID organizationId) {
+        this.managingOrganizationId = organizationId;
+        return this;
+    }
+
+    public @Nullable UUID managingOrganizationId() {
+        return this.managingOrganizationId;
+    }
+
+    /// Makes an Organization responsible for the account, or returns it to the Instance with null.
+    ///
+    /// Who may do this, which access the account may have and which Organizations qualify belong to the calling use
+    /// case.
+    public boolean changeManagingOrganization(@Nullable UUID organizationId) {
+        this.requireMutable();
+        if (this.username().system()) {
+            throw UserRuleViolation.systemUserManagementForbidden();
+        }
+        if (Objects.equals(this.managingOrganizationId, organizationId)) {
+            return false;
+        }
+        this.managingOrganizationId = organizationId;
+        return true;
+    }
+
     /// Reconstitutes the full persisted credential, including the authentication fence.
     public static User restoreWithCredential(
         UUID id,
@@ -281,6 +308,7 @@ public final class User {
         this.username = null;
         this.profile = null;
         this.credential = UserCredential.empty();
+        this.managingOrganizationId = null;
         this.status = UserStatus.TOMBSTONE;
         this.tombstonedAt = Objects.requireNonNull(tombstonedAt);
         return true;

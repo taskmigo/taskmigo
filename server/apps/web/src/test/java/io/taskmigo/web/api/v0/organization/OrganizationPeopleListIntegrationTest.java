@@ -40,7 +40,7 @@ class OrganizationPeopleListIntegrationTest extends OrganizationPeopleTestSuppor
 
     @Test
     @Tag("requirement:USER-FR-0011")
-    @Tag("testcase:PEOPLE-TC-0127:qiL9BNZB")
+    @Tag("testcase:PEOPLE-TC-0127:Opwf8f9m")
     @DisplayName("lists each person with a record or access there once, and nobody else")
     void shouldListEachPersonOnce() {
         UUID admin = this.organization.administrator();
@@ -135,7 +135,7 @@ class OrganizationPeopleListIntegrationTest extends OrganizationPeopleTestSuppor
 
     @Test
     @Tag("requirement:USER-FR-0011")
-    @Tag("testcase:PEOPLE-TC-0128:jCkNZFG9")
+    @Tag("testcase:PEOPLE-TC-0128:OwZifALB")
     @DisplayName("leaves out people who are not active")
     void shouldLeaveOutInactivePeople() {
         List<UUID> inactive = Stream.of("SUSPENDED", "DISABLED", "RETAINED")

@@ -23,6 +23,7 @@ import { SdkRequestError, unwrapSdkResult } from "#/internal/shared/resources/sd
 import { AccessList } from "./AccessList.tsx";
 import { OptionalInstant } from "#/features/account/time-zone/Instant.tsx";
 import { DetailField } from "./DetailField.tsx";
+import { ManagedBy } from "./ManagedBy.tsx";
 import { PersonSection } from "./PersonSection.tsx";
 import { UIResource } from "#/internal/shared/ui-access/UiResource.tsx";
 import { EffectiveStatements } from "./EffectiveStatements.tsx";
@@ -200,6 +201,15 @@ export function PersonDetail({
       </header>
       <UIResource id="people.detail.profile" label="Profile of a person" context="instance">
         <Profile person={person} />
+      </UIResource>
+      <UIResource id="people.detail.managed-by" label="Managing Organization of a person" context="instance">
+        <ManagedBy
+          id={id}
+          name={name ?? ""}
+          managingOrganization={person.managingOrganization ?? undefined}
+          // Nobody chooses who manages their own account, and the System User stays with the Instance.
+          changeable={id !== userId && person.username !== "system" && person.status !== "RETAINED"}
+        />
       </UIResource>
       <UIResource id="people.detail.access" label="Access of a person" context="instance">
         <Access person={person} />

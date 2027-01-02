@@ -42,28 +42,29 @@ Allows add up, and **any Deny wins**. A second Role can therefore take access aw
 
 OA and PA add nothing here: they have the BU column.
 
-| Area          | Operation                                 | BU   | AD   | SO   |
-| ------------- | ----------------------------------------- | ---- | ---- | ---- |
-| Own account   | Sign in, read and change own settings     | ✅   | ✅   | ✅   |
-| Users         | List, view                                | ❌   | ✅ ¹ | ✅ ² |
-|               | Create                                    | ❌   | ✅ ³ | ✅   |
-|               | Edit profile, Roles and Groups            | ❌   | ✅ ⁴ | ✅ ⁴ |
-|               | Delete                                    | ❌   | ✅ ⁴ | ✅ ⁴ |
-|               | Set password                              | ❌   | ❌   | ✅ ⁵ |
-|               | Read effective Statements                 | ❌   | ❌   | ✅   |
-| Groups        | List                                      | ✅ ⁶ | ✅   | ✅   |
-|               | View, create                              | ❌   | ✅ ³ | ✅   |
-|               | Edit, delete                              | ❌   | ✅ ⁷ | ✅ ⁷ |
-| Roles         | List, view, create                        | ❌   | ✅ ³ | ✅   |
-|               | Edit, replace Statements, delete          | ❌   | ✅ ⁷ | ✅ ⁷ |
-| Access rules  | List, create, delete Statements           | ❌   | ✅ ³ | ✅   |
-|               | Statement playground                      | ❌   | ❌   | ✅   |
-|               | ACL log                                   | ❌   | ❌   | ✅   |
-| Organizations | List, view, history                       | ❌   | ✅   | ✅   |
-|               | Create, rename, move, archive, restore    | ❌   | ✅   | ✅   |
-| Audit history | Read                                      | ❌   | ✅   | ✅   |
-| Configuration | Read and change, including user retention | ❌   | ✅   | ✅   |
-|               | Read and change comment retention         | ❌   | ❌   | ✅   |
+| Area          | Operation                                 | BU   | AD    | SO    |
+| ------------- | ----------------------------------------- | ---- | ----- | ----- |
+| Own account   | Sign in, read and change own settings     | ✅   | ✅    | ✅    |
+| Users         | List, view                                | ❌   | ✅ ¹  | ✅ ²  |
+|               | Create                                    | ❌   | ✅ ³  | ✅    |
+|               | Edit profile, Roles and Groups            | ❌   | ✅ ⁴  | ✅ ⁴  |
+|               | Delete                                    | ❌   | ✅ ⁴  | ✅ ⁴  |
+|               | Set password                              | ❌   | ❌    | ✅ ⁵  |
+|               | Read effective Statements                 | ❌   | ❌    | ✅    |
+|               | Set the managing Organization             | ❌   | ✅ ¹³ | ✅ ¹³ |
+| Groups        | List                                      | ✅ ⁶ | ✅    | ✅    |
+|               | View, create                              | ❌   | ✅ ³  | ✅    |
+|               | Edit, delete                              | ❌   | ✅ ⁷  | ✅ ⁷  |
+| Roles         | List, view, create                        | ❌   | ✅ ³  | ✅    |
+|               | Edit, replace Statements, delete          | ❌   | ✅ ⁷  | ✅ ⁷  |
+| Access rules  | List, create, delete Statements           | ❌   | ✅ ³  | ✅    |
+|               | Statement playground                      | ❌   | ❌    | ✅    |
+|               | ACL log                                   | ❌   | ❌    | ✅    |
+| Organizations | List, view, history                       | ❌   | ✅    | ✅    |
+|               | Create, rename, move, archive, restore    | ❌   | ✅    | ✅    |
+| Audit history | Read                                      | ❌   | ✅    | ✅    |
+| Configuration | Read and change, including user retention | ❌   | ✅    | ✅    |
+|               | Read and change comment retention         | ❌   | ❌    | ✅    |
 
 - ¹ Not the `system` user. The Users list never shows the signed-in User.
 - ² The Users list never shows the signed-in User.
@@ -104,6 +105,7 @@ This table covers the work that the Organization itself owns; without a selectio
 - ¹⁰ Never your own. Only active Users other than `system` receive grants. OA also has the limits of ³.
 - ¹¹ Rename, archive, restore, history and inviting need an Organization that owns the Project. An Organization that only contributes can leave it. Accepting or declining is done in the invited Organization. Sharing gives nobody access in the Project.
 - ¹² Opening the directory shows nothing by itself. It shows the people of an Organization only to who may list People there, a Project only through one where they may list Projects, and its members only to who may view them in that Project. A role in a parent Organization gives nothing below it.
+- ¹³ Never your own, `system`, a retained User or an account with Instance access beyond that of every User.
 
 ## Inside a Project
 

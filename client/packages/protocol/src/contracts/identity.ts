@@ -37,8 +37,22 @@ export const accessSet = z.object({
 });
 export type AccessSet = z.infer<typeof accessSet>;
 
+/** The Organization that is responsible for an account. It gives nobody any access. */
+export const managingOrganization = z.object({
+  id: z.string(),
+  key: z.string(),
+  name: z.string(),
+  archived: z.boolean(),
+});
+export type ManagingOrganization = z.infer<typeof managingOrganization>;
+
 export const userDetailEnvelope = resourceEnvelope(
-  user.extend({ groups: accessSet.nullish(), roles: accessSet.nullish() }),
+  user.extend({
+    groups: accessSet.nullish(),
+    roles: accessSet.nullish(),
+    /** Absent while the Instance manages the account. */
+    managingOrganization: managingOrganization.nullish(),
+  }),
 );
 
 /** Display fields only: the server never sends effect, condition, target or provenance. */
@@ -68,6 +82,8 @@ const userListInput = offsetPage.extend({
       lastName: z.string().optional(),
       username: z.string().optional(),
       status: z.string().optional(),
+      /** The id of the managing Organization. */
+      managedBy: z.string().optional(),
     })
     .optional(),
   expression: z.string().max(16_000).optional(),
@@ -120,6 +136,15 @@ export const usersContract = defineService({
       id: resourceId,
       password: z.string(),
       changeRequired: z.boolean(),
+    }),
+    output: httpResult(userUpdateEnvelope),
+  },
+  /** `null` stands for the Instance. The expected value is the one that was read. */
+  setManagingOrganization: {
+    input: z.strictObject({
+      id: resourceId,
+      organizationId: resourceId.nullable(),
+      expectedOrganizationId: resourceId.nullable(),
     }),
     output: httpResult(userUpdateEnvelope),
   },

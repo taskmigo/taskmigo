@@ -1,5 +1,5 @@
 import { expectFitsViewport } from "#/capture/layout.ts";
-import { captureThemes, scrollToTop, useLightTheme } from "#/capture/screenshot.ts";
+import { captureThemes, scrollToBottom, scrollToTop, useLightTheme } from "#/capture/screenshot.ts";
 import { signIn } from "#/capture/sign-in.ts";
 import { expect, selectScenario, test } from "#/capture/test.ts";
 
@@ -181,6 +181,8 @@ test(
     const sharing = page.getByRole("dialog", { name: "Organizations of Customer website" });
     await expect(sharing.getByText("Robin Studio")).toBeVisible();
     await expect(sharing.getByRole("button", { name: "Invite organization" })).toBeVisible();
+    // The menu of the row scrolls a small screen by a few pixels only in some runs, which shows below the dialog.
+    await scrollToBottom(page);
     await page.mouse.move(0, 0);
     await captureThemes(page, testInfo, "project-organizations");
     await useLightTheme(page);

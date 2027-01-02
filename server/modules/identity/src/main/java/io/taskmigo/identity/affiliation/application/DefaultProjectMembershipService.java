@@ -118,7 +118,7 @@ public class DefaultProjectMembershipService implements ProjectMembershipService
     ) {
         OwnershipContext owner = this.owner(accessScope);
         UserInfo user = this.people
-            .findForRead(userId, authorization)
+            .findForRead(userId, null, authorization)
             .orElseThrow(DefaultProjectMembershipService::unknownUser);
         List<Affiliation> found = this.affiliations.of(owner, userId);
         boolean known =

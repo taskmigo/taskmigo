@@ -46,6 +46,10 @@ A representation follows what it depends on:
 - When an Organization [stops taking part](workspace.md#workspace-fr-0007--invite-organizations-to-a-project-and-end-their-participation), its Current representations in the Project end that day and its Upcoming ones are removed. Ended ones stay. Until that day is over, a representation that ended this way still reads as Current. Taking part again restores none.
 - Deleting a User treats representations like memberships ([USER-BR-0007](#user-br-0007--date-and-preserve-records)).
 
+### USER-BR-0009 — Name the Organization that manages an account
+
+An account can have at most one **managing Organization**, the Organization that is responsible for it. An account without one is **Instance-managed**, as every account is when it is created. The managing Organization is not a membership or an engagement, creates neither, and gives no permission to anybody; changing it changes no record, Group, Role, Statement, session or password, and never the User ID. A deleted account keeps it while it is retained, and loses it when it becomes a TOMBSTONE.
+
 ## Lifecycle
 
 **USER-BR-0001, USER-BR-0002:** User states are ACTIVE, SUSPENDED, DISABLED, RETAINED and TOMBSTONE. Identity remains stable; record first retention and tombstone dates only when applicable. Only ACTIVE Users authenticate.
@@ -104,6 +108,14 @@ A representation follows what it depends on:
 
 **Expected outcome:** Only the new password works, and history records that the password changed, never its value.
 
+### USER-FR-0014 — Set the managing Organization of an account
+
+**Actor:** A manager of the Instance who may set it. The installed Administrator and System Operator may; no access given in an Organization or a Project does.
+
+**Preconditions:** The target is another human User that is neither RETAINED nor TOMBSTONE, is not the protected System User and has no Instance access beyond that of the [Global Group](#global-membership): no Role or Group of the Instance that gives more than Basic User. The new Organization, if any, exists and is not archived.
+
+**Business rules (USER-FR-0014):** The manager sets a managing Organization, changes it directly to another, also away from an archived one, or returns the account to Instance management. Neither Organization accepts the change, and it takes effect with the next request. The change names the managing Organization that the manager read; when it is no longer the stored one, the change is refused and nothing changes. Choosing the stored Organization again changes and records nothing. Every refusal of the target also applies to a direct request and while other changes run at the same time. Access given later does not clear the relationship. Each change and its audit succeed or fail together; the audit belongs to the person and records the old and new Organization.
+
 ### USER-FR-0010 — Record memberships and engagements
 
 **Actor:** A manager authorized in the Organization, or for the memberships of a Project, in the Project.
@@ -114,7 +126,7 @@ A representation follows what it depends on:
 
 ### USER-FR-0011 — List the people of an Organization
 
-A manager authorized to view the people of an Organization lists every ACTIVE User who has a membership or an engagement there, of any date, or who has Groups or Roles there, searches them by username and name, and opens one of them with every membership and engagement, newest start first. One permission covers reading both kinds of record. Somebody who has nothing there opens only for a manager who may add them: one who may list People or find them by username. To anybody else they read as unknown. Groups and Roles, and the people who have nothing but those, are shown only to a viewer who may also list access there ([AUTHORIZATION-FR-0018](access.md#authorization-fr-0018--manage-access-in-an-access-scope)). Records of another Organization are never shown or counted in this list; the [Organization directory](workspace.md#workspace-br-0006--read-across-the-hierarchy-without-joining-it) is a separate view that reads the Organizations below.
+A manager authorized to view the people of an Organization lists every ACTIVE User who has a membership or an engagement there, of any date, or who has Groups or Roles there, and every account that the Organization [manages](#user-br-0009--name-the-organization-that-manages-an-account), also one without any record or access there, searches them by username and name, and opens one of them with every membership and engagement, newest start first. A managed account also shows its username, name, email addresses and status; a SUSPENDED or DISABLED one is listed with that status, and a RETAINED or TOMBSTONE one is not listed. Its records cannot be changed while it is not ACTIVE. Another Organization learns nothing about who manages an account. One permission covers reading both kinds of record. Somebody who has nothing there opens only for a manager who may add them: one who may list People or find them by username. To anybody else they read as unknown. Groups and Roles, and the people who have nothing but those, are shown only to a viewer who may also list access there ([AUTHORIZATION-FR-0018](access.md#authorization-fr-0018--manage-access-in-an-access-scope)). Records of another Organization are never shown or counted in this list; the [Organization directory](workspace.md#workspace-br-0006--read-across-the-hierarchy-without-joining-it) is a separate view that reads the Organizations below.
 
 A manager authorized to view the members of a Project lists every ACTIVE User who has a membership there, of any date, searches them in the same way and opens one of them with the memberships of that Project only. Somebody without a membership there opens for a manager who may add them, as for an Organization; access alone does not list a person as a member. People who have nothing but a record or access in a Project are not among the people of its Organization.
 
@@ -150,7 +162,7 @@ Authorized managers add a person from **Add user** on the Users page: first name
 
 Rows have checkboxes and a select-page checkbox. Retained People cannot be selected. The signed-in person is never listed, so the account in use cannot be chosen for deletion. Selection covers the visible page and clears when the page changes. See USER-UI-0002 for where the selection count, **Clear** and **Delete** appear. Confirmation lists the names and states that access is lost immediately, that there is no restore and that identifying data is erased after the retention period. Deletion is not atomic: each failure is reported by name while the rest continue, and failed people stay selected.
 
-Filter, sort and columns follow the Tickets list. Filter is **Basic** (first name, last name and username contain; status equals; all combined) or **Expression**, and only the applied mode filters. Sort accepts several fields in priority order; the default is identity order, and display name and email are not sortable. Columns always show Name and optionally Username, Email, Status and Retained at, defaulting to Name, Username and Status, remembered per viewer. Retained at is in the [time zone of the account](general.md#general-fr-0004--show-times-in-the-accounts-time-zone) with its offset. A search the server rejects leaves the applied search unchanged, and an empty result offers Clear filters. Users have no direct Statement management; access comes from Roles and Groups.
+Filter, sort and columns follow the Tickets list. Filter is **Basic** (first name, last name and username contain; status equals; **Managed by** is one Organization; all combined) or **Expression**, and only the applied mode filters. Sort accepts several fields in priority order; the default is identity order, and display name and email are not sortable. Columns always show Name and optionally Username, Email, Status and Retained at, defaulting to Name, Username and Status, remembered per viewer. Retained at is in the [time zone of the account](general.md#general-fr-0004--show-times-in-the-accounts-time-zone) with its offset. A search the server rejects leaves the applied search unchanged, and an empty result offers Clear filters. Users have no direct Statement management; access comes from Roles and Groups.
 
 ### USER-UI-0002 — Stable delete selection
 
@@ -198,13 +210,17 @@ The page of a person, a Group or a Role offers **Delete** beside **Edit** to a m
 
 ### USER-UI-0008 — People of an Organization
 
-The **People** entry of an Organization lists its people ([USER-FR-0011](#user-fr-0011--list-the-people-of-an-organization)) with their name and username, **Membership** (**Member** when one is Current, otherwise **Upcoming** when one is, otherwise **Former member** when one has Ended, otherwise none), **Engagement** (the types that are Current), and their Groups and Roles for a viewer who may list access. It is searchable and paginated like [People](#user-ui-0001--people), with stacked rows on compact screens.
+The **People** entry of an Organization lists its people ([USER-FR-0011](#user-fr-0011--list-the-people-of-an-organization)) with their name and username, **Membership** (**Member** when one is Current, otherwise **Upcoming** when one is, otherwise **Former member** when one has Ended, otherwise none), **Engagement** (the types that are Current), and their Groups and Roles for a viewer who may list access. A managed account also shows its email addresses and, unless it is ACTIVE, its status; one without a current membership or engagement is labelled **Managed account**, and its page shows the same. It is searchable and paginated like [People](#user-ui-0001--people), with stacked rows on compact screens.
 
 **Add person** picks an active person from the list of People. A manager who may not list People gets a field for the exact username instead ([USER-FR-0012](#user-fr-0012--find-a-person-by-username)). Either way the person's page opens.
 
 The person's page shows a **Membership** card and an **Engagements** card to somebody who may view the people, and the **Access** list of [AUTHORIZATION-UI-0006](access.md#authorization-ui-0006--access-of-an-organization) to somebody who may view it. Each action appears only to somebody who may use it. A card lists the records with their type, dates and state. A manager adds a record, changes its dates, ends it and removes an Upcoming one, each in a dialog that keeps the entered values and says why when it is refused. Ending the membership of somebody who has Groups or Roles there says that they keep that access until it is removed. In an archived Organization nothing can be changed.
 
 The **Members** entry of a Project lists its members with their membership and the Organizations that they represent today, and works as the People entry does: **Add person** and the person's page with a **Membership** card and a **Representation** card. In an archived Project nothing can be changed.
+
+### USER-UI-0010 — Managed by
+
+The page of a person in Instance administration shows **Managed by** with the managing Organization, marked when it is archived, or **Instance administration**. A viewer who may set it gets **Change** there, absent on their own page and for retained people. Its dialog offers **Instance administration** and the Organizations that are not archived, states what the change does and does not affect, and asks for confirmation before saving. A value that somebody else changed meanwhile is explained, the dialog shows the new value and nothing is saved; any other refusal keeps the choice and says why. The Users list filters by **Managed by**.
 
 ### USER-UI-0009 — Representation of a member
 
@@ -283,6 +299,10 @@ USER-AC-0002, USER-AC-0003, USER-AC-0004, USER-AC-0005, USER-AC-0006, USER-AC-00
 ### USER-AC-0022 — End a representation with the participation
 
 **Given** members who represent a contributing Organization now or later, **when** the Organization stops taking part, **then** the Current representations end that day, the Upcoming ones are removed, the memberships and access stay, and the Organization is offered no more for a representation.
+
+### USER-AC-0023 — Move a managed account
+
+**Given** a person managed by Organization A without a record or access there, **when** an authorized Instance manager changes the managing Organization to B, **then** A no longer lists the person and B does with the next request, and the User ID, records, access, sessions and password are unchanged. **Given** a manager who has access in Organizations only, **when** they request the change, **then** it is refused.
 
 ### USER-AC-0008 — Open details from the list
 

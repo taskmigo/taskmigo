@@ -5,6 +5,7 @@ type UserFilterInput = {
         lastName?: string | undefined;
         username?: string | undefined;
         status?: string | undefined;
+        managedBy?: string | undefined;
       }
     | undefined;
   expression?: string | undefined;
@@ -52,6 +53,10 @@ export function userFilter({ basic, expression }: UserFilterInput) {
 
   if (basic?.status) {
     parts.push(`object.status == ${literal(basic.status)}`);
+  }
+
+  if (basic?.managedBy) {
+    parts.push(`object.managingOrganizationId == ${literal(basic.managedBy)}`);
   }
 
   return parts.length > 0 ? parts.join(" && ") : undefined;

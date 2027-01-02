@@ -6,6 +6,7 @@ import type { AccessInherited, AccessReference, OrganizationPerson } from "@task
 import { useSDK } from "@taskmigo/sdk-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription, AlertTitle } from "@taskmigo/ui/Alert";
+import { Badge } from "@taskmigo/ui/Badge";
 import { Button } from "@taskmigo/ui/Button";
 import { useDialogs } from "@taskmigo/ui/Dialogs";
 import { formLinkVariants } from "@taskmigo/ui/Form";
@@ -25,7 +26,7 @@ import type { RenderTitle } from "../access-resource/AccessResourceParts.tsx";
 import { AccessList } from "../AccessList.tsx";
 import { AssignmentPicker, type Choice } from "../AssignmentPicker.tsx";
 import { ConfirmPersonChanges } from "../ConfirmPersonChanges.tsx";
-import { PersonAvatar } from "../PersonParts.tsx";
+import { PersonAvatar, StatusBadge } from "../PersonParts.tsx";
 import { PersonSection } from "../PersonSection.tsx";
 import { OrganizationAffiliationCard } from "./OrganizationAffiliationCard.tsx";
 import { organizationPersonParts } from "./organization-person-parts.ts";
@@ -105,18 +106,48 @@ function FailedRecords({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+/** What only the managing Organization is told about an account. */
+function ManagedAccount({ person }: { person: OrganizationPerson }) {
+  const t = useTranslations("people.managedBy");
+  const account = person.managedAccount;
+
+  if (!account) {
+    return;
+  }
+
+  const unrecorded = [...person.memberships, ...person.engagements].every((record) => record.state !== "CURRENT");
+
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      {account.emails.map((email) => (
+        <span key={email} className="break-all">
+          {email}
+        </span>
+      ))}
+      {account.status !== "ACTIVE" && <StatusBadge status={account.status} />}
+      {unrecorded && <Badge variant="outline">{t("account")}</Badge>}
+    </div>
+  );
+}
+
 function Records({ person, hasAccess }: { person: OrganizationPerson; hasAccess: boolean | undefined }) {
   const showsMemberships = useShown(organizationPersonParts.memberships);
   const showsEngagements = useShown(organizationPersonParts.engagements);
+  const active = !person.managedAccount || person.managedAccount.status === "ACTIVE";
+  const t = useTranslations("people.managedBy");
 
   return (
     <>
+      {!active && (showsMemberships || showsEngagements) && (
+        <p className="text-sm text-muted-foreground">{t("readOnlyRecords")}</p>
+      )}
       {showsMemberships && (
         <OrganizationAffiliationCard
           kind="membership"
           personId={person.userId}
           records={person.memberships}
           hasAccess={hasAccess}
+          active={active}
         />
       )}
       {showsEngagements && (
@@ -125,6 +156,7 @@ function Records({ person, hasAccess }: { person: OrganizationPerson; hasAccess:
           personId={person.userId}
           records={person.engagements}
           hasAccess={hasAccess}
+          active={active}
         />
       )}
     </>
@@ -291,6 +323,7 @@ function Editor({
           <p className="mt-1 font-mono text-sm break-words text-muted-foreground">
             {person?.username ?? access.username}
           </p>
+          {person && <ManagedAccount person={person} />}
         </div>
         {!locked && (
           <div className="flex w-full gap-2 sm:w-auto">
@@ -388,6 +421,7 @@ export function PersonAccess({
             <header>
               <h1 className="text-3xl font-bold tracking-tight break-words">{person.displayName}</h1>
               <p className="mt-1 font-mono text-sm break-words text-muted-foreground">{person.username}</p>
+              <ManagedAccount person={person} />
             </header>
             <Records person={person} hasAccess={undefined} />
             {!unavailable && showsAccess && (
