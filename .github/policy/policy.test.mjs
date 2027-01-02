@@ -25,6 +25,7 @@ const componentExample = ".agents/skills/component-specification-writer/referenc
 const architectureWriter = ".agents/skills/architecture-documentation-writer/SKILL.md";
 const issueAuditor = ".agents/skills/github-issue-auditor/SKILL.md";
 const dependencyUpgrader = ".agents/skills/dependency-upgrader/SKILL.md";
+const openPencil = ".agents/skills/openpencil/SKILL.md";
 const architectureTemplate = ".agents/skills/architecture-documentation-writer/references/template.md";
 const architectureExample = ".agents/skills/architecture-documentation-writer/references/example.md";
 const architectureEvaluation = ".agents/skills/architecture-documentation-writer/references/evaluation.md";
@@ -59,7 +60,7 @@ const required = [
 test("only approved project skills are tracked", () => {
   assert.deepEqual(
     files.filter((path) => /^\.agents\/skills\/.*\/SKILL\.md$/.test(path)).sort(),
-    [writer, componentWriter, e2eWriter, architectureWriter, issueAuditor, dependencyUpgrader].sort(),
+    [writer, componentWriter, e2eWriter, architectureWriter, issueAuditor, dependencyUpgrader, openPencil].sort(),
   );
   for (const path of required) {
     assert.ok(files.includes(path), "Missing policy owner: " + path);

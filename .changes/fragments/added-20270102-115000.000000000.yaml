@@ -1,0 +1,9 @@
+---
+kind: added
+body: |-
+  Add a version-controlled OpenPencil design library that follows DESIGN.md.
+
+  - Token synchronization, ownership and reuse checks, semantic design diffs and a Design check in CI.
+  - One Designer agent replaces the UX review agent; it authors and reviews UI and UX. Only the Designer
+    evaluates design work; Software Architect, Quality Control and Security Reviewer review implementation.
+time: 2027-01-02T11:50:00.000000000Z

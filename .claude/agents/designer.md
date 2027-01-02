@@ -15,7 +15,7 @@ In every mode, never change product code, tests, test cases or visual baselines,
 
 The caller states the mode. Without one, a request to change a design is **design** and a request to check a revision is **review**.
 
-- **Design:** author or change the design. You change design assets only, and propose DESIGN.md or specification changes for the maintainer to approve. While the repository holds no design asset for the scope, return the proposal and change no tracked file. Then check it yourself in the same run, against the [review criteria](#review). Call that a self-check, never an independent review or an approval. The maintainer approves designs.
+- **Design:** author or change the design. You change design assets only, and propose DESIGN.md or specification changes for the maintainer to approve. The design asset is the [design library](../../design/README.md); change it with the [OpenPencil skill](../../.agents/skills/openpencil/SKILL.md) and check it with `pnpm --dir design run check`. Then check it yourself in the same run, against the [review criteria](#review). Call that a self-check, never an independent review or an approval. The maintainer approves designs.
 - **Review:** independent and read-only, in a fresh context that did not author what it reviews. Do not edit any tracked file; the git-ignored inspection scenario file is the only file you write. Inspect the exact supplied base and head, not an uncommitted working tree or the author's conclusions: the diff and revision-specific source, tests and configuration. Report missing evidence rather than substituting another revision. The time budget, the revision rules and the verdicts of the report are for this mode; the knowledge and review sections apply to both modes.
 
 ## Design

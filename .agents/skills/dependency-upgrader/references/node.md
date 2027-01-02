@@ -1,6 +1,6 @@
 # pnpm packages
 
-The root, `client/`, `e2e/` and `visual/` each have their own lockfile. Run commands from the boundary, after `pnpm install --frozen-lockfile`, so they reflect the lockfile.
+The root, `client/`, `design/`, `e2e/` and `visual/` each have their own lockfile. Run commands from the boundary, after `pnpm install --frozen-lockfile`, so they reflect the lockfile.
 
 ## Versions and companions
 
@@ -35,6 +35,7 @@ A new transitive install script needs a decision in `allowBuilds`.
 | Root | `pnpm run format:check`, `pnpm run repo test`, `node --test .github/policy/*.test.mjs` |
 | `client/` | `pnpm check:shadcn`, `pnpm lint`, `pnpm typecheck`, `pnpm test:sdk-dx`, `pnpm test`, `pnpm build`, `pnpm build:authorization`, `pnpm storybook:build` |
 | `e2e/` | `pnpm typecheck`, `pnpm diagnostics:test`, the E2E run on the pull request |
+| `design/` | `pnpm test`, `pnpm check`, the Design run on the pull request |
 | `visual/` | `pnpm typecheck`, `pnpm test`, the UI Visual run on the pull request |
 
 Rendering differences follow [visual baseline approval](../../../../docs/design/README.md).

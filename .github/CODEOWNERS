@@ -8,6 +8,8 @@
 /server/apps/web/src/main/java/io/taskmigo/web/security/LoginPageController.java @fengzjin
 /server/apps/web/src/main/java/io/taskmigo/web/security/ApiSecurityConfiguration.java @fengzjin
 /visual/ @fengzjin
+/design/ @fengzjin
+/.github/workflows/design.yaml @fengzjin
 /.github/workflows/kubernetes-integration.yaml @fengzjin
 /.github/workflows/ui-visual.yaml @fengzjin
 /.github/CODEOWNERS @fengzjin

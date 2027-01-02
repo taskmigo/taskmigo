@@ -1,0 +1,108 @@
+{
+  "theme": "client/packages/ui/src/theme.css",
+  "colors": {
+    "primary": "--primary",
+    "primary-foreground": "--primary-foreground",
+    "background": "--background",
+    "surface": "--card",
+    "foreground": "--foreground",
+    "muted-foreground": "--muted-foreground",
+    "border": "--border",
+    "input-border": "--input",
+    "accent": "--accent",
+    "accent-foreground": "--accent-foreground",
+    "destructive": "--destructive",
+    "destructive-foreground": "--destructive-foreground",
+    "success": "--x-success",
+    "success-surface": "--x-success-surface",
+    "warning": "--x-warning",
+    "warning-surface": "--x-warning-surface",
+    "info": null,
+    "info-surface": null,
+    "focus": "--ring"
+  },
+  "derived": {
+    "x-primary-hover": {
+      "property": "--x-primary-hover",
+      "of": "--primary",
+      "ofToken": "primary",
+      "with": "--foreground",
+      "withToken": "foreground",
+      "amount": 0.1
+    }
+  },
+  "rounded": {
+    "sm": "--radius-sm",
+    "md": "--radius-md",
+    "lg": "--radius-lg",
+    "xl": "--radius-xl",
+    "full": null
+  },
+  "pending": [
+    {
+      "token": "colors.light.surface",
+      "design": "#FAFAFA",
+      "css": "#fafafb"
+    },
+    {
+      "token": "colors.light.foreground",
+      "design": "#18181B",
+      "css": "#1c1c1f"
+    },
+    {
+      "token": "colors.light.muted-foreground",
+      "design": "#52525B",
+      "css": "#62626b"
+    },
+    {
+      "token": "colors.light.border",
+      "design": "#E4E4E7",
+      "css": "#e4e4e8"
+    },
+    {
+      "token": "colors.light.accent",
+      "design": "#EEF2FF",
+      "css": "#eff0fb"
+    },
+    {
+      "token": "colors.light.accent-foreground",
+      "design": "#3730A3",
+      "css": "#383c8c"
+    },
+    {
+      "token": "colors.dark.background",
+      "design": "#18181B",
+      "css": "#1c1c1f"
+    },
+    {
+      "token": "colors.dark.surface",
+      "design": "#202023",
+      "css": "#18181b"
+    },
+    {
+      "token": "colors.dark.foreground",
+      "design": "#FAFAFA",
+      "css": "#ececef"
+    },
+    {
+      "token": "colors.dark.border",
+      "design": "#3F3F46",
+      "css": "#323236"
+    },
+    {
+      "token": "colors.dark.input-border",
+      "design": "#71717A",
+      "css": "#6b6b73"
+    },
+    {
+      "token": "colors.dark.accent",
+      "design": "#312E81",
+      "css": "#2b2b3c"
+    },
+    {
+      "token": "colors.dark.accent-foreground",
+      "design": "#E0E7FF",
+      "css": "#e4e4f0"
+    }
+  ]
+}
