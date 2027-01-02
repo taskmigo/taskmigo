@@ -118,7 +118,7 @@ The browser layer runs each engine with a mouse (`chromium-fine`, `firefox-fine`
 | `browser:touch` | `*-touch` | What exists only with touch or on a small screen: taps and gestures, coarse-pointer sizes, narrow layouts   |
 | both            | both      | One observation that has to be made with both                                                               |
 
-Write each test for one profile, so that it runs once in each engine. When a behaviour can fail in one way with a mouse and in another with touch, write a test for each, as QC writes a [case](../../../testing/cases/README.md#schema) for each. A test carries both tags only when two tests would repeat each other.
+Write each test for one profile, so that it runs once in each engine. When a behaviour can fail in one way with a mouse and in another with touch, write a test for each, as Quality Control writes a [case](../../../testing/cases/README.md#schema) for each. A test carries both tags only when two tests would repeat each other.
 
 Every test that a browser runs declares a profile, after its features, as `Browsers.Fine` or `Browsers.Touch` of [`client/test/tags.ts`](../../../client/test/tags.ts), on the test or on a group whose tests all share it:
 
@@ -133,6 +133,14 @@ describe("saving", { tags: [Features.General, Browsers.Fine] }, () => {});
 - A profile reports the tests of the other one as skipped.
 - Playwright cannot emulate a mobile page in Firefox, so `firefox-touch` only has a touch screen.
 - A `--tags-filter` on the command line narrows the selection further.
+
+#### Profiles of a case
+
+A `@browser` [case](../../../testing/cases/README.md#schema) names the profile of its test, by the table above. Accessibility, focus and behavior that does not depend on the pointer or the screen size belong to `@browser:fine`.
+
+- **Design both sides:** for every requirement with an interface, ask what a person with a mouse and a person with a finger on a small screen can each lose.
+- **Check touch:** every action is reachable without hover or keyboard, targets are large enough to tap, the compact layout shows the same information and actions, drawers and sheets open, close and give focus back, nothing forces horizontal scrolling, and what a tap reveals stays readable. The [design system](../../../DESIGN.md) owns sizes and compact behavior. Write a touch case where this can fail on its own, and leave how a layout looks to the visual layer.
+- **One behaviour, two ways to fail:** write a case for each profile, and say in each title what is particular to it, such as "on a narrow screen" or "with touch". The existing case keeps its ID and one profile, and the other takes a new ID.
 
 ### Older browsers
 

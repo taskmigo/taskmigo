@@ -384,7 +384,7 @@ export function summarize({ sha, manifests, rejected, gaps, results, reused = []
   const lines = [
     "## Test execution report",
     "",
-    `Revision \`${sha}\`. This reports what ran; it is not a quality gate, a traceability result or a QC verdict.`,
+    `Revision \`${sha}\`. This reports what ran; it is not a quality gate, a traceability result or a Quality Control verdict.`,
     "The component tests on the oldest supported browsers report only their job status, not their tests.",
     ...(reused.length ? [`Reused from an earlier run, so not in this report: ${reused.join(", ")}.`] : []),
     "",

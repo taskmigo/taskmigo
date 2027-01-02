@@ -118,13 +118,13 @@ pnpm test --grep-invert @smoke   # then the rest
 
 The set does not exercise the Worker, whose jobs run on a schedule.
 
-The set is the end-to-end [test cases](../testing/cases/README.md) marked `@smoke`. QC marks them, and each is proved by a scenario that carries the same tag. The `Traceability` job rejects a difference between the two.
+The set is the end-to-end [test cases](../testing/cases/README.md) marked `@smoke`. Quality Control marks them, and each is proved by a scenario that carries the same tag. The `Traceability` job rejects a difference between the two.
 
-Keep the set current. It changes in the same pull request as the behavior, and [independent QC](../docs/engineering/standards/independent-qc.md) checks it for every change that it reviews.
+Keep the set current. It changes in the same pull request as the behavior, and [independent Quality Control](../docs/engineering/standards/independent-quality-control.md) checks it for every change that it reviews.
 
 - **Add** a scenario only when the system would be unusable or unsafe without what it proves, and no smoke scenario fails when that breaks.
 - **Replace** a scenario when another one proves the same in less time, or when its journey is no longer a main one. Never drop a row of the table without a successor.
-- **Tag an existing scenario and its case.** Do not write a second copy of a scenario for the set. A scenario without a catalogue case needs one from QC first.
+- **Tag an existing scenario and its case.** Do not write a second copy of a scenario for the set. A scenario without a catalogue case needs one from Quality Control first.
 - **Keep it fast and calm:** at most 8 scenarios and about a minute together, each well under 30 seconds. No scenario that measures time, stops a pod or Redis, needs an `-exclusive-` lock, or depends on data of another scenario. The scenario validator enforces the count and keeps out `performance` and `resilience`.
 - **Fix a broken or flaky smoke scenario at once.** Removing its tag to get a green run is not a fix.
 

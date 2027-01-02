@@ -9,7 +9,7 @@ tags:
 
 # Test execution reporting
 
-Allure Report 3 presents what CI ran. It is a reporting layer: the runners still decide pass or fail, the [traceability gate](test-traceability.md#test-case-traceability) still decides whether an implementation exists, and [QC](independent-qc.md) still decides whether a test proves its case. The `CI gate` does not depend on the report.
+Allure Report 3 presents what CI ran. It is a reporting layer: the runners still decide pass or fail, the [traceability gate](test-traceability.md#test-case-traceability) still decides whether an implementation exists, and [Quality Control](independent-quality-control.md) still decides whether a test proves its case. The `CI gate` does not depend on the report.
 
 ## How evidence travels
 
@@ -107,7 +107,7 @@ pnpm exec allure open <downloaded-artifact>/allure-report
 
 ## Evidence of a Test Case
 
-The report answers what ran. Whether one Test Case is proven also depends on the catalogue, on [native discovery](test-traceability.md#how-references-are-listed) and on QC. `repo cases evidence` joins them without repeating the Allure report:
+The report answers what ran. Whether one Test Case is proven also depends on the catalogue, on [native discovery](test-traceability.md#how-references-are-listed) and on Quality Control. `repo cases evidence` joins them without repeating the Allure report:
 
 ```sh
 git checkout <tested SHA>
@@ -129,4 +129,4 @@ pnpm -s run repo cases evidence --requirement TICKET-FR-0001 --results allure-ev
 
 Execution is `insufficient-evidence`, never a pass, when the results are of another revision, the checkout has uncommitted changes, a runner was not listed, a source of the case did not finish, a declared test has no result or a result declares an older version of the case. A failure still shows as `failed`.
 
-The QC record is written only by [independent QC](independent-qc.md): `{"sha": "<reviewed SHA>", "verified": ["TICKETS-TC-0001:<fingerprint>"]}`. It holds for that revision and that version of the case. For a pull request, QC records the head that it reviewed, which matches the `headSha` of the results. Passing tests and `@automated` are not QC verification. The file is not signed: treat `verified` as a pointer to the QC report, not as proof that a review happened.
+The Quality Control record is written only by [independent Quality Control](independent-quality-control.md): `{"sha": "<reviewed SHA>", "verified": ["TICKETS-TC-0001:<fingerprint>"]}`. It holds for that revision and that version of the case. For a pull request, Quality Control records the head that it reviewed, which matches the `headSha` of the results. Passing tests and `@automated` are not Quality Control verification. The file is not signed: treat `verified` as a pointer to the Quality Control report, not as proof that a review happened.

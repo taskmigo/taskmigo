@@ -20,8 +20,9 @@ const hints = {
   TEST_FEATURE_MISMATCH: "Add every feature that the referenced case declares.",
   TEST_BROWSER_PROFILE_MISSING: "Tag this test browser:fine or browser:touch, or no browser profile runs it.",
   TEST_BROWSER_PROFILE_MISMATCH:
-    "Make the browser tags of the test and of the case agree, or ask QC to change the case.",
-  TEST_SMOKE_CASE_MISSING: "A @smoke scenario proves a @smoke case. Ask QC to mark the case, or remove the tag.",
+    "Make the browser tags of the test and of the case agree, or ask Quality Control to change the case.",
+  TEST_SMOKE_CASE_MISSING:
+    "A @smoke scenario proves a @smoke case. Ask Quality Control to mark the case, or remove the tag.",
   TEST_SMOKE_TAG_MISSING: "Tag a scenario that proves this @smoke case with @smoke.",
 };
 

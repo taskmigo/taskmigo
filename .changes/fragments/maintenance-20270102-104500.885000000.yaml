@@ -1,0 +1,4 @@
+---
+kind: maintenance
+body: The review agents are now software-architect, security-reviewer and quality-control. They follow one review workflow that reviews material designs early and resumes a reviewer instead of starting it again, while Quality Control's first verification stays new. Each inherits model and effort, and Software Architect uses plan mode where Claude Code honors it. Their restrictions come from Claude Code's own tool lists and permission modes and from their role instructions. The test-case-writer skill is gone, so Quality Control keeps its working rules, and the testing standards hold how cases are designed and written.
+time: 2027-01-02T10:45:00.885000000Z

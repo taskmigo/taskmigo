@@ -32,12 +32,13 @@ export const caseIdSource = String.raw`[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)*-TC-(?:\d{4}
 export const isBareReference = (tag) => new RegExp(`^${caseIdSource}(:|$)`).test(tag);
 
 const hints = {
-  TC_CATALOGUE_OUTDATED: "Ask QC to review this test and tag the case @automated, or remove the reference.",
+  TC_CATALOGUE_OUTDATED:
+    "Ask Quality Control to review this test and tag the case @automated, or remove the reference.",
   TC_EVIDENCE_INCOMPLETE: "Fix the discovery problem. Missing implementations are not judged until it succeeds.",
   TC_FINGERPRINT_MISSING: "Review the specification, then declare testcase:<ID>:<fingerprint>. See --fingerprint <ID>.",
   TC_IMPLEMENTATION_MISSING:
     "Declare the reviewed reference on the test that proves this case, or remove @automated from the case.",
-  TC_LAYER_MISMATCH: "Prove the case at its own layer, or ask QC to change the layer.",
+  TC_LAYER_MISMATCH: "Prove the case at its own layer, or ask Quality Control to change the layer.",
   TC_OUTDATED: "Review the current specification and this test before updating the fingerprint.",
   TC_REF_ALIAS: "Use testcase as the only Test Case key, annotation type or tag prefix, spelled like that.",
   TC_REF_MALFORMED:

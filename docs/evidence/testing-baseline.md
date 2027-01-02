@@ -13,15 +13,15 @@ Phase 1 of [#862](https://github.com/taskmigo/taskmigo/issues/862). It records w
 
 ## What exists
 
-| Capability                             | Where                                                                                           |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Case catalogue owned by QC             | [testing/cases](../../testing/cases/README.md): 8 Gherkin files, 1,305 cases                    |
-| Fingerprinted references, retired IDs  | [Test traceability](../engineering/standards/test-traceability.md), `.github/policy/test-case*` |
-| Native discovery of four sources       | Vitest, JUnit dry run, Playwright `--list` for E2E and visual                                   |
-| Feature selection and smoke set        | `testing/features.json`, [test layers](../engineering/standards/test-layers.md)                 |
-| Machine-readable diagnostics           | `test-cases.mjs --mode=agent`                                                                   |
-| Failure diagnostics                    | Playwright traces and reports, E2E OpenTelemetry artifacts, visual review artifacts             |
-| Independent review of cases and design | [QC](../engineering/standards/independent-qc.md), SA, SEC and UX roles                          |
+| Capability                              | Where                                                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Case catalogue owned by Quality Control | [testing/cases](../../testing/cases/README.md): 8 Gherkin files, 1,305 cases                                                   |
+| Fingerprinted references, retired IDs   | [Test traceability](../engineering/standards/test-traceability.md), `.github/policy/test-case*`                                |
+| Native discovery of four sources        | Vitest, JUnit dry run, Playwright `--list` for E2E and visual                                                                  |
+| Feature selection and smoke set         | `testing/features.json`, [test layers](../engineering/standards/test-layers.md)                                                |
+| Machine-readable diagnostics            | `test-cases.mjs --mode=agent`                                                                                                  |
+| Failure diagnostics                     | Playwright traces and reports, E2E OpenTelemetry artifacts, visual review artifacts                                            |
+| Independent review of cases and design  | [Quality Control](../engineering/standards/independent-quality-control.md), Software Architect, Security Reviewer and UX roles |
 
 ## Limitations found
 
@@ -111,7 +111,7 @@ Turning reporting on first failed two runs, and both causes are fixed: a traceab
 - The workflow changes were not run on GitHub Actions before the pull request. The Kubernetes end-to-end, sandbox, visual comparison and minimum-browser jobs were not run with reporting at all.
 - The component tests on the oldest supported browsers are not in the report or in case evidence. Maintainers have not approved this.
 - Execution history is the Allure history cache of `next`. Nothing counts flakiness or duration over a longer time.
-- QC verification is recorded only when QC supplies its record; nothing stores earlier records.
+- Quality Control verification is recorded only when Quality Control supplies its record; nothing stores earlier records.
 - Client integration files, server database tests and end-to-end suites stay serialized, for the reasons in [test determinism](../engineering/standards/test-determinism.md).
 - Mutation testing covers three modules and has no threshold. Their survivors are not all classified.
 - Java has no property-based library; see [the decision](../engineering/standards/property-based-testing.md#java).
