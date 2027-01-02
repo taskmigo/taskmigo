@@ -82,7 +82,13 @@ const cases = {
     "traceability",
     "ui_visual",
   ],
-  "client/packages/kernel/src/communication.unit.test.ts": ["client", "policy", "react_doctor", "traceability"],
+  "client/packages/kernel/src/communication.unit.test.ts": [
+    "client",
+    "design",
+    "policy",
+    "react_doctor",
+    "traceability",
+  ],
   "testing/cases/tickets.feature": ["policy", "traceability"],
   "server/apps/openapi-generator/src/main/java/io/taskmigo/openapi/OpenApiGenerationConfiguration.java": [
     "kubernetes_integration",
@@ -102,16 +108,18 @@ const cases = {
   ],
   "client/hosts/web/src/page.tsx": [
     "client",
+    "design",
     "kubernetes_integration",
     "kubernetes_sandbox",
     "react_doctor",
     "traceability",
     "ui_visual",
   ],
-  "client/packages/ui/src/field.browser.test.tsx": ["client", "policy", "react_doctor", "traceability"],
-  "client/packages/ui/src/field.stories.tsx": ["client", "react_doctor", "traceability"],
+  "client/packages/ui/src/field.browser.test.tsx": ["client", "design", "policy", "react_doctor", "traceability"],
+  "client/packages/ui/src/field.stories.tsx": ["client", "design", "react_doctor", "traceability"],
   "client/packages/shadcn/src/components/button.tsx": [
     "client",
+    "design",
     "kubernetes_integration",
     "kubernetes_sandbox",
     "react_doctor",
@@ -131,6 +139,7 @@ const cases = {
   ],
   "client/packages/foundation/src/locale.ts": [
     "client",
+    "design",
     "kubernetes_integration",
     "kubernetes_sandbox",
     "react_doctor",
@@ -148,6 +157,7 @@ const cases = {
   ],
   "client/packages/redis/src/connection.ts": [
     "client",
+    "design",
     "kubernetes_integration",
     "kubernetes_sandbox",
     "react_doctor",
@@ -164,6 +174,7 @@ const cases = {
   // The Client gate reads the requirements, but React Doctor reads only client code.
   "docs/product/tickets.md": [
     "client",
+    "design",
     "kubernetes_integration",
     "kubernetes_sandbox",
     "markdown",
@@ -172,6 +183,10 @@ const cases = {
     "yaml",
   ],
   "docs/design/screens/login.webp": ["ui_visual"],
+  // The Design check reads the document, the tokens and the sources that the document names.
+  "design/taskmigo.fig": ["design"],
+  "design/package.json": ["design", "mise"],
+  ".github/workflows/design.yaml": ["design", "yaml"],
   ".github/workflows/policy.yaml": ["policy", "yaml"],
   ".github/workflows/client.yaml": ["client", "yaml"],
   ".github/workflows/react-doctor.yaml": ["react_doctor", "yaml"],

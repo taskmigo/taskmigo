@@ -1,0 +1,62 @@
+---
+name: Design
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MISE_ENABLE_TOOLS: node,pnpm
+      OPENPENCIL_FONT_DIRS: /usr/share/fonts/opentype/noto
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          # The first parent of a pull request's merge commit is the target branch.
+          fetch-depth: 2
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5.6.2
+        with:
+          version: 2026.12.16
+          cache_key_prefix: mise-node-pnpm
+
+      - name: Install the font of the Japanese designs
+        run: sudo apt-get update --quiet && sudo apt-get install --yes --quiet fonts-noto-cjk
+
+      - name: Install the design tooling
+        working-directory: design
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Test the tooling and the committed document
+        working-directory: design
+        run: pnpm run test
+
+      - name: Check tokens, rules and lint
+        working-directory: design
+        run: pnpm run check
+
+      - name: Compare with the target branch
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        working-directory: design
+        run: |
+          set -euo pipefail
+          pnpm run diff HEAD^1
+          cat results/changes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the design changes
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: design-changes
+          path: design/results/
+          if-no-files-found: ignore
+          retention-days: 7
