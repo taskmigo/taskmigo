@@ -135,13 +135,21 @@ and file watching for the Next.js dev server is unreliable there.
 
 ```bash
 mkdir -p ~/src && cd ~/src
-git config --global core.autocrlf input
 git clone https://github.com/taskmigo/taskmigo.git
 cd taskmigo
 ```
 
-`core.autocrlf input` keeps shell scripts and `gradlew` with Unix line endings. If you see `/bin/bash^M: bad
-interpreter`, line endings were converted. Fix the setting and clone again.
+[`.gitattributes`](../../.gitattributes) keeps Unix line endings whatever Git is set to do. A checkout that is older than
+that file can still hold Windows line endings, which show as `set: illegal option -` from a container or `/bin/bash^M:
+bad interpreter`. Commit or stash your changes, then check every file out again:
+
+```bash
+git rm --cached -r -q . && git reset --hard
+```
+
+The Compose services and `server/gradlew.bat` also run from a checkout on Windows itself. The commands in this guide are
+Bash, so run them in WSL or Git Bash. For a checkout on Windows, run
+`git config --global core.longpaths true` before you clone, because some paths are long. The Kubernetes tasks need WSL.
 
 To edit in VS Code on Windows, install the **WSL** extension and run `code .` from the repository in Ubuntu.
 
@@ -416,18 +424,19 @@ Install the browsers once, from `client/`: `pnpm exec playwright install --with-
 
 ## Troubleshooting
 
-| Symptom                                                               | Fix                                                                                                                                                                                       |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mise` uses the wrong Java or Node version                            | Run `mise ls --current`. Remove other versions from `PATH` (`nvm`, SDKMAN, `apt` packages), or prefix commands with `mise exec --`.                                                       |
-| `/bin/bash^M: bad interpreter` or `./gradlew: not found`              | The clone has Windows line endings. Set `git config --global core.autocrlf input` and clone again inside the Linux file system.                                                           |
-| Builds are very slow, or the dev server misses file changes           | The repository is under `/mnt/c`. Move it to `~/src`.                                                                                                                                     |
-| `Build @taskmigo/authorization before packaging the web application.` | Run `pnpm build:authorization` in `client/` (step B2).                                                                                                                                    |
-| `web` fails with a Hibernate schema validation error                  | The schema is missing or out of date. Run the migration (step B3). For a clean start, `docker compose down -v` first.                                                                     |
-| Port `5432` is already in use                                         | Another PostgreSQL runs on Windows or in WSL. Stop it, or change the published port in a local Compose override and set `TASKMIGO_DATABASE_URL` to match.                                 |
-| The client exits with a Zod configuration error                       | A variable in `client/hosts/web/.env.local` is missing or invalid. `TASKMIGO_AUTH_SESSION_SECRET` must be at least 32 characters.                                                         |
-| Sign-in fails with `invalid_client` or a redirect URI error           | `TASKMIGO_AUTH_CLIENT_SECRET` must equal `TM_BROWSER_CLIENT_SECRET`, and `TM_BROWSER_HOST_NAME` must be `http://localhost:3000` when the migration runs. Fix the values and run it again. |
-| Sign-in fails with an issuer mismatch                                 | `TASKMIGO_AUTH_ISSUER` and `SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER` must both be `http://localhost:8080`.                                                                      |
-| Windows browser cannot open `localhost:3000` or `localhost:8080`      | Run `wsl --update`. If it still fails, check that the process listens on `0.0.0.0` or `127.0.0.1`, or try `networkingMode=mirrored` in `.wslconfig`.                                      |
-| `taskmigo.internal.com` does not load on Windows (Option A)           | Keep the port forward from step A3 running and check the Windows `hosts` entry points to `127.0.0.1`.                                                                                     |
-| `task kubernetes:deploy` fails or Kind pods are `OOMKilled`           | Give WSL more memory (`.wslconfig`), then recreate the cluster. Run `task kubernetes:diagnostics` for logs.                                                                               |
-| Kind cannot pull images behind a corporate proxy or VPN               | Configure the Docker daemon proxy, or disconnect the VPN for the first deployment, then run `task kubernetes:cluster:create` again.                                                       |
+| Symptom                                                                           | Fix                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mise` uses the wrong Java or Node version                                        | Run `mise ls --current`. Remove other versions from `PATH` (`nvm`, SDKMAN, `apt` packages), or prefix commands with `mise exec --`.                                                       |
+| `/bin/bash^M: bad interpreter`, `set: illegal option -` or `./gradlew: not found` | The checkout is older than `.gitattributes` and has Windows line endings. Check the files out again as in [step 2](#2-clone-the-repository-into-the-linux-file-system).                   |
+| A test email fails with an invalid certificate a month after the first start      | The certificate of Mailpit was renewed while it ran. Run `docker compose up -d --force-recreate mailpit` and restart the Worker.                                                          |
+| Builds are very slow, or the dev server misses file changes                       | The repository is under `/mnt/c`. Move it to `~/src`.                                                                                                                                     |
+| `Build @taskmigo/authorization before packaging the web application.`             | Run `pnpm build:authorization` in `client/` (step B2).                                                                                                                                    |
+| `web` fails with a Hibernate schema validation error                              | The schema is missing or out of date. Run the migration (step B3). For a clean start, `docker compose down -v` first.                                                                     |
+| Port `5432` is already in use                                                     | Another PostgreSQL runs on Windows or in WSL. Stop it, or change the published port in a local Compose override and set `TASKMIGO_DATABASE_URL` to match.                                 |
+| The client exits with a Zod configuration error                                   | A variable in `client/hosts/web/.env.local` is missing or invalid. `TASKMIGO_AUTH_SESSION_SECRET` must be at least 32 characters.                                                         |
+| Sign-in fails with `invalid_client` or a redirect URI error                       | `TASKMIGO_AUTH_CLIENT_SECRET` must equal `TM_BROWSER_CLIENT_SECRET`, and `TM_BROWSER_HOST_NAME` must be `http://localhost:3000` when the migration runs. Fix the values and run it again. |
+| Sign-in fails with an issuer mismatch                                             | `TASKMIGO_AUTH_ISSUER` and `SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER` must both be `http://localhost:8080`.                                                                      |
+| Windows browser cannot open `localhost:3000` or `localhost:8080`                  | Run `wsl --update`. If it still fails, check that the process listens on `0.0.0.0` or `127.0.0.1`, or try `networkingMode=mirrored` in `.wslconfig`.                                      |
+| `taskmigo.internal.com` does not load on Windows (Option A)                       | Keep the port forward from step A3 running and check the Windows `hosts` entry points to `127.0.0.1`.                                                                                     |
+| `task kubernetes:deploy` fails or Kind pods are `OOMKilled`                       | Give WSL more memory (`.wslconfig`), then recreate the cluster. Run `task kubernetes:diagnostics` for logs.                                                                               |
+| Kind cannot pull images behind a corporate proxy or VPN                           | Configure the Docker daemon proxy, or disconnect the VPN for the first deployment, then run `task kubernetes:cluster:create` again.                                                       |

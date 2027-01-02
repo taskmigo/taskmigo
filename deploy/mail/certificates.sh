@@ -13,7 +13,9 @@ done
 
 mkdir -p "$directory"
 cd "$directory"
-[ -s ca.crt ] && [ -s server.crt ] && [ -s server.key ] && exit 0
+# Kept while they stay valid for another day.
+[ -s ca.crt ] && [ -s server.crt ] && [ -s server.key ] &&
+  openssl x509 -checkend 86400 -noout -in server.crt >/dev/null && exit 0
 
 openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=Taskmigo test mail CA" \
   -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" \

@@ -17,3 +17,6 @@ trim_trailing_whitespace = false
 
 [{Dockerfile,**/Dockerfile}]
 indent_size = 4
+
+[*.{bat,cmd}]
+end_of_line = crlf
