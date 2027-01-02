@@ -33,7 +33,7 @@ services:
 
   # The broker of email. Web and Worker do not start without it.
   rabbitmq:
-    image: &rabbitmq-image rabbitmq:4.3-alpine
+    image: rabbitmq:4.3-alpine
     environment:
       RABBITMQ_DEFAULT_USER: taskmigo
       RABBITMQ_DEFAULT_PASS: taskmigo
@@ -45,23 +45,10 @@ services:
       timeout: 10s
       retries: 30
 
-  # Runs once and ends: writes into .dev/mail the certificate of the mail server and the authority that the Worker has to
-  # trust. It uses the image of RabbitMQ, which is needed anyway and holds openssl.
-  mail-certificates:
-    image: *rabbitmq-image
-    entrypoint: ["/bin/sh", "/certificates.sh"]
-    command: ["/mail"]
-    network_mode: none
-    volumes:
-      - ./deploy/mail/certificates.sh:/certificates.sh:ro
-      - ./.dev/mail:/mail
-
-  # Catches every email that Taskmigo sends and shows it at http://localhost:8025.
+  # Catches every email that Taskmigo sends and shows it at http://localhost:8025. It needs the certificate that
+  # `sh deploy/mail/certificates.sh` writes, so run that once before the first start.
   mailpit:
     image: axllent/mailpit:v1.31.0
-    depends_on:
-      mail-certificates:
-        condition: service_completed_successfully
     environment:
       MP_SMTP_TLS_CERT: /mail/server.crt
       MP_SMTP_TLS_KEY: /mail/server.key
@@ -71,7 +58,19 @@ services:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
     volumes:
-      - ./.dev/mail:/mail:ro
+      # Docker must not create what is missing: without the certificate the start fails here and names the path.
+      - type: bind
+        source: ./.dev/mail/server.crt
+        target: /mail/server.crt
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.dev/mail/server.key
+        target: /mail/server.key
+        read_only: true
+        bind:
+          create_host_path: false
     healthcheck:
       test: ["CMD", "/mailpit", "readyz"]
       interval: 2s

@@ -30,6 +30,7 @@ whole backend, so allow about five minutes.
 # Terminal 1: PostgreSQL, Redis, RabbitMQ, sign-in page and database migration (exits when done)
 cd ~/src/taskmigo
 export TM_SYSTEM_PASSWORD=taskmigo TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret TM_BROWSER_HOST_NAME=http://localhost:3000
+sh deploy/mail/certificates.sh
 docker compose up -d --wait
 (cd client && pnpm build:authorization)
 (cd server && ./gradlew --no-daemon :apps:migration:bootRun)
@@ -147,7 +148,9 @@ bad interpreter`. Commit or stash your changes, then check every file out again:
 git rm --cached -r -q . && git reset --hard
 ```
 
-The Compose services and `server/gradlew.bat` also run from a checkout on Windows itself. The commands in this guide are
+The Compose services and `server/gradlew.bat` also run from a checkout on Windows itself. From PowerShell, write the
+mail certificate with the shell of Git for Windows:
+`& "$env:ProgramFiles\Git\bin\sh.exe" deploy/mail/certificates.sh`, or run `sh deploy/mail/certificates.sh` in Git Bash. The commands in this guide are
 Bash, so run them in WSL or Git Bash. For a checkout on Windows, run
 `git config --global core.longpaths true` before you clone, because some paths are long. The Kubernetes tasks need WSL.
 
@@ -293,9 +296,13 @@ export TM_BROWSER_HOST_NAME=http://localhost:3000
 From the repository root:
 
 ```bash
+sh deploy/mail/certificates.sh
 docker compose up -d --wait
 docker compose ps
 ```
+
+The first command writes the certificate of the test mail server into `.dev/mail/`, which Git ignores. It keeps a
+certificate that is still valid. Without one, `docker compose up` stops and names the missing file.
 
 [`compose.yaml`](../../compose.yaml) creates the `taskmigo` database, user and password, which match the server defaults
 in `application-database.yaml`. Override them with `TASKMIGO_DATABASE_URL`, `TASKMIGO_DATABASE_USERNAME` and
@@ -361,7 +368,7 @@ The dev server touches `client/hosts/web/next-env.d.ts`; do not commit that chan
 
 ### Email (optional)
 
-Email needs a key that encrypts the mail password and a mail server. `docker compose up -d` starts
+Email needs a key that encrypts the mail password and a mail server. `docker compose up -d` (after `sh deploy/mail/certificates.sh`) starts
 [Mailpit](https://mailpit.axllent.org/docs/), which only catches mail and shows it at <http://localhost:8025>. Before
 you start `web` and `worker`, export the same key for both:
 
@@ -369,7 +376,7 @@ you start `web` and `worker`, export the same key for both:
 export TASKMIGO_SECRET_KEY="dev:$(openssl rand -base64 32)"   # keep it: a new key cannot read a saved password
 ```
 
-The Worker also has to trust the certificate that compose wrote for Mailpit:
+The Worker also has to trust the authority that signed the certificate of Mailpit:
 
 ```bash
 export TASKMIGO_EMAIL_CA_FILE="$(git rev-parse --show-toplevel)/.dev/mail/ca.crt"
@@ -428,7 +435,9 @@ Install the browsers once, from `client/`: `pnpm exec playwright install --with-
 | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mise` uses the wrong Java or Node version                                        | Run `mise ls --current`. Remove other versions from `PATH` (`nvm`, SDKMAN, `apt` packages), or prefix commands with `mise exec --`.                                                       |
 | `/bin/bash^M: bad interpreter`, `set: illegal option -` or `./gradlew: not found` | The checkout is older than `.gitattributes` and has Windows line endings. Check the files out again as in [step 2](#2-clone-the-repository-into-the-linux-file-system).                   |
-| A test email fails with an invalid certificate a month after the first start      | The certificate of Mailpit was renewed while it ran. Run `docker compose up -d --force-recreate mailpit` and restart the Worker.                                                          |
+| A test email fails with an invalid certificate a month after the first start      | The certificate of Mailpit is valid for 30 days. Run `sh deploy/mail/certificates.sh`, then `docker compose up -d --force-recreate mailpit`, and restart the Worker.                      |
+| `bind source path does not exist: …/.dev/mail` from Compose                       | Write the mail certificate first: `sh deploy/mail/certificates.sh`.                                                                                                                       |
+| `Permission denied` from `deploy/mail/certificates.sh`                            | An earlier Compose service wrote `.dev/mail` as root. Remove it once with `sudo rm -rf .dev/mail` and run the script again.                                                               |
 | Builds are very slow, or the dev server misses file changes                       | The repository is under `/mnt/c`. Move it to `~/src`.                                                                                                                                     |
 | `Build @taskmigo/authorization before packaging the web application.`             | Run `pnpm build:authorization` in `client/` (step B2).                                                                                                                                    |
 | `web` fails with a Hibernate schema validation error                              | The schema is missing or out of date. Run the migration (step B3). For a clean start, `docker compose down -v` first.                                                                     |
