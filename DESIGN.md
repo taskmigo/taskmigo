@@ -24,6 +24,9 @@ colors:
     info: "#1D4ED8"
     info-surface: "#DBEAFE"
     focus: "#4F46E5"
+    x-canvas: "#ECECF0"
+    x-muted: "#E8E8ED"
+    x-secondary: "#F1F1F3"
   dark:
     primary: "#A5B4FC"
     x-primary-hover: "#ACBAFB"
@@ -45,6 +48,9 @@ colors:
     info: "#BFDBFE"
     info-surface: "#1E3A8A"
     focus: "#A5B4FC"
+    x-canvas: "#111113"
+    x-muted: "#34343A"
+    x-secondary: "#27272A"
 typography:
   page-title:
     fontFamily: Inter, system-ui, sans-serif

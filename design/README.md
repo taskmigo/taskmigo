@@ -58,6 +58,10 @@ colors are computed at runtime from OKLCH values, so their layers hold sample re
 
 ## Exceptions
 
+The screens are drawn from the approved desktop light references in [docs/design](../docs/design/README.md), one for
+each. Narrower widths are not drawn, and dark appearance is the dark mode of the variables. The document has no
+monospace font or backdrop blur, and code coloring and theme swatches are samples.
+
 The Ticket list screens are built from the parts of `DataTable` (toolbar, header and footer) around Feature UI rows,
 not from the `DataTable` set itself: the pinned release cannot add rows to an instance. Change the gap or the frame of
 the set and of the screens together.

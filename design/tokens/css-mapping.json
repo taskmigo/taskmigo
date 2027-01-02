@@ -19,7 +19,10 @@
     "warning-surface": "--x-warning-surface",
     "info": null,
     "info-surface": null,
-    "focus": "--ring"
+    "focus": "--ring",
+    "x-canvas": null,
+    "x-muted": "--muted",
+    "x-secondary": "--secondary"
   },
   "derived": {
     "x-primary-hover": {
